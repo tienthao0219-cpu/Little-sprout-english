@@ -1585,9 +1585,17 @@
     L1.push("3) Điểm mạnh");
     if (strong.length) strong.forEach(t => L1.push("- " + t.topic + ": đúng " + Math.round(t.acc * 100) + "%")); else L1.push("- Con đang làm quen dần; cô sẽ tiếp tục theo dõi.");
     L1.push("", "4) Phần cần ôn thêm");
-    if (weak.length) { weak.forEach(t => L1.push("- " + t.topic + ": đúng " + Math.round(t.acc * 100) + "% (" + t.right + "/" + t.n + " ý)")); const ex = a.wrongList.slice(0, 3); if (ex.length) { L1.push("  Một vài câu con hay nhầm:"); ex.forEach(w => L1.push("  • " + w.q)); } }
+    if (weak.length) weak.forEach(t => L1.push("- " + t.topic + ": đúng " + Math.round(t.acc * 100) + "% (" + t.right + "/" + t.n + " ý)"));
     else L1.push("- Tuần này con không có chủ điểm nào dưới 70%. Rất tốt!");
-    L1.push("", "5) Gợi ý cho phụ huynh", weak.length ? "- Mỗi ngày dành 10 phút cho con vào mục \"Ôn lại hôm nay\" và luyện lại các phần trên; con sai câu nào thì câu đó sẽ tự quay lại đúng lúc để con nhớ lâu." : "- Phụ huynh khen con và khuyến khích con duy trì mỗi ngày một chút nhé.", cur.days < 3 ? "- Tuần này con học chưa đều (" + cur.days + "/7 ngày). Chia nhỏ 10 phút mỗi ngày hiệu quả hơn học dồn một buổi." : "- Con học khá đều, mong gia đình tiếp tục đồng hành cùng con.", "", "Lời nhắn của cô: ………………………………………………");
+    /* từ/câu con SAI NHIỀU NHẤT trong tuần (mỗi dòng một từ/câu, gộp các lần và các trò chơi): nhiều lần nhất lên đầu, câu chưa sửa được xếp trước khi bằng số lần */
+    const top = a.wrongList.slice().sort((p, c) => c.n - p.n || (p.fixed ? 1 : 0) - (c.fixed ? 1 : 0) || String(c.last).localeCompare(String(p.last))).slice(0, 8);
+    L1.push("", "5) Từ/câu con sai nhiều nhất tuần này — cần ôn lại");
+    if (top.length) {
+      top.forEach(w => { const k = w.key && !String(w.q).includes(w.key) ? " → " + w.key : ""; L1.push("  • " + w.q + k + " (sai " + w.n + " lần" + (w.fixed ? "; sau đó con đã làm đúng ✓" : "; con chưa nhớ được ✗") + ")"); });
+      const left = a.wrongList.filter(w => !w.fixed).length;
+      L1.push(left ? "  → Còn " + left + " từ/câu chưa sửa được; phụ huynh cho con ôn lại các dòng có dấu ✗ trước nhé." : "  → Con đã sửa được hết các câu sai trong tuần 🎉");
+    } else L1.push("- Tuần này con không sai từ/câu nào được ghi lại. Rất tốt!");
+    L1.push("", "6) Gợi ý cho phụ huynh", weak.length ? "- Mỗi ngày dành 10 phút cho con vào mục \"Ôn lại hôm nay\" và luyện lại các phần trên; con sai câu nào thì câu đó sẽ tự quay lại đúng lúc để con nhớ lâu." : "- Phụ huynh khen con và khuyến khích con duy trì mỗi ngày một chút nhé.", cur.days < 3 ? "- Tuần này con học chưa đều (" + cur.days + "/7 ngày). Chia nhỏ 10 phút mỗi ngày hiệu quả hơn học dồn một buổi." : "- Con học khá đều, mong gia đình tiếp tục đồng hành cùng con.", "", "Lời nhắn của cô: ………………………………………………");
     return L1.join("\n");
   }
   async function parentReportModal(names) {
