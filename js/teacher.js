@@ -899,7 +899,8 @@
     const L2 = ["BÀI TẬP: " + (sub.hwTitle || sub.hwId), "Học viên: " + sub.name + " · Lần " + sub.attempt + " · " + fmtDate(sub.time), "Điểm: " + sub.scaled + " (" + sub.score + "/" + sub.max + " ý)"];
     bySec.forEach(g => {
       const list = onlyWrong ? g.rows.filter(a => !okOf_(a)) : g.rows; if (!list.length) return;
-      L2.push("", "▶ " + (g.k || "Phần không tên") + " — đúng " + g.rows.filter(okOf_).length + "/" + g.rows.length + " ý");
+      const tn = typeNameOf((hwTypeMap[String(sub.hwId)] || {})[secIdOf((g.rows[0] || {}).qid)]);
+      L2.push("", "▶ " + (g.k || "Phần không tên") + (tn ? " [" + tn + "]" : "") + " — đúng " + g.rows.filter(okOf_).length + "/" + g.rows.length + " ý");
       list.forEach(a => { L2.push("- " + (a.no ? "Câu " + a.no + ": " : "") + qText_(a)); if (a.ans || a.key) L2.push("    Em chọn: " + (a.ans || "—") + (okOf_(a) ? "  ✓" : "   |   Đáp án đúng: " + (a.key || "—"))); });
     });
     if (onlyWrong && !rows.some(a => !okOf_(a))) L2.push("", "Không sai câu nào 🎉");
@@ -925,7 +926,8 @@
           bySec.forEach(g => {
             const list = showAll ? g.rows : g.rows.filter(a => !okOf_(a));
             const right = g.rows.filter(okOf_).length;
-            box.append(h("h4", { style: "margin:14px 0 4px;font-size:16px" }, g.k || "Phần không tên", h("span.pill" + (right === g.rows.length ? ".mint" : ".rose"), { style: "margin-left:8px" }, right + "/" + g.rows.length + " ý")));
+            const tId = ((hwTypeMap[String(sub.hwId)] || {})[secIdOf((g.rows[0] || {}).qid)]);
+            box.append(h("h4", { style: "margin:14px 0 4px;font-size:16px" }, g.k || "Phần không tên", h("span.pill" + (right === g.rows.length ? ".mint" : ".rose"), { style: "margin-left:8px" }, right + "/" + g.rows.length + " ý"), tId && typeFull(tId) ? h("span.pill.sky", { style: "margin-left:6px" }, typeFull(tId)) : null));
             if (!list.length) { box.append(h("div.small.muted", "Phần này em làm đúng hết 🎉")); return; }
             box.append(h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Câu", "Đề bài", hasDetail ? "Em chọn" : null, hasDetail ? "Đáp án đúng" : null, ""].filter(x => x != null).map(t => h("th", t)))),
               h("tbody", list.map(a => { const ok = okOf_(a);
@@ -938,7 +940,7 @@
         box.append(h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, h("button.btn.ghost", { onclick: close }, "Đóng")));
       };
       draw();
-      L.api.call("hwDetail", { id: sub.hwId, student: sub.name, attempt: sub.attempt }).then(r => { rows = r.answers || []; draw(); }).catch(e => { err = e.message || String(e); draw(); });
+      L.api.call("hwDetail", { id: sub.hwId, student: sub.name, attempt: sub.attempt }).then(async r => { rows = r.answers || []; try { await loadHwTypes(rows.map(a => Object.assign({}, a, { source: "hw", sourceId: sub.hwId }))); } catch (e) { } draw(); }).catch(e => { err = e.message || String(e); draw(); });
       return box;
     }, { wide: true });
   }
@@ -1498,10 +1500,28 @@
     }, { wide: true });
   }
 
+  /* ---------- Dạng bài (trắc nghiệm, điền từ, sắp xếp câu…) của từng câu bài tập ----------
+     Máy chủ chỉ lưu mã câu dạng "<mã phần>-<số câu>#<ý>". Mã phần + định nghĩa bài tập cho biết phần đó thuộc dạng nào,
+     nên suy ra được dạng bài (cả bài đã nộp từ trước) mà không cần sửa Google Sheets/Apps Script. */
+  const hwTypeMap = (L.state.hwTypeMap = L.state.hwTypeMap || {});          // hwId -> { mã phần: id dạng bài }
+  const secIdOf = qid => { const m = /^(.*)-\d+#\d+$/.exec(String(qid || "")); return m ? m[1] : ""; };
+  const typeNameOf = id => (L.hw.TYPE[id] || {}).label || "";
+  const typeFull = id => { const t = L.hw.TYPE[id]; return t ? t.emoji + " " + t.label : ""; };
+  async function loadHwTypes(answers) {
+    const todo = [...new Set(answers.filter(a => a.source === "hw" && a.sourceId).map(a => String(a.sourceId)))].filter(id => !hwTypeMap[id]);
+    let i = 0;
+    const work = async () => { while (i < todo.length) { const id = todo[i++]; try { const hw = (await L.api.call("hwGet", { id })).hw || {}; const mp = {}; (hw.sections || []).forEach(s => { mp[s.id] = s.type; }); hwTypeMap[id] = mp; } catch (e) { /* bài đã xoá hoặc lỗi mạng: bỏ qua, các câu đó chỉ không có nhãn dạng bài */ } } };
+    await Promise.all([work(), work(), work(), work()]);
+  }
+  function tagTypes(answers) {
+    answers.forEach(a => { if (a.source !== "hw") return; const mp = hwTypeMap[String(a.sourceId)], t = mp && mp[secIdOf(a.qid)]; if (t && typeNameOf(t)) a.qtype = typeNameOf(t); });
+  }
+
   /* ---------- Báo cáo học viên ---------- */
   async function tReport(body) {
     body.append(h("div.empty", h("span.spinner"), " Đang tải báo cáo…"));
     const raw = await L.api.call("report");
+    try { await loadHwTypes(raw.answers || []); tagTypes(raw.answers || []); } catch (e) { /* không có nhãn dạng bài thì báo cáo vẫn chạy bình thường */ }
     let range = 0;                       // 0 = tất cả; số ngày
     let q = "", sortBy = "recent";       // ô tìm tên + cách sắp xếp (giữ nguyên khi đổi khoảng ngày)
     const given = n => String(n || "").trim().split(/\s+/).pop();   // tên gọi = chữ cuối ("Bảo An" -> "An")
@@ -1659,6 +1679,9 @@
       detail.append(h("h4", { style: "margin:14px 0 4px;font-size:18px" }, "Độ chính xác theo chủ điểm " + (sel ? "(ngày " + dayLabel(sel) + ", gộp các lượt trong ngày)" : "(gộp tất cả bài và các ngày)")),
         sx.topicList.length ? sx.topicList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.topic, h("div.small.muted", t.n + " ý" + (t.uniq && t.uniq < t.n ? " (" + t.uniq + " từ/câu khác nhau, có câu làm lại)" : "") + (t.n >= 6 ? " · 6 ý gần nhất đúng " + pct(t.recentAcc) + "%" : ""))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))
           : h("div.small.muted", "Chưa có câu trả lời chi tiết nào" + (sel ? " trong ngày này." : ".")),
+        (sx.typeList || []).length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🧩 Em làm theo dạng bài nào" + (sel ? " (ngày " + dayLabel(sel) + ")" : "")),
+          h("div.small.muted", { style: "margin-bottom:4px" }, "Bài tập: dạng câu hỏi (trắc nghiệm, điền từ, sắp xếp câu…). App: tên trò chơi/dạng luyện. Dạng yếu nhất ở trên cùng; chỉ tính các câu đã ghi nhận dạng bài."),
+          sx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " ý" + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập") + " · đúng " + t.right + ", sai " + t.wrong)), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null,
         sx.wrongList.length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "Câu/ý sai theo chủ điểm" + (sel ? " · ngày " + dayLabel(sel) : "")),
           h("div.small.muted", { style: "margin-bottom:4px" }, "Mỗi dòng là MỘT từ/câu (cùng một từ làm ở nhiều trò chơi được gộp lại). Dòng ghi rõ giờ em làm sai và lần làm gần nhất đã đúng chưa; câu chưa sửa được xếp lên đầu. Mỗi chủ điểm hiện tối đa 6 câu (bấm \"Sao chép báo cáo\" để gửi phụ huynh)."),
           wrongByTopic(sx).map(g => h("div.card", { style: "margin:10px 0 0;padding:12px 14px;box-shadow:none;border:2px solid var(--line,#eadff5)" },
@@ -1683,6 +1706,7 @@
     s.weak.forEach(t => lines.push("- " + t.topic + ": đúng " + pct(t.acc) + "% (" + t.right + "/" + t.n + " ý)"));
     lines.push("", "Chủ điểm khác:");
     s.topicList.filter(t => !s.weak.includes(t)).forEach(t => lines.push("- " + t.topic + ": " + pct(t.acc) + "% (" + t.n + " ý)"));
+    if ((s.typeList || []).length) { lines.push("", "Theo dạng bài (yếu nhất ở trên):"); s.typeList.forEach(t => lines.push("- " + t.type + ": " + pct(t.acc) + "% (" + t.right + "/" + t.n + " ý)")); }
     if (s.wrongList.length) {
       lines.push("", "Các câu/ý hay sai, theo chủ điểm (✓ = sau đó em đã làm đúng, ✗ = vẫn chưa sửa được):");
       wrongByTopic(s).slice(0, 8).forEach(g => { lines.push("• " + g.t.topic + " (đúng " + pct(g.t.acc) + "%):"); g.items.slice(0, 4).forEach(w => { lines.push("   - " + (w.fixed ? "✓ " : "✗ ") + w.q + " (sai " + w.n + " lần: " + wrongTimesText(w, !day) + ")"); const gt = givenText(w); if (gt) lines.push("       " + gt); }); });
