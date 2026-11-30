@@ -945,28 +945,51 @@
     }, { wide: true });
   }
 
-  /* Chi tiết MỘT lượt chơi app: các câu em làm trong lượt đó (lấy từ dữ liệu báo cáo đã tải, không cần gọi máy chủ) */
+  /* ----- Unit của từng câu app: app Review gửi nhãn dạng "Từ vựng Flyers – Unit 6 · Jobs Dream jobs" -> lấy số unit để gom/hiện ----- */
+  const unitNoOf = t => { const m = /Unit\s*(\d+)/i.exec(String(t || "")); return m ? +m[1] : 0; };
+  const playRows = (rep, p) => (rep.answers || []).filter(a => a.source === "app" && String(a.sourceId) === String(p.appId) && String(a.attempt) === String(p.attempt) && L.sameName(a.name, p.name));
+  /* "Unit 6" hoặc "Mix: Unit 6, 7" (các unit em có làm ít nhất 1 từ trong lượt này); "" nếu app không ghi unit */
+  const unitsText = rows => {
+    const ns = [...new Set(rows.map(a => unitNoOf(a.topic)).filter(Boolean))].sort((x, y) => x - y);
+    if (!ns.length) return "";
+    if (ns.length === 1) return "Unit " + ns[0];
+    return "Mix: Unit " + (ns.length > 8 ? ns[0] + " → " + ns[ns.length - 1] + " (" + ns.length + " unit)" : ns.join(", "));
+  };
+  /* "[Nhìn & gõ từ] manager = quản lý" -> {type:"Nhìn & gõ từ", word:"manager", vi:"quản lý"} */
+  const splitAppQ = a => { const q = String(a.q || a.qid || ""), m = /^\[([^\[\]]{1,40})\]\s*(.+)$/.exec(q), t = m ? m[2] : q, e = t.indexOf(" = "); return { type: m ? m[1] : "", word: e > 0 ? t.slice(0, e) : t, vi: e > 0 ? t.slice(e + 3) : "" }; };
+
+  /* Chi tiết MỘT lượt chơi app: các câu em làm trong lượt đó, CHIA THEO UNIT (lấy từ dữ liệu báo cáo đã tải, không cần gọi máy chủ) */
   function playDetailModal(p, rep) {
-    const rows = (rep.answers || []).filter(a => a.source === "app" && String(a.sourceId) === String(p.appId) && String(a.attempt) === String(p.attempt) && L.sameName(a.name, p.name));
+    const rows = playRows(rep, p);
     modal(close => {
       const box = h("div"); let showAll = false;
       const draw = () => {
         box.innerHTML = "";
-        const wrong = rows.filter(a => !okOf_(a));
+        const wrong = rows.filter(a => !okOf_(a)), ut = unitsText(rows);
         box.append(h("h3", { style: "margin-bottom:2px" }, p.appTitle || p.appId),
-          h("div.small.muted", { style: "margin-bottom:10px" }, p.name + " · " + [p.cur, p.unit].filter(Boolean).join(" · ") + (p.cur || p.unit ? " · " : "") + "Lần " + p.attempt + " · " + fmtDate(p.updated || p.time) + (+p.max ? " · Đúng " + p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "")));
+          h("div.small.muted", { style: "margin-bottom:6px" }, p.name + " · " + [p.cur, p.unit].filter(Boolean).join(" · ") + (p.cur || p.unit ? " · " : "") + "Lần " + p.attempt + " · " + fmtDate(p.updated || p.time) + (+p.max ? " · Đúng " + p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "")),
+          ut ? h("div", { style: "margin-bottom:10px" }, h("span.pill.sky", "📚 " + ut)) : null);
         if (!rows.length) box.append(h("div.hint", "Lượt chơi này chưa có chi tiết từng câu (app này không ghi lại đáp án, hoặc dữ liệu quá cũ)."));
         else {
           box.append(h("div.tabs", { style: "margin:0 0 8px" }, [[false, "Chỉ câu sai (" + wrong.length + ")"], [true, "Tất cả (" + rows.length + ")"]].map(([v, t]) => h("button" + (showAll === v ? ".on" : ""), { onclick: () => { showAll = v; draw(); } }, t))));
-          const list = showAll ? rows : wrong;
-          if (!list.length) box.append(h("div.small.muted", "Lượt này em làm đúng hết 🎉"));
+          if (!(showAll ? rows : wrong).length) box.append(h("div.small.muted", "Lượt này em làm đúng hết 🎉"));
           else {
-            const hasAns = rows.some(a => a.ans || a.key);
+            const hasAns = rows.some(a => a.ans || a.key), hasType = rows.some(a => splitAppQ(a).type), hasVi = rows.some(a => splitAppQ(a).vi);
             if (!hasAns && wrong.length) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt chơi này được lưu trước khi app ghi lại đáp án em chọn/gõ nên chỉ có đề và đúng/sai. Các lượt chơi từ nay sẽ có đủ."));
-            box.append(h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Nội dung", hasAns ? "Em trả lời" : null, hasAns ? "Đáp án đúng" : null, ""].filter(t => t != null).map(t => h("th", t)))),
-              h("tbody", list.map(a => { const ok = okOf_(a); return h("tr", { style: ok ? "" : "background:#FFF5F8" }, h("td", String(a.q || a.qid || "")),
-                hasAns ? h("td", { style: "font-weight:800;color:" + (ok ? "var(--good,#1f7c60)" : "#b43a62") }, ok ? "" : (a.ans || "—")) : null,
-                hasAns ? h("td", { style: "font-weight:800;color:var(--good,#1f7c60)" }, ok ? "" : (a.key || "—")) : null, h("td", ok ? "✓" : "✗")); })))));
+            /* gom theo unit (unit nhỏ trước); câu không rõ unit xếp cuối */
+            const groups = []; rows.forEach(a => { const n = unitNoOf(a.topic); let g = groups.find(x => x.n === n); if (!g) groups.push(g = { n, rows: [] }); g.rows.push(a); });
+            groups.sort((x, y) => (x.n || 999) - (y.n || 999));
+            const showHead = groups.some(g => g.n);
+            groups.forEach(g => {
+              const right = g.rows.filter(okOf_).length, list = showAll ? g.rows : g.rows.filter(a => !okOf_(a));
+              if (showHead) box.append(h("h4", { style: "margin:14px 0 4px;font-size:17px" }, g.n ? "Unit " + g.n : "Chưa rõ unit", h("span.pill" + (right === g.rows.length ? ".mint" : ".rose"), { style: "margin-left:8px" }, "đúng " + right + "/" + g.rows.length + " từ")));
+              if (!list.length) { box.append(h("div.small.muted", "Unit này em làm đúng hết 🎉")); return; }
+              box.append(h("div.scroll-x", h("table.tbl", h("thead", h("tr", [hasVi ? "Từ" : "Nội dung", hasVi ? "Nghĩa" : null, hasType ? "Dạng bài" : null, hasAns ? "Em trả lời" : null, hasAns ? "Đáp án đúng" : null, ""].filter(t => t != null).map(t => h("th", t)))),
+                h("tbody", list.map(a => { const ok = okOf_(a), x = splitAppQ(a);
+                  return h("tr", { style: ok ? "" : "background:#FFF5F8" }, h("td", { style: "font-weight:800" }, x.word), hasVi ? h("td", x.vi) : null, hasType ? h("td.small", x.type) : null,
+                    hasAns ? h("td", { style: "font-weight:800;color:" + (ok ? "var(--good,#1f7c60)" : "#b43a62") }, ok ? "" : (a.ans || "—")) : null,
+                    hasAns ? h("td", { style: "font-weight:800;color:var(--good,#1f7c60)" }, ok ? "" : (a.key || "—")) : null, h("td", ok ? "✓" : "✗")); })))));
+            });
           }
         }
         box.append(h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, h("button.btn.ghost", { onclick: close }, "Đóng")));
@@ -1591,7 +1614,7 @@
     const top = a.wrongList.slice().sort((p, c) => c.n - p.n || (p.fixed ? 1 : 0) - (c.fixed ? 1 : 0) || String(c.last).localeCompare(String(p.last))).slice(0, 8);
     L1.push("", "5) Từ/câu con sai nhiều nhất tuần này — cần ôn lại");
     if (top.length) {
-      top.forEach(w => { const k = w.key && !String(w.q).includes(w.key) ? " → " + w.key : ""; L1.push("  • " + w.q + k + " (sai " + w.n + " lần" + (w.fixed ? "; sau đó con đã làm đúng ✓" : "; con chưa nhớ được ✗") + ")"); });
+      top.forEach(w => { const k = w.key && !String(w.q).includes(w.key) ? " → " + w.key : ""; const un = unitNoOf(w.topic); L1.push("  • " + (un ? "[Unit " + un + "] " : "") + w.q + k + " (sai " + w.n + " lần" + (w.fixed ? "; sau đó con đã làm đúng ✓" : "; con chưa nhớ được ✗") + ")"); });
       const left = a.wrongList.filter(w => !w.fixed).length;
       L1.push(left ? "  → Còn " + left + " từ/câu chưa sửa được; phụ huynh cho con ôn lại các dòng có dấu ✗ trước nhé." : "  → Con đã sửa được hết các câu sai trong tuần 🎉");
     } else L1.push("- Tuần này con không sai từ/câu nào được ghi lại. Rất tốt!");
@@ -1679,7 +1702,7 @@
         const PLAY_MAX = 30;
         detail.append(h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🎮 Từng lượt chơi app" + (sel ? " · ngày " + dayLabel(sel) : "")),
           h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["App", "Lần", sel ? "Giờ" : "Ngày giờ", "Đúng", ""].map(t => h("th", t)))),
-            h("tbody", myPlays.slice(0, PLAY_MAX).map(p => h("tr", h("td", h("b", p.appTitle || p.appId), [p.cur, p.unit].filter(Boolean).length ? h("div.small.muted", [p.cur, p.unit].filter(Boolean).join(" · ")) : null), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.time || p.updated) : fmtDate(p.updated || p.time)),
+            h("tbody", myPlays.slice(0, PLAY_MAX).map(p => h("tr", h("td", h("b", p.appTitle || p.appId), unitsText(playRows(rep, p)) ? h("div.small", { style: "font-weight:800;color:#3b6fb0;margin-top:2px" }, "📚 " + unitsText(playRows(rep, p))) : null, [p.cur, p.unit].filter(Boolean).length ? h("div.small.muted", [p.cur, p.unit].filter(Boolean).join(" · ")) : null), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.time || p.updated) : fmtDate(p.updated || p.time)),
               h("td", +p.max ? p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "—"),
               h("td", h("button.btn.sm.sky", { onclick: () => playDetailModal(p, rep) }, "Xem chi tiết"))))))),
           myPlays.length > PLAY_MAX ? h("div.small.muted", { style: "margin-top:6px" }, "Đang hiện " + PLAY_MAX + " lượt gần nhất (trong " + myPlays.length + " lượt). Chọn một ngày ở trên hoặc \"7 ngày\"/\"30 ngày\" để lọc.") : null);
