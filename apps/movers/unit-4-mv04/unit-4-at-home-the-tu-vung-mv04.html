@@ -463,7 +463,7 @@ root.addEventListener('click',e=>{
   if(a==='next') return go(1);
   if(a==='prev') return go(-1);
   if(a==='shuffle') return reset(!shuffled||finished);
-  if(a==='again') return reset(false);
+  if(a==='again') return reset(true);
   if(a==='auto'){ auto=!auto; try{ localStorage.setItem('lse_learn_auto',auto?'1':'0'); }catch(_){} if(!auto) stopSay(); return draw(); }
   if(a==='cards'||a==='practice'){ const m=document.querySelector('.modebar [data-m="'+(a==='cards'?'cards':'practice')+'"]'); if(m) m.click(); }
 });
@@ -479,7 +479,7 @@ let sx=null,sy=null;
 root.addEventListener('touchstart',e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
 root.addEventListener('touchend',e=>{ if(sx===null) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&e.target.closest('.ln-card')){ e.preventDefault(); go(dx<0?1:-1); } },{passive:false});
-function enter(){ reset(false); window.scrollTo(0,0); autoSay(); }
+function enter(){ reset(true); window.scrollTo(0,0); autoSay(); }
 function leave(){ stopSay(); }
 document.querySelectorAll('.modebar button').forEach(x=>x.addEventListener('click',()=>{
   const on=x.dataset.m==='learn'; document.body.classList.toggle('mode-learn',on);

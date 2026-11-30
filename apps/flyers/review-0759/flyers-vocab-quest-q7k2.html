@@ -2062,7 +2062,7 @@ function openFlash(){
   endG();
   const list = poolOf(store.sel);
   if(!list.length){ toast('Hãy chọn ít nhất 1 chủ đề để ôn từ.'); return; }
-  G = mkG({key:'flash', list, mode:'list', hide:false, unkOnly:false, query:'', deck:list.slice(), i:0, flip:false, onKey:flashKey});
+  G = mkG({key:'flash', list, mode:'list', hide:false, unkOnly:false, query:'', deck:shuffle(list.slice()), i:0, flip:false, onKey:flashKey});
   q = null; S = null;
   drawFlash();
 }

@@ -79,7 +79,7 @@ window.LSE = window.LSE || {};
     let hw;
     try { hw = (await L.api.call("hwGet", { id })).hw; try { await L.imgs.load(); } catch (e) { } }
     catch (e) { ui.show(h("div.card", h("div.err", e.message), h("p", h("a.btn", { href: "#/hw" }, "← Danh sách bài tập")))); return; }
-    const pm = hw.meta || {}, pmix = (pm.shuffleMode || "retake") !== "off";   /* luyện tập: luôn xáo câu hỏi (trừ khi cô tắt) */
+    const pm = hw.meta || {}, pmix = (pm.shuffleMode || "always") !== "off";   /* luyện tập: luôn xáo câu hỏi (trừ khi cô tắt) */
     let rts = (hw.sections || []).map(sec => L.hw.buildRuntime(sec, { shuffleQ: pmix, shuffleOpts: pmix && !!pm.shuffleOpts }));
     startPractice(hw.title, rts, { back: "#/hw", hwId: hw.id });
   }

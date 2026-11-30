@@ -1405,7 +1405,7 @@ function openFlash(units){
   const ids = units && units.length ? units : store.sel.slice();
   const list = poolOf(ids);
   if(!list.length){ toast('Hãy tick ít nhất 1 unit để xem flashcard.'); return; }
-  G = mkG({key:'flash', list, units:ids, single, mode:'grid', hide:false, unkOnly:false, query:'', deck:list.slice(), i:0, flip:false, flipped:new Set(), onKey:flashKey});
+  G = mkG({key:'flash', list, units:ids, single, mode:'grid', hide:false, unkOnly:false, query:'', deck:shuffle(list.slice()), i:0, flip:false, flipped:new Set(), onKey:flashKey});
   q = null; S = null;
   drawFlash();
 }

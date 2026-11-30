@@ -466,8 +466,8 @@
     };
 
     const run = () => {
-      /* làm lại bài đã làm: tự xáo thứ tự câu hỏi (và đáp án A-B-C-D nếu cô bật) để em không học vẹt vị trí */
-      const mixMode = m.shuffleMode || "retake", doMix = mixMode === "always" || (mixMode === "retake" && used > 0);
+      /* mỗi lần làm bài (kể cả lần đầu): tự xáo thứ tự câu hỏi (và đáp án A-B-C-D nếu cô bật) để em không học vẹt vị trí; cô có thể chọn "retake"/"off" trong phần cài đặt bài */
+      const mixMode = m.shuffleMode || "always", doMix = mixMode === "always" || (mixMode === "retake" && used > 0);
       const rts = (hw.sections || []).map(sec => L.hw.buildRuntime(sec, { shuffleQ: doMix, shuffleOpts: doMix && !!m.shuffleOpts }));
       const t0 = Date.now(); let submitted = false, tick = null;
       const timer = h("span.timer", "");
