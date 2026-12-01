@@ -1252,25 +1252,55 @@
     const addBtn = h("div.row", { style: "margin-top:14px" }, h("button.btn.ghost", { onclick: () => { hw.sections.push(newSection()); markDirty(); drawSecs(); } }, "+ Thêm phần (có thể chọn dạng bài khác)"),
       h("button.btn.mint", { onclick: () => docxModal((title, secs, loc, guide) => { if (hw.sections.length === 1 && !hw.sections[0].raw.trim()) hw.sections = []; if (!hw.title.trim() && title) hw.title = title; if (guide && !(hw.desc || "").trim()) hw.desc = guide; secs.forEach(x => hw.sections.push(Object.assign(newSection(), x))); markDirty(); drawSecs(); toast("Đã thêm " + secs.length + " phần từ file Word. Cô xem lại từng phần nhé."); }) }, "📄 Thêm phần từ file Word / PDF"));
     const saveStatus = h("div");
-    /** Cảnh báo trùng: lúc lưu BÀI MỚI, nếu cùng giáo trình đã có bài giống (cùng unit + tên gần giống, hoặc trùng hẳn tên) thì hỏi lại, kèm ai đã làm rồi */
+    /* ---- Cảnh báo trùng THEO NỘI DUNG (không dựa vào tên bài) ----
+       Mỗi bài có "dấu vân tay" nội dung (meta.sig, tạo lúc lưu): gom chữ của các phần câu hỏi (bỏ dấu, bỏ ký hiệu, bỏ dòng EXP/TOPIC/IMG…),
+       cắt thành cụm 3 từ rồi lấy 96 mã min-hash. Hai bài càng nhiều cụm chung thì độ giống càng cao, đặt tên khác vẫn bị phát hiện.
+       Bài cũ chưa có dấu vân tay thì tải nội dung 1 lần, nhớ lại trong máy để lần sau không phải tải nữa. */
+    const SIGN = 96, SIGMIN = 12, SIMDUP = 0.7;
+    const hwSig = (x) => {
+      const txt = (x.sections || []).map(s => String(s.raw || "").split(/\r?\n/).filter(l => !META_LINE.test(l)).join(" ")).join(" ");
+      const w = L.plain(txt).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+      if (w.length < SIGMIN) return null;
+      const sh = new Set();
+      for (let i = 0; i + 3 <= w.length; i++) {
+        let hh = 2166136261; const t = w[i] + " " + w[i + 1] + " " + w[i + 2];
+        for (let k = 0; k < t.length; k++) { hh ^= t.charCodeAt(k); hh = Math.imul(hh, 16777619) >>> 0; }
+        sh.add(hh);
+      }
+      let out = "";
+      for (let j = 0; j < SIGN; j++) {
+        const A = (Math.imul(j + 1, 2654435761) | 1) >>> 0, B = Math.imul(j + 7, 40503) >>> 0; let m = 0xffffffff;
+        sh.forEach(v => { const r = (Math.imul(v, A) + B) >>> 0; if (r < m) m = r; });
+        out += ((m >>> 8) + 36 ** 5).toString(36).slice(-5);       /* 24 bit → đúng 5 ký tự */
+      }
+      return out;
+    };
+    const sigSim = (p, q) => { if (!p || !q || p.length !== q.length) return 0; let n = 0; const T = p.length / 5; for (let i = 0; i < T; i++) if (p.substr(i * 5, 5) === q.substr(i * 5, 5)) n++; return n / T; };
+    const SIGK = "lse_hwsig_v1";
     const dupCheck = async () => {
       if (id !== "new") return true;
+      const mine = hwSig(hw);
+      if (!mine) return true;                                      /* bài còn quá ngắn, chưa đủ chữ để so */
       let all = []; try { all = await L.loadHw(true); } catch (e) { return true; }
-      const key = t => L.plain(t).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-      const words = t => new Set(key(t).split(" ").filter(w => w.length > 1));
-      const mine = key(hw.title), mw = words(hw.title);
-      if (!mine) return true;
-      const sim = o => {
-        const k = key(o.title); if (!k) return false;
-        if (k === mine || k.includes(mine) || mine.includes(k)) return true;
-        const ow = words(o.title); let n = 0; mw.forEach(w => { if (ow.has(w)) n++; });
-        return n >= 2 && n / Math.max(1, Math.min(mw.size, ow.size)) >= 0.8;
-      };
-      const same = all.filter(o => o.id !== hw.id && o.curId === hw.curId && ((o.unitId || "") === (hw.unitId || "") ? sim(o) : key(o.title) === mine));
-      if (!same.length) return true;
-      const cache = L.state.hwSubsCache, who = o => { if (!cache) return ""; const n = new Set(cache.subs.filter(x => x.hwId === o.id && x.name !== CFG.teacherName).map(x => x.name)).size; return n ? ", " + n + " học viên đã làm" : ", chưa ai làm"; };
+      const cands = all.filter(o => o.id !== hw.id && o.curId === hw.curId);
+      let cache = {}; try { cache = JSON.parse(localStorage.getItem(SIGK) || "{}"); } catch (e) { }
+      const need = cands.filter(o => !o.sig && !(cache[o.id] && cache[o.id].u === (o.updated || o.created)));
+      if (need.length) {
+        toast("Đang đối chiếu nội dung với " + need.length + " bài cũ (chỉ chậm lần đầu)…", 4000);
+        let i = 0;
+        await Promise.all([0, 1, 2, 3].map(async () => {
+          while (i < need.length) {
+            const o = need[i++];
+            try { const g = (await L.api.call("hwGet", { id: o.id })).hw; cache[o.id] = { u: o.updated || o.created, sig: hwSig(g) || "" }; } catch (e) { }
+          }
+        }));
+        try { localStorage.setItem(SIGK, JSON.stringify(cache)); } catch (e) { }
+      }
+      const found = cands.map(o => ({ o, s: sigSim(mine, o.sig || (cache[o.id] || {}).sig || "") })).filter(x => x.s >= SIMDUP).sort((a, b) => b.s - a.s);
+      if (!found.length) return true;
+      const sub = L.state.hwSubsCache, who = o => { if (!sub) return ""; const n = new Set(sub.subs.filter(x => x.hwId === o.id && x.name !== CFG.teacherName).map(x => x.name)).size; return n ? ", " + n + " học viên đã làm" : ", chưa ai làm"; };
       const c = L.cur(hw.curId);
-      return L.confirmBox("Có thể bài này đã được tạo rồi: " + same.slice(0, 3).map(o => "“" + o.title + "” (" + (c ? c.name : "") + (o.unitId && c ? " · " + L.unitName(c, o.unitId) : "") + (o.created ? ", tạo " + sdShort(o.created) : "") + who(o) + ")").join("; ") + (same.length > 3 ? " …" : "") + ". Vẫn lưu thêm bài mới?", "Vẫn lưu");
+      return L.confirmBox("Nội dung bài này giống bài đã có: " + found.slice(0, 3).map(({ o, s }) => "“" + o.title + "” (" + (s >= 0.97 ? "giống hệt" : "giống khoảng " + Math.round(s * 100) + "%") + ", " + (c ? c.name : "") + (o.unitId && c ? " · " + L.unitName(c, o.unitId) : "") + (o.created ? ", tạo " + sdShort(o.created) : "") + who(o) + ")").join("; ") + (found.length > 3 ? " …" : "") + ". Vẫn lưu thêm bài mới?", "Vẫn lưu");
     };
     const sdShort = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return isNaN(d) ? "" : p(d.getDate()) + "/" + p(d.getMonth() + 1); };
     const doSave = async (after) => {
@@ -1285,6 +1315,7 @@
       hw.title = hw.title.trim();
       if (!(await dupCheck())) return;
       hw.meta.nItems = nItems; hw.meta.nSections = hw.sections.length;
+      hw.meta.sig = hwSig(hw) || "";   /* dấu vân tay nội dung để báo trùng, làm mới mỗi lần lưu */
       if (L.mcq) hw.meta.gameMcq = L.mcq.mcqCount(hw);   /* số câu trắc nghiệm chơi được trong game (để danh sách hiện note 🎮 mà không phải mở từng bài) */
       hw.meta.title = hw.title;
       try {
