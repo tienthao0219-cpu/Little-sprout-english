@@ -1052,39 +1052,6 @@
       "updated": "2026-10-23T09:30:00.000Z"
     },
     {
-      "id": "dao-vang-tu-vung-template-g7k1",
-      "title": "Đào Vàng Từ Vựng",
-      "cur": "template-game-html-wod",
-      "unit": "",
-      "file": "apps/template-game-html-wod/dao-vang-tu-vung-template.html",
-      "kind": "game",
-      "desc": "Game đào vàng ôn từ vựng (template)",
-      "added": "2026-10-23T07:20:00.000Z",
-      "updated": "2026-10-23T07:20:00.000Z"
-    },
-    {
-      "id": "xi-ngau-san-so-d2m5",
-      "title": "Xí Ngầu Săn Số",
-      "cur": "template-game-html-wod",
-      "unit": "",
-      "file": "apps/template-game-html-wod/xi-ngau-san-so.html",
-      "kind": "game",
-      "desc": "Game xí ngầu săn số (template)",
-      "added": "2026-10-23T07:20:00.000Z",
-      "updated": "2026-10-23T07:20:00.000Z"
-    },
-    {
-      "id": "vuon-chuot-template-q4w8",
-      "title": "Đập Chuột – Vườn Chuột Chũi (template)",
-      "cur": "template-game-html-wod",
-      "unit": "",
-      "file": "apps/games/vuon-chuot.html",
-      "kind": "game",
-      "desc": "Template Đập Chuột của cô (từ vựng + ngữ pháp, dữ liệu mẫu Things We Can Do). Khi chơi qua Trung tâm trò chơi sẽ dùng từ vựng của unit đã chọn.",
-      "added": "2026-10-23T08:20:00.000Z",
-      "updated": "2026-11-02T10:00:00.000Z"
-    },
-    {
       "id": "speaking-test",
       "title": "Speaking Test – 40 bộ đề (4 Parts)",
       "cur": "flyers",
