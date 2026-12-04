@@ -254,7 +254,7 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Đoạn văn (đoạn thường hoặc trong bảng) đặt ngay sau dòng yêu cầu, trước câu hỏi → thành đoạn văn của phần.
 - Cuối file: tiêu đề có chữ **ĐÁP ÁN** và bảng 3 cột **Câu | Đáp án | Giải thích**. Dòng "PHẦN I: ... (1 – 12)" trong bảng đáp án sẽ tách bài thành các phần tương ứng và làm chủ điểm cho báo cáo.
 
-**Nhận ra được:** trắc nghiệm A/B/C/D (gồm phát âm, trọng âm, điền chỗ trống trong đoạn văn, đọc hiểu); điền từ có gợi ý `____ (BENEFIT)` (đáp án lấy từ bảng); tìm lỗi sai `(A)(B)(C)(D)` với đáp án `C (find → finds)`; viết lại câu (dòng thứ hai bắt đầu bằng →, đáp án là câu đầy đủ).
+**Nhận ra được:** trắc nghiệm A/B/C/D (gồm phát âm, trọng âm, điền chỗ trống trong đoạn văn, đọc hiểu); điền từ có gợi ý `____ (BENEFIT)` (đáp án lấy từ bảng); chia động từ trong ngoặc `I ____ (do) my homework` (đề có dòng yêu cầu dạng `Exercise: Complete the sentences…`; câu hỏi có 2 chỗ trống như `____ you ____ (listen) to music?` thì ghi đáp án `Are ... listening` hoặc `Are you listening`, web tự chia vào từng ô; bảng đáp án có thêm cột **Từ nhận biết** thì web ghép vào phần giải thích); tìm lỗi sai `(A)(B)(C)(D)` với đáp án `C (find → finds)`; viết lại câu (dòng thứ hai bắt đầu bằng →, đáp án là câu đầy đủ).
 
 **Chữ gạch chân** trong Word được giữ (hiện gạch chân cho học sinh và khi in).
 

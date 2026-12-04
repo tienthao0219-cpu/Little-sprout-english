@@ -92,6 +92,7 @@ window.LSE = window.LSE || {};
   const romanInt = r => { r = String(r).toUpperCase(); if (/^\d+$/.test(r)) return +r; const v = { I: 1, V: 5, X: 10 }; let n = 0; for (let i = 0; i < r.length; i++) { const a = v[r[i]] || 0, b = v[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
   const partPretty = (no, rest) => !String(rest || "").trim() ? "Part " + no : "Part " + no + " · " + rest.replace(/\s*\((?:[^()]*(?:point|điểm|pts?)[^()]*)\)\s*$/i, "").replace(/\s+/g, " ").trim().toLowerCase().replace(/(^|[\s&\/-])(\S)/g, (m, a, b) => a + b.toUpperCase());
   const TASKRE = /^\s*(?:task|exercise|activity|bài\s*tập)\s*(\d+)\s*[:.\-–)]/i;
+  const EXPFX = /^\s*(?:exercise|activity|task|bài\s*tập)\s*[:.\-–]\s*(?=[A-Za-z])/i;   // nhãn không có số đứng trước dòng yêu cầu
   const TFEND = /\(?\s*(?:T\s*\/\s*F|True\s*\/\s*False|Đúng\s*\/\s*Sai)\s*\)?[\s.]*$/i;
   const TFCELL = /^\(?\s*(?:T\s*\/\s*F|True\s*\/\s*False|Đúng\s*\/\s*Sai)\s*\)?$/i;
   const ENUM_ONLY = /^(?:\d{1,3}|[a-hA-H])\s*[.)]?$/;
@@ -180,10 +181,31 @@ window.LSE = window.LSE || {};
     return out.join(" / ");
   }
 
+  /* Câu có n chỗ trống nhưng chỉ MỘT gợi ý động từ ("____ you ____ (listen) to music?"): chia đáp án về từng chỗ trống.
+     Đáp án viết "Are ... listening" (dấu … / ...) -> ["Are", "listening"]; hoặc viết liền "Are you listening" (chỉ khi n = 2) -> tách quanh chữ nằm giữa hai chỗ trống ("you").
+     Nhiều đáp án chấp nhận ngăn bằng "/" thì mỗi đáp án chia riêng rồi ghép theo vị trí. Không chia được -> null (giữ cách xử lý cũ + cảnh báo). */
+  function splitBlanks(ans, body, n) {
+    const alts = String(ans).split("/").map(a => a.trim()).filter(Boolean);
+    if (!alts.length || n < 2) return null;
+    const ELL = /\s*(?:\.{2,}|…+)\s*/;
+    let rows = alts.map(a => a.split(ELL).map(x => x.trim()));
+    if (rows.some(r => r.length !== n || r.some(x => !x))) {
+      if (n !== 2) return null;
+      const mid = stripU((body.split(/_{3,}|\.{4,}|…+/)[1] || "")).replace(/\s+/g, " ").trim();
+      if (!mid) return null;
+      const re = new RegExp("^(.+?)\\s+" + mid.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+(.+)$", "i");
+      rows = alts.map(a => { const m = a.match(re); return m ? [m[1].trim(), m[2].trim()] : null; });
+      if (rows.some(r => !r)) return null;
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) out.push([...new Set(rows.map(r => r[i]))].join("/"));
+    return out;
+  }
+
   /* ---- bảng đáp án ---- */
   function parseKey(blocks, startIdx) {
     const key = { ans: {}, expl: {}, parts: [], segs: [] };
-    let expCol = 2, ansCol = 1, partCol = -1;                  // cột "Giải thích" (mặc định cột thứ 3), cột "Đáp án" (mặc định cột thứ 2), cột "Phần": đọc theo hàng tiêu đề nếu có
+    let expCol = 2, ansCol = 1, partCol = -1, sigCol = -1;     // cột "Giải thích" (mặc định cột thứ 3), cột "Đáp án" (mặc định cột thứ 2), cột "Phần", cột "Từ nhận biết": đọc theo hàng tiêu đề nếu có
     key.rows = [];                                             // từng dòng bảng đáp án: { n, local, part, ans, expl } (số câu "6 (1)" = câu 6 của đề, câu 1 trong phần)
     /* bài đọc nhiều Task, số câu làm lại từ 1 ở mỗi Task: đáp án của từng Task nằm trong một "đoạn" riêng (segs) */
     let seg = null;
@@ -201,6 +223,7 @@ window.LSE = window.LSE || {};
           if (!rowNo && r.length >= 3) {          // hàng tiêu đề: Câu | Phần | Đáp án | Giải thích
             const ai = r.findIndex((x, k) => k >= 1 && /^\s*(?:đáp\s*án|answer|key)\b/i.test(String(x))); if (ai >= 1) ansCol = ai;
             const pi = r.findIndex((x, k) => k >= 1 && /^\s*(?:phần|part|section)\s*$/i.test(String(x))); partCol = pi >= 1 ? pi : -1;
+            const si = r.findIndex((x, k) => k >= 2 && /^\s*(?:từ|dấu\s*hiệu)\s*nhận\s*biết|^\s*dấu\s*hiệu\b|^\s*signal/i.test(String(x))); sigCol = si >= 2 ? si : -1;   // "Từ nhận biết" (right now, Look!, at the moment…)
             /* bảng đáp án có mỗi dạng bài một cột ("Câu | Dạng 1 (Trắc nghiệm) | Dạng 2 (Viết từ)"), số câu làm lại từ 1 ở mỗi dạng: cột thứ k là đáp án của phần bài thứ k */
             const mc = []; r.forEach((x, k) => { if (k >= 1 && /^\s*(?:dạng|phần|part|section|bài|task|exercise|loại)\s*[ivx\d]+\b/i.test(String(x))) mc.push(k); });
             if (mc.length >= 2) { key.cols = mc.map(k => ({ col: k, ans: {}, expl: {} })); ansCol = mc[0]; }
@@ -208,7 +231,9 @@ window.LSE = window.LSE || {};
           if (!rowNo && r.length >= 4) { const hi = r.findIndex((x, k) => k >= 2 && /giải\s*thích|explanation|lý\s*do|hướng\s*dẫn/i.test(String(x))); if (hi >= 2) expCol = hi; }   // bảng 4 cột: Câu | Đáp án | Từ gạch chân | Giải thích
           if (rowNo && r.length >= 2) {
             /* "11 (6)": dòng 11 của bảng = Question 6 của đề (số trong ngoặc là số câu in trên đề; ở phần Ghép từ nó là số thứ tự trong phần, trùng với các câu đầu đề nên dòng nào đến trước giữ chỗ) */
-            const n = +rowNo, ex = rm[2] ? +rm[2] : n, av = (r[ansCol] || "").trim(), ev = (r[expCol] || "").trim();
+            const n = +rowNo, ex = rm[2] ? +rm[2] : n, av = (r[ansCol] || "").trim();
+            let ev = (r[expCol] || "").trim();
+            if (sigCol >= 0 && sigCol !== expCol && (r[sigCol] || "").trim()) { const sg = r[sigCol].trim().replace(/\s*\.+$/, ""); ev = "Từ nhận biết: " + sg + (/[!?]$/.test(sg) ? " " : ". ") + ev; }   // cột "Từ nhận biết" được ghép vào lời giải thích
             if (!rm[2] || !(ex in key.ans)) { key.ans[ex] = av; key.expl[ex] = ev; put(ex, av, ev); }
             if (key.cols) key.cols.forEach(c => { c.ans[ex] = (r[c.col] || "").trim(); });
             const pm = partCol >= 0 ? String(r[partCol] || "").match(/^\s*([IVX]+|\d{1,2})\b/i) : null;
@@ -336,9 +361,11 @@ window.LSE = window.LSE || {};
         q = { num: +m[1], lines: [m[2]] }; cur.qs.push(q); started = true; return;
       }
       if (!cur && !started && b.t.length < 260 && VIINSTR.test(b.t)) { newSec(b.t.replace(/^\s*bài\s*tập\s*[:.\-–]\s*/i, "").replace(/\s*[:：]\s*$/, "").trim()); return; }   // "Bài tập: Hãy đặt câu hỏi cho phần gạch chân…"
-      if (INSTR.test(b.t) && b.t.length < 220 && (!cur || cur.qs.length || !cur.title || (part && cur.part !== part))) {
-        newSec(b.t);
-        if (/^\s*match\b/i.test(b.t)) { cur.task = true; cur.taskNo = 0; cur.blocks = []; }   // "Match … with …" + bảng 2 cột: nhận dạng như bài Ghép từ
+      /* "Exercise: Complete the sentences…" / "Activity: Choose…" (nhãn không có số) -> bỏ nhãn, phần còn lại là dòng yêu cầu */
+      const ib = EXPFX.test(b.t) && INSTR.test(b.t.replace(EXPFX, "")) ? b.t.replace(EXPFX, "") : b.t;
+      if (INSTR.test(ib) && ib.length < 220 && (!cur || cur.qs.length || !cur.title || (part && cur.part !== part))) {
+        newSec(ib);
+        if (/^\s*match\b/i.test(ib)) { cur.task = true; cur.taskNo = 0; cur.blocks = []; }   // "Match … with …" + bảng 2 cột: nhận dạng như bài Ghép từ
         return;
       }
       if (cur && cur.pendingTitle && b.k === "p") { cur.pendingTitle = false; if (b.t.length < 260 && !cur.qs.length) { cur.title = b.t.replace(/\s*[:：]\s*$/, "").trim(); return; } }
@@ -443,15 +470,23 @@ window.LSE = window.LSE || {};
           const hm = text.match(/\(([A-Za-zÀ-ỹ][^()]{0,40})\)\s*[.?!]?\s*$/);
           const adj = hm ? null : text.match(/(_{3,}|\.{4,}|…+)\s*\(([A-Za-zÀ-ỹ][^()]{0,40})\)/);   // "enjoy ______ (cook) delicious…": gợi ý nằm ngay sau chỗ trống
           const hint = hm ? hm[1].trim() : (adj ? adj[2].trim() : "");
+          const adjAt = adj ? (text.slice(0, adj.index).match(/_{3,}|\.{4,}|…+/g) || []).length : -1;   // gợi ý đứng sau chỗ trống thứ mấy
           let body = hm ? text.slice(0, hm.index).trim() : (adj ? text.replace(adj[0], adj[1]) : text);
           const blanks = body.match(/_{3,}|\.{4,}|…+/g) || [];
           const ans = key1.replace(/[.]+$/, "").replace(/\s*\/\s*/g, "/").trim();   // "getting / to get" -> [[getting/to get]]
           const w = [];
           if (!ans) w.push("Câu " + qq.num + ": chưa có đáp án điền từ");
-          if (blanks.length !== 1) w.push("Câu " + qq.num + ": có " + blanks.length + " chỗ trống, hãy kiểm tra sau khi chỉnh");
+          /* câu có 2+ chỗ trống cho MỘT động từ ("____ you ____ (listen) to music?", đáp án "Are ... listening"): chia đáp án về từng chỗ trống */
+          const split = ans && blanks.length >= 2 ? splitBlanks(ans, body, blanks.length) : null;
+          if (blanks.length !== 1 && !split) w.push("Câu " + qq.num + ": có " + blanks.length + " chỗ trống, hãy kiểm tra sau khi chỉnh");
           body = stripU(body).replace(/\s+/g, " ");
-          let done = false;
-          const line = body.replace(/_{3,}|\.{4,}|…+/, () => { done = true; return "[[" + (ans || "?") + "]]" + (hint ? "{" + hint + "}" : ""); });
+          const hintAt = split ? (adj ? adjAt : blanks.length - 1) : 0;   // gợi ý đặt ở chỗ trống nằm sát nó nhất
+          let bn = 0;
+          const line = body.replace(/_{3,}|\.{4,}|…+/g, m => {
+            const i = bn++;
+            if (split) return "[[" + split[i] + "]]" + (hint && i === hintAt ? "{" + hint + "}" : "");
+            return i === 0 ? "[[" + (ans || "?") + "]]" + (hint ? "{" + hint + "}" : "") : m;
+          });
           return { num: qq.num, type: hint ? "fillhint" : "fill", line, expl: ex, warns: w };
         }
         return { num: qq.num, type: "?", text, warns: ["Câu " + qq.num + ": chưa nhận ra dạng câu, nên bỏ qua (cô thêm tay trong bước chỉnh sửa)"] };
