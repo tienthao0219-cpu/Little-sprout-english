@@ -338,13 +338,6 @@
       "units": []
     },
     {
-      "id": "template-game-html-wod",
-      "name": "TEMPLATE GAME HTML",
-      "emoji": "📚",
-      "tint": 7,
-      "units": []
-    },
-    {
       "id": "movers",
       "name": "Cambridge Movers",
       "emoji": "🌈",
