@@ -319,15 +319,37 @@
     return Object.values(students).sort((a, b) => String(b.lastTime).localeCompare(String(a.lastTime)));
   }
 
+  /* DỮ LIỆU CŨ của app Irregular verbs (trước 04/12/2026) chưa ghi nhóm em chọn -> đoán nhóm từ các từ em đã làm,
+     cùng cách đặt tên như trong app: nguyên cả nhóm chữ cái "B–H", nguyên cả Part "Part 1–3", cả bảng "Tất cả", còn lại "Tự chọn". */
+  let irrList = null, irrIdx = {};
+  function setIrregularVerbs(list) { irrList = list || null; irrIdx = {}; (list || []).forEach(v => { irrIdx[flat(v.v1)] = v; }); }
+  function irrLabel(words) {
+    const all = irrList, set = new Set(words.map(v => v.v1)), fit = l => l.length > 28 ? "Tự chọn nhiều nhóm" : l;
+    if (set.size === all.length) return "Tất cả";
+    const runs = (picked, order, fmt) => { const ix = picked.map(x => order.indexOf(x)).sort((a, b) => a - b), out = []; for (let i = 0; i < ix.length;) { let j = i; while (j + 1 < ix.length && ix[j + 1] === ix[j] + 1) j++; out.push(i === j ? fmt(order[ix[i]]) : fmt(order[ix[i]]) + "–" + fmt(order[ix[j]])); i = j + 1; } return out.join(", "); };
+    const whole = (of, keys) => keys.filter(k => all.every(v => of(v) !== k || set.has(v.v1)));
+    const exact = (of, full) => words.every(v => full.includes(of(v)));
+    const letters = [...new Set(all.map(v => v.v1[0]))].sort(), fullL = whole(v => v.v1[0], letters);
+    if (fullL.length && exact(v => v.v1[0], fullL)) return fit(runs(fullL, letters, x => x.toUpperCase()));
+    const parts = [...new Set(all.map(v => v.part))].sort((a, b) => a - b), fullP = whole(v => v.part, parts);
+    if (fullP.length && exact(v => v.part, fullP)) return fit("Part " + runs(fullP, parts, x => String(x)));
+    return "Tự chọn";
+  }
   function aggregate(rep) {
     const students = {};
     const S = n => students[n] || (students[n] = { name: n, plays: 0, subs: 0, lastTime: "", units: {}, seq: 0 });
     (rep.plays || []).forEach(p => { const s = S(p.name); s.plays++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
     (rep.subs || []).forEach(p => { const s = S(p.name); s.subs++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
-    const hwAnswers = [];
+    const hwAnswers = [], guess = {};
+    if (irrList) {
+      const seen = {};
+      (rep.answers || []).forEach(a => { if (a.source !== "app" || !/^Irregular verbs/.test(String(a.topic || ""))) return; const u = unitOf(a); if (u.scope || !irrIdx[u.word]) return; (seen[a.name + "||" + a.topic] || (seen[a.name + "||" + a.topic] = {}))[u.word] = irrIdx[u.word]; });
+      Object.keys(seen).forEach(k => { const ws = Object.values(seen[k]); guess[k] = { label: irrLabel(ws), total: ws.length, guessed: true }; });
+    }
     (rep.answers || []).forEach(a => {
       if (a.source === "hw") { hwAnswers.push(a); S(a.name); return; }        // bài tập: tính theo cách cũ (bên dưới)
       const s = S(a.name), tp = String(a.topic || "Chưa gắn chủ điểm"), ok = okOf(a), u = unitOf(a);
+      if (!u.scope && guess[a.name + "||" + a.topic]) u.scope = guess[a.name + "||" + a.topic];
       const gk = tp + "||" + (u.scope ? u.scope.label : "");
       const k = gk + "||" + a.source + "||" + a.sourceId + "||" + u.word;
       const x = s.units[k] || (s.units[k] = { topic: tp, scope: u.scope, gk, q: u.disp, src: a.source, srcId: a.sourceId, ev: [] });
@@ -371,5 +393,5 @@
   }
 
   L.auth = auth;
-  L.api = { call, beacon, isDemo, saveAuth, logout, aggregate, isBusy, isAuthError };
+  L.api = { call, beacon, isDemo, saveAuth, logout, aggregate, isBusy, isAuthError, setIrregularVerbs, hasIrregularVerbs: () => !!irrList };
 })(window.LSE);
