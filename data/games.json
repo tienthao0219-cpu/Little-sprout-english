@@ -507,6 +507,28 @@
    "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); có hình thì có thêm câu Nghe chọn hình; chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261204160000",
    "mcq": true
+  },
+  {
+   "id": "bowling-english",
+   "title": "Bowling English – Lăn Bóng Hạ Ki",
+   "desc": "Trả lời đúng để lăn bóng và hạ cả 10 ki ở sân bowling neon. Có strike, bóng may mắn, tủ đồ mở khoá ki và bóng bằng sao. Chơi một mình, đấu đôi 1-1 hoặc đấu với Bot Bi.",
+   "file": "apps/games/bowling-english.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "dice",
+   "posterImg": "apps/games/img/poster-bowling-english.webp",
+   "icon": "🎳",
+   "color": "violet",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); có hình thì có thêm câu Nghe chọn hình; chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261204170000",
+   "mcq": true
   }
  ]
 }
