@@ -1579,8 +1579,8 @@
     let range = 0;                       // 0 = tất cả; số ngày
     let q = "", sortBy = "recent";       // ô tìm tên + cách sắp xếp (giữ nguyên khi đổi khoảng ngày)
     const given = n => String(n || "").trim().split(/\s+/).pop();   // tên gọi = chữ cuối ("Bảo An" -> "An")
-    const SORTS = { recent: ["🕒 Học gần nhất", null], az: ["🔤 Tên A → Z", (x, y) => given(x.name).localeCompare(given(y.name), "vi") || x.name.localeCompare(y.name, "vi")], weak: ["⚠️ Cần ôn nhiều nhất", (x, y) => y.weak.length - x.weak.length || String(y.lastTime).localeCompare(String(x.lastTime))], acc: ["📉 Đúng ít nhất lên đầu", null] };
-    const accOf = x => { const t = x.topicList.reduce((a, c) => a + c.n, 0); return t ? x.topicList.reduce((a, c) => a + c.right, 0) / t : 2; };   // chưa có dữ liệu -> xuống cuối
+    const SORTS = { recent: ["🕒 Học gần nhất", null], az: ["🔤 Tên A → Z", (x, y) => given(x.name).localeCompare(given(y.name), "vi") || x.name.localeCompare(y.name, "vi")], weak: ["⚠️ Cần ôn nhiều nhất", (x, y) => y.weakAll.length - x.weakAll.length || String(y.lastTime).localeCompare(String(x.lastTime))], acc: ["📉 Đúng ít nhất lên đầu", null] };
+    const accOf = x => x.stat.acc;   // chưa có dữ liệu -> xuống cuối
     SORTS.acc[1] = (x, y) => accOf(x) - accOf(y);
     const draw = () => {
       body.innerHTML = "";
@@ -1618,8 +1618,8 @@
     const rep = { plays: raw.plays.filter(x => mine(x) && inR(x)), subs: raw.subs.filter(x => mine(x) && inR(x)), answers: raw.answers.filter(x => mine(x) && inR(x)) };
     const agg = L.api.aggregate(rep)[0] || null;
     const days = new Set([...rep.plays, ...rep.subs, ...rep.answers].map(x => { const d = new Date(x.time || x.updated); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }));
-    let right = 0, tot = 0; if (agg) agg.topicList.forEach(t => { right += t.right; tot += t.n; });
-    return { agg, days: days.size, plays: rep.plays.length, subs: rep.subs.length, right, tot };
+    const st = agg ? agg.stat : { appDen: 0, appRight: 0, hwN: 0, hwRight: 0 }, right = st.appRight + st.hwRight, tot = st.appDen + st.hwN;
+    return { agg, st, days: days.size, plays: rep.plays.length, subs: rep.subs.length, right, tot };
   }
   function parentReportText(raw, name, prof) {
     const now = Date.now(), cur = weekStats(raw, name, now - 7 * 86400000, now + 1), prev = weekStats(raw, name, now - 14 * 86400000, now - 7 * 86400000);
@@ -1629,25 +1629,43 @@
       L1.push("Tuần này con chưa có dữ liệu luyện tập trên hệ thống.", "Mỗi ngày chỉ cần 10 phút (làm 1 bài luyện tập hoặc mục \"Ôn lại hôm nay\") là con sẽ nhớ bài tốt hơn rất nhiều. Phụ huynh nhắc con giúp cô nhé!");
       return L1.join("\n");
     }
-    L1.push("1) Mức độ chăm chỉ", "- Số ngày con có học trong tuần: " + cur.days + "/7", "- Số lượt chơi app/game: " + cur.plays + " · Số bài tập đã nộp: " + cur.subs, "- Số từ/câu khác nhau con đã làm: " + cur.tot + (prof && prof.streak ? " · Chuỗi ngày học liên tiếp hiện tại: " + prof.streak + " ngày" : ""), "");
+    L1.push("1) Mức độ chăm chỉ", "- Số ngày con có học trong tuần: " + cur.days + "/7", "- Số lượt chơi app/game: " + cur.plays + " · Số bài tập đã nộp: " + cur.subs, "- Số từ (app, mỗi từ tính 1 lần) + số ý bài tập con đã làm: " + cur.tot + (prof && prof.streak ? " · Chuỗi ngày học liên tiếp hiện tại: " + prof.streak + " ngày" : ""), "");
     const acc = cur.tot ? Math.round(100 * cur.right / cur.tot) : null, pacc = prev.tot ? Math.round(100 * prev.right / prev.tot) : null;
-    L1.push("2) Kết quả", acc == null ? "- Tuần này con chưa có câu trả lời chi tiết được ghi lại." : "- Tỉ lệ THUỘC: " + acc + "% (" + cur.right + "/" + cur.tot + " từ/câu, mỗi từ tính 1 lần, lấy kết quả lần làm cuối)" + (pacc == null ? "" : acc > pacc ? " — tăng so với tuần trước (" + pacc + "%) 🎉" : acc < pacc ? " — thấp hơn tuần trước (" + pacc + "%)" : " — bằng tuần trước"), "");
+    const cmp = pacc == null ? "" : acc > pacc ? " — tăng so với tuần trước (" + pacc + "%) 🎉" : acc < pacc ? " — thấp hơn tuần trước (" + pacc + "%)" : " — bằng tuần trước";
+    L1.push("2) Kết quả");
+    if (acc == null) L1.push("- Tuần này con chưa có câu trả lời chi tiết được ghi lại.");
+    else {
+      if (cur.st.appDen) L1.push("- App/từ vựng: THUỘC " + Math.round(100 * cur.st.appRight / cur.st.appDen) + "% (" + cur.st.appRight + "/" + cur.st.appDen + " từ; mỗi từ tính 1 lần, lấy kết quả lần làm cuối)" + (cur.st.hwN ? "" : cmp));
+      if (cur.st.hwN) L1.push("- Bài tập: đúng " + Math.round(100 * cur.st.hwRight / cur.st.hwN) + "% (" + cur.st.hwRight + "/" + cur.st.hwN + " ý)" + cmp);
+    }
+    L1.push("");
     /* mỗi bài tập nộp trong tuần một dòng (không gộp các bài lại với nhau) */
     const wsubs = raw.subs.filter(x => L.sameName(x.name, name) && +new Date(x.time) >= now - 7 * 86400000).sort((p, c) => String(p.time).localeCompare(String(c.time)));
     if (wsubs.length) { L1.push("Các bài tập con đã nộp tuần này:"); wsubs.forEach(p => L1.push("  • " + (p.hwTitle || p.hwId) + " (lần " + p.attempt + ", " + dmy(new Date(p.time)) + "): " + p.scaled + " điểm" + (p.max ? " — đúng " + p.score + "/" + p.max + " ý" : ""))); L1.push(""); }
-    const strong = a.topicList.filter(t => t.n >= 3 && t.acc >= 0.8).slice(-3).reverse(), weak = a.weak.slice(0, 3);
+    const hw = a.hw || { topicList: [], weak: [], wrongList: [] };
+    const strong = a.topicList.concat(hw.topicList).filter(t => t.n >= 3 && t.acc >= 0.8).slice(-3).reverse(), weak = a.weakAll.slice(0, 3);
     L1.push("3) Điểm mạnh");
-    if (strong.length) strong.forEach(t => L1.push("- " + t.topic + (t.scope ? " (nhóm " + t.scope.label + ")" : "") + ": thuộc " + Math.round(t.acc * 100) + "%")); else L1.push("- Con đang làm quen dần; cô sẽ tiếp tục theo dõi.");
+    if (strong.length) strong.forEach(t => L1.push("- " + t.topic + (t.den != null ? (t.scope ? " (nhóm " + t.scope.label + ")" : "") + ": thuộc " : ": đúng ") + Math.round(t.acc * 100) + "%")); else L1.push("- Con đang làm quen dần; cô sẽ tiếp tục theo dõi.");
     L1.push("", "4) Phần cần ôn thêm");
-    if (weak.length) weak.forEach(t => L1.push("- " + t.topic + (t.scope ? " (nhóm " + t.scope.label + ")" : "") + ": thuộc " + t.right + "/" + t.den + " từ (" + Math.round(t.acc * 100) + "%)"));
+    if (weak.length) weak.forEach(t => L1.push(t.den != null ? "- " + t.topic + (t.scope ? " (nhóm " + t.scope.label + ")" : "") + ": thuộc " + t.right + "/" + t.den + " từ (" + Math.round(t.acc * 100) + "%)" : "- " + t.topic + ": đúng " + Math.round(t.acc * 100) + "% (" + t.right + "/" + t.n + " ý)"));
     else L1.push("- Tuần này con không có chủ điểm nào thuộc dưới 70%. Rất tốt!");
     /* từ/câu con CHƯA THUỘC trong tuần = đã làm đi làm lại mà lần làm cuối vẫn sai (mỗi từ một dòng, không đếm theo lượt) */
     const unlearned = a.wrongList.filter(w => !w.fixed), healedN = a.wrongList.length - unlearned.length;
-    L1.push("", "5) Từ/câu con CHƯA THUỘC tuần này (làm lại nhiều lần vẫn sai) — cần ôn lại");
+    if (a.topicList.length || !hw.wrongList.length) {
+    L1.push("", "5) Từ vựng con CHƯA THUỘC tuần này (làm lại nhiều lần vẫn sai) — cần ôn lại");
     if (unlearned.length) {
       unlearned.slice(0, 25).forEach(w => { const x = answerParts(w), un = unitNoOf(w.topic); L1.push("  ✗ " + (un ? "[Unit " + un + "] " : "") + (w.scope ? "[Nhóm " + w.scope.label + "] " : "") + x.word + (x.key && !x.word.includes(x.key) ? " → " + x.key : "") + " (sai " + w.n + " lần)"); });
       L1.push("  → Tổng " + unlearned.length + " từ/câu chưa thuộc" + (unlearned.length > 25 ? " (đang hiện 25)" : "") + (healedN ? "; còn " + healedN + " từ/câu sai lúc đầu nhưng sau đó con đã làm đúng ✓" : "") + ". Phụ huynh cho con ôn lại các dòng có dấu ✗ trước nhé.");
-    } else L1.push(a.wrongList.length ? "- Con đã sửa được hết các từ/câu sai trong tuần (" + a.wrongList.length + " từ/câu) 🎉" : "- Tuần này con không sai từ/câu nào được ghi lại. Rất tốt!");
+    } else L1.push(a.wrongList.length ? "- Con đã sửa được hết các từ sai trong tuần (" + a.wrongList.length + " từ) 🎉" : "- Tuần này con không sai từ/câu nào được ghi lại. Rất tốt!");
+    }
+    /* bài tập: giữ NGUYÊN cách báo cáo cũ (câu sai nhiều nhất) */
+    if (hw.wrongList.length) {
+      const top = hw.wrongList.slice().sort((p, c) => c.n - p.n || (p.fixed ? 1 : 0) - (c.fixed ? 1 : 0) || String(c.last).localeCompare(String(p.last))).slice(0, 8);
+      L1.push("", "Bài tập: câu con sai nhiều nhất tuần này — cần ôn lại");
+      top.forEach(w => { const k = w.key && !String(w.q).includes(w.key) ? " → " + w.key : ""; L1.push("  • " + w.q + k + " (sai " + w.n + " lần" + (w.fixed ? "; sau đó con đã làm đúng ✓" : "; con chưa nhớ được ✗") + ")"); });
+      const left = hw.wrongList.filter(w => !w.fixed).length;
+      L1.push(left ? "  → Còn " + left + " câu chưa sửa được; phụ huynh cho con ôn lại các dòng có dấu ✗ trước nhé." : "  → Con đã sửa được hết các câu sai trong tuần 🎉");
+    }
     L1.push("", "6) Gợi ý cho phụ huynh", weak.length ? "- Mỗi ngày dành 10 phút cho con vào mục \"Ôn lại hôm nay\" và luyện lại các phần trên; con sai câu nào thì câu đó sẽ tự quay lại đúng lúc để con nhớ lâu." : "- Phụ huynh khen con và khuyến khích con duy trì mỗi ngày một chút nhé.", cur.days < 3 ? "- Tuần này con học chưa đều (" + cur.days + "/7 ngày). Chia nhỏ 10 phút mỗi ngày hiệu quả hơn học dồn một buổi." : "- Con học khá đều, mong gia đình tiếp tục đồng hành cùng con.", "", "Lời nhắn của cô: ………………………………………………");
     return L1.join("\n");
   }
@@ -1670,6 +1688,15 @@
     const g = w.ans ? Object.keys(w.ans).map(k => "“" + k + "”" + (w.ans[k] > 1 ? " (" + w.ans[k] + " lần)" : "")).join(", ") : "";
     if (!g && !w.key) return "";
     return (g ? "Em trả lời: " + g : "") + (g && w.key ? " · " : "") + (w.key ? "Đáp án đúng: " + w.key : "");
+  }
+  /* gom các câu sai theo CHỦ ĐIỂM (cùng thứ tự với bảng độ chính xác: chủ điểm yếu nhất lên đầu) */
+  function wrongByTopic(s) {
+    return s.topicList.map(t => ({ t, items: s.wrongList.filter(w => w.topic === t.topic) })).filter(g => g.items.length).map(g => Object.assign(g, { mixed: new Set(g.items.map(w => w.src + "|" + w.srcId)).size > 1 }));   // mixed = chủ điểm này có câu sai từ nhiều app/bài khác nhau -> hiện thêm nguồn nhỏ dưới mỗi câu
+  }
+  /* các lúc em làm sai một câu, gộp theo lượt: "Lần 1 · 19:05 (Sắp xếp chữ, Nhìn & gõ từ) · Lần 2 · 19:30" */
+  function wrongTimesText(w, withDay) {
+    const g = []; (w.times || []).forEach(e => { const k = e.att + "|" + e.t; let x = g.find(y => y.k === k); if (!x) g.push(x = { k, e, modes: [] }); if (e.mode && !x.modes.includes(e.mode)) x.modes.push(e.mode); });
+    return g.map(x => (x.e.att ? "Lần " + x.e.att + " · " : "") + hmd(x.e.t, withDay) + (x.modes.length ? " (" + x.modes.join(", ") + ")" : "")).join("  |  ");
   }
   /* một nhóm báo cáo: "Irregular verbs · V1 → V2 & V3 · nhóm B–H" — đúng/sai trên tổng số từ của nhóm + danh sách từ chưa thuộc */
   const sameGroup = (w, g) => w.topic === g.topic && (w.scope ? w.scope.label : "") === (g.scope ? g.scope.label : "");
@@ -1709,11 +1736,11 @@
     myPlaysAll.forEach(x => bump(x.time || x.updated, "plays")); mySubsAll.forEach(x => bump(x.time, "subs"));
     const dayList = Object.keys(days).sort().reverse();
     let sel = "";                                   // "" = gộp tất cả các ngày; "2026-11-28" = chỉ ngày đó
-    const tot0 = s.topicList.reduce((a, t) => a + t.den, 0), right0 = s.topicList.reduce((a, t) => a + t.right, 0);
+    const st = s.stat, tot0 = st.appDen + st.hwN;
     const detail = h("div.hidden");
-    const head = h("div.row", { style: "cursor:pointer" }, h("div.grow", h("b", { style: "font-family:var(--hfont);font-size:20px" }, s.name), h("div.small.muted", "Lần cuối: " + fmtDate(s.lastTime) + " · " + s.plays + " lượt chơi app · " + s.subs + " bài nộp" + (tot0 ? " · thuộc " + pct(right0 / tot0) + "% (" + right0 + "/" + tot0 + " từ)" : ""))),
-      s.weak.length ? h("span.pill.rose", s.weak.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : h("span.pill", "Chưa có dữ liệu")));
-    const card = h("div.card", head, s.weak.length ? h("div.row", { style: "margin-top:8px;gap:6px" }, s.weak.slice(0, 5).map(t => h("span.pill.rose", t.topic + (t.scope ? " · nhóm " + t.scope.label : "") + " · thuộc " + pct(t.acc) + "%"))) : null, detail);
+    const head = h("div.row", { style: "cursor:pointer" }, h("div.grow", h("b", { style: "font-family:var(--hfont);font-size:20px" }, s.name), h("div.small.muted", "Lần cuối: " + fmtDate(s.lastTime) + " · " + s.plays + " lượt chơi app · " + s.subs + " bài nộp" + (st.appDen ? " · app: thuộc " + pct(st.appRight / st.appDen) + "% (" + st.appRight + "/" + st.appDen + " từ)" : "") + (st.hwN ? " · bài tập: đúng " + pct(st.hwRight / st.hwN) + "% (" + st.hwRight + "/" + st.hwN + " ý)" : ""))),
+      s.weakAll.length ? h("span.pill.rose", s.weakAll.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : h("span.pill", "Chưa có dữ liệu")));
+    const card = h("div.card", head, s.weakAll.length ? h("div.row", { style: "margin-top:8px;gap:6px" }, s.weakAll.slice(0, 5).map(t => h("span.pill.rose", t.topic + (t.den != null ? (t.scope ? " · nhóm " + t.scope.label : "") + " · thuộc " : " · ") + pct(t.acc) + "%"))) : null, detail);
     const draw = () => {
       detail.innerHTML = "";
       const inDay = x => !sel || dayKey(x.time || x.updated) === sel;
@@ -1724,6 +1751,9 @@
         const rn = x => Object.assign({}, x, { name: s.name });
         sx = L.api.aggregate({ plays: myPlays.map(rn), subs: mySubs.map(rn), answers: myAns.filter(inDay).map(rn) })[0] || { name: s.name, topicList: [], wrongList: [], weak: [], plays: 0, subs: 0, lastTime: "" };
       }
+      /* câu sai nhiều nhất đến từ bài tập hay app nào */
+      const srcOf = w => w.src === "hw" ? ((rep.subs.find(x => x.hwId === w.srcId) || {}).hwTitle || w.srcId || "") : w.src === "app" ? "App: " + ((rep.plays.find(x => x.appId === w.srcId) || {}).appTitle || w.srcId || "") : "";
+      const withDay = !sel;                           // gộp nhiều ngày -> ghi cả ngày cạnh giờ
       if (dayList.length) detail.append(h("div", { style: "margin:12px 0 6px" },
         h("div.small", { style: "font-weight:800;margin-bottom:4px" }, "📅 Xem theo ngày (mọi phần bên dưới đổi theo ngày chọn)"),
         h("div.row", { style: "gap:6px;flex-wrap:wrap" },
@@ -1735,7 +1765,7 @@
           h("tbody", mySubs.map(p => h("tr", h("td", h("b", p.hwTitle || p.hwId)), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.time) : fmtDate(p.time)), h("td", h("b", String(p.scaled))),
             h("td", p.max ? p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "—"),
             h("td", h("button.btn.sm.sky", { onclick: () => subDetailModal(p) }, "Xem chi tiết"))))))) : h("div.small.muted", sel ? "Ngày này chưa nộp bài tập nào." : "Chưa nộp bài tập nào."),
-        h("div.hint", { style: "margin:8px 0 0" }, "Phần dưới là báo cáo theo TỪ của " + (sel ? "các lượt trong ngày " + dayLabel(sel) : "tất cả bài, app và các ngày em đã làm") + " (mỗi từ chỉ tính 1 lần, lấy kết quả lần làm cuối). Muốn biết em chọn gì ở từng câu → bấm \"Xem chi tiết\" ở bảng."));
+        h("div.hint", { style: "margin:8px 0 0" }, "Phần dưới là thống kê của " + (sel ? "các lượt trong ngày " + dayLabel(sel) : "tất cả bài, app và các ngày em đã làm") + ": app/từ vựng tính theo TỪ (mỗi từ 1 lần, lấy kết quả lần làm cuối); bài tập tính như cũ theo câu/ý. Muốn biết em chọn gì ở từng câu → bấm \"Xem chi tiết\" ở bảng."));
       /* TỪNG LƯỢT CHƠI APP: mỗi lượt một dòng (giống "Từng bài đã nộp"), bấm "Xem chi tiết" để thấy các câu sai trong lượt đó */
       if (myPlays.length) {
         const PLAY_MAX = 30;
@@ -1752,7 +1782,25 @@
         sx.topicList.length ? sx.topicList.map(g => groupCard(g, sx)) : h("div.small.muted", "Chưa có câu trả lời chi tiết nào" + (sel ? " trong ngày này." : ".")),
         (sx.typeList || []).length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🧩 Em làm theo dạng bài nào" + (sel ? " (ngày " + dayLabel(sel) + ")" : "")),
           h("div.small.muted", { style: "margin-bottom:4px" }, "Mỗi từ chỉ tính 1 lần trong mỗi dạng bài (lấy lần làm cuối của từ ở dạng đó). Dạng yếu nhất ở trên cùng."),
-          sx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " từ/câu · thuộc " + t.right + " · chưa thuộc " + t.wrong + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập"))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null,
+          sx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " từ/câu · thuộc " + t.right + " · chưa thuộc " + t.wrong + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập"))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null);
+      /* BÀI TẬP giao qua link: giữ NGUYÊN báo cáo cũ (đếm theo câu/ý của từng bài) */
+      const hx = sx.hw;
+      if (hx && (hx.topicList.length || hx.wrongList.length)) detail.append(h("h4", { style: "margin:14px 0 4px;font-size:18px" }, "📝 Bài tập: độ chính xác theo chủ điểm " + (sel ? "(ngày " + dayLabel(sel) + ", gộp các lượt trong ngày)" : "(gộp tất cả bài và các ngày)")),
+        hx.topicList.length ? hx.topicList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.topic, h("div.small.muted", t.n + " ý" + (t.uniq && t.uniq < t.n ? " (" + t.uniq + " từ/câu khác nhau, có câu làm lại)" : "") + (t.n >= 6 ? " · 6 ý gần nhất đúng " + pct(t.recentAcc) + "%" : ""))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))
+          : h("div.small.muted", "Chưa có câu trả lời chi tiết nào" + (sel ? " trong ngày này." : ".")),
+        (hx.typeList || []).length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🧩 Em làm theo dạng bài nào" + (sel ? " (ngày " + dayLabel(sel) + ")" : "")),
+          h("div.small.muted", { style: "margin-bottom:4px" }, "Bài tập: dạng câu hỏi (trắc nghiệm, điền từ, sắp xếp câu…). App: tên trò chơi/dạng luyện. Dạng yếu nhất ở trên cùng; chỉ tính các câu đã ghi nhận dạng bài."),
+          hx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " ý" + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập") + " · đúng " + t.right + ", sai " + t.wrong)), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null,
+        hx.wrongList.length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "Câu/ý sai theo chủ điểm" + (sel ? " · ngày " + dayLabel(sel) : "")),
+          h("div.small.muted", { style: "margin-bottom:4px" }, "Mỗi dòng là MỘT từ/câu (cùng một từ làm ở nhiều trò chơi được gộp lại). Dòng ghi rõ giờ em làm sai và lần làm gần nhất đã đúng chưa; câu chưa sửa được xếp lên đầu. Mỗi chủ điểm hiện tối đa 6 câu (bấm \"Sao chép báo cáo\" để gửi phụ huynh)."),
+          wrongByTopic(hx).map(g => h("div.card", { style: "margin:10px 0 0;padding:12px 14px;box-shadow:none;border:2px solid var(--line,#eadff5)" },
+            h("div.row", { style: "gap:8px;align-items:center" }, h("b", { style: "font-size:16px" }, g.t.topic), h("span.grow"), h("span.pill" + (g.t.n >= 3 && g.t.acc < .7 ? ".rose" : g.t.acc >= .8 ? ".mint" : ""), "đúng " + pct(g.t.acc) + "% (" + g.t.right + "/" + g.t.n + " ý)")),
+            h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Nội dung", "Số lần sai"].map(x => h("th", x)))),
+              h("tbody", g.items.slice(0, 6).map(w => h("tr", h("td", w.q, givenText(w) ? h("div.small", { style: "color:#b43a62;font-weight:700;margin-top:2px" }, givenText(w)) : null,
+                h("div.small.muted", { style: "margin-top:2px" }, "Sai lúc: " + wrongTimesText(w, withDay)),
+                h("div.small", { style: "margin-top:2px;font-weight:800;color:" + (w.fixed ? "var(--good,#1f7c60)" : "#b43a62") }, w.fixed ? "✓ Sau đó em đã làm đúng (" + (w.fixedAtt ? "Lần " + w.fixedAtt + " · " : "") + hmd(w.fixedAt, withDay) + ")" : "✗ Lần làm gần nhất vẫn sai, chưa sửa được"),
+                g.mixed && srcOf(w) ? h("div.small.muted", srcOf(w)) : null), h("td", { style: "white-space:nowrap" }, "× " + w.n))))))))] : null);
+      detail.append(
         h("div.row", { style: "margin-top:12px" }, h("button.btn.sm.sky", { onclick: () => L.copyText(reportText(sx, mySubs, sel)) }, "📋 Sao chép báo cáo"), h("button.btn.sm.peach", { onclick: () => parentReportModal([s.name]) }, "📨 Báo cáo tuần cho phụ huynh")));
     };
     head.addEventListener("click", () => {
@@ -1764,6 +1812,8 @@
   function reportText(s, subs, day) {
     const lines = ["BÁO CÁO: " + s.name + (day ? " · ngày " + dayLabel(day) : ""), "Lần học gần nhất: " + fmtDate(s.lastTime), ""];
     if (subs && subs.length) { lines.push("Các bài đã nộp (mỗi bài một dòng):"); subs.slice(0, 20).forEach(p => lines.push("- " + (p.hwTitle || p.hwId) + " · lần " + p.attempt + " · " + fmtDate(p.time) + " · điểm " + p.scaled + (p.max ? " (" + p.score + "/" + p.max + " ý)" : ""))); lines.push(""); }
+    const hw = s.hw || { topicList: [], weak: [], typeList: [], wrongList: [] };
+    if (s.topicList.length || !hw.topicList.length) {
     lines.push("TỪ VỰNG ĐÃ TRẢ (tính theo từ khác nhau, lấy kết quả lần làm cuối; không đếm số lần làm lại):");
     if (!s.topicList.length) lines.push("- Chưa có câu trả lời chi tiết nào.");
     s.topicList.forEach(g => {
@@ -1773,6 +1823,19 @@
       if (healed.length) lines.push("   Sai nhưng đã sửa được: " + healed.map(w => answerParts(w).word).join(", "));
     });
     if ((s.typeList || []).length) { lines.push("", "Theo dạng bài (yếu nhất ở trên; mỗi từ tính 1 lần):"); s.typeList.forEach(t => lines.push("- " + t.type + ": thuộc " + t.right + "/" + t.n + " từ (" + pct(t.acc) + "%)")); }
+    }
+    /* BÀI TẬP giao qua link: giữ NGUYÊN báo cáo cũ (theo câu/ý của từng bài) */
+    if (hw.topicList.length) {
+      lines.push("", "BÀI TẬP (đếm theo câu/ý của từng bài):", hw.weak.length ? "Cần ôn lại:" : "Chưa có chủ điểm nào dưới 70%.");
+      hw.weak.forEach(t => lines.push("- " + t.topic + ": đúng " + pct(t.acc) + "% (" + t.right + "/" + t.n + " ý)"));
+      lines.push("", "Chủ điểm khác:");
+      hw.topicList.filter(t => !hw.weak.includes(t)).forEach(t => lines.push("- " + t.topic + ": " + pct(t.acc) + "% (" + t.n + " ý)"));
+      if ((hw.typeList || []).length) { lines.push("", "Theo dạng bài (yếu nhất ở trên):"); hw.typeList.forEach(t => lines.push("- " + t.type + ": " + pct(t.acc) + "% (" + t.right + "/" + t.n + " ý)")); }
+      if (hw.wrongList.length) {
+        lines.push("", "Các câu/ý hay sai, theo chủ điểm (✓ = sau đó em đã làm đúng, ✗ = vẫn chưa sửa được):");
+        wrongByTopic(hw).slice(0, 8).forEach(g => { lines.push("• " + g.t.topic + " (đúng " + pct(g.t.acc) + "%):"); g.items.slice(0, 4).forEach(w => { lines.push("   - " + (w.fixed ? "✓ " : "✗ ") + w.q + " (sai " + w.n + " lần: " + wrongTimesText(w, !day) + ")"); const gt = givenText(w); if (gt) lines.push("       " + gt); }); });
+      }
+    }
     return lines.join("\n");
   }
 

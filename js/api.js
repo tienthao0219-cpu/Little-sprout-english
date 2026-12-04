@@ -273,12 +273,60 @@
     /* bài tập: mỗi câu có mã riêng, làm lại bài nhiều lần vẫn là cùng một câu */
     return { word: idBase || flat(qs), type: a.qtype ? String(a.qtype) : "", scope: null, disp: qs || idBase };
   }
+  /* BÀI TẬP giao qua link (source = "hw"): giữ NGUYÊN cách tính cũ (đếm theo câu/ý của từng bài, chủ điểm, dạng bài, câu sai).
+     Chỉ phần app/từ vựng mới tính theo "từ khác nhau". */
+  function aggregateHwOld(rep) {
+    const students = {};
+    const S = n => students[n] || (students[n] = { name: n, plays: 0, subs: 0, lastTime: "", topics: {}, wrong: {}, ev: {}, recent: [], types: {} });
+    (rep.plays || []).forEach(p => { const s = S(p.name); s.plays++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
+    (rep.subs || []).forEach(p => { const s = S(p.name); s.subs++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
+    (rep.answers || []).forEach(a => {
+      const s = S(a.name); const tp = String(a.topic || "Chưa gắn chủ điểm");
+      const t = s.topics[tp] || (s.topics[tp] = { topic: tp, right: 0, wrong: 0, hist: [], ids: {} });
+      const ok = a.ok === true || a.ok === "TRUE" || a.ok === 1 || a.ok === "1";
+      ok ? t.right++ : t.wrong++;
+      t.hist.push(ok ? 1 : 0);
+      /* app ghi câu hỏi dạng "[Sắp xếp chữ] fridge = tủ lạnh": tách tên trò chơi ra để cùng một từ làm ở nhiều trò được gộp thành MỘT dòng */
+      const qs = String(a.q || a.qid || ""), m = a.source === "app" ? /^\[([^\[\]]{1,40})\]\s*(.+)$/.exec(qs) : null;
+      /* dạng bài: app ghi sẵn trong "[...]"; bài tập thì teacher.js gắn a.qtype (suy ra từ mã phần trong qid + định nghĩa bài tập) */
+      const base = m ? m[2] : qs, mode = m ? m[1] : (a.source === "hw" && a.qtype ? String(a.qtype) : ""), id = String(a.qid || base);
+      if (mode) { const ty = s.types[mode] || (s.types[mode] = { type: mode, right: 0, wrong: 0, hw: 0, app: 0 }); ok ? ty.right++ : ty.wrong++; ty[a.source === "app" ? "app" : "hw"]++; }
+      t.ids[a.source + "|" + a.sourceId + "|" + id] = 1;
+      const k = [tp, a.source, a.sourceId, id].join("||");
+      (s.ev[k] || (s.ev[k] = [])).push({ t: String(a.time || ""), ok, att: a.attempt, mode });
+      if (!ok) {
+        const w = s.wrong[k] || (s.wrong[k] = { topic: tp, q: base, n: 0, src: a.source, srcId: a.sourceId, last: "" });
+        w.n++; if (String(a.time) > w.last) w.last = String(a.time);
+        /* em đã trả lời gì (tối đa 3 đáp án khác nhau, kèm số lần) + đáp án đúng; chỉ có với app đã cập nhật */
+        if (a.ans) { const ws = w.ans || (w.ans = {}); if (Object.keys(ws).length < 3 || ws[a.ans]) ws[a.ans] = (ws[a.ans] || 0) + 1; }
+        if (a.key && !w.key) w.key = String(a.key);
+      }
+    });
+    Object.values(students).forEach(s => {
+      s.topicList = Object.values(s.topics).map(t => {
+        const n = t.right + t.wrong, last = t.hist.slice(-6), recent = last.length ? last.reduce((x, y) => x + y, 0) / last.length : 0;
+        return Object.assign(t, { n, acc: n ? t.right / n : 0, recentAcc: recent, uniq: Object.keys(t.ids).length });
+      }).sort((a, b) => a.acc - b.acc || b.n - a.n);
+      s.weak = s.topicList.filter(t => t.n >= 3 && t.acc < 0.7);
+      s.typeList = Object.values(s.types).map(t => Object.assign(t, { n: t.right + t.wrong, acc: (t.right + t.wrong) ? t.right / (t.right + t.wrong) : 0 })).sort((a, b) => a.acc - b.acc || b.n - a.n);
+      /* mỗi câu sai: các lúc sai (giờ, lượt, trò chơi) và lần làm GẦN NHẤT đúng hay sai -> biết em đã sửa được chưa */
+      Object.keys(s.wrong).forEach(k => {
+        const w = s.wrong[k], ev = (s.ev[k] || []).slice().sort((x, y) => x.t.localeCompare(y.t)), lastEv = ev[ev.length - 1];
+        w.times = ev.filter(e => !e.ok); w.fixed = !!(lastEv && lastEv.ok); w.fixedAt = w.fixed ? lastEv.t : ""; w.fixedAtt = w.fixed ? lastEv.att : "";
+      });
+      s.wrongList = Object.values(s.wrong).sort((a, b) => (a.fixed ? 1 : 0) - (b.fixed ? 1 : 0) || b.n - a.n || String(b.last).localeCompare(String(a.last)));
+    });
+    return Object.values(students).sort((a, b) => String(b.lastTime).localeCompare(String(a.lastTime)));
+  }
+
   function aggregate(rep) {
     const students = {};
     const S = n => students[n] || (students[n] = { name: n, plays: 0, subs: 0, lastTime: "", units: {}, seq: 0 });
     (rep.plays || []).forEach(p => { const s = S(p.name); s.plays++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
     (rep.subs || []).forEach(p => { const s = S(p.name); s.subs++; if (String(p.time) > s.lastTime) s.lastTime = String(p.time); });
+    const hwAnswers = [];
     (rep.answers || []).forEach(a => {
+      if (a.source === "hw") { hwAnswers.push(a); S(a.name); return; }        // bài tập: tính theo cách cũ (bên dưới)
       const s = S(a.name), tp = String(a.topic || "Chưa gắn chủ điểm"), ok = okOf(a), u = unitOf(a);
       const gk = tp + "||" + (u.scope ? u.scope.label : "");
       const k = gk + "||" + a.source + "||" + a.sourceId + "||" + u.word;
@@ -307,6 +355,17 @@
       s.typeList = Object.values(types).map(t => Object.assign(t, { n: t.right + t.wrong, acc: (t.right + t.wrong) ? t.right / (t.right + t.wrong) : 0 })).sort((a, b) => a.acc - b.acc || b.n - a.n);
       s.wrongList = wrongList.sort((a, b) => (a.fixed ? 1 : 0) - (b.fixed ? 1 : 0) || b.n - a.n || String(b.last).localeCompare(String(a.last)));   // từ CHƯA THUỘC lên đầu
       delete s.units;
+    });
+    /* bài tập (hw): cách tính cũ, gắn vào s.hw; học viên chỉ làm bài tập thì app để trống */
+    const hwBy = {}; aggregateHwOld({ plays: [], subs: [], answers: hwAnswers }).forEach(x => { hwBy[x.name] = x; });
+    Object.values(students).forEach(s => {
+      const x = hwBy[s.name] || { topicList: [], weak: [], typeList: [], wrongList: [] };
+      s.hw = { topicList: x.topicList, weak: x.weak, typeList: x.typeList, wrongList: x.wrongList };
+      /* tổng hợp chung (app + bài tập) cho tiêu đề thẻ, sắp xếp và nhãn "cần ôn" */
+      const appDen = s.topicList.reduce((a, t) => a + t.den, 0), appRight = s.topicList.reduce((a, t) => a + t.right, 0);
+      const hwN = x.topicList.reduce((a, t) => a + t.n, 0), hwRight = x.topicList.reduce((a, t) => a + t.right, 0);
+      s.stat = { appDen, appRight, hwN, hwRight, acc: (appDen + hwN) ? (appRight + hwRight) / (appDen + hwN) : 2 };
+      s.weakAll = s.weak.concat(x.weak);
     });
     return Object.values(students).sort((a, b) => String(b.lastTime).localeCompare(String(a.lastTime)));
   }
