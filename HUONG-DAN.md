@@ -360,3 +360,10 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Câu dạng "bếp nấu (6 chữ cái): c _ _ _ _ r" kèm dòng "Trả lời: ……" được nhận thành bài **Điền từ (có gợi ý)**, chữ cái gợi ý hiện cạnh ô trống.
 - Thư viện đọc PDF nằm ở `vendor/pdfjs/` (pdf.js bản cũ, chạy được trên Safari/iPad đời cũ); nhớ tải cả thư mục này lên GitHub.
 
+
+## Cập nhật: báo cáo học sinh tính theo TỪ (không đếm theo "ý") — 04/12/2026
+- **Cách tính mới:** một từ làm ở nhiều dạng bài hoặc làm đi làm lại nhiều lần chỉ tính **1 từ**, lấy kết quả của **lần làm cuối cùng**: đúng = *đã thuộc*, sai = *chưa thuộc* (sai lúc đầu nhưng lần cuối đúng = "đã sửa được", tính là thuộc). Không còn "83 ý / 195 ý".
+- **Báo cáo theo nhóm** (📊 Báo cáo học viên → bấm tên em → chọn ngày): mỗi nhóm một thẻ, ví dụ *Irregular verbs · V1 → V2 & V3 · nhóm B–H · 42 từ → đã trả 42/42 từ: thuộc 36, chưa thuộc 6*, bên dưới **liệt kê từng từ chưa thuộc** + đáp án đúng + số lần sai. Nút "Sao chép báo cáo" và "Báo cáo tuần cho phụ huynh" cũng theo cách tính này.
+- **App Irregular verbs tự ghi nhóm em chọn:** chọn nguyên cả nhóm chữ cái → "B–H"; nguyên cả Part → "Part 1–3"; cả bảng → "Tất cả"; chọn lẻ → "Tự chọn". Tổng số từ của nhóm lấy theo số từ em tick. Nếu em bỏ giữa chừng, báo cáo ghi "đã trả 30/42 từ, còn 12 từ chưa trả tới". Nút "Fix it" vẫn tính vào cùng nhóm nên thấy được từ đã sửa được chưa.
+- Nhóm được ghi trong mã câu dạng `bring:mc@B–H/42` (từ:dạng@nhóm/tổng từ) nên **không cần cập nhật Apps Script**. Dữ liệu cũ (không có nhóm) vẫn được gộp theo từ, chỉ thiếu nhãn nhóm.
+- **Cập nhật:** tải lên GitHub `index.html`, `js/api.js`, `js/teacher.js`, `data/manifest.json`, `apps/grammar/irregular-verbs/irregular-verbs.html`.

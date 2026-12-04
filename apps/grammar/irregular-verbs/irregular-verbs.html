@@ -1162,6 +1162,7 @@ function startQuiz(ids, opts) {
   let total = opts.fix ? Math.max(pool.length, Math.min(pool.length * 2, 10)) : pool.length;   // chọn bao nhiêu từ thì trả bấy nhiêu từ (mỗi từ 1 lần)
   if (total < 1) total = 1;
   Q = {mode, pair: pairMean, items: [], queue: [], n: 0, total: 0, score: 0, combo: 0, best: 0, wrong: [], wrongSet: new Set(), retries: {}, done: 0, fix: !!opts.fix, rest: rest, batches: batches, batchNo: batchNo, allIds: allIds};
+  Q.scope = opts.scope || scopeOf(allIds, opts);          // nhóm em đang trả bài (báo về web)
   // chọn từ rồi gán dạng bài luân phiên (mỗi vòng xáo lại để các lượt sau khác dạng)
   const items = []; let cyc = 0; let used = {};
   while (items.length < total) {
@@ -1239,8 +1240,37 @@ function record(vid, ok, qtxt, type) {
   const w = W(vid); w.seen++;
   if (ok) { w.ok++; w.st++; if (w.st >= 2) w.rv = false; } else { w.bad++; w.st = 0; w.rv = true; }
   save();
-  lse('answer', {qid: vid + ':' + type, topic: 'Irregular verbs · ' + MODES[Q.mode].name, ok: !!ok, q: qtxt});
+  /* mã câu = "từ:dạng@nhóm/tổng số từ của nhóm" (vd. "bring:mc@B–H/42"): web gộp mọi dạng bài/lần làm lại của một từ thành 1 từ
+     và ghi báo cáo theo nhóm em đã chọn. "key" = đáp án đúng, chỉ gửi khi sai để cô thấy từ nào chưa thuộc. */
+  const sc = Q.scope ? '@' + Q.scope.label + '/' + Q.scope.total : '';
+  lse('answer', {qid: vid + ':' + type + sc, topic: 'Irregular verbs · ' + MODES[Q.mode].name, ok: !!ok, q: qtxt, key: ok ? '' : keyOf(vid)});
 }
+/* đáp án đúng của từ theo kiểu đang trả bài (A: nghĩa · B: V2 · C: V2 · V3 · D: V3) */
+function keyOf(vid) {
+  const v = BY[vid]; if (!v) return '';
+  const m = Q && Q.mode;
+  return m === 'A' ? v.vi : m === 'B' ? fm(v.v2) : m === 'D' ? fm(v.v3) : fm(v.v2) + ' · ' + fm(v.v3);
+}
+/* NHÓM đang trả bài, để báo cáo ghi "trả nhóm B–H: đúng/sai trên tổng N từ".
+   Nguyên cả nhóm chữ cái -> "B–H" · nguyên cả Part -> "Part 1–3" · cả bảng -> "Tất cả" · còn lại -> "Tự chọn" */
+function scopeOf(ids) {
+  const set = new Set(ids), total = set.size;
+  if (total === VERBS.length) return {label: 'Tất cả', total};
+  const runs = (picked, all, fmt) => {            // [1,2,3,5] -> "1–3, 5" (liền nhau theo thứ tự của `all`)
+    const ix = picked.map(x => all.indexOf(x)).sort((a, b) => a - b), out = [];
+    for (let i = 0; i < ix.length;) { let j = i; while (j + 1 < ix.length && ix[j + 1] === ix[j] + 1) j++; out.push(i === j ? fmt(all[ix[i]]) : fmt(all[ix[i]]) + '–' + fmt(all[ix[j]])); i = j + 1; }
+    return out.join(', ');
+  };
+  /* "chọn nguyên cả nhóm" = mọi từ đang chọn đều thuộc một nhóm mà nhóm đó được chọn đủ */
+  const wholeGroups = (of, keys) => keys.filter(k => VERBS.every(v => of(v) !== k || set.has(v.id)));
+  const exact = (of, full) => ids.every(id => full.includes(of(BY[id])));
+  const letters = [...new Set(SORTED.map(v => v.v1[0]))], fullL = wholeGroups(v => v.v1[0], letters);
+  if (fullL.length && exact(v => v.v1[0], fullL)) return fit(runs(fullL, letters, x => x.toUpperCase()), total);
+  const fullP = wholeGroups(v => v.part, PARTS);
+  if (fullP.length && exact(v => v.part, fullP)) return fit('Part ' + runs(fullP, PARTS, x => String(x)), total);
+  return {label: 'Tự chọn', total};
+}
+const fit = (label, total) => ({label: label.length > 28 ? 'Tự chọn nhiều nhóm' : label, total});
 function verdict(vid, ok, qtxt, type, info) {
   const retry = !!Q.cur.retry;
   if (!retry) { if (ok) Q.score++; Q.done++; if (!ok && !Q.wrongSet.has(vid)) { Q.wrongSet.add(vid); Q.wrong.push(vid); } }
@@ -1423,9 +1453,9 @@ document.addEventListener('click', e => {
     case 'mL': matchL(id); break;
     case 'mR': matchR(id); break;
     case 'next': nextQ(); break;
-    case 'fixit': startQuiz(Q.wrong.slice(), {fix: true}); break;
+    case 'fixit': startQuiz(Q.wrong.slice(), {fix: true, scope: Q.scope}); break;   // làm lại từ sai: vẫn tính vào CÙNG nhóm để báo cáo thấy từ đó đã sửa được chưa
     case 'again': startQuiz(Q.fix ? store.sel.slice() : (Q.allIds || store.sel).slice()); break;
-    case 'nextbatch': startQuiz(Q.rest.slice(), {batchNo: Q.batchNo + 1, batches: Q.batches, allIds: Q.allIds}); break;
+    case 'nextbatch': startQuiz(Q.rest.slice(), {batchNo: Q.batchNo + 1, batches: Q.batches, allIds: Q.allIds, scope: Q.scope}); break;
   }
 });
 document.addEventListener('pointerdown', function prime() { try { if (TTS_OK) speechSynthesis.getVoices(); const C = window.AudioContext || window.webkitAudioContext; if (C) { actx = actx || new C(); if (actx.state === 'suspended') actx.resume(); } } catch (e) {} document.removeEventListener('pointerdown', prime); }, {once: true});
