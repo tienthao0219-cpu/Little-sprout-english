@@ -487,7 +487,8 @@ window.LSE = window.LSE || {};
             if (split) return "[[" + split[i] + "]]" + (hint && i === hintAt ? "{" + hint + "}" : "");
             return i === 0 ? "[[" + (ans || "?") + "]]" + (hint ? "{" + hint + "}" : "") : m;
           });
-          return { num: qq.num, type: hint ? "fillhint" : "fill", line, expl: ex, warns: w };
+          const tailP = hm ? (hm[0].match(/[.?!]\s*$/) || [""])[0].trim() : "";   // "The bus ____ (come)." : giữ dấu câu đứng sau gợi ý
+          return { num: qq.num, type: hint ? "fillhint" : "fill", line: line + (tailP && !/[.?!]$/.test(line) ? tailP : ""), expl: ex, warns: w };
         }
         return { num: qq.num, type: "?", text, warns: ["Câu " + qq.num + ": chưa nhận ra dạng câu, nên bỏ qua (cô thêm tay trong bước chỉnh sửa)"] };
       });
