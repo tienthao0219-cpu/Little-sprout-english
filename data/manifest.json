@@ -404,31 +404,6 @@
           "name": "REVIEW VOCAB"
         }
       ]
-    },
-    {
-      "id": "grammar-xp6",
-      "name": "TENSE",
-      "emoji": "📚",
-      "tint": 7,
-      "units": [
-        {
-          "id": "simple-present-ifvl",
-          "name": "SIMPLE PRESENT"
-        },
-        {
-          "id": "present-continuous-vhb4",
-          "name": "PRESENT CONTINUOUS"
-        },
-        {
-          "id": "review-62vo",
-          "name": "REVIEW"
-        },
-        {
-          "id": "future-tense-will-yqzo",
-          "name": "FUTURE TENSE (WILL)"
-        }
-      ],
-      "group": "TENSE"
     }
   ],
   "apps": [
