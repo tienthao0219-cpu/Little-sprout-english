@@ -43,6 +43,19 @@ window.LSE = window.LSE || {};
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   /** chuẩn hoá để so đáp án: bỏ hoa/thường, dấu nháy cong, khoảng trắng thừa, dấu câu cuối */
   const norm = s => String(s == null ? "" : s).normalize("NFC").toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().replace(/[.!?,;:]+$/g, "").trim();
+  /** như norm, nhưng coi dạng viết tắt và dạng đầy đủ là một: doesn't = does not, aren't = are not, I'm = I am, they're = they are...
+   *  (so cả đáp án lẫn bài làm của em qua hàm này nên em gõ kiểu nào cũng được chấm đúng) */
+  const normC = s => norm(s)
+    .replace(/\bwon't\b/g, "will not").replace(/\bshan't\b/g, "shall not").replace(/\bcan't\b|\bcannot\b/g, "can not")
+    .replace(/\b([a-z]+)n't\b/g, "$1 not")
+    .replace(/\bi'm\b/g, "i am")
+    .replace(/\b(you|we|they|who|what|there|here|where)'re\b/g, "$1 are")
+    .replace(/\b(i|you|we|they|would|could|should|might|must|who|what)'ve\b/g, "$1 have")
+    .replace(/\b(i|you|he|she|it|we|they|that|there|who|what|this)'ll\b/g, "$1 will")
+    .replace(/\b(i|you|he|she|it|we|they|who|there)'d\b/g, "$1 would")
+    .replace(/\blet's\b/g, "let us")
+    .replace(/\b(he|she|it|that|there|here|what|who|where|how)'s\b/g, "$1 is")
+    .replace(/\s+/g, " ").trim();
   /** so tên học viên: bỏ hoa/thường, dấu tiếng Việt, khoảng trắng thừa ("Bin", "bin", " BIN " cùng một người) */
   const plain = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
   const sameName = (a, b) => !!plain(a) && plain(a) === plain(b);
@@ -104,8 +117,8 @@ window.LSE = window.LSE || {};
     for (let mask = 0; mask < (1 << groups.length); mask++) { let i = 0; out.push(raw.replace(re, g => (mask >> i++) & 1 ? g.slice(1, -1) : "")); }
     return out;
   }
-  /** typed khớp với một trong các đáp án (đã xét phần tùy chọn trong ngoặc) theo hàm chuẩn hoá N (mặc định norm) */
-  const ansOk = (answers, typed, N) => { N = N || norm; const t = N(typed); return !!t && answers.some(a => optVariants(a).some(x => N(x) === t)); };
+  /** typed khớp với một trong các đáp án (đã xét phần tùy chọn trong ngoặc) theo hàm chuẩn hoá N (mặc định normC: viết tắt = đầy đủ) */
+  const ansOk = (answers, typed, N) => { N = N || normC; const t = N(typed); return !!t && answers.some(a => optVariants(a).some(x => N(x) === t)); };
 
   function copyText(text) {
     const done = () => toast("Đã sao chép ✓");
@@ -169,5 +182,5 @@ window.LSE = window.LSE || {};
   /** áp dụng sortUnits cho mọi giáo trình trong manifest (sửa tại chỗ) */
   function normalizeUnits(m) { ((m && m.curricula) || []).forEach(c => { if (c && Array.isArray(c.units) && c.units.length > 1) c.units = sortUnits(c.units); }); return m; }
 
-  Object.assign(L, { confetti, $, $$, h, esc, uid, slug, shuffle, norm, optVariants, ansOk, plain, sameName, fmtDate, fmtDur, round2, toast, modal, confirmBox, copyText, fileToBase64, textToBase64, base64ToText, enterCheck, sortUnits, unitsNewestFirst, normalizeUnits });
+  Object.assign(L, { confetti, $, $$, h, esc, uid, slug, shuffle, norm, normC, optVariants, ansOk, plain, sameName, fmtDate, fmtDur, round2, toast, modal, confirmBox, copyText, fileToBase64, textToBase64, base64ToText, enterCheck, sortUnits, unitsNewestFirst, normalizeUnits });
 })(window.LSE);

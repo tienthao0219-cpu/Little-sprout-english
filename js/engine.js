@@ -361,6 +361,9 @@
   }
 
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  /** Mặc định chấm "doesn't = does not" là như nhau. Riêng câu hỏi chính là về dạng viết tắt/đầy đủ
+   *  (đề có "short form", "full form", "contraction", "viết tắt", "rút gọn"...) thì chấm nghiêm: trả về norm (không gộp). */
+  const strictContr = q => /short form|full form|contraction|viết tắt|rút gọn|dạng đầy đủ|dạng ngắn/i.test([q.stem].concat((q.parts || []).filter(p => p.k === "t").map(p => p.s)).join(" ")) ? norm : undefined;
   /** trả về {got, max, items:[{ok, label}]} — items dùng cho báo cáo chủ điểm */
   function grade(q, st) {
     const r = gradeCore(q, st);
@@ -395,11 +398,11 @@
       case "tf": { const ok = v === q.answer; return { got: ok ? 1 : 0, max: 1, items: [{ ok, label: lab(q.stem), ans: TFT(v), key: TFT(q.answer) }] }; }
       case "tf4": { const items = q.subs.map((s, i) => ({ ok: v[i] === s.answer, label: lab(s.t), ans: TFT(v[i]), key: TFT(s.answer) })); return { got: items.filter(x => x.ok).length, max: items.length, items }; }
       case "fill": case "fillhint": case "fillchoose": case "fillbank": {
-        const bs = blanksOf(q);
-        const items = bs.map((b, i) => ({ ok: !!v[i] && ansOk(b.answers, v[i]), label: lab(bs.length > 1 ? fillCtx(i) : q.parts.map(p => p.k === "t" ? p.s : "___").join("")) + " → " + b.answers[0], ans: v[i] ? String(v[i]) : NOFILL, key: b.answers.join(" / ") }));
+        const bs = blanksOf(q), SN = strictContr(q);
+        const items = bs.map((b, i) => ({ ok: !!v[i] && ansOk(b.answers, v[i], SN), label: lab(bs.length > 1 ? fillCtx(i) : q.parts.map(p => p.k === "t" ? p.s : "___").join("")) + " → " + b.answers[0], ans: v[i] ? String(v[i]) : NOFILL, key: b.answers.join(" / ") }));
         return { got: items.filter(x => x.ok).length, max: items.length, items };
       }
-      case "short": { const ok = !!v && ansOk(q.answers, v); return { got: ok ? 1 : 0, max: 1, items: [{ ok, label: lab(q.stem), ans: v ? String(v) : NOFILL, key: q.answers.join(" / ") }] }; }
+      case "short": { const ok = !!v && ansOk(q.answers, v, strictContr(q)); return { got: ok ? 1 : 0, max: 1, items: [{ ok, label: lab(q.stem), ans: v ? String(v) : NOFILL, key: q.answers.join(" / ") }] }; }
       case "wordpick": {
         const want = q.toks.map((t, i) => t.ok ? i : -1).filter(i => i >= 0);
         const right = (v || []).filter(i => want.includes(i)).length, wrong = (v || []).length - right;
