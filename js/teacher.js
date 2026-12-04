@@ -1751,9 +1751,6 @@
         const rn = x => Object.assign({}, x, { name: s.name });
         sx = L.api.aggregate({ plays: myPlays.map(rn), subs: mySubs.map(rn), answers: myAns.filter(inDay).map(rn) })[0] || { name: s.name, topicList: [], wrongList: [], weak: [], plays: 0, subs: 0, lastTime: "" };
       }
-      /* câu sai nhiều nhất đến từ bài tập hay app nào */
-      const srcOf = w => w.src === "hw" ? ((rep.subs.find(x => x.hwId === w.srcId) || {}).hwTitle || w.srcId || "") : w.src === "app" ? "App: " + ((rep.plays.find(x => x.appId === w.srcId) || {}).appTitle || w.srcId || "") : "";
-      const withDay = !sel;                           // gộp nhiều ngày -> ghi cả ngày cạnh giờ
       if (dayList.length) detail.append(h("div", { style: "margin:12px 0 6px" },
         h("div.small", { style: "font-weight:800;margin-bottom:4px" }, "📅 Xem theo ngày (mọi phần bên dưới đổi theo ngày chọn)"),
         h("div.row", { style: "gap:6px;flex-wrap:wrap" },
@@ -1765,7 +1762,7 @@
           h("tbody", mySubs.map(p => h("tr", h("td", h("b", p.hwTitle || p.hwId)), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.time) : fmtDate(p.time)), h("td", h("b", String(p.scaled))),
             h("td", p.max ? p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "—"),
             h("td", h("button.btn.sm.sky", { onclick: () => subDetailModal(p) }, "Xem chi tiết"))))))) : h("div.small.muted", sel ? "Ngày này chưa nộp bài tập nào." : "Chưa nộp bài tập nào."),
-        h("div.hint", { style: "margin:8px 0 0" }, "Phần dưới là thống kê của " + (sel ? "các lượt trong ngày " + dayLabel(sel) : "tất cả bài, app và các ngày em đã làm") + ": app/từ vựng tính theo TỪ (mỗi từ 1 lần, lấy kết quả lần làm cuối); bài tập tính như cũ theo câu/ý. Muốn biết em chọn gì ở từng câu → bấm \"Xem chi tiết\" ở bảng."));
+        h("div.hint", { style: "margin:8px 0 0" }, "Muốn biết em chọn gì ở từng câu của " + (sel ? "ngày " + dayLabel(sel) : "mỗi bài") + " → bấm \"Xem chi tiết\" ở bảng. Phần bên dưới là báo cáo từ vựng của app: tính theo TỪ (mỗi từ 1 lần, lấy kết quả lần làm cuối)."));
       /* TỪNG LƯỢT CHƠI APP: mỗi lượt một dòng (giống "Từng bài đã nộp"), bấm "Xem chi tiết" để thấy các câu sai trong lượt đó */
       if (myPlays.length) {
         const PLAY_MAX = 30;
@@ -1783,23 +1780,6 @@
         (sx.typeList || []).length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🧩 Em làm theo dạng bài nào" + (sel ? " (ngày " + dayLabel(sel) + ")" : "")),
           h("div.small.muted", { style: "margin-bottom:4px" }, "Mỗi từ chỉ tính 1 lần trong mỗi dạng bài (lấy lần làm cuối của từ ở dạng đó). Dạng yếu nhất ở trên cùng."),
           sx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " từ/câu · thuộc " + t.right + " · chưa thuộc " + t.wrong + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập"))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null);
-      /* BÀI TẬP giao qua link: giữ NGUYÊN báo cáo cũ (đếm theo câu/ý của từng bài) */
-      const hx = sx.hw;
-      if (hx && (hx.topicList.length || hx.wrongList.length)) detail.append(h("h4", { style: "margin:14px 0 4px;font-size:18px" }, "📝 Bài tập: độ chính xác theo chủ điểm " + (sel ? "(ngày " + dayLabel(sel) + ", gộp các lượt trong ngày)" : "(gộp tất cả bài và các ngày)")),
-        hx.topicList.length ? hx.topicList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.topic, h("div.small.muted", t.n + " ý" + (t.uniq && t.uniq < t.n ? " (" + t.uniq + " từ/câu khác nhau, có câu làm lại)" : "") + (t.n >= 6 ? " · 6 ý gần nhất đúng " + pct(t.recentAcc) + "%" : ""))), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))
-          : h("div.small.muted", "Chưa có câu trả lời chi tiết nào" + (sel ? " trong ngày này." : ".")),
-        (hx.typeList || []).length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "🧩 Em làm theo dạng bài nào" + (sel ? " (ngày " + dayLabel(sel) + ")" : "")),
-          h("div.small.muted", { style: "margin-bottom:4px" }, "Bài tập: dạng câu hỏi (trắc nghiệm, điền từ, sắp xếp câu…). App: tên trò chơi/dạng luyện. Dạng yếu nhất ở trên cùng; chỉ tính các câu đã ghi nhận dạng bài."),
-          hx.typeList.map(t => h("div.topic-row", h("div", { style: "font-weight:800" }, t.type, h("div.small.muted", t.n + " ý" + (t.hw && t.app ? " (bài tập " + t.hw + " · app " + t.app + ")" : t.app ? " · app" : " · bài tập") + " · đúng " + t.right + ", sai " + t.wrong)), h("div.bar" + (t.n < 3 ? "" : t.acc < .6 ? ".bad" : t.acc < .8 ? "" : ".good"), h("i", { style: "width:" + pct(t.acc) + "%" })), h("b", pct(t.acc) + "%")))] : null,
-        hx.wrongList.length ? [h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "Câu/ý sai theo chủ điểm" + (sel ? " · ngày " + dayLabel(sel) : "")),
-          h("div.small.muted", { style: "margin-bottom:4px" }, "Mỗi dòng là MỘT từ/câu (cùng một từ làm ở nhiều trò chơi được gộp lại). Dòng ghi rõ giờ em làm sai và lần làm gần nhất đã đúng chưa; câu chưa sửa được xếp lên đầu. Mỗi chủ điểm hiện tối đa 6 câu (bấm \"Sao chép báo cáo\" để gửi phụ huynh)."),
-          wrongByTopic(hx).map(g => h("div.card", { style: "margin:10px 0 0;padding:12px 14px;box-shadow:none;border:2px solid var(--line,#eadff5)" },
-            h("div.row", { style: "gap:8px;align-items:center" }, h("b", { style: "font-size:16px" }, g.t.topic), h("span.grow"), h("span.pill" + (g.t.n >= 3 && g.t.acc < .7 ? ".rose" : g.t.acc >= .8 ? ".mint" : ""), "đúng " + pct(g.t.acc) + "% (" + g.t.right + "/" + g.t.n + " ý)")),
-            h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Nội dung", "Số lần sai"].map(x => h("th", x)))),
-              h("tbody", g.items.slice(0, 6).map(w => h("tr", h("td", w.q, givenText(w) ? h("div.small", { style: "color:#b43a62;font-weight:700;margin-top:2px" }, givenText(w)) : null,
-                h("div.small.muted", { style: "margin-top:2px" }, "Sai lúc: " + wrongTimesText(w, withDay)),
-                h("div.small", { style: "margin-top:2px;font-weight:800;color:" + (w.fixed ? "var(--good,#1f7c60)" : "#b43a62") }, w.fixed ? "✓ Sau đó em đã làm đúng (" + (w.fixedAtt ? "Lần " + w.fixedAtt + " · " : "") + hmd(w.fixedAt, withDay) + ")" : "✗ Lần làm gần nhất vẫn sai, chưa sửa được"),
-                g.mixed && srcOf(w) ? h("div.small.muted", srcOf(w)) : null), h("td", { style: "white-space:nowrap" }, "× " + w.n))))))))] : null);
       detail.append(
         h("div.row", { style: "margin-top:12px" }, h("button.btn.sm.sky", { onclick: () => L.copyText(reportText(sx, mySubs, sel)) }, "📋 Sao chép báo cáo"), h("button.btn.sm.peach", { onclick: () => parentReportModal([s.name]) }, "📨 Báo cáo tuần cho phụ huynh")));
     };
