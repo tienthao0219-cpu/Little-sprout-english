@@ -507,6 +507,28 @@
    "v": "20261126190000",
    "min": 6,
    "mcq": true
+  },
+  {
+   "id": "crate-rush",
+   "title": "Crate Rush – Nhảy Thùng Đừng Sập",
+   "desc": "Nhảy qua cầu thùng ở sân trường: chọn đúng thùng chắc để bước tiếp, chọn sai là rơi! Chơi một mình, đấu đôi 1-1 hoặc đua với Bot Robo. Có xếp chữ, nghe chọn từ, gõ từ và câu trắc nghiệm.",
+   "file": "apps/games/crate-rush.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "dice",
+   "posterImg": "apps/games/img/poster-crate-rush.webp",
+   "icon": "📦",
+   "color": "coral",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); có hình thì có thêm câu Nghe chọn hình; chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261204160000",
+   "mcq": true
   }
  ]
 }
