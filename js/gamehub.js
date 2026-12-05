@@ -67,7 +67,7 @@ window.LSE = window.LSE || {};
     const ta = h("textarea", { rows: 6, placeholder: "Mỗi dòng một từ, ví dụ:\napple - quả táo\nbanana - quả chuối\nI am ... " , spellcheck: "false" });
     const grid = h("div.gh-grid");
     /* hai nguồn bài: bài theo giáo trình (bộ từ/ bài tập có sẵn) hoặc GAME VOCAB (kho từ vựng riêng: hình + định nghĩa) */
-    const modeBtns = [["lop", "📘 Bài theo giáo trình"], ["vocab", "📚 GAME VOCAB · từ vựng hình + định nghĩa"]].map(([k, t]) => h("button.gh-chip", { type: "button", "data-m": k, onclick: () => {
+    const modeBtns = [["lop", "📘 Bài theo giáo trình"], ["vocab", "📚 GAME VOCAB · từ vựng có hình"]].map(([k, t]) => h("button.gh-chip", { type: "button", "data-m": k, onclick: () => {
       if (k === "vocab" && sel.cur !== "vocab") { sel.cur = "vocab"; sel.unit = ""; refresh(); }
       else if (k === "lop" && sel.cur === "vocab") { sel.cur = ""; sel.unit = ""; refresh(); }
     } }, t));
@@ -95,13 +95,13 @@ window.LSE = window.LSE || {};
       const open = h("a", { href: "#/games/vocab", style: "font-weight:800" }, "📚 Mở kho GAME VOCAB (tick từ, random) ›");
       const strict = h("label.row", { style: "gap:8px;cursor:pointer;margin-top:8px" },
         h("input", { type: "checkbox", style: "width:20px;height:20px", checked: L.vocab.isStrict(), onchange: e => { L.vocab.setStrict(e.target.checked); refresh(); } }),
-        h("span.small", "Chỉ dùng từ đủ hình + định nghĩa"));
+        h("span.small", "Chỉ dùng từ có hình"));
       if (!sel.unit) { info.append(h("div.gh-hint", "👆 Chọn “Các từ đã tick” hoặc một unit trong GAME VOCAB."), h("div", { style: "margin-top:8px" }, open)); return; }
       const d = L.vocab.itemsFor(sel.unit), n = d.items.length;
-      const warn = d.skipped ? h("div.small", { style: "margin-top:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ thiếu hình hoặc định nghĩa nên chưa dùng được.") : null;
-      if (n < 3) { info.append(h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "đủ hình + định nghĩa" : "có định nghĩa") + ")."), warn, h("div", { style: "margin-top:8px" }, open), strict); return; }
+      const warn = d.skipped ? h("div.small", { style: "margin-top:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ chưa có hình nên chưa dùng được (cô bổ sung trong kho GAME VOCAB, hoặc tắt “Chỉ dùng từ có hình”).") : null;
+      if (n < 3) { info.append(h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "có hình" : "trong danh sách") + ")."), warn, h("div", { style: "margin-top:8px" }, open), strict); return; }
       current = { id: "custom", title: d.title, cur: "", unit: "", n, custom: true, items: d.items };
-      info.append(h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (đủ hình + định nghĩa)" : "")), warn, h("div", { style: "margin-top:8px" }, open), strict);
+      info.append(h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (có hình)" : "")), warn, h("div", { style: "margin-top:8px" }, open), strict);
     }
     function fillUnits() {
       unitSel.innerHTML = "";

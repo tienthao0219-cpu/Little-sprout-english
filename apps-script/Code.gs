@@ -47,6 +47,10 @@ function doPost(e) {
   if (body.action === 'hwAi') {
     try { return json_(hwAi_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
   }
+  // GAME VOCAB: Gemini điền nghĩa / định nghĩa / phiên âm và vẽ hình cho từ vựng (mỗi lượt vài giây đến vài chục giây)
+  if (body.action === 'vocabAi' || body.action === 'vocabImg') {
+    try { return json_(body.action === 'vocabAi' ? vocabAi_(body) : vocabImg_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+  }
   // Thao tác CHỈ ĐỌC (đăng nhập, xem danh sách, báo cáo...) không giữ khoá chung -> không phải xếp hàng sau các lượt ghi
   if (READ_ONLY[body.action] === 1) {
     try { return json_(route_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
@@ -701,6 +705,118 @@ function hwAi_(b) {
   const parsed = spgParseJson_(text);
   if (!parsed) throw new Error('Không đọc được kết quả của Gemini' + (cand && cand.finishReason === 'MAX_TOKENS' ? ' (bị cắt giữa chừng: chọn ít dạng bài hoặc ít câu hơn)' : '') + '. Hãy bấm soạn lại.');
   return { ok: true, raw: parsed, model: model };
+}
+
+/* ============================================================
+   GAME VOCAB × GEMINI — chỉ dành cho cô giáo
+   vocabAi : điền nghĩa tiếng Việt / định nghĩa tiếng Anh / phiên âm cho một nhóm từ (trả về JSON có cấu trúc)
+   vocabImg: vẽ MỘT hình minh hoạ cho một từ (trả về ảnh base64)
+   Dùng chung GEMINI_API_KEY / GEMINI_MODEL. Model vẽ hình đặt ở GEMINI_IMAGE_MODEL (không bắt buộc, mặc định gemini-nano-banana-2.1).
+   ============================================================ */
+const VOCAB_MAX_WORDS = 30;
+const VOCAB_DEFAULT_IMAGE_MODEL = 'gemini-nano-banana-2.1';
+const VOCAB_FALLBACK_IMAGE_MODEL = 'gemini-2.5-flash-image';
+
+function vocabKey_(b) {
+  const a = auth_(b);
+  if (!a || a.role !== 'teacher') throw new Error('Chỉ dành cho cô giáo');
+  const key = spgProps_().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Chưa cài khoá Gemini. Vào Apps Script -> Cài đặt dự án -> Thuộc tính tập lệnh -> thêm GEMINI_API_KEY (xem HUONG-DAN.md).');
+  return key;
+}
+function vocabClean_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 80); }
+
+function vocabAi_(b) {
+  const key = vocabKey_(b);
+  const model = String(spgProps_().getProperty('GEMINI_MODEL') || SPG_DEFAULT_MODEL).trim();
+  if (!/^[a-zA-Z0-9._-]{3,60}$/.test(model)) throw new Error('GEMINI_MODEL không hợp lệ: ' + model);
+  const words = (Array.isArray(b.words) ? b.words : []).slice(0, VOCAB_MAX_WORDS).map(function (x) {
+    return { w: vocabClean_(x && x.w, 60), vi: vocabClean_(x && x.vi, 80), def: vocabClean_(x && x.def, 160) };
+  }).filter(function (x) { return x.w; });
+  if (!words.length) throw new Error('Chưa có từ nào để điền.');
+  const ctx = vocabClean_(b.context, 120);
+  const want = { vi: b.vi !== false, def: b.def !== false, ipa: b.ipa !== false };
+  const lines = [];
+  lines.push('You are an experienced English teacher preparing vocabulary flashcards for Vietnamese students (primary to lower-secondary level).');
+  if (ctx) lines.push('The words come from this textbook unit: ' + ctx + '. Use the sense that fits this context.');
+  lines.push('For EACH word or phrase in the list, return an object with:');
+  lines.push('- "w": the word exactly as given.');
+  lines.push('- "vi": a short, natural Vietnamese meaning (1-4 words, the most common sense for learners). If "vi" is already given in the input, return it unchanged.');
+  lines.push('- "def": a simple English definition of at most 12 words, using very easy vocabulary (CEFR A1-A2) and NOT containing the headword itself. If "def" is already given in the input, return it unchanged.');
+  lines.push('- "ipa": British English IPA without slashes (for example: ˈæp.əl). Empty string if unsure.');
+  lines.push('If you do not know a word or it is not English, return empty strings for its fields. Never invent meanings.');
+  lines.push('');
+  lines.push('WORDS (JSON): ' + JSON.stringify(words));
+  const S = { type: 'STRING' };
+  const schema = { type: 'OBJECT', properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { w: S, vi: S, def: S, ipa: S }, required: ['w', 'vi', 'def', 'ipa'] } } }, required: ['items'] };
+  const is3 = /gemini-3/.test(model);
+  const gen = { responseMimeType: 'application/json', responseSchema: schema, maxOutputTokens: 8192 };
+  if (!is3) gen.temperature = 0.2;
+  if (is3) gen.thinkingConfig = { thinkingLevel: 'low' };
+  else if (/2\.5-flash/.test(model) && !/lite/.test(model)) gen.thinkingConfig = { thinkingBudget: 512 };
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  const payload = function (withThink) {
+    const g = JSON.parse(JSON.stringify(gen));
+    if (withThink === false) delete g.thinkingConfig;
+    return JSON.stringify({ contents: [{ role: 'user', parts: [{ text: lines.join('\n') }] }], generationConfig: g });
+  };
+  let res = spgFetch_(url, key, payload(true));
+  if (res.code === 400 && /thinking/i.test(res.text)) res = spgFetch_(url, key, payload(false));
+  if (res.code !== 200) throw new Error(spgHttpError_(res, model));
+  let data;
+  try { data = JSON.parse(res.text); } catch (e) { throw new Error('Gemini trả về dữ liệu lạ, hãy thử lại.'); }
+  if (data.promptFeedback && data.promptFeedback.blockReason) throw new Error('Gemini từ chối xử lý danh sách này (' + data.promptFeedback.blockReason + ').');
+  const cand = data.candidates && data.candidates[0];
+  const text = ((cand && cand.content && cand.content.parts) || []).map(function (p) { return p.text || ''; }).join('').trim();
+  if (!text) throw new Error('Gemini không trả về nội dung' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '. Thử lại nhé.');
+  const parsed = spgParseJson_(text);
+  const arr = parsed && (Array.isArray(parsed) ? parsed : parsed.items);
+  if (!Array.isArray(arr)) throw new Error('Không đọc được kết quả của Gemini' + (cand && cand.finishReason === 'MAX_TOKENS' ? ' (bị cắt giữa chừng, hãy thử ít từ hơn)' : '') + '. Hãy thử lại.');
+  const items = arr.map(function (x) {
+    return { w: vocabClean_(x && x.w, 60), vi: want.vi ? vocabClean_(x && x.vi, 80) : '', def: want.def ? vocabClean_(x && x.def, 160) : '', ipa: want.ipa ? vocabClean_(x && x.ipa, 60).replace(/^[\/\[]+|[\/\]]+$/g, '') : '' };
+  }).filter(function (x) { return x.w; });
+  return { ok: true, items: items, model: model };
+}
+
+function vocabImg_(b) {
+  const key = vocabKey_(b);
+  const word = vocabClean_(b.word, 60);
+  if (!word) throw new Error('Thiếu từ cần vẽ hình.');
+  const def = vocabClean_(b.def, 160), vi = vocabClean_(b.vi, 80), ctx = vocabClean_(b.context, 120);
+  const style = vocabClean_(b.style, 200) || 'cute, clean flat illustration with soft pastel colors and a thin outline, like a children\'s picture dictionary';
+  const meaning = [def ? 'meaning: ' + def : '', vi ? 'Vietnamese: ' + vi : '', ctx ? 'topic: ' + ctx : ''].filter(Boolean).join('; ');
+  const prompt = 'Draw ONE clear picture for an English vocabulary flashcard that shows the meaning of "' + word + '"' + (meaning ? ' (' + meaning + ')' : '') + '. ' +
+    'Style: ' + style + '. Single main subject, centered, large, on a plain white background. ' +
+    'Absolutely no text, letters, numbers, captions, speech bubbles or watermarks anywhere in the picture. Safe for children.';
+  const primary = String(spgProps_().getProperty('GEMINI_IMAGE_MODEL') || VOCAB_DEFAULT_IMAGE_MODEL).trim();
+  if (!/^[a-zA-Z0-9._-]{3,60}$/.test(primary)) throw new Error('GEMINI_IMAGE_MODEL không hợp lệ: ' + primary);
+  const tryModels = [primary];
+  if (primary !== VOCAB_FALLBACK_IMAGE_MODEL) tryModels.push(VOCAB_FALLBACK_IMAGE_MODEL);
+  let res = null, used = '';
+  for (let i = 0; i < tryModels.length; i++) {
+    used = tryModels[i];
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(used) + ':generateContent';
+    const body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } } });
+    res = spgFetch_(url, key, body);
+    if (res.code === 404 && i < tryModels.length - 1) continue;   // model chính đã đổi tên/ngừng → thử model dự phòng
+    break;
+  }
+  if (res.code !== 200) {
+    let msg = ''; try { msg = JSON.parse(res.text).error.message || ''; } catch (e) { msg = String(res.text || '').slice(0, 200); }
+    if (res.code === 429 && /limit:\s*0|free.?tier|billing/i.test(msg)) throw new Error('Gói Gemini của cô chưa được phép tạo hình (model vẽ hình cần bật thanh toán trong Google AI Studio). Cô có thể tải hình lên bằng tay hoặc bật thanh toán rồi thử lại.');
+    throw new Error(spgHttpError_(res, used));
+  }
+  let data;
+  try { data = JSON.parse(res.text); } catch (e) { throw new Error('Gemini trả về dữ liệu lạ, hãy thử lại.'); }
+  if (data.promptFeedback && data.promptFeedback.blockReason) throw new Error('Gemini từ chối vẽ từ này (' + data.promptFeedback.blockReason + ').');
+  const cand = data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  let img = null;
+  for (let i = 0; i < parts.length; i++) { const d = parts[i].inlineData || parts[i].inline_data; if (d && d.data) { img = d; break; } }
+  if (!img) throw new Error('Gemini không trả về hình cho “' + word + '”' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '. Thử lại hoặc tải hình lên bằng tay.');
+  const mime = String(img.mimeType || img.mime_type || 'image/png');
+  if (!/^image\/(png|jpeg|webp)$/.test(mime)) throw new Error('Gemini trả về định dạng hình lạ: ' + mime);
+  return { ok: true, mimeType: mime, data: String(img.data), model: used };
 }
 
 function spgFetch_(url, key, body) {

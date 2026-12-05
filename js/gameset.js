@@ -29,7 +29,14 @@
   });
   d.pics = d.items.filter(function (it) { return it.img; }).length;
   /* mỗi dòng "từ | nghĩa" (dùng cho Đào Vàng, Xí Ngầu) */
-  d.text = function () { return d.items.filter(function (it) { return it.vi; }).map(function (it) { return it.w.replace(/\|/g, "/") + " | " + it.vi.replace(/\|/g, "/"); }).join("\n"); };
+  d.text = function () {
+    var c = function (t) { return String(t).replace(/\|/g, "/"); };
+    return d.items.filter(function (it) { return it.vi || it.def; }).map(function (it) {
+      /* "từ | nghĩa Việt | định nghĩa Anh"; từ chỉ có định nghĩa Anh thì để trống cột nghĩa Việt */
+      var vi = it.vi && it.vi !== it.def ? it.vi : "";
+      return c(it.w) + " | " + c(vi) + (it.def ? " | " + c(it.def) : (vi ? "" : " | " + c(it.vi)));
+    }).join("\n");
+  };
   /* ---- câu trắc nghiệm dưới dạng văn bản, cho các game nhập "bài học" bằng chữ (mỗi game một kiểu dòng) ---- */
   var sq = function (t) { return String(t).replace(/\/\//g, "/").replace(/=>/g, "→").replace(/\s+/g, " ").trim(); };
   var so = function (t) { return sq(t).replace(/[|\[\]{}]/g, "/").replace(/;/g, ",").trim(); };

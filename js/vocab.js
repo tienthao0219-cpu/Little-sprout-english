@@ -37,6 +37,7 @@ window.LSE = window.LSE || {};
           if (!x || !x.w) return;
           const k = keyOf(x.w); if (!k || seen.has(k)) return; seen.add(k);
           const o = { w: String(x.w).trim(), vi: String(x.vi || "").trim() };
+          if (x.def && String(x.def).trim()) o.def = String(x.def).trim();
           if (x.ipa) o.ipa = String(x.ipa); if (x.img) o.img = String(x.img);
           words.push(o);
         });
@@ -116,11 +117,14 @@ window.LSE = window.LSE || {};
     try { const r = L.imgs && L.imgs.resolve(w.w); if (r && r.k === "img") return r.src; } catch (e) { }
     return "";
   }
-  const hasDef = w => !!(w.vi && String(w.vi).trim());
-  const eligible = w => hasDef(w) && !!imgOf(w);                 /* đủ HÌNH + ĐỊNH NGHĨA */
-  const usable = w => isStrict() ? eligible(w) : hasDef(w);      /* dùng được cho game theo chế độ đang bật */
+  const hasVi = w => !!(w.vi && String(w.vi).trim());
+  const hasEn = w => !!(w.def && String(w.def).trim());
+  const hasDef = w => hasVi(w) || hasEn(w);                       /* nghĩa Việt và/hoặc định nghĩa Anh: KHÔNG bắt buộc */
+  const eligible = w => !!imgOf(w);                               /* đủ điều kiện = từ tiếng Anh (luôn có) + HÌNH */
+  const usable = w => isStrict() ? eligible(w) : true;            /* dùng được cho game theo chế độ đang bật */
   const playKeys = u => u.words.filter(usable).map(w => keyOf(w.w));
-  const itemOf = w => { const o = { w: w.w, vi: w.vi }; if (w.ipa) o.ipa = w.ipa; const im = imgOf(w); if (im) o.img = absUrl(im); return o; };
+  /** từ gửi sang game: vi = nghĩa Việt (chưa có thì lấy định nghĩa Anh để game vẫn hỏi được), def = định nghĩa Anh */
+  const itemOf = w => { const o = { w: w.w, vi: (hasVi(w) ? w.vi : (hasEn(w) ? w.def : "")) }; if (hasEn(w)) o.def = w.def; if (w.ipa) o.ipa = w.ipa; const im = imgOf(w); if (im) o.img = absUrl(im); return o; };
 
   /* ============================================================
      Ô tick (gom nhiều unit)
@@ -197,20 +201,36 @@ window.LSE = window.LSE || {};
      Đọc từ vựng dán vào
      ============================================================ */
   const stripIpa = s => String(s || "").trim().replace(/^[\/\[]+|[\/\]]+$/g, "").trim();
+  const isImgPath = c => /\.(webp|png|jpe?g|gif|svg)(\?.*)?$/i.test(c) || /^(https?:|assets\/|data\/)/i.test(c);
+  const looksIpa = c => (/^[\/\[].*[\/\]]$/.test(c) && !/\s{2,}/.test(c)) || /[ˈˌəɪʊæɒʌɔʃʒθðŋɑɜɛː]/.test(c);
+  const isEnText = c => /^[\x20-\x7E]+$/.test(c) && c.trim().split(/\s+/).length >= 3;     /* cả câu tiếng Anh ≥3 từ → là định nghĩa */
+  /** Một dòng. Cột:  từ | nghĩa Việt | định nghĩa Anh | phiên âm | hình   (chỉ cột "từ" là bắt buộc).
+      Dạng gõ nhanh:  từ - nghĩa Việt - định nghĩa Anh */
   function parseLine(raw) {
-    const line = String(raw).replace(/\u00a0/g, " ").trim();
+    const line = String(raw).replace(/ /g, " ").trim();
     if (!line || line[0] === "#") return null;
     const tabbed = line.includes("\t") || line.includes("|");
     let parts;
     if (tabbed) parts = (line.includes("\t") ? line.split("\t") : line.split("|")).map(x => x.trim());
-    else { const m = /\s+[-–—]\s+|\s*[=:：]\s+/.exec(line); parts = m ? [line.slice(0, m.index).trim(), line.slice(m.index + m[0].length).trim()] : [line]; }
-    const w = parts[0] || "", vi = parts[1] || "";
-    if (!w || !vi || !/[A-Za-z]/.test(w)) return { bad: line };
-    const o = { w: w.replace(/\s+/g, " "), vi };
-    const ipa = tabbed ? stripIpa(parts[2]) : "";
-    if (ipa) o.ipa = ipa;
-    const img = tabbed ? (parts[3] || "").trim() : "";
-    if (img) o.img = img;
+    else {
+      const m = /\s+[-–—]\s+|\s*[=:：]\s+/.exec(line);
+      if (!m) parts = [line];
+      else { const rest = line.slice(m.index + m[0].length).trim().split(/\s+[-–—]\s+/); parts = [line.slice(0, m.index).trim(), rest[0], rest.slice(1).join(" - ")]; }
+    }
+    const w = (parts[0] || "").replace(/\s+/g, " ");
+    if (!w || w.length > 60 || !/[A-Za-z]/.test(w)) return { bad: line };
+    const o = { w };
+    let vi = (parts[1] || "").trim(), def = "", ipa = "", img = "";
+    for (let i = 2; i < parts.length; i++) {
+      const c = (parts[i] || "").trim(); if (!c) continue;
+      if (isImgPath(c)) img = c;
+      else if (looksIpa(c)) ipa = stripIpa(c);
+      else if (i === 2 || !def) def = c;
+      else if (i === 3) ipa = stripIpa(c);
+    }
+    if (vi && isImgPath(vi)) { img = vi; vi = ""; }
+    if (vi && !def && isEnText(vi)) { def = vi; vi = ""; }
+    if (vi) o.vi = vi; if (def) o.def = def; if (ipa) o.ipa = ipa; if (img) o.img = img;
     return o;
   }
   function parseWords(text) {
@@ -233,7 +253,11 @@ window.LSE = window.LSE || {};
     });
     return { units: units.map(u => { const p = parseWords(u.lines.join("\n")); return { name: u.name, words: p.words, bad: p.bad }; }), orphan: bad };
   }
-  const wordsToText = ws => ws.map(w => (w.img ? [w.w, w.vi, w.ipa || "", w.img] : [w.w, w.vi].concat(w.ipa ? [w.ipa] : [])).join(" | ")).join("\n");
+  const wordsToText = ws => ws.map(w => {
+    const c = [w.w, w.vi || "", w.def || "", w.ipa || "", w.img || ""].map(x => String(x).replace(/\|/g, "/"));
+    while (c.length > 1 && !c[c.length - 1]) c.pop();
+    return c.join(" | ");
+  }).join("\n");
 
   /* ============================================================
      Thành phần giao diện dùng chung
@@ -258,9 +282,9 @@ window.LSE = window.LSE || {};
       const s = pickSummary(); box.innerHTML = "";
       if (!s.words) { box.classList.add("none"); box.append(h("span.small", "🧺 Chưa tick từ nào. Tick từng từ trong unit, hoặc bấm 🎲 Random.")); return; }
       box.classList.remove("none");
-      box.append(h("span", h("b", "🧺 " + s.words + " từ"), h("span.small.muted", " · " + s.units + " unit" + (s.playable !== s.distinct ? " · chơi được " + s.playable + " (đủ hình + định nghĩa)" : ""))), h("span.grow"),
+      box.append(h("span", h("b", "🧺 " + s.words + " từ"), h("span.small.muted", " · " + s.units + " unit" + (s.playable !== s.distinct ? " · chơi được " + s.playable + " (có hình)" : ""))), h("span.grow"),
         h("button.btn.sm.ghost", { type: "button", onclick: () => reviewModal(paint) }, "👀 Xem"),
-        h("a.btn.sm.rose", { href: playHref("picked"), onclick: e => { if (s.playable < 3) { e.preventDefault(); toast(s.distinct >= 3 ? "Các từ đã tick chưa đủ hình + định nghĩa (cần ít nhất 3 từ đủ cả hai)." : "Cần tick ít nhất 3 từ để chơi game nhé!", 4500); } } }, "🎮 Chơi game"),
+        h("a.btn.sm.rose", { href: playHref("picked"), onclick: e => { if (s.playable < 3) { e.preventDefault(); toast(s.distinct >= 3 ? "Các từ đã tick chưa có hình (cần ít nhất 3 từ có hình, hoặc tắt “Chỉ dùng từ có hình”)." : "Cần tick ít nhất 3 từ để chơi game nhé!", 4500); } } }, "🎮 Chơi game"),
         h("button.btn.sm.ghost", { type: "button", onclick: async () => { if (await confirmBox("Bỏ tick tất cả " + s.words + " từ đã chọn?", "Bỏ hết")) clearPicks(); } }, "🧹 Bỏ hết"));
     }
     activeTray = { paint, box }; paint();
@@ -280,7 +304,7 @@ window.LSE = window.LSE || {};
       draw1();
       return h("div", h("h3", { style: "margin-bottom:6px" }, "🧺 Các từ đã tick"), body,
         h("div.row", { style: "justify-content:flex-end;margin-top:12px" },
-          h("button.btn.sm.ghost", { type: "button", onclick: () => L.copyText(pickedItems().map(w => w.w + " - " + w.vi).join("\n")) }, "📋 Sao chép danh sách"),
+          h("button.btn.sm.ghost", { type: "button", onclick: () => L.copyText(pickedItems().map(w => [w.w, w.vi, w.def && w.def !== w.vi ? w.def : ""].filter(Boolean).join(" - ")).join("\n")) }, "📋 Sao chép danh sách"),
           h("button.btn.sm", { type: "button", onclick: () => { close(); repaint(); } }, "Xong")));
     }, { wide: true });
   }
@@ -296,7 +320,7 @@ window.LSE = window.LSE || {};
       const picked = sortedUnits(b).reduce((a, u) => a + pickedIn(b, u).length, 0);
       return h("a.cur.tint" + (((b.tint != null ? b.tint : i) % 16 + 16) % 16), { href: "#/games/vocab/" + b.id },
         h("div.em", L.ei(b.emoji || "📘", 44)), h("h3", b.name),
-        h("div.meta", b.units.length + " unit · " + nWords(b) + " từ · " + b.units.reduce((a, u) => a + u.words.filter(eligible).length, 0) + " đủ hình" + (picked ? " · 🧺 " + picked : "")), h("span.go", "→"));
+        h("div.meta", b.units.length + " unit · " + nWords(b) + " từ · " + b.units.reduce((a, u) => a + u.words.filter(eligible).length, 0) + " có hình" + (picked ? " · 🧺 " + picked : "")), h("span.go", "→"));
     });
     const teacherBar = t && books.length ? h("div.row", { style: "margin:14px 0 0" },
       h("button.btn.sm", { type: "button", onclick: () => bookModal(null) }, "➕ Thêm sách / giáo trình")) : null;
@@ -304,7 +328,7 @@ window.LSE = window.LSE || {};
       crumbs("GAME VOCAB"),
       h("div.card.gh-hero", h("span.gh-sp.s1", "✦"), h("span.gh-sp.s2", "♥"), h("span.gh-sp.s3", "★"), h("span.gh-sp.s4", "✿"),
         h("h1", "📚 GAME VOCAB"),
-        h("p", "Kho từ vựng riêng cho các game từ vựng: mỗi từ có hình + định nghĩa. Chọn sách → mở unit → tick những từ cần ôn (hoặc bấm 🎲 Random), gom nhiều unit lại rồi chơi."),
+        h("p", "Kho từ vựng riêng cho các game từ vựng: mỗi từ có hình (nghĩa Việt và định nghĩa tiếng Anh thì có hoặc không đều được). Chọn sách → mở unit → tick những từ cần ôn (hoặc bấm 🎲 Random), gom nhiều unit lại rồi chơi."),
         h("div.gh-steps", h("span", h("b", "1"), " Chọn unit"), h("span", h("b", "2"), " Tick / 🎲 Random"), h("span", h("b", "3"), " Chơi game"))),
       teacherBar,
       books.length ? h("h2", { style: "margin:18px 2px 12px;font-size:22px" }, "Sách & giáo trình") : null,
@@ -337,7 +361,7 @@ window.LSE = window.LSE || {};
           cb,
           h("a.grow", { href: "#/games/vocab/" + book.id + "/" + u.id, style: "text-decoration:none" },
             h("b", u.name),
-            h("div.small.muted", u.words.length + " từ · " + nOk + " đủ hình + định nghĩa" + (nPick ? " · 🧺 đã tick " + nPick : "")),
+            h("div.small.muted", u.words.length + " từ · " + nOk + " có hình" + (nPick ? " · 🧺 đã tick " + nPick : "")),
             all.length ? h("div.vc-mini", bar(st.done, st.total), h("span.small.muted", st.full ? "Đã đi hết lượt " + st.lap : "Lượt " + st.lap + ": " + st.done + "/" + st.total + " từ")) : null),
           h("button.btn.sm.sky", { type: "button", title: "Random vào unit này", disabled: !all.length, onclick: () => { const n = nIn.get(); randomFor(book, u, n); toast("🎲 " + u.name + ": đã tick " + Math.min(n, all.length) + " từ"); paintList(); emitPick(); } }, "🎲"),
           t ? h("button.btn.sm.ghost", { type: "button", title: "Đổi tên unit", onclick: () => unitModal(book, u) }, "✏️") : null,
@@ -360,10 +384,11 @@ window.LSE = window.LSE || {};
         t ? h("div.row",
           h("button.btn.sm", { type: "button", onclick: () => unitModal(book, null) }, "➕ Thêm unit"),
           h("button.btn.sm.sky", { type: "button", onclick: () => bulkModal(book) }, "📥 Dán nhiều unit"),
+          h("button.btn.sm.peach", { type: "button", onclick: () => aiModal(book, null) }, "✨ Gemini tự build"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => bookModal(book) }, "✏️ Đổi tên / xoá sách")) : null),
       h("div.card",
         h("h3", { style: "margin-bottom:6px" }, "🎲 Random đều tay"),
-        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi lần random, từ nào đã được bốc sẽ không bị bốc lại cho tới khi cả unit đi hết một lượt — nên từ nào cũng có cơ hội như nhau. Random chỉ lấy từ đủ hình + định nghĩa."),
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi lần random, từ nào đã được bốc sẽ không bị bốc lại cho tới khi cả unit đi hết một lượt — nên từ nào cũng có cơ hội như nhau. Random chỉ lấy từ có hình (nếu đang bật “Chỉ dùng từ có hình”)."),
         h("div.row", h("span", "Mỗi unit lấy"), nIn, h("span", "từ"),
           h("button.btn", { type: "button", onclick: randomSelected }, "🎲 Random cho các unit đã chọn"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => { if (allSel()) sel.clear(); else units().forEach(u => sel.add(u.id)); paintList(); } }, "☑️ Chọn / bỏ chọn tất cả unit")),
@@ -391,7 +416,7 @@ window.LSE = window.LSE || {};
         im ? h("img.vc-thumb", { src: im, alt: w.w, loading: "lazy" }) : h("span.vc-no", t ? "➕ hình" : "thiếu hình"));
       if (t) imgCell.addEventListener("click", e => { e.stopPropagation(); pickImage(book, unit, w); });
       const tr = h("tr.vc-row" + (eligible(w) ? "" : ".vc-miss"), h("td", { style: "width:42px" }, cb), h("td.muted.small", { style: "width:30px" }, String(i + 1)), imgCell,
-        h("td", h("b", w.w), w.ipa ? h("div.muted.small", "/" + w.ipa + "/") : null), h("td", hasDef(w) ? w.vi : h("span.vc-no", "thiếu định nghĩa")));
+        h("td", h("b", w.w), w.ipa ? h("div.muted.small", "/" + w.ipa + "/") : null), h("td", hasVi(w) ? w.vi : h("span.muted", "—")), h("td.small", hasEn(w) ? w.def : h("span.muted", "—")));
       cb.addEventListener("change", () => toggle(key, cb.checked));
       tr.addEventListener("click", e => { if (e.target === cb) return; cb.checked = !cb.checked; toggle(key, cb.checked); });
       return { key, cb, tr };
@@ -405,14 +430,14 @@ window.LSE = window.LSE || {};
     }
     function paintBar() {
       const st = bagStatus(k, pk); barBox.innerHTML = "";
-      if (!pk.length) { barBox.append(h("div.small.muted", "Chưa có từ nào đủ hình + định nghĩa để random." + (t ? " Bấm “🖼️ Thêm hình” để bổ sung." : ""))); return; }
+      if (!pk.length) { barBox.append(h("div.small.muted", "Chưa có từ nào có hình để random." + (t ? " Bấm “🖼️ Thêm hình” hoặc “✨ Gemini tự build” để bổ sung." : ""))); return; }
       barBox.append(bar(st.done, st.total), h("div.row.small", { style: "margin-top:4px" },
         h("span.muted", st.full ? "🎉 Đã đi hết 1 lượt (lượt " + st.lap + ")! Lần random tới sẽ bắt đầu lượt mới." : "Lượt " + st.lap + ": đã random " + st.done + "/" + st.total + " từ — còn " + (st.total - st.done) + " từ chưa bốc."),
         st.done ? h("button.btn.sm.ghost", { type: "button", onclick: () => { resetBag(k); paintBar(); toast("Đã làm lại vòng random của unit này"); } }, "↺ Làm lại vòng") : null));
     }
     onlyCb.addEventListener("change", paint);
     const doRandom = () => {
-      if (!pk.length) { toast("Unit này chưa có từ nào đủ hình + định nghĩa để random."); return; }
+      if (!pk.length) { toast("Unit này chưa có từ nào có hình để random."); return; }
       const n = nIn.get(), got = randomFor(book, unit, n), st = bagStatus(k, pk);
       paint();
       toast("🎲 Đã tick " + got.length + " từ" + (st.full ? " · đã đi hết 1 lượt!" : " · lượt " + st.lap + ": " + st.done + "/" + st.total));
@@ -420,16 +445,17 @@ window.LSE = window.LSE || {};
     L.show(
       crumbs(h("a", { href: "#/games/vocab" }, "GAME VOCAB"), h("a", { href: "#/games/vocab/" + book.id }, book.name), unit.name),
       h("div.row", { style: "justify-content:space-between;margin-bottom:10px" },
-        h("h1", { style: "font-size:30px" }, unit.name, h("span.small.muted", { style: "margin-left:10px;font-family:var(--bfont)" }, N + " từ · " + nOk + " đủ hình + định nghĩa")),
+        h("h1", { style: "font-size:30px" }, unit.name, h("span.small.muted", { style: "margin-left:10px;font-family:var(--bfont)" }, N + " từ · " + nOk + " có hình")),
         t ? h("div.row",
           h("button.btn.sm", { type: "button", onclick: () => pasteModal(book, unit) }, "📥 Thêm từ"),
           h("button.btn.sm.peach", { type: "button", onclick: () => imagesModal(book, unit) }, "🖼️ Thêm hình"),
+          h("button.btn.sm.peach", { type: "button", onclick: () => aiModal(book, unit) }, "✨ Gemini tự build"),
           h("button.btn.sm.sky", { type: "button", onclick: () => editModal(book, unit) }, "✏️ Sửa / xoá từ"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => unitModal(book, unit) }, "Đổi tên / xoá unit")) : null),
       !N ? h("div.card.empty", "Unit này chưa có từ nào." + (t ? " Bấm “📥 Thêm từ” để dán từ vựng vào." : "")) : h("div.card",
         h("div.row", { style: "justify-content:space-between" },
           h("div.row", h("span", "Lấy ngẫu nhiên"), nIn, h("span", "từ"), h("button.btn", { type: "button", onclick: doRandom }, "🎲 Tick ngẫu nhiên")),
-          h("div.row", h("a.btn.sm.rose", { href: playHref(k), onclick: e => { if (pk.length < 3) { e.preventDefault(); toast("Cần ít nhất 3 từ đủ hình + định nghĩa để chơi game", 4500); } } }, "🎮 Chơi cả unit (" + pk.length + " từ)"))),
+          h("div.row", h("a.btn.sm.rose", { href: playHref(k), onclick: e => { if (pk.length < 3) { e.preventDefault(); toast("Cần ít nhất 3 từ có hình để chơi game", 4500); } } }, "🎮 Chơi cả unit (" + pk.length + " từ)"))),
         h("div", { style: "margin-top:10px" }, barBox),
         h("div", { style: "margin-top:8px" }, strictBox(() => unitPage(bid, uidv)))),
       N ? h("div.card", { style: "margin-top:14px" },
@@ -438,7 +464,7 @@ window.LSE = window.LSE || {};
             h("button.btn.sm.ghost", { type: "button", onclick: () => { setUnitPick(k, keys.slice()); paint(); } }, "☑️ Tick hết"),
             h("button.btn.sm.ghost", { type: "button", onclick: () => { setUnitPick(k, []); paint(); } }, "⬜ Bỏ tick")),
           h("label.row", { style: "gap:6px;cursor:pointer", for: "vcOnly" }, onlyCb, h("span.small", "Chỉ xem từ đã tick"))),
-        h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["", "#", "Hình", "Từ", "Định nghĩa"].map(x => h("th", x)))), h("tbody", rows.map(r => r.tr))))) : null,
+        h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["", "#", "Hình", "Từ", "Nghĩa (Việt)", "Định nghĩa (Anh)"].map(x => h("th", x)))), h("tbody", rows.map(r => r.tr))))) : null,
       tray);
     paint();
   }
@@ -449,7 +475,7 @@ window.LSE = window.LSE || {};
   function strictBox(onChange) {
     return h("label.row", { style: "gap:8px;cursor:pointer" },
       h("input.vc-chk", { type: "checkbox", checked: isStrict(), onchange: e => { setStrict(e.target.checked); onChange(); } }),
-      h("span.small", "Chỉ dùng từ đủ hình + định nghĩa cho game và random (khuyên dùng)"));
+      h("span.small", "Chỉ dùng từ có hình cho game và random (khuyên dùng)"));
   }
   async function shrinkImg(file, max) {
     const url = URL.createObjectURL(file);
@@ -524,6 +550,135 @@ window.LSE = window.LSE || {};
   }
 
   /* ============================================================
+     ✨ Gemini tự build: điền nghĩa / định nghĩa / phiên âm và vẽ hình cho từ còn thiếu
+     Khoá Gemini nằm trong Apps Script (không lộ ra trình duyệt). Chỉ điền chỗ còn TRỐNG, không ghi đè những gì cô đã nhập.
+     ============================================================ */
+  const AI_BATCH = 25, AI_IMG_GAP = 1200, AI_IMG_SAVE_EVERY = 4;
+  const aiErr = e => {
+    const m = (e && e.message) || String(e);
+    return /Hành động không hợp lệ/.test(m) ? "Máy chủ Apps Script chưa được cập nhật bản mới có tính năng GAME VOCAB × Gemini. Cô dán lại file apps-script/Code.gs rồi Triển khai → Quản lý bản triển khai → Sửa → Phiên bản mới (xem HUONG-DAN.md)." : m;
+  };
+  const aiFatal = m => /hết lượt|gọi quá nhanh|thanh toán|Khoá Gemini|Chưa cài khoá|từ chối khoá|không còn dùng được|chưa được cập nhật/i.test(m);
+  const b64ToBlob = (b64, mime) => { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: mime }); };
+
+  /** units: một unit hoặc null (= cả sách) */
+  function aiModal(book, unit) {
+    if (!isTeacher()) return;
+    const ghOk = !!(L.gh && L.gh.configured());
+    modal(close => {
+      const scope = () => { const b = findBook(book.id); return b ? (unit ? b.units.filter(u => u.id === unit.id) : sortedUnits(b)) : []; };
+      const words = () => { const o = []; scope().forEach(u => u.words.forEach(w => o.push({ u, w }))); return o; };
+      const need = { vi: x => !hasVi(x.w), def: x => !hasEn(x.w), ipa: x => !x.w.ipa, img: x => !imgOf(x.w) };
+      const cnt = k => words().filter(need[k]).length;
+      const mk = (k, label, on) => {
+        const cb = h("input.vc-chk", { type: "checkbox", checked: on && cnt(k) > 0, disabled: cnt(k) === 0 || (k === "img" && !ghOk) });
+        return { k, cb, row: h("label.row", { style: "gap:8px;cursor:pointer;margin:4px 0" }, cb, h("span", label + " "), h("b", cnt(k) ? "(" + cnt(k) + " từ còn thiếu)" : "(đã đủ)"),
+          k === "img" && !ghOk ? h("span.small.muted", " — cần nhập token GitHub (Khu của cô → Cài đặt) để lưu hình") : null) };
+      };
+      const opts = [mk("vi", "🇻🇳 Nghĩa tiếng Việt", true), mk("def", "📖 Định nghĩa tiếng Anh", true), mk("ipa", "🔤 Phiên âm", false), mk("img", "🖼️ Vẽ hình minh hoạ", true)];
+      const style = h("input", { type: "text", placeholder: "Kiểu hình (có thể bỏ trống): ví dụ tranh vẽ dễ thương, màu pastel, nền trắng" });
+      const prog = h("div.small", { style: "margin:10px 0 4px;font-weight:800" }), barBox = h("div", { style: "display:none" }, bar(0, 1)), log = h("div.small", { style: "margin-top:6px;max-height:140px;overflow:auto;color:var(--bad)" });
+      let stop = false, running = false;
+      const setBar = (d, t) => { barBox.style.display = ""; barBox.innerHTML = ""; barBox.append(bar(d, t)); };
+      const start = h("button.btn", { type: "button" }, "✨ Bắt đầu"), stopBtn = h("button.btn.ghost", { type: "button", style: "display:none" }, "⏹ Dừng"), closeBtn = h("button.btn.ghost", { type: "button" }, "Đóng");
+      const fail = [];
+      const note = m => { fail.push(m); log.textContent = fail.slice(-6).join(" · "); };
+
+      async function textStage(want) {
+        const want_ = { vi: want.has("vi"), def: want.has("def"), ipa: want.has("ipa") };
+        const todo = words().filter(x => (want_.vi && need.vi(x)) || (want_.def && need.def(x)) || (want_.ipa && need.ipa(x)));
+        let done = 0, filled = 0;
+        for (const u of scope()) {
+          const mine = todo.filter(x => x.u.id === u.id); if (!mine.length) continue;
+          const fills = {};
+          for (let i = 0; i < mine.length && !stop; i += AI_BATCH) {
+            const chunk = mine.slice(i, i + AI_BATCH);
+            prog.textContent = "✍️ Đang điền nghĩa / định nghĩa — " + u.name + " (" + done + "/" + todo.length + " từ)…"; setBar(done, todo.length);
+            try {
+              const r = await L.api.call("vocabAi", { words: chunk.map(x => ({ w: x.w.w, vi: x.w.vi || "", def: x.w.def || "" })), context: book.name + " – " + u.name, vi: want_.vi, def: want_.def, ipa: want_.ipa });
+              (r.items || []).forEach(it => { if (it && it.w) fills[keyOf(it.w)] = it; });
+            } catch (e) { const m = aiErr(e); note(u.name + ": " + m); if (aiFatal(m)) { stop = true; } }
+            done += chunk.length;
+          }
+          const keys = Object.keys(fills);
+          if (keys.length) {
+            try {
+              await editLib(d => {
+                const b = d.books.find(x => x.id === book.id), uu = b && b.units.find(x => x.id === u.id); if (!uu) return;
+                uu.words.forEach(w => {
+                  const f = fills[keyOf(w.w)]; if (!f) return;
+                  if (want_.vi && !hasVi(w) && f.vi) { w.vi = f.vi; filled++; }
+                  if (want_.def && !hasEn(w) && f.def) { w.def = f.def; filled++; }
+                  if (want_.ipa && !w.ipa && f.ipa) { w.ipa = f.ipa; filled++; }
+                });
+              }, "Gemini điền nghĩa/định nghĩa: " + book.name + " › " + u.name);
+            } catch (e) { note("Không lưu được " + u.name + ": " + (e.message || e)); stop = true; }
+          }
+          if (stop) break;
+        }
+        return { todo: todo.length, filled };
+      }
+
+      async function imageStage() {
+        const todo = words().filter(x => need.img(x));
+        let made = 0, bad = 0, streak = 0; const pending = {};   /* unit.id → {keyOf: path} */
+        const flush = async () => {
+          for (const uid of Object.keys(pending)) {
+            const map = pending[uid]; if (!Object.keys(map).length) continue;
+            try {
+              await editLib(d => { const b = d.books.find(x => x.id === book.id), uu = b && b.units.find(x => x.id === uid); if (uu) uu.words.forEach(w => { const pth = map[keyOf(w.w)]; if (pth && !w.img) w.img = pth; }); }, "Gemini vẽ hình: " + book.name);
+              pending[uid] = {};
+            } catch (e) { note("Không lưu được hình: " + (e.message || e)); stop = true; return false; }
+          }
+          return true;
+        };
+        let n = 0;
+        for (const x of todo) {
+          if (stop) break; n++;
+          prog.textContent = "🎨 Đang vẽ hình " + n + "/" + todo.length + ": " + x.w.w + "…"; setBar(n - 1, todo.length);
+          try {
+            const r = await L.api.call("vocabImg", { word: x.w.w, vi: x.w.vi || "", def: x.w.def || "", context: book.name + " – " + x.u.name, style: style.value.trim() });
+            const sh = await shrinkImg(b64ToBlob(r.data, r.mimeType || "image/png"), 640);
+            const path = "assets/vocab/" + book.id + "/" + x.u.id + "/" + (slug(x.w.w) || "word") + "." + sh.ext;
+            await L.gh.putFile(path, await L.fileToBase64(sh.blob), "Gemini vẽ hình cho từ " + x.w.w);
+            (pending[x.u.id] = pending[x.u.id] || {})[keyOf(x.w.w)] = path + "?v=" + Date.now().toString(36);
+            made++; streak = 0;
+            if (made % AI_IMG_SAVE_EVERY === 0 && !(await flush())) break;
+          } catch (e) { const m = aiErr(e); bad++; streak++; note(x.w.w + ": " + m); if (aiFatal(m) || streak >= 4) { stop = true; if (!aiFatal(m)) note("Lỗi liên tiếp nên dừng lại, cô thử lại sau nhé."); } }
+          if (!stop) await wait(AI_IMG_GAP);
+        }
+        await flush();
+        return { todo: todo.length, made, bad };
+      }
+
+      start.onclick = async () => {
+        const want = new Set(opts.filter(o => o.cb.checked && !o.cb.disabled).map(o => o.k));
+        if (!want.size) { toast("Tick ít nhất một mục cần Gemini làm nhé"); return; }
+        running = true; stop = false; fail.length = 0; log.textContent = "";
+        start.disabled = true; closeBtn.disabled = true; stopBtn.style.display = ""; opts.forEach(o => o.cb.disabled = true); style.disabled = true;
+        let t = { todo: 0, filled: 0 }, im = { todo: 0, made: 0, bad: 0 };
+        try {
+          if (want.has("vi") || want.has("def") || want.has("ipa")) t = await textStage(want);
+          if (want.has("img") && !stop) im = await imageStage();
+        } catch (e) { note(aiErr(e)); }
+        running = false; stopBtn.style.display = "none"; closeBtn.disabled = false; setBar(1, 1);
+        prog.textContent = (stop ? "⏹ Đã dừng. " : "🎉 Xong! ") + (want.has("img") ? "Vẽ được " + im.made + "/" + im.todo + " hình. " : "") + (t.todo ? "Điền được " + t.filled + " ô nghĩa/định nghĩa. " : "") + (fail.length ? "Có " + fail.length + " lỗi (xem bên dưới)." : "Cô xem lại và sửa những chỗ chưa ưng nhé.");
+        start.textContent = "✨ Chạy tiếp cho từ còn thiếu"; start.disabled = false;
+        try { unit ? await unitPage(book.id, unit.id) : await bookPage(book.id); } catch (e) { }
+      };
+      stopBtn.onclick = () => { stop = true; stopBtn.disabled = true; prog.textContent = "⏳ Đang dừng sau từ hiện tại…"; };
+      closeBtn.onclick = () => { if (!running) close(); };
+      const total = words().length;
+      return h("div", h("h3", { style: "margin-bottom:4px" }, "✨ Gemini tự build — " + (unit ? unit.name : book.name)),
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Gemini chỉ điền chỗ đang TRỐNG (không ghi đè những gì cô đã nhập). Nghĩa Việt và định nghĩa Anh là tuỳ chọn; từ chỉ cần có hình là chơi game được. Cô nên xem lại sau khi chạy xong — AI có thể sai, nhất là hình."),
+        total ? h("div", opts.map(o => o.row)) : h("div.empty", "Chưa có từ nào."), total ? h("div", { style: "margin-top:8px" }, style) : null,
+        h("div.small.muted", { style: "margin-top:6px" }, "Mỗi hình mất khoảng 5–20 giây; tạo hình có thể cần bật thanh toán trong Google AI Studio. Có thể bấm Dừng bất cứ lúc nào, phần đã làm vẫn được lưu."),
+        prog, barBox, log,
+        h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, closeBtn, stopBtn, total ? start : null));
+    }, { wide: true });
+  }
+
+  /* ============================================================
      Cửa sổ của cô: thêm / sửa sách, unit, từ vựng
      ============================================================ */
   function bookModal(book) {
@@ -566,7 +721,7 @@ window.LSE = window.LSE || {};
           if (unit) { const u = b.units.find(x => x.id === unit.id); if (u) u.name = nm; }
           else { newId = uniqueId(nm, b.units); b.units.push({ id: newId, name: nm, words: [] }); }
         }, (unit ? "Đổi tên unit: " : "Thêm unit: ") + nm);
-        if (done) { close(); if (unit) { const here = location.hash.split("?")[0].split("/").filter(Boolean); here.length > 3 ? unitPage(book.id, unit.id) : bookPage(book.id); } else L.go("/games/vocab/" + book.id + "/" + newId); }
+        if (done) { close(); if (unit) { const here = location.hash.split("?")[0].split("/").filter(Boolean); here.length > 4 ? unitPage(book.id, unit.id) : bookPage(book.id); } else L.go("/games/vocab/" + book.id + "/" + newId); }
       };
       return h("div", h("h3", { style: "margin-bottom:10px" }, unit ? "Đổi tên unit" : "Thêm unit vào " + book.name),
         h("label.field", h("span", "Tên unit"), name),
@@ -579,11 +734,11 @@ window.LSE = window.LSE || {};
           h("div.row", h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok)));
     });
   }
-  const HELP = "Mỗi dòng một từ:  từ - định nghĩa\nVí dụ:\napple - quả táo\nbanana - quả chuối\nCũng dán được từ Excel / Google Sheets (cột từ, cột định nghĩa, cột phiên âm nếu có), hoặc dạng  từ | định nghĩa | phiên âm.\nHình thêm sau bằng nút “🖼️ Thêm hình” (tên file = từ). Từ có đủ hình + định nghĩa mới chơi game được.";
+  const HELP = "Mỗi dòng một từ. Chỉ cần từ tiếng Anh; nghĩa Việt và định nghĩa Anh có hay không đều được (để trống thì nhờ ✨ Gemini điền sau).\nVí dụ:\napple - quả táo\nbanana - quả chuối - a long yellow fruit\ncarrot\nHoặc dán từ Excel / Google Sheets theo cột:  từ | nghĩa Việt | định nghĩa Anh | phiên âm | hình.\nHình thêm sau bằng “🖼️ Thêm hình” (tên file = từ) hoặc để ✨ Gemini vẽ. Từ có hình mới chơi game được.";
   function previewText(p, existing) {
     const dup = existing ? p.words.filter(w => existing.has(keyOf(w.w))).length : 0;
     return (p.words.length ? "✅ Đọc được " + p.words.length + " từ" + (dup ? " (" + dup + " từ đã có sẽ được bỏ qua)" : "") : "Chưa có dòng hợp lệ") +
-      (p.bad.length ? " · ⚠️ " + p.bad.length + " dòng bỏ qua vì thiếu nghĩa hoặc sai dạng (ví dụ: " + p.bad.slice(0, 2).join(" / ").slice(0, 80) + ")" : "");
+      (p.bad.length ? " · ⚠️ " + p.bad.length + " dòng bỏ qua vì không phải từ tiếng Anh (ví dụ: " + p.bad.slice(0, 2).join(" / ").slice(0, 80) + ")" : "");
   }
   function pasteModal(book, unit) {
     modal(close => {
@@ -619,17 +774,17 @@ window.LSE = window.LSE || {};
         if (done) { close(); unitPage(book.id, unit.id); }
       };
       return h("div", h("h3", { style: "margin-bottom:4px" }, "✏️ Sửa / xoá từ trong " + unit.name),
-        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi dòng: từ | định nghĩa | phiên âm | đường dẫn hình (hai cột sau có hoặc không). Sửa chữ, xoá dòng hay thêm dòng đều được, rồi bấm Lưu."), ta, info,
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi dòng: từ | nghĩa Việt | định nghĩa Anh | phiên âm | đường dẫn hình (chỉ cột “từ” là bắt buộc, các cột còn lại có hoặc không). Sửa chữ, xoá dòng hay thêm dòng đều được, rồi bấm Lưu."), ta, info,
         h("div.row", { style: "justify-content:flex-end;margin-top:10px" }, h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok));
     }, { wide: true });
   }
   function bulkModal(book) {
     modal(close => {
-      const EX = "# Unit 1\nhobby - sở thích\ncollect - sưu tầm\n\n# Unit 2\nvillage - làng quê\nharvest - thu hoạch";
+      const EX = "# Unit 1\nhobby - sở thích\ncollect - sưu tầm - to keep things you like\n\n# Unit 2\nvillage\nharvest";
       const ta = h("textarea", { rows: 14, placeholder: EX, spellcheck: "false" }), info = h("div.small", { style: "margin:6px 0;font-weight:800" });
       ta.addEventListener("input", () => {
         const p = parseMulti(ta.value), nW = p.units.reduce((a, u) => a + u.words.length, 0), nBad = p.units.reduce((a, u) => a + u.bad.length, 0) + p.orphan.length;
-        info.textContent = p.units.length ? "✅ " + p.units.length + " unit · " + nW + " từ" + (nBad ? " · ⚠️ " + nBad + " dòng bỏ qua (thiếu nghĩa hoặc nằm trước dòng # tên unit)" : "") : "Chưa thấy dòng “# tên unit”.";
+        info.textContent = p.units.length ? "✅ " + p.units.length + " unit · " + nW + " từ" + (nBad ? " · ⚠️ " + nBad + " dòng bỏ qua (không phải từ tiếng Anh hoặc nằm trước dòng # tên unit)" : "") : "Chưa thấy dòng “# tên unit”.";
       });
       const ok = h("button.btn", { type: "button" }, "Thêm vào " + book.name);
       ok.onclick = async () => {
@@ -645,7 +800,7 @@ window.LSE = window.LSE || {};
         if (done) { close(); bookPage(book.id); }
       };
       return h("div", h("h3", { style: "margin-bottom:4px" }, "📥 Dán nhiều unit một lượt"),
-        h("p.small.muted", { style: "margin:0 0 8px;white-space:pre-line" }, "Dòng bắt đầu bằng # là tên unit mới, các dòng dưới là từ của unit đó (từ - nghĩa). Unit đã có sẵn cùng tên thì chỉ thêm từ chưa có."), ta, info,
+        h("p.small.muted", { style: "margin:0 0 8px;white-space:pre-line" }, "Dòng bắt đầu bằng # là tên unit mới, các dòng dưới là từ của unit đó (từ - nghĩa Việt - định nghĩa Anh; chỉ cần từ cũng được). Unit đã có sẵn cùng tên thì chỉ thêm từ chưa có."), ta, info,
         h("div.row", { style: "justify-content:flex-end;margin-top:10px" }, h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok));
     }, { wide: true });
   }
@@ -655,7 +810,7 @@ window.LSE = window.LSE || {};
      ============================================================ */
   /** danh mục cho Trung tâm trò chơi: [{id,name,units:[{id,name,n(từ dùng được),total}]}] */
   const catalog = () => (LIB ? LIB.books : []).map(b => ({ id: b.id, name: b.name, units: sortedUnits(b).map(u => ({ id: u.id, name: u.name, n: u.words.filter(usable).length, total: u.words.length })) }));
-  /** bộ từ cho game: src = "picked" (các từ đã tick) hoặc "<sách>/<unit>" (cả unit). Chỉ từ dùng được (đủ hình + định nghĩa nếu đang bật) */
+  /** bộ từ cho game: src = "picked" (các từ đã tick) hoặc "<sách>/<unit>" (cả unit). Chỉ từ dùng được (có hình nếu đang bật “Chỉ dùng từ có hình”) */
   function itemsFor(src) {
     if (!LIB) return { title: "", items: [], total: 0, skipped: 0, strict: isStrict() };
     let words = [], title = "";
