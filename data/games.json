@@ -554,6 +554,28 @@
    "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261205090100",
    "mcq": true
+  },
+  {
+   "id": "chiem-lanh-tho",
+   "title": "Chiếm Lãnh Thổ",
+   "desc": "Trả lời đúng để chiếm đất trên hòn đảo lục giác, rồi đấu tay đôi cướp đất đối thủ. Chơi một mình với Bóng Đêm, đấu với Bot hoặc đấu đôi 1-1; có rương báu, kim cương và sự kiện bất ngờ.",
+   "file": "apps/games/chiem-lanh-tho.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-chiem-lanh-tho.webp",
+   "icon": "🚩",
+   "color": "ocean",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261205110000",
+   "mcq": true
   }
  ]
 }
