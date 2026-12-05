@@ -78,7 +78,7 @@ window.LSE = window.LSE || {};
       if (!c || !(c.units || []).length) { unitSel.classList.add("hidden"); return; }
       unitSel.classList.remove("hidden");
       unitSel.append(h("option", { value: "" }, "— Chọn unit —"));
-      c.units.forEach(u => { const s = setFor(c.id, u.id); unitSel.append(h("option", { value: u.id }, u.name + (s ? " · " + s.title.replace(/^Unit \d+ · /i, "") + " (" + s.n + " từ)" : (L.mcq && L.mcq.isGameCur(c.id) ? " (chọn bài tập trắc nghiệm hoặc dán từ vựng)" : " (chưa có bộ từ – dán từ vựng)")))); });
+      c.units.forEach(u => { const s = setFor(c.id, u.id); unitSel.append(h("option", { value: u.id }, u.name + (s ? " · " + s.title.replace(/^Unit \d+ · /i, "") + " (" + s.n + (s.mcq ? " câu" : " từ") + ")" : (L.mcq && L.mcq.isGameCur(c.id) ? " (chọn bài tập trắc nghiệm hoặc dán từ vựng)" : " (chưa có bộ từ – dán từ vựng)")))); });
       if (!c.units.some(u => u.id === sel.unit)) sel.unit = "";
       unitSel.value = sel.unit;
     }
@@ -95,7 +95,8 @@ window.LSE = window.LSE || {};
         if (needUnit && !sel.unit) info.append(h("div.gh-hint", "👆 Chọn unit để lấy từ vựng của unit đó."));
         else {
           const s = setFor(sel.cur, sel.unit);
-          if (s) { current = s; info.append(h("div.gh-ok", "📚 ", h("b", s.title), " · " + s.n + " từ" + (s.pics ? " · " + s.pics + " hình" : ""))); }
+          if (s && s.mcq) { loadGrammar(s, hwTok); }
+          else if (s) { current = s; info.append(h("div.gh-ok", "📚 ", h("b", s.title), " · " + s.n + " từ" + (s.pics ? " · " + s.pics + " hình" : ""))); }
           else showPaste(L.mcq && L.mcq.isGameCur(sel.cur) ? "Chọn bài tập trắc nghiệm ở khung bên dưới để chơi bằng câu hỏi của bài, hoặc dán từ vựng vào đây (mỗi dòng: từ - nghĩa)." : "Unit này chưa có bộ từ sẵn. Dán từ vựng vào đây để chơi ngay (cô cũng có thể gửi mình ảnh/ file từ vựng để thêm vào).");
           if (L.mcq && L.mcq.isGameCur(sel.cur)) drawHw();
         }
@@ -138,6 +139,29 @@ window.LSE = window.LSE || {};
       hwBox.append(h("div.row", { style: "margin-top:6px" }, h("button.btn.sky", { type: "button", onclick: use }, "Dùng các bài đã chọn")), msg);
       if (on.size) use();
     }
+    /* bộ câu ngữ pháp (Flyers/Movers Grammar): đọc file, cho chọn từng unit, rồi dùng như bộ câu trắc nghiệm tự chọn */
+    async function loadGrammar(s, tok) {
+      info.append(h("div.gh-hint", h("span.spinner"), " Đang tải câu hỏi ngữ pháp…"));
+      let d = null;
+      try { const r = await fetch("data/wordsets/" + encodeURIComponent(s.id) + ".json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; d = await r.json(); } catch (e) { }
+      if (tok !== hwTok) return;
+      info.innerHTML = "";
+      const all = d && Array.isArray(d.mcq) ? d.mcq : [];
+      if (!all.length) { info.append(h("div.gh-hint", "Chưa tải được câu hỏi ngữ pháp, thử tải lại trang nhé.")); drawGames(); return; }
+      const groups = []; all.forEach(m => { if (m.g && !groups.includes(m.g)) groups.push(m.g); });
+      const on = new Set(groups), msg = h("div.gh-ok"), chipBox = h("div.gh-chips", { style: "margin-top:8px" });
+      const apply = () => {
+        const pool = groups.length ? all.filter(m => on.has(m.g)) : all;
+        current = pool.length >= L.mcq.MIN_Q ? { id: "custom", title: s.title, cur: s.cur, unit: s.unit, n: pool.length, custom: true, items: [], mcq: pool, grammar: true } : null;
+        msg.innerHTML = ""; msg.append("📝 ", h("b", s.title), " · " + pool.length + " câu ngữ pháp" + (current ? "" : " (chọn thêm unit để đủ câu)"));
+        chipBox.querySelectorAll(".gh-chip").forEach(c => c.classList.toggle("on", on.has(c.dataset.g)));
+        drawGames();
+      };
+      groups.forEach(g => chipBox.append(h("button.gh-chip.on", { type: "button", "data-g": g, onclick: () => { on.has(g) ? on.delete(g) : on.add(g); apply(); } }, g + " (" + all.filter(m => m.g === g).length + ")")));
+      info.append(msg);
+      if (groups.length > 1) info.append(h("div.small.muted", { style: "margin-top:6px" }, "Bấm để chọn / bỏ chọn từng unit ngữ pháp:"), chipBox);
+      apply();
+    }
     function showPaste(msg) {
       pasteBox.classList.remove("hidden"); ta.value = lsGet(pasteKey()) || "";
       info.append(h("div.gh-hint", "✍️ " + msg));
@@ -163,7 +187,7 @@ window.LSE = window.LSE || {};
       const nItems = (current.items || []).length;
       if (hasQ && !g.mcq && nItems < 3) { toast("Game này chưa chơi được câu trắc nghiệm của bài. Chọn game có nhãn 📝 nhé!", 4500); return; }
       if (hasQ && g.mcq === "mix" && nItems < 4) { toast("Game này cần thêm ít nhất 4 từ vựng đi kèm câu trắc nghiệm. Hãy chọn thêm bài có từ vựng, hoặc chọn game khác nhé!", 5500); return; }
-      if (current.custom) { try { sessionStorage.setItem("lse_custom_set", JSON.stringify({ title: current.title, items: current.items || [], mcq: hasQ ? current.mcq : [] })); } catch (e) { toast("Máy này không cho lưu tạm bộ từ"); return; } }
+      if (current.custom) { try { const qs = hasQ ? (current.mcq.length > 80 ? L.shuffle(current.mcq).slice(0, 80) : current.mcq) : []; sessionStorage.setItem("lse_custom_set", JSON.stringify({ title: current.title, items: current.items || [], mcq: qs })); } catch (e) { toast("Máy này không cho lưu tạm bộ từ"); return; } }
       L.go("/games/play/" + g.id + "/" + current.id + "?cur=" + encodeURIComponent(current.cur || "") + "&unit=" + encodeURIComponent(current.unit || ""));
     }
     function drawGames() {

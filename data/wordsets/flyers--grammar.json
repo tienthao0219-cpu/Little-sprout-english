@@ -1,0 +1,9714 @@
+{
+ "id": "flyers--grammar",
+ "title": "Flyers Grammar · câu trắc nghiệm",
+ "cur": "flyers",
+ "unit": "grammar",
+ "items": [],
+ "mcq": [
+  {
+   "q": "Look! ___ is in the kitchen. I can see a boy.",
+   "o": [
+    "Someone",
+    "No one",
+    "Anyone"
+   ],
+   "why": "Có một người (một cậu bé) → Someone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Is there ___ at home?",
+   "o": [
+    "anyone",
+    "no one",
+    "everyone"
+   ],
+   "why": "Câu hỏi 'có ai không' → anyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "The classroom is empty. ___ is here.",
+   "o": [
+    "No one",
+    "Everyone",
+    "Someone"
+   ],
+   "why": "Lớp trống → No one (không ai).",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "It's my birthday party and ___ is here! All my friends came.",
+   "o": [
+    "everyone",
+    "no one",
+    "anyone"
+   ],
+   "why": "Tất cả bạn đều đến → everyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I'm hungry, but there isn't ___ in the fridge.",
+   "o": [
+    "anything",
+    "something",
+    "everything"
+   ],
+   "why": "Câu phủ định (isn't) → anything.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There is ___ in the box. It's a toy car.",
+   "o": [
+    "something",
+    "anything",
+    "no one"
+   ],
+   "why": "Có một thứ trong hộp → something.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I can't find my key. I looked ___!",
+   "o": [
+    "everywhere",
+    "someone",
+    "anything"
+   ],
+   "why": "Tìm khắp mọi nơi → everywhere.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Can you see ___?",
+   "o": [
+    "anything",
+    "everyone",
+    "no one"
+   ],
+   "why": "Câu hỏi 'có thấy gì không' → anything.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ is knocking at the door. Let's open it!",
+   "o": [
+    "Someone",
+    "No one",
+    "Anyone"
+   ],
+   "why": "Có người gõ cửa → Someone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There isn't ___ in the bathroom. It's empty.",
+   "o": [
+    "anyone",
+    "someone",
+    "everyone"
+   ],
+   "why": "Câu phủ định (isn't) → anyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Did you see ___ in the garden?",
+   "o": [
+    "anyone",
+    "no one",
+    "everyone"
+   ],
+   "why": "Câu hỏi 'có thấy ai không' → anyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "We all love pizza. ___ likes pizza.",
+   "o": [
+    "everyone",
+    "no one",
+    "anyone"
+   ],
+   "why": "Ai cũng thích → Everyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I have ___ for you. It's a present!",
+   "o": [
+    "something",
+    "anything",
+    "no one"
+   ],
+   "why": "Mình có một thứ cho bạn → something.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "The shop is closed. ___ is in the shop.",
+   "o": [
+    "no one",
+    "everyone",
+    "anyone"
+   ],
+   "why": "Cửa hàng đóng cửa, không có ai → no one.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Is there ___ in your bag?",
+   "o": [
+    "anything",
+    "no one",
+    "everywhere"
+   ],
+   "why": "Câu hỏi 'có gì không' → anything.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I can't see ___ in the dark room.",
+   "o": [
+    "anything",
+    "something",
+    "everyone"
+   ],
+   "why": "Câu phủ định (can't) → anything.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Our dog is lost! We looked ___.",
+   "o": [
+    "everywhere",
+    "someone",
+    "anything"
+   ],
+   "why": "Tìm khắp nơi → everywhere.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Look! ___ is on the roof. It's a cat!",
+   "o": [
+    "something",
+    "anything",
+    "no one"
+   ],
+   "why": "Có một vật trên mái nhà → Something.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Hello? Is ___ there?",
+   "o": [
+    "anyone",
+    "no one",
+    "everywhere"
+   ],
+   "why": "Hỏi 'có ai ở đó không' → anyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "The whole class is here. ___ is here today.",
+   "o": [
+    "everyone",
+    "no one",
+    "someone"
+   ],
+   "why": "Cả lớp có mặt → Everyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ a cooker in the kitchen.",
+   "o": [
+    "is",
+    "are",
+    "can"
+   ],
+   "why": "Có 1 cái bếp → There is.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ three violins.",
+   "o": [
+    "are",
+    "is",
+    "isn't"
+   ],
+   "why": "Có 3 cây đàn (nhiều) → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ a cat in the garden.",
+   "o": [
+    "is",
+    "are",
+    "aren't"
+   ],
+   "why": "Có 1 con mèo → There is.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ a fridge. (không có)",
+   "o": [
+    "isn't",
+    "aren't",
+    "is"
+   ],
+   "why": "Không có 1 cái tủ lạnh → There isn't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ there a key on the table?",
+   "o": [
+    "Is",
+    "Are",
+    "Can"
+   ],
+   "why": "Hỏi về 1 chiếc chìa khoá → Is there…?",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Is there a cooker? – Yes, ___.",
+   "o": [
+    "there is",
+    "there are",
+    "I can"
+   ],
+   "why": "Trả lời ngắn cho Is there…? → Yes, there is.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ some stamps in the box.",
+   "o": [
+    "are",
+    "is",
+    "isn't"
+   ],
+   "why": "Stamps là nhiều → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ three brushes in the bathroom.",
+   "o": [
+    "are",
+    "is",
+    "am"
+   ],
+   "why": "Có 3 cái bàn chải → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There is ___ oven in the kitchen.",
+   "o": [
+    "an",
+    "a",
+    "some"
+   ],
+   "why": "oven bắt đầu bằng âm nguyên âm → an oven.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There are ___ cushions on the bed.",
+   "o": [
+    "some",
+    "a",
+    "an"
+   ],
+   "why": "Nhiều cái gối → some cushions.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ any envelopes on the desk. (không có)",
+   "o": [
+    "aren't",
+    "isn't",
+    "is"
+   ],
+   "why": "Phong bì là nhiều → There aren't any.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I ___ play the violin.",
+   "o": [
+    "can",
+    "can't",
+    "cans"
+   ],
+   "why": "Mình biết chơi đàn → can.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "A fish ___ swim.",
+   "o": [
+    "can",
+    "can't",
+    "cans"
+   ],
+   "why": "Cá biết bơi → can.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "She ___ ride a bike. She is only two.",
+   "o": [
+    "can't",
+    "can",
+    "cans"
+   ],
+   "why": "Em bé 2 tuổi chưa đi xe đạp được → can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "He can ___ the piano.",
+   "o": [
+    "play",
+    "plays",
+    "to play"
+   ],
+   "why": "Sau can dùng động từ nguyên mẫu → play.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "My mum ___ cook delicious food.",
+   "o": [
+    "can",
+    "can't",
+    "to"
+   ],
+   "why": "Biết làm gì → can + động từ nguyên mẫu.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ I borrow your key?",
+   "o": [
+    "Can",
+    "Is",
+    "Are"
+   ],
+   "why": "Xin phép mượn → Can I…?",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Can you play the drums? – No, I ___.",
+   "o": [
+    "can't",
+    "can",
+    "am not"
+   ],
+   "why": "Trả lời No → No, I can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Birds ___ fly.",
+   "o": [
+    "can",
+    "can't",
+    "to"
+   ],
+   "why": "Biết / có thể → can + động từ nguyên mẫu.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "We ___ talk in the library. (không được phép)",
+   "o": [
+    "can't",
+    "can",
+    "cans"
+   ],
+   "why": "Không được phép → can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "A baby ___ walk. (chưa biết đi)",
+   "o": [
+    "can't",
+    "can",
+    "cans"
+   ],
+   "why": "Em bé chưa biết đi → can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ she play the violin?",
+   "o": [
+    "Can",
+    "Does",
+    "Is"
+   ],
+   "why": "Câu hỏi với can: Can + chủ ngữ + động từ?",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I can ___ English.",
+   "o": [
+    "speak",
+    "speaks",
+    "speaking"
+   ],
+   "why": "Sau can dùng động từ nguyên mẫu → speak.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Câu nào đúng?",
+   "o": [
+    "She can swim.",
+    "She cans swim.",
+    "She can swims."
+   ],
+   "why": "Sau can không thêm s: She can swim.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Tom: No, ___ is there. It's empty.",
+   "o": [
+    "no one",
+    "someone",
+    "everyone"
+   ],
+   "why": "Trống không → no one.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "It's my birthday and ___ is here! All my friends came.",
+   "o": [
+    "everyone",
+    "no one",
+    "anyone"
+   ],
+   "why": "Tất cả bạn đều đến → everyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ is in the room.",
+   "o": [
+    "Someone",
+    "No one",
+    "Everyone"
+   ],
+   "why": "Có một người → Someone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ is here! All of us are in the room.",
+   "o": [
+    "Everyone",
+    "No one",
+    "Someone"
+   ],
+   "why": "Có đủ mọi người → Everyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Mum: I looked ___, but I can't find it.",
+   "o": [
+    "everywhere",
+    "someone",
+    "anything"
+   ],
+   "why": "Tìm khắp nơi → everywhere.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "I can't hear ___.",
+   "o": [
+    "anything",
+    "something",
+    "everyone"
+   ],
+   "why": "Câu phủ định (can't) → anything.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Boy: I don't have ___ to play with.",
+   "o": [
+    "anyone",
+    "someone",
+    "no one"
+   ],
+   "why": "Câu phủ định (don't) → anyone.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "We looked ___.",
+   "o": [
+    "everywhere",
+    "someone",
+    "anything"
+   ],
+   "why": "Tìm khắp nơi → everywhere.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There is ___ in the box. Look!",
+   "o": [
+    "something",
+    "anything",
+    "no one"
+   ],
+   "why": "Có một thứ trong hộp → something.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Girl: I think ___ is at home. The lights are off.",
+   "o": [
+    "no one",
+    "someone",
+    "everyone"
+   ],
+   "why": "Đèn tắt → không ai ở nhà → no one.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ two cushions on the sofa.",
+   "o": [
+    "are",
+    "is",
+    "isn't"
+   ],
+   "why": "Có 2 cái gối (nhiều) → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ five apples in the bag.",
+   "o": [
+    "are",
+    "is",
+    "am"
+   ],
+   "why": "Có 5 quả táo (nhiều) → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Tom: Yes, ___.",
+   "o": [
+    "there is",
+    "there are",
+    "I can"
+   ],
+   "why": "Trả lời Yes cho Is there…? → there is.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Amy: No, ___.",
+   "o": [
+    "there aren't",
+    "there isn't",
+    "they aren't"
+   ],
+   "why": "Trả lời No cho Are there…? → there aren't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "There ___ thirty desks and one board.",
+   "o": [
+    "are",
+    "is",
+    "isn't"
+   ],
+   "why": "Có nhiều bàn (thirty desks) → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Boy: There ___ two books and a pen.",
+   "o": [
+    "are",
+    "is",
+    "isn't"
+   ],
+   "why": "Có hai quyển sách (nhiều) → There are.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ there a tree in the garden?",
+   "o": [
+    "Is",
+    "Are",
+    "Can"
+   ],
+   "why": "Hỏi về 1 cái cây → Is there…? (Yes, there is.)",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Anna: No, ___. But there is a cooker.",
+   "o": [
+    "there isn't",
+    "there aren't",
+    "there is"
+   ],
+   "why": "Không có 1 cái tủ lạnh → there isn't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Anna: Yes, I ___. It's easy!",
+   "o": [
+    "can",
+    "can't",
+    "am"
+   ],
+   "why": "Trả lời Yes → Yes, I can.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Tom: ___ I borrow your pen, please?",
+   "o": [
+    "Can",
+    "Is",
+    "Are"
+   ],
+   "why": "Xin phép mượn → Can I…? (Yes, you can.)",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "We ___ talk loudly here.",
+   "o": [
+    "can't",
+    "can",
+    "cans"
+   ],
+   "why": "Thư viện phải yên lặng → can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "She ___ walk yet.",
+   "o": [
+    "can't",
+    "can",
+    "cans"
+   ],
+   "why": "Em bé 1 tuổi chưa đi được → can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Boy: ___ I help you?",
+   "o": [
+    "Can",
+    "Are",
+    "Do"
+   ],
+   "why": "Đề nghị giúp → Can I help you?",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "Tom: No, he ___. But he can play the guitar.",
+   "o": [
+    "can't",
+    "can",
+    "isn't"
+   ],
+   "why": "Không chơi được trống → he can't.",
+   "g": "Unit 1 · Our home"
+  },
+  {
+   "q": "___ left at the corner.",
+   "o": [
+    "Turn",
+    "Turning",
+    "Turns"
+   ],
+   "why": "Mệnh lệnh dùng động từ nguyên mẫu → Turn.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ straight on.",
+   "o": [
+    "Go",
+    "Goes",
+    "Going"
+   ],
+   "why": "Mệnh lệnh → Go straight on.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ the road at the zebra crossing.",
+   "o": [
+    "Cross",
+    "Crossing",
+    "Crosses"
+   ],
+   "why": "Mệnh lệnh → Cross.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___! The traffic light is red.",
+   "o": [
+    "Stop",
+    "Stops",
+    "Stopping"
+   ],
+   "why": "Đèn đỏ → Stop.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ run in the street!",
+   "o": [
+    "Don't",
+    "Doesn't",
+    "Not"
+   ],
+   "why": "Cấm → Don't + động từ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Excuse me, where is the bank? – ___ straight on, please.",
+   "o": [
+    "Go",
+    "Goes",
+    "Going"
+   ],
+   "why": "Chỉ đường → Go straight on.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Don't ___ late!",
+   "o": [
+    "be",
+    "is",
+    "are"
+   ],
+   "why": "Sau Don't dùng động từ nguyên mẫu → be.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ right at the post office.",
+   "o": [
+    "Turn",
+    "Turns",
+    "Turning"
+   ],
+   "why": "Mệnh lệnh → Turn right.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Don't ___ in the library.",
+   "o": [
+    "talk",
+    "to talk",
+    "talks"
+   ],
+   "why": "Sau Don't dùng động từ nguyên mẫu → talk.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The light is green. ___ the road now.",
+   "o": [
+    "Cross",
+    "Crosses",
+    "Crossing"
+   ],
+   "why": "Mệnh lệnh → Cross.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (turn) right at the museum.",
+   "o": [
+    "Turn",
+    "Turns",
+    "Turning"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (go) straight on for two minutes.",
+   "o": [
+    "Go",
+    "Going",
+    "Goes"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (stop) at the red light!",
+   "o": [
+    "Stop",
+    "Stopping",
+    "Stops"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (cross) the road at the zebra crossing.",
+   "o": [
+    "Cross",
+    "Crosses",
+    "Crossing"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ run in the street.",
+   "o": [
+    "Don't",
+    "Not",
+    "No"
+   ],
+   "why": "Cấm → Don't run.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go straight on. ___ turn left!",
+   "o": [
+    "Don't",
+    "No",
+    "Not"
+   ],
+   "why": "Câu cấm đoán: Don't + động từ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ talk in the library!",
+   "o": [
+    "Don't",
+    "Not",
+    "No"
+   ],
+   "why": "Câu cấm đoán: Don't + động từ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (wait) here, please.",
+   "o": [
+    "Wait",
+    "Waits",
+    "Waiting"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ (go) straight on.",
+   "o": [
+    "Go",
+    "Goes",
+    "Going"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ be late!",
+   "o": [
+    "Don't",
+    "No",
+    "Not"
+   ],
+   "why": "Cấm → Don't be late.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could ___ to the museum.",
+   "o": [
+    "go",
+    "goes",
+    "going"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ go by taxi. It is fast.",
+   "o": [
+    "could",
+    "are",
+    "do"
+   ],
+   "why": "Gợi ý → We could go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "What ___ we do today?",
+   "o": [
+    "could",
+    "are",
+    "is"
+   ],
+   "why": "Hỏi ý kiến → What could we do?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ we go to the park?",
+   "o": [
+    "Could",
+    "Has",
+    "Are"
+   ],
+   "why": "Hỏi gợi ý → Could we…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could ___ over the bridge.",
+   "o": [
+    "walk",
+    "walks",
+    "walking"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → walk.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "A: What could we do? B: We ___ visit the castle.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could visit.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "A: We ___ go to the zoo. B: Good idea!",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could + động từ nguyên mẫu.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could ___ the bus to the airport.",
+   "o": [
+    "take",
+    "taking",
+    "takes"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → take.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ we eat at the restaurant?",
+   "o": [
+    "Could",
+    "Are",
+    "Has"
+   ],
+   "why": "Hỏi gợi ý → Could we…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could ___ a film at the cinema.",
+   "o": [
+    "watch",
+    "watches",
+    "watching"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → watch.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ go to the castle.",
+   "o": [
+    "could",
+    "can't",
+    "are"
+   ],
+   "why": "Gợi ý → We could go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "What ___ we do?",
+   "o": [
+    "could",
+    "are",
+    "does"
+   ],
+   "why": "Hỏi ý kiến → What could we do?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ we go by taxi?",
+   "o": [
+    "Could",
+    "Is",
+    "Are"
+   ],
+   "why": "Hỏi gợi ý → Could we…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ go to the museum.",
+   "o": [
+    "could",
+    "coulds",
+    "are"
+   ],
+   "why": "Gợi ý → We could + động từ nguyên mẫu.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ go to the zoo. (gợi ý)",
+   "o": [
+    "could",
+    "coulds",
+    "are"
+   ],
+   "why": "Gợi ý → We could + động từ nguyên mẫu.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could go ___ taxi.",
+   "o": [
+    "by",
+    "in",
+    "on"
+   ],
+   "why": "Đi bằng taxi → by taxi.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ visit the museum. It is interesting.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could visit.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ cross the bridge.",
+   "o": [
+    "could",
+    "coulds",
+    "are"
+   ],
+   "why": "Gợi ý → We could + động từ nguyên mẫu.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "What could we ___ today?",
+   "o": [
+    "do",
+    "does",
+    "doing"
+   ],
+   "why": "What could we do? (không chia động từ).",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ we visit the castle?",
+   "o": [
+    "Could",
+    "Do",
+    "Are"
+   ],
+   "why": "Hỏi gợi ý → Could we…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The boy walks ___ the road.",
+   "o": [
+    "across",
+    "past",
+    "through"
+   ],
+   "why": "Băng qua mặt đường → across.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The car goes ___ the tunnel.",
+   "o": [
+    "through",
+    "across",
+    "over"
+   ],
+   "why": "Xuyên qua đường hầm → through.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The boy walks ___ the shop.",
+   "o": [
+    "past",
+    "through",
+    "across"
+   ],
+   "why": "Đi ngang qua cửa hàng → past.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go ___ the bridge.",
+   "o": [
+    "over",
+    "through",
+    "past"
+   ],
+   "why": "Đi qua phía trên cầu → over.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go ___ the corner.",
+   "o": [
+    "round",
+    "through",
+    "across"
+   ],
+   "why": "Rẽ qua góc phố → round the corner.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The boy is ___ the shop.",
+   "o": [
+    "in front of",
+    "behind",
+    "over"
+   ],
+   "why": "Đứng phía trước → in front of.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The red car is ___ the middle of the road.",
+   "o": [
+    "in",
+    "through",
+    "across"
+   ],
+   "why": "Ở giữa → in the middle of.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The bus goes ___ the museum, but it does not stop.",
+   "o": [
+    "past",
+    "through",
+    "over"
+   ],
+   "why": "Đi ngang không dừng → past.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Walk ___ the road at the zebra crossing.",
+   "o": [
+    "across",
+    "past",
+    "through"
+   ],
+   "why": "Băng qua mặt đường → across.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go ___ the corner and you can see the bank.",
+   "o": [
+    "round",
+    "over",
+    "across"
+   ],
+   "why": "Rẽ qua góc phố → round the corner.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Walk ___ the road.",
+   "o": [
+    "across",
+    "through",
+    "past"
+   ],
+   "why": "Băng qua đường → across.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Drive ___ the tunnel.",
+   "o": [
+    "through",
+    "across",
+    "past"
+   ],
+   "why": "Xuyên qua đường hầm → through.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Walk ___ the post office. Do not stop.",
+   "o": [
+    "past",
+    "through",
+    "across"
+   ],
+   "why": "Đi ngang không dừng → past.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The bank is ___ the shop. (phía trước)",
+   "o": [
+    "in front of",
+    "next to",
+    "behind"
+   ],
+   "why": "Phía trước → in front of.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The shop is ___ the middle of the street.",
+   "o": [
+    "in",
+    "at",
+    "on"
+   ],
+   "why": "in the middle of = ở giữa.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "The bus goes ___ the airport but does not stop.",
+   "o": [
+    "past",
+    "over",
+    "through"
+   ],
+   "why": "Đi ngang không dừng → past.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go ___ the tunnel to the other side.",
+   "o": [
+    "through",
+    "across",
+    "over"
+   ],
+   "why": "Xuyên qua đường hầm → through.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you open the window, please?",
+   "o": [
+    "Could",
+    "Is",
+    "Does"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Will you ___ me, please?",
+   "o": [
+    "help",
+    "helps",
+    "helping"
+   ],
+   "why": "Sau Will you dùng động từ nguyên mẫu → help.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Can you ___ the salt, please?",
+   "o": [
+    "pass",
+    "passes",
+    "passing"
+   ],
+   "why": "Sau Can you dùng động từ nguyên mẫu → pass.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Could you ___ me to the station?",
+   "o": [
+    "take",
+    "takes",
+    "taking"
+   ],
+   "why": "Sau Could you dùng động từ nguyên mẫu → take.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "A: Could you open the door? B: Yes, I ___.",
+   "o": [
+    "can",
+    "am",
+    "do"
+   ],
+   "why": "Trả lời Yes, I can.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "A: Can you play the drums? B: Sorry, I ___.",
+   "o": [
+    "can't",
+    "don't",
+    "aren't"
+   ],
+   "why": "Từ chối → Sorry, I can't.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ I use your pen, please?",
+   "o": [
+    "Could",
+    "Are",
+    "Does"
+   ],
+   "why": "Xin phép → Could I…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Will you ___ for me?",
+   "o": [
+    "wait",
+    "waiting",
+    "waits"
+   ],
+   "why": "Sau Will you dùng động từ nguyên mẫu → wait.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Excuse me, ___ you tell me the way to the bank?",
+   "o": [
+    "could",
+    "is",
+    "does"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Could you ___ the door, please?",
+   "o": [
+    "close",
+    "closes",
+    "closing"
+   ],
+   "why": "Sau Could you dùng động từ nguyên mẫu → close.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you help me, please?",
+   "o": [
+    "Could",
+    "Is",
+    "Are"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you help me?",
+   "o": [
+    "Can",
+    "Could",
+    "Is",
+    "Will"
+   ],
+   "why": "Nhờ giúp đỡ → Can / Could / Will + you + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you open the window?",
+   "o": [
+    "Can",
+    "Will",
+    "Could",
+    "Is"
+   ],
+   "why": "Nhờ giúp đỡ → Can / Could / Will + you + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you pass the salt, please?",
+   "o": [
+    "Can",
+    "Is",
+    "Could",
+    "Will"
+   ],
+   "why": "Nhờ giúp đỡ → Can / Could / Will + you + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Sorry, I ___.",
+   "o": [
+    "can't",
+    "am",
+    "can"
+   ],
+   "why": "Từ chối → Sorry, I can't.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you wait for me, please?",
+   "o": [
+    "Can",
+    "Will",
+    "Is",
+    "Could"
+   ],
+   "why": "Nhờ giúp đỡ → Can / Could / Will + you + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you open the door? (lịch sự)",
+   "o": [
+    "Could",
+    "Is",
+    "Does"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you close the door, please?",
+   "o": [
+    "Can",
+    "Is",
+    "Could",
+    "Will"
+   ],
+   "why": "Nhờ giúp đỡ → Can / Could / Will + you + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ I use your pen?",
+   "o": [
+    "Can",
+    "Will",
+    "Could"
+   ],
+   "why": "Xin phép → Can / Could + I + động từ?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Could you help ___, please?",
+   "o": [
+    "me",
+    "I",
+    "my"
+   ],
+   "why": "Sau động từ dùng me (người nhận).",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Boy: ___ straight on and turn left.",
+   "o": [
+    "Go",
+    "Going",
+    "Goes"
+   ],
+   "why": "Chỉ đường → Go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Dad: No! ___ the road. The light is red.",
+   "o": [
+    "Don't cross",
+    "Doesn't cross",
+    "Not crossing"
+   ],
+   "why": "Cấm → Don't + động từ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Boy: ___ right at the corner. It is next to the shop.",
+   "o": [
+    "Turn",
+    "Turns",
+    "Turning"
+   ],
+   "why": "Chỉ đường → Turn.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Man: ___ straight on, then turn right.",
+   "o": [
+    "Go",
+    "Goes",
+    "Going"
+   ],
+   "why": "Chỉ đường → Go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Then ___ left at the bank.",
+   "o": [
+    "turn",
+    "turns",
+    "turning"
+   ],
+   "why": "Chỉ đường → turn.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ run in the park.",
+   "o": [
+    "Don't",
+    "Doesn't",
+    "Not"
+   ],
+   "why": "Cấm → Don't + động từ.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ the road now!",
+   "o": [
+    "Don't cross",
+    "Cross",
+    "Crossing"
+   ],
+   "why": "Đèn đỏ, xe đang tới → Don't cross.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Amy: We ___ go to the museum.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Dad: We ___ take a taxi.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Boy: ___ idea! Let's go.",
+   "o": [
+    "Good",
+    "Well",
+    "Goods"
+   ],
+   "why": "Đồng ý → Good idea!",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We ___ go to the park.",
+   "o": [
+    "could",
+    "have",
+    "are"
+   ],
+   "why": "Gợi ý → We could go.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ we eat there?",
+   "o": [
+    "Could",
+    "Has",
+    "Are"
+   ],
+   "why": "Hỏi gợi ý → Could we…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "We could ___ over the bridge to the museum.",
+   "o": [
+    "walk",
+    "walks",
+    "walking"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → walk.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Man: Go ___ the bridge and turn left.",
+   "o": [
+    "over",
+    "through",
+    "past"
+   ],
+   "why": "Đi qua cầu → over.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Boy: Go straight on. Walk ___ the post office.",
+   "o": [
+    "past",
+    "through",
+    "across"
+   ],
+   "why": "Đi ngang qua → past.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Dad: Yes! Go ___ the tunnel and you can see it.",
+   "o": [
+    "through",
+    "over",
+    "across"
+   ],
+   "why": "Xuyên qua đường hầm → through.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Then I walk ___ the road.",
+   "o": [
+    "across",
+    "through",
+    "past"
+   ],
+   "why": "Băng qua đường → across.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "I go ___ it to school.",
+   "o": [
+    "over",
+    "through",
+    "round"
+   ],
+   "why": "Qua cầu → over.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Go ___ the corner and you can see it.",
+   "o": [
+    "round",
+    "through",
+    "across"
+   ],
+   "why": "Rẽ qua góc phố → round.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Pupil: ___ you open the window, please?",
+   "o": [
+    "Could",
+    "Does",
+    "Are"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Girl: Yes, I ___.",
+   "o": [
+    "can",
+    "do",
+    "am"
+   ],
+   "why": "Trả lời Yes, I can.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Tom: Sorry, I ___. I am busy.",
+   "o": [
+    "can't",
+    "do",
+    "can"
+   ],
+   "why": "Từ chối → Sorry, I can't.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "___ you bring me some water, please?",
+   "o": [
+    "Could",
+    "Are",
+    "Does"
+   ],
+   "why": "Nhờ lịch sự → Could you…?",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Will you ___ the window, please?",
+   "o": [
+    "close",
+    "closes",
+    "closing"
+   ],
+   "why": "Sau Will you dùng động từ nguyên mẫu → close.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "Can you ___ my bag, please?",
+   "o": [
+    "carry",
+    "carries",
+    "carrying"
+   ],
+   "why": "Sau Can you dùng động từ nguyên mẫu → carry.",
+   "g": "Unit 2 · Going to town"
+  },
+  {
+   "q": "I'll ___ you a spoon.",
+   "o": [
+    "get",
+    "getting",
+    "gets"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu → get.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you have some pizza?",
+   "o": [
+    "Will",
+    "Are",
+    "Is"
+   ],
+   "why": "Mời ăn → Will you have…?",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I'll ___ you some water.",
+   "o": [
+    "bring",
+    "brings",
+    "bringing"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu → bring.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "You look thirsty. I ___ bring you some water.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "It is dark. I ___ turn on the light.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I'll ___ the pizza for you.",
+   "o": [
+    "cut",
+    "cuts",
+    "cutting"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu → cut.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ get you a fork.",
+   "o": [
+    "I'll",
+    "I does",
+    "I'm"
+   ],
+   "why": "Đề nghị giúp → I'll get you a fork.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Will you ___ some honey?",
+   "o": [
+    "have",
+    "having",
+    "has"
+   ],
+   "why": "Sau Will you dùng động từ nguyên mẫu → have.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "It is hot! I'll ___ the window.",
+   "o": [
+    "open",
+    "opening",
+    "opens"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu → open.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I'll ___ you a cup of tea.",
+   "o": [
+    "make",
+    "making",
+    "makes"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu → make.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ get you a knife.",
+   "o": [
+    "I'll",
+    "I'm",
+    "Will"
+   ],
+   "why": "Đề nghị giúp → I'll get you a knife.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ get you a drink.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will / I'll + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you have some jam?",
+   "o": [
+    "Will",
+    "Is",
+    "Are"
+   ],
+   "why": "Mời ai ăn gì → Will you have…?",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "It is hot. I ___ open the window.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "Đề nghị giúp → I will / I'll + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "No, thank ___.",
+   "o": [
+    "you",
+    "your",
+    "yours"
+   ],
+   "why": "Từ chối → No, thank you.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ pass you the salt.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will / I'll + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you have some honey?",
+   "o": [
+    "Will",
+    "Is",
+    "Are"
+   ],
+   "why": "Mời ăn → Will you have…?",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ cut the pizza for you.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "Đề nghị giúp → I will / I'll + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ bring you a spoon.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "I will bring… = Để mình mang… (đề nghị).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "You look tired. I ___ carry your bag.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will / I'll + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If you eat too much, you ___ ill.",
+   "o": [
+    "feel",
+    "feeling",
+    "felt"
+   ],
+   "why": "Hiện tại đơn → you feel.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If it is hot, I ___ water.",
+   "o": [
+    "drink",
+    "drinking",
+    "drank"
+   ],
+   "why": "Hiện tại đơn → I drink.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When I am hungry, I ___.",
+   "o": [
+    "eat",
+    "ate",
+    "eating"
+   ],
+   "why": "Hiện tại đơn → I eat.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If you drop a glass, it ___.",
+   "o": [
+    "breaks",
+    "breaking",
+    "break"
+   ],
+   "why": "It + động từ thêm s → it breaks.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If he ___ too much, he feels ill.",
+   "o": [
+    "eats",
+    "eat",
+    "eating"
+   ],
+   "why": "He + eats (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you add sugar, the tea is sweet.",
+   "o": [
+    "If",
+    "But",
+    "Or"
+   ],
+   "why": "Nếu … thì … → If.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When the pizza is delicious, I ___.",
+   "o": [
+    "smile",
+    "smiling",
+    "smiled"
+   ],
+   "why": "Hiện tại đơn → I smile.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I feel ill ___ I eat too much.",
+   "o": [
+    "if",
+    "but",
+    "so"
+   ],
+   "why": "Mình thấy mệt nếu ăn quá nhiều → if.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If it ___, we stay at home.",
+   "o": [
+    "rains",
+    "rained",
+    "raining"
+   ],
+   "why": "It + động từ thêm s → it rains.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When it is cold, she ___ a coat.",
+   "o": [
+    "wears",
+    "wear",
+    "wearing"
+   ],
+   "why": "She + wears (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you eat too much, you feel ill.",
+   "o": [
+    "If",
+    "Because",
+    "But"
+   ],
+   "why": "Nếu … thì … → If.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If I am thirsty, I ___ (drink) water.",
+   "o": [
+    "drink",
+    "drinks",
+    "drinking"
+   ],
+   "why": "Mệnh đề kết quả dùng present simple: I → drink.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When she is happy, she ___ (smile).",
+   "o": [
+    "smiles",
+    "smiling",
+    "smile"
+   ],
+   "why": "Present simple: she → smiles.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If you drop it, it ___ (break).",
+   "o": [
+    "breaks",
+    "break",
+    "breaking"
+   ],
+   "why": "Present simple: it → breaks.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If it is hot, I ___ (eat) ice cream.",
+   "o": [
+    "eat",
+    "eating",
+    "eats"
+   ],
+   "why": "Present simple: I → eat.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ I get home, I wash my hands.",
+   "o": [
+    "When",
+    "If",
+    "Because"
+   ],
+   "why": "Khi (chắc chắn xảy ra) → When.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If he eats too much, he ___ (feel) ill.",
+   "o": [
+    "feels",
+    "feeling",
+    "feel"
+   ],
+   "why": "Present simple: he → feels.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If you add salt, the soup ___ salty.",
+   "o": [
+    "is",
+    "are",
+    "be"
+   ],
+   "why": "The soup (số ít) → is.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If it ___ (rain), we stay at home.",
+   "o": [
+    "rains",
+    "raining",
+    "rain"
+   ],
+   "why": "Mệnh đề If dùng present simple: it → rains.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Boy: ___ get you one.",
+   "o": [
+    "I'll",
+    "I",
+    "I'm"
+   ],
+   "why": "Đề nghị giúp → I'll.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Dad: I ___ carry it for you.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Ben: ___ turn off the TV.",
+   "o": [
+    "I'll",
+    "I'm",
+    "Will"
+   ],
+   "why": "Đề nghị giúp → I'll.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "He says: '___ you have some water?'",
+   "o": [
+    "Will",
+    "Is",
+    "Are"
+   ],
+   "why": "Mời → Will you have…?",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I say: 'Do not worry. ___ get you a new one.'",
+   "o": [
+    "I'll",
+    "I",
+    "I'm"
+   ],
+   "why": "Đề nghị giúp → I'll.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ cut the cake for you.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ open the door for you.",
+   "o": [
+    "will",
+    "am",
+    "do"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I'll ___ him the salt.",
+   "o": [
+    "pass",
+    "passes",
+    "passing"
+   ],
+   "why": "Sau I'll dùng động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "I ___ blow on it for you.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Đề nghị giúp → I will + động từ nguyên mẫu.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ you have some juice?",
+   "o": [
+    "Will",
+    "Is",
+    "Are"
+   ],
+   "why": "Mời → Will you have…?",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Dad: If he ___ too much, he feels ill.",
+   "o": [
+    "eats",
+    "eat",
+    "eating"
+   ],
+   "why": "He + eats (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Boy: When I am hot, I ___ water.",
+   "o": [
+    "drink",
+    "drinking",
+    "drinks"
+   ],
+   "why": "Hiện tại đơn → I drink.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "Girl: ___ you add sugar, it is sweet.",
+   "o": [
+    "If",
+    "But",
+    "Or"
+   ],
+   "why": "Nếu … thì … → If.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If he eats too much, he ___ ill.",
+   "o": [
+    "feels",
+    "feeling",
+    "feel"
+   ],
+   "why": "He + feels (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If it is hot, it ___.",
+   "o": [
+    "melts",
+    "melt",
+    "melting"
+   ],
+   "why": "It + melts (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If the pizza is hot, we ___.",
+   "o": [
+    "wait",
+    "waiting",
+    "waits"
+   ],
+   "why": "We + wait (không thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When it is cold, she ___ tea.",
+   "o": [
+    "drinks",
+    "drink",
+    "drinking"
+   ],
+   "why": "She + drinks (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "If the soup is hot, he ___ it first.",
+   "o": [
+    "cools",
+    "cooling",
+    "cool"
+   ],
+   "why": "He + cools (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ the food is late, we wait.",
+   "o": [
+    "If",
+    "But",
+    "Or"
+   ],
+   "why": "If = nếu → mệnh đề điều kiện.",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "When she cooks, the house ___ good.",
+   "o": [
+    "smells",
+    "smelling",
+    "smell"
+   ],
+   "why": "The house + smells (thêm s).",
+   "g": "Unit 3 · Eating out"
+  },
+  {
+   "q": "___ your dictionary.",
+   "o": [
+    "Open",
+    "Opens",
+    "Opening"
+   ],
+   "why": "Mệnh lệnh → Open.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ to your teacher.",
+   "o": [
+    "Listen",
+    "Listening",
+    "Listens"
+   ],
+   "why": "Mệnh lệnh → Listen.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ after me, please.",
+   "o": [
+    "Repeat",
+    "Repeats",
+    "Repeating"
+   ],
+   "why": "Mệnh lệnh → Repeat.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Don't ___ in class.",
+   "o": [
+    "talk",
+    "talking",
+    "talks"
+   ],
+   "why": "Sau Don't dùng động từ nguyên mẫu → talk.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ be late for school.",
+   "o": [
+    "Don't",
+    "Doesn't",
+    "Not"
+   ],
+   "why": "Cấm → Don't be late.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Please ___ down.",
+   "o": [
+    "sit",
+    "sits",
+    "sitting"
+   ],
+   "why": "Mệnh lệnh → sit.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ your hand if you know the answer.",
+   "o": [
+    "Raise",
+    "Raises",
+    "Raising"
+   ],
+   "why": "Mệnh lệnh → Raise.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Don't ___ your homework!",
+   "o": [
+    "forget",
+    "forgetting",
+    "forgets"
+   ],
+   "why": "Sau Don't dùng động từ nguyên mẫu → forget.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ the group. We have a game.",
+   "o": [
+    "Join",
+    "Joining",
+    "Joins"
+   ],
+   "why": "Mệnh lệnh → Join.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ your name here.",
+   "o": [
+    "Write",
+    "Writing",
+    "Writes"
+   ],
+   "why": "Mệnh lệnh → Write.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (open) your book.",
+   "o": [
+    "Open",
+    "Opening",
+    "Opens"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (listen) to me, please.",
+   "o": [
+    "Listen",
+    "Listens",
+    "Listening"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ run in the classroom.",
+   "o": [
+    "Don't",
+    "Not",
+    "No"
+   ],
+   "why": "Câu cấm đoán: Don't + động từ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ talk in class.",
+   "o": [
+    "Don't",
+    "Not",
+    "No"
+   ],
+   "why": "Cấm → Don't talk.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Please ___ quiet.",
+   "o": [
+    "be",
+    "are",
+    "is"
+   ],
+   "why": "Mệnh lệnh → be quiet.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (repeat) after me.",
+   "o": [
+    "Repeat",
+    "Repeats",
+    "Repeating"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (raise) your hand.",
+   "o": [
+    "Raise",
+    "Raises",
+    "Raising"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (do) your homework, please.",
+   "o": [
+    "Do",
+    "Does",
+    "Doing"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ (join) the group, please.",
+   "o": [
+    "Join",
+    "Joins",
+    "Joining"
+   ],
+   "why": "Câu mệnh lệnh: dùng động từ nguyên mẫu, không có chủ ngữ.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "When I was five, I ___ swim.",
+   "o": [
+    "could",
+    "can",
+    "am"
+   ],
+   "why": "Ngày trước làm được → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Last year I ___ read English. Now I can!",
+   "o": [
+    "couldn't",
+    "don't",
+    "can't"
+   ],
+   "why": "Năm ngoái chưa đọc được → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "When he was nine months old, my brother ___ walk. He was too small.",
+   "o": [
+    "couldn't",
+    "could",
+    "can"
+   ],
+   "why": "Còn quá nhỏ → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ you ride a bike when you were six?",
+   "o": [
+    "Could",
+    "Can",
+    "Are"
+   ],
+   "why": "Hỏi ngày trước → Could you…?",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I ___ swim when I was four. I was a good swimmer.",
+   "o": [
+    "could",
+    "can't",
+    "couldn't"
+   ],
+   "why": "Bơi giỏi → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "She ___ read last year. Now she is learning the letters.",
+   "o": [
+    "couldn't",
+    "can",
+    "could"
+   ],
+   "why": "Bây giờ mới học chữ → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I could ___ when I was five.",
+   "o": [
+    "swim",
+    "swam",
+    "swimming"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → swim.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "He couldn't ___ his name when he was two.",
+   "o": [
+    "write",
+    "writing",
+    "wrote"
+   ],
+   "why": "Sau couldn't dùng động từ nguyên mẫu → write.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "A: Could you swim last year? B: No, I ___.",
+   "o": [
+    "couldn't",
+    "wasn't",
+    "can't"
+   ],
+   "why": "Trả lời No → No, I couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "They ___ run fast when they were young. They were strong.",
+   "o": [
+    "could",
+    "can",
+    "couldn't"
+   ],
+   "why": "Khoẻ → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "When I was six, I ___ ride a bike.",
+   "o": [
+    "could",
+    "can",
+    "am"
+   ],
+   "why": "Ngày trước làm được → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I ___ read last year, but now I can.",
+   "o": [
+    "couldn't",
+    "could",
+    "can"
+   ],
+   "why": "Năm ngoái chưa đọc được → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ you swim when you were five?",
+   "o": [
+    "Could",
+    "Are",
+    "Can"
+   ],
+   "why": "Hỏi ngày trước → Could you…?",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "A: Could you read? B: Yes, I ___.",
+   "o": [
+    "could",
+    "can",
+    "am"
+   ],
+   "why": "Trả lời Yes → Yes, I could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "A: Could he swim? B: No, he ___.",
+   "o": [
+    "couldn't",
+    "can't",
+    "could"
+   ],
+   "why": "Trả lời No → No, he couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I ___ swim when I was five. (đã biết bơi)",
+   "o": [
+    "could",
+    "can",
+    "couldn't"
+   ],
+   "why": "Quá khứ biết làm gì → could + động từ nguyên mẫu.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I ___ ride a bike when I was three. (chưa biết đi)",
+   "o": [
+    "couldn't",
+    "can't",
+    "could"
+   ],
+   "why": "Quá khứ chưa biết → couldn't + động từ nguyên mẫu.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "When I was one, I ___ walk. I was too small.",
+   "o": [
+    "couldn't",
+    "could",
+    "can"
+   ],
+   "why": "Còn quá nhỏ → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "We ___ speak English last year, but now we can.",
+   "o": [
+    "couldn't",
+    "could",
+    "can't"
+   ],
+   "why": "Năm ngoái chưa nói được → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "My grandma ___ run fast when she was young.",
+   "o": [
+    "could",
+    "couldn't",
+    "can"
+   ],
+   "why": "Hồi trẻ chạy nhanh → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is your teacher? – Miss Lan.",
+   "o": [
+    "Who",
+    "Where",
+    "When"
+   ],
+   "why": "Hỏi về người → Who.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is the library? – It is next to the gym.",
+   "o": [
+    "Where",
+    "Who",
+    "Why"
+   ],
+   "why": "Hỏi nơi chốn → Where.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ time is Maths? – At nine o'clock.",
+   "o": [
+    "What",
+    "Who",
+    "When"
+   ],
+   "why": "Hỏi giờ → What time.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is the quiz? – On Friday.",
+   "o": [
+    "When",
+    "Where",
+    "Who"
+   ],
+   "why": "Hỏi thời gian → When.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ are you happy? – Because it's my birthday.",
+   "o": [
+    "Why",
+    "Where",
+    "Who"
+   ],
+   "why": "Hỏi lý do → Why.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ students are there? – Thirty.",
+   "o": [
+    "How many",
+    "How much",
+    "What"
+   ],
+   "why": "Hỏi số lượng đếm được → How many.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ do you go to school? – By bus.",
+   "o": [
+    "How",
+    "Why",
+    "Who"
+   ],
+   "why": "Hỏi cách đi → How.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is that? – It is a dictionary.",
+   "o": [
+    "What",
+    "Who",
+    "Where"
+   ],
+   "why": "Hỏi vật → What.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Where ___ you from?",
+   "o": [
+    "are",
+    "is",
+    "do"
+   ],
+   "why": "Where are you from? (are đi với you).",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "What time ___ the lesson start?",
+   "o": [
+    "does",
+    "do",
+    "is"
+   ],
+   "why": "What time does the lesson start?",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is your teacher?",
+   "o": [
+    "Who",
+    "Where",
+    "When"
+   ],
+   "why": "Hỏi về người → Who.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is the art room?",
+   "o": [
+    "Where",
+    "Why",
+    "Who"
+   ],
+   "why": "Hỏi nơi chốn → Where.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ time is it? – Ten o'clock.",
+   "o": [
+    "What",
+    "Where",
+    "Who"
+   ],
+   "why": "Hỏi giờ → What time…?",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ are you sad? – Because I lost my book.",
+   "o": [
+    "Why",
+    "Who",
+    "When"
+   ],
+   "why": "Hỏi lý do → Why.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "How ___ students are there?",
+   "o": [
+    "many",
+    "much",
+    "more"
+   ],
+   "why": "Đếm được → How many.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ do you study? – In the library.",
+   "o": [
+    "Where",
+    "Why",
+    "Who"
+   ],
+   "why": "Hỏi nơi chốn → Where.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ do you go to school? – By bike.",
+   "o": [
+    "How",
+    "Why",
+    "Who"
+   ],
+   "why": "Hỏi cách đi → How.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is your birthday? – In May.",
+   "o": [
+    "When",
+    "Where",
+    "Who"
+   ],
+   "why": "Hỏi thời gian → When.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ time is Music? – At ten.",
+   "o": [
+    "What",
+    "Where",
+    "Who"
+   ],
+   "why": "Hỏi giờ → What time…?",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ is your favourite subject? – Maths.",
+   "o": [
+    "What",
+    "Who",
+    "Where"
+   ],
+   "why": "Hỏi vật / môn → What.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Teacher: ___ your books, please.",
+   "o": [
+    "Open",
+    "Opening",
+    "Opens"
+   ],
+   "why": "Mệnh lệnh → Open.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Teacher: No, ___ talk in class.",
+   "o": [
+    "don't",
+    "not",
+    "doesn't"
+   ],
+   "why": "Cấm → Don't talk.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Teacher: ___ your name here.",
+   "o": [
+    "Write",
+    "Writing",
+    "Writes"
+   ],
+   "why": "Mệnh lệnh → Write.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "She says: '___ to me, please.'",
+   "o": [
+    "Listen",
+    "Listens",
+    "Listening"
+   ],
+   "why": "Mệnh lệnh → Listen.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ the answer on your paper.",
+   "o": [
+    "Write",
+    "Writes",
+    "Writing"
+   ],
+   "why": "Mệnh lệnh → Write.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Tom: Yes, I ___. I loved the water.",
+   "o": [
+    "could",
+    "can",
+    "couldn't"
+   ],
+   "why": "Trả lời Yes → I could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Boy: Now I can, but last year I ___.",
+   "o": [
+    "couldn't",
+    "could",
+    "can't"
+   ],
+   "why": "Năm ngoái chưa đọc được → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Pupil: No, I ___. I was too small.",
+   "o": [
+    "couldn't",
+    "could",
+    "can't"
+   ],
+   "why": "Còn nhỏ → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "He ___ run fast when he was young.",
+   "o": [
+    "could",
+    "can",
+    "couldn't"
+   ],
+   "why": "Hồi trẻ chạy nhanh → could.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Before that, I ___ speak English.",
+   "o": [
+    "couldn't",
+    "can't",
+    "could"
+   ],
+   "why": "Trước đó chưa nói được → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "I ___ go to school.",
+   "o": [
+    "couldn't",
+    "can't",
+    "could"
+   ],
+   "why": "Hôm qua bị ốm → couldn't.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Amy: ___ is your name?",
+   "o": [
+    "What",
+    "Who",
+    "Where"
+   ],
+   "why": "Hỏi tên (vật) → What.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Girl: ___ is the quiz? At ten?",
+   "o": [
+    "What time",
+    "Who",
+    "How many"
+   ],
+   "why": "Hỏi giờ → What time.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "Pupil: ___ are we going? To the museum?",
+   "o": [
+    "Where",
+    "Who",
+    "Why"
+   ],
+   "why": "Hỏi nơi chốn → Where.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ pupils are in class one? Twenty-eight.",
+   "o": [
+    "How many",
+    "How much",
+    "What"
+   ],
+   "why": "Hỏi số lượng đếm được → How many.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ do you have art? On Monday.",
+   "o": [
+    "When",
+    "Who",
+    "How many"
+   ],
+   "why": "Hỏi thời gian → When.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "___ are you sad?",
+   "o": [
+    "Why",
+    "Who",
+    "When"
+   ],
+   "why": "Hỏi lý do → Why.",
+   "g": "Unit 4 · At school"
+  },
+  {
+   "q": "We ___ to the zoo tomorrow.",
+   "o": [
+    "are going",
+    "is going",
+    "going"
+   ],
+   "why": "Kế hoạch: We are going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I ___ my friend on Saturday.",
+   "o": [
+    "am meeting",
+    "meeting",
+    "is meeting"
+   ],
+   "why": "Kế hoạch: I am meeting.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The film ___ at six o'clock.",
+   "o": [
+    "starts",
+    "starting",
+    "start"
+   ],
+   "why": "Lịch chiếu cố định: it starts.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "They ___ to the circus next week.",
+   "o": [
+    "are going",
+    "am going",
+    "goes"
+   ],
+   "why": "They → are going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The bus ___ at nine. Look at the timetable!",
+   "o": [
+    "leaves",
+    "leave",
+    "leaving"
+   ],
+   "why": "Lịch trình: it leaves.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She ___ to the cinema tonight.",
+   "o": [
+    "is going",
+    "are going",
+    "going"
+   ],
+   "why": "She → is going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "What time ___ the zoo open?",
+   "o": [
+    "does",
+    "is",
+    "do"
+   ],
+   "why": "What time does the zoo open?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "My dad ___ me to the gym on Friday.",
+   "o": [
+    "is taking",
+    "taking",
+    "are taking"
+   ],
+   "why": "My dad → is taking.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The circus ___ at seven tomorrow.",
+   "o": [
+    "starts",
+    "starting",
+    "start"
+   ],
+   "why": "Lịch trình: it starts.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ the dinosaurs on Sunday.",
+   "o": [
+    "are seeing",
+    "is seeing",
+    "seeing"
+   ],
+   "why": "We → are seeing.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ going to the cinema tomorrow.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "We → are going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I ___ meeting Tom on Saturday.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am meeting.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The film ___ (start) at six.",
+   "o": [
+    "starts",
+    "starting",
+    "start"
+   ],
+   "why": "Lịch trình dùng present simple: the film = it → starts.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She ___ visiting the zoo next week.",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "She → is visiting.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The bus ___ (leave) at ten.",
+   "o": [
+    "leaves",
+    "leaving",
+    "leave"
+   ],
+   "why": "Lịch trình dùng present simple: the bus = it → leaves.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "They ___ going to the circus tomorrow.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I am ___ (visit) my grandma on Sunday.",
+   "o": [
+    "visiting",
+    "visit",
+    "visits"
+   ],
+   "why": "am + V-ing: kế hoạch đã sắp xếp.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The zoo ___ (open) at nine every day.",
+   "o": [
+    "opens",
+    "open",
+    "opening"
+   ],
+   "why": "Lịch trình dùng present simple: the zoo = it → opens.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "What time ___ the film start?",
+   "o": [
+    "does",
+    "do",
+    "is"
+   ],
+   "why": "What time does the film start?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ having a picnic on Saturday.",
+   "o": [
+    "are",
+    "is",
+    "am"
+   ],
+   "why": "We → are having.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ go to the zoo!",
+   "o": [
+    "Let's",
+    "Lets",
+    "Let it"
+   ],
+   "why": "Rủ rê → Let's go.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Shall we ___ a film?",
+   "o": [
+    "watch",
+    "watching",
+    "watches"
+   ],
+   "why": "Sau Shall we dùng động từ nguyên mẫu → watch.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Let's ___ on the swings!",
+   "o": [
+    "play",
+    "playing",
+    "plays"
+   ],
+   "why": "Sau Let's dùng động từ nguyên mẫu → play.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We could ___ the circus.",
+   "o": [
+    "visit",
+    "visits",
+    "visiting"
+   ],
+   "why": "Sau could dùng động từ nguyên mẫu → visit.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ we go to the cinema?",
+   "o": [
+    "Shall",
+    "Are",
+    "Has"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Let's ___ to the theatre.",
+   "o": [
+    "go",
+    "going",
+    "goes"
+   ],
+   "why": "Sau Let's dùng động từ nguyên mẫu → go.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A: Shall we visit the ocean centre? B: Yes, ___!",
+   "o": [
+    "let's",
+    "lets",
+    "let"
+   ],
+   "why": "Đồng ý → Yes, let's!",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A: What could we do? B: We ___ see the dinosaurs.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could see.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Shall we ___ lunch now?",
+   "o": [
+    "have",
+    "has",
+    "having"
+   ],
+   "why": "Sau Shall we dùng động từ nguyên mẫu → have.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Let's ___ the clown show!",
+   "o": [
+    "watch",
+    "watching",
+    "watches"
+   ],
+   "why": "Sau Let's dùng động từ nguyên mẫu → watch.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Shall ___ go to the circus?",
+   "o": [
+    "we",
+    "our",
+    "us"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ we have a picnic?",
+   "o": [
+    "Shall",
+    "Are",
+    "Has"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ play on the swings.",
+   "o": [
+    "Let's",
+    "Lets",
+    "Shall"
+   ],
+   "why": "Rủ rê → Let's + động từ nguyên mẫu.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ visit the museum.",
+   "o": [
+    "could",
+    "can't",
+    "are"
+   ],
+   "why": "Gợi ý → We could visit.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Shall ___ go to the cinema?",
+   "o": [
+    "we",
+    "our",
+    "us"
+   ],
+   "why": "Shall we go…? (we = chúng ta).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ take photos.",
+   "o": [
+    "Let's",
+    "Shall",
+    "Lets"
+   ],
+   "why": "Rủ rê → Let's + động từ nguyên mẫu.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A: Shall we play? B: Yes, ___!",
+   "o": [
+    "let's",
+    "could",
+    "shall"
+   ],
+   "why": "Đồng ý → Yes, let's!",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ watch a cartoon.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could + động từ nguyên mẫu.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ we sit near the stage?",
+   "o": [
+    "Shall",
+    "Are",
+    "Has"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I ___ going to visit the zoo.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She ___ going to watch a cartoon.",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "She → is going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "They ___ going to see the dinosaurs.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He is going to ___ on the stage.",
+   "o": [
+    "sing",
+    "sings",
+    "singing"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu → sing.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We are going to ___ a picnic.",
+   "o": [
+    "have",
+    "has",
+    "having"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu → have.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ you going to swim in the ocean?",
+   "o": [
+    "Are",
+    "Am",
+    "Is"
+   ],
+   "why": "You → Are you going to…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I am not going to ___ to the gym.",
+   "o": [
+    "go",
+    "going",
+    "goes"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu → go.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Look at those black clouds! It ___ going to rain.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "It → is going to rain.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A: Are you going to play? B: No, I ___.",
+   "o": [
+    "am not",
+    "aren't",
+    "isn't"
+   ],
+   "why": "Trả lời với I → No, I am not.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "My brother is going to ___ a clown at the party.",
+   "o": [
+    "be",
+    "being",
+    "is"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu → be.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I ___ going to swim.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She ___ going to sing.",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "She → is going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "They ___ going to visit the zoo.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He is going ___ see a clown.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "is going to + động từ nguyên mẫu.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ not going to go.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "We → are not going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ she going to watch the film?",
+   "o": [
+    "Is",
+    "Are",
+    "Am"
+   ],
+   "why": "She → Is she going to…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Are you going ___ swim?",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "are going to + verb.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A: Is he going to sing? B: Yes, he ___.",
+   "o": [
+    "is",
+    "are",
+    "does"
+   ],
+   "why": "Trả lời Yes → Yes, he is.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I'm going ___ take photos.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "am going to + động từ nguyên mẫu.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "It is ___ to rain later. Take an umbrella!",
+   "o": [
+    "going",
+    "go",
+    "goes"
+   ],
+   "why": "Thấy dấu hiệu → is going to + động từ.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A zoo is a place ___ we see animals.",
+   "o": [
+    "where",
+    "which",
+    "who"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "An actor is a person ___ acts in films.",
+   "o": [
+    "who",
+    "which",
+    "where"
+   ],
+   "why": "Người → who.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A screen is something ___ shows films.",
+   "o": [
+    "which",
+    "where",
+    "who"
+   ],
+   "why": "Vật → which.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A clown is a person ___ makes us laugh.",
+   "o": [
+    "who",
+    "where",
+    "which"
+   ],
+   "why": "Người → who.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Dinosaurs are animals ___ are extinct.",
+   "o": [
+    "that",
+    "who",
+    "where"
+   ],
+   "why": "Con vật → that.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A gym is a place ___ people do sports.",
+   "o": [
+    "where",
+    "what",
+    "who"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A circus is a place. We see clowns there. → A circus is a place ___ we see clowns.",
+   "o": [
+    "where",
+    "who",
+    "which"
+   ],
+   "why": "Nối 2 câu: nơi chốn → where (bỏ there).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A swing is something ___ children sit on.",
+   "o": [
+    "that",
+    "where",
+    "who"
+   ],
+   "why": "Vật → that.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A girl is a person. She sings well. → I know a girl ___ sings well.",
+   "o": [
+    "who",
+    "where",
+    "which"
+   ],
+   "why": "Nối 2 câu: người → who (bỏ She).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A cartoon is a film ___ has funny drawings.",
+   "o": [
+    "which",
+    "where",
+    "who"
+   ],
+   "why": "Vật → which.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A screen is something ___ shows pictures.",
+   "o": [
+    "which",
+    "who",
+    "where"
+   ],
+   "why": "Vật → which / that.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A circus is a place ___ we see clowns.",
+   "o": [
+    "where",
+    "which",
+    "who"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A gym is a place ___ we do exercise.",
+   "o": [
+    "where",
+    "who",
+    "which"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A stage is a place ___ actors stand.",
+   "o": [
+    "where",
+    "which",
+    "who"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "A cartoon is a film ___ is funny.",
+   "o": [
+    "which",
+    "who",
+    "where"
+   ],
+   "why": "Vật → which / that.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She is a girl ___ plays the piano.",
+   "o": [
+    "who",
+    "which",
+    "where"
+   ],
+   "why": "Người → who.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Mum gives ___ a ticket.",
+   "o": [
+    "me",
+    "I",
+    "my"
+   ],
+   "why": "Sau động từ dùng me (người nhận).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He shows ___ his costume.",
+   "o": [
+    "us",
+    "we",
+    "our"
+   ],
+   "why": "Sau động từ dùng us (người nhận).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She sends ___ a postcard.",
+   "o": [
+    "him",
+    "he",
+    "his"
+   ],
+   "why": "Sau động từ dùng him (người nhận).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I buy a present ___ my mum.",
+   "o": [
+    "for",
+    "to",
+    "at"
+   ],
+   "why": "buy → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He gives a ticket ___ me.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "give → to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Tell ___ a story, please.",
+   "o": [
+    "me",
+    "my",
+    "I"
+   ],
+   "why": "Sau động từ dùng me (người nhận).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She makes a cake ___ us.",
+   "o": [
+    "for",
+    "with",
+    "to"
+   ],
+   "why": "make → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Show the picture ___ her.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "show → to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Dad buys ___ an ice cream.",
+   "o": [
+    "me",
+    "my",
+    "I"
+   ],
+   "why": "Sau động từ dùng me (người nhận).",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I send a letter ___ my friend.",
+   "o": [
+    "to",
+    "for",
+    "on"
+   ],
+   "why": "send → to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He shows ___ the pictures.",
+   "o": [
+    "us",
+    "we",
+    "our"
+   ],
+   "why": "Sau động từ dùng us.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I send a card ___ her.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "send → to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She buys a gift ___ him.",
+   "o": [
+    "for",
+    "at",
+    "to"
+   ],
+   "why": "buy → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I show ___ my photos.",
+   "o": [
+    "her",
+    "she",
+    "hers"
+   ],
+   "why": "Sau động từ dùng her.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Mum makes a cake ___ us.",
+   "o": [
+    "for",
+    "to",
+    "at"
+   ],
+   "why": "make → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "She tells ___ a story.",
+   "o": [
+    "us",
+    "we",
+    "our"
+   ],
+   "why": "Sau động từ dùng us.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Dad buys a ball ___ Tom.",
+   "o": [
+    "for",
+    "to",
+    "at"
+   ],
+   "why": "buy → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I send ___ a message.",
+   "o": [
+    "him",
+    "his",
+    "he"
+   ],
+   "why": "Sau động từ dùng him.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Ben: I ___ the zoo with my class.",
+   "o": [
+    "am visiting",
+    "visiting",
+    "is visiting"
+   ],
+   "why": "Kế hoạch: I am visiting.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Amy: It ___ at seven.",
+   "o": [
+    "starts",
+    "start",
+    "is start"
+   ],
+   "why": "Lịch chiếu: it starts.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Boy: No, I ___ my uncle.",
+   "o": [
+    "am visiting",
+    "is visiting",
+    "visiting"
+   ],
+   "why": "Kế hoạch: I am visiting.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ at eight o'clock.",
+   "o": [
+    "are leaving",
+    "is leaving",
+    "leaving"
+   ],
+   "why": "We → are leaving.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "The film ___ at six.",
+   "o": [
+    "starts",
+    "start",
+    "starting"
+   ],
+   "why": "Lịch chiếu: it starts.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We ___ to the theatre on Friday.",
+   "o": [
+    "are going",
+    "going",
+    "is going"
+   ],
+   "why": "We → are going.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Amy: ___ go to the cinema!",
+   "o": [
+    "Let's",
+    "Lets",
+    "Shall"
+   ],
+   "why": "Rủ rê → Let's go.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Mum: ___ we go to the zoo?",
+   "o": [
+    "Shall",
+    "Has",
+    "Are"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Boy: We ___ see the clown show.",
+   "o": [
+    "could",
+    "are",
+    "coulds"
+   ],
+   "why": "Gợi ý → We could see.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ buy an ice cream!",
+   "o": [
+    "Let's",
+    "Lets",
+    "Shall"
+   ],
+   "why": "Rủ rê → Let's buy.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ we sit down?",
+   "o": [
+    "Shall",
+    "Has",
+    "Are"
+   ],
+   "why": "Hỏi ý → Shall we…?",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "___ go in now.",
+   "o": [
+    "Let's",
+    "Lets",
+    "Shall"
+   ],
+   "why": "Rủ rê → Let's go in.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Tom: I ___ going to visit the zoo.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Boy: Yes, she ___.",
+   "o": [
+    "is",
+    "are",
+    "does"
+   ],
+   "why": "Trả lời Yes → Yes, she is.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Pupil: No, we ___.",
+   "o": [
+    "aren't",
+    "don't",
+    "isn't"
+   ],
+   "why": "Trả lời No → No, we aren't.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "It is ___ to rain.",
+   "o": [
+    "going",
+    "goes",
+    "go"
+   ],
+   "why": "It is going to rain.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "They are going ___ sing.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "going to + verb.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Boy: It is a place ___ we see animals.",
+   "o": [
+    "where",
+    "which",
+    "who"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Pupil: It is something ___ shows films.",
+   "o": [
+    "which",
+    "who",
+    "where"
+   ],
+   "why": "Vật → which.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Amy: An actor is a person ___ acts in films.",
+   "o": [
+    "who",
+    "where",
+    "which"
+   ],
+   "why": "Người → who.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "It is a cinema, a place ___ we watch films.",
+   "o": [
+    "where",
+    "who",
+    "which"
+   ],
+   "why": "Nơi chốn → where.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "He is a clown, a person ___ makes us laugh.",
+   "o": [
+    "who",
+    "which",
+    "where"
+   ],
+   "why": "Người → who.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Ben: Her mum ___ her a new bag.",
+   "o": [
+    "buys",
+    "buy",
+    "buying"
+   ],
+   "why": "Her mum → buys.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Boy: My dad gives a ticket ___ me.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "give → to.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Pupil: I show ___ my picture.",
+   "o": [
+    "you",
+    "I",
+    "your"
+   ],
+   "why": "Sau động từ dùng you.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "We buy a gift ___ her.",
+   "o": [
+    "for",
+    "at",
+    "to"
+   ],
+   "why": "buy → for.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "Tom gives ___ a ticket.",
+   "o": [
+    "her",
+    "hers",
+    "she"
+   ],
+   "why": "Sau động từ dùng her.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I send ___ a letter every week.",
+   "o": [
+    "her",
+    "hers",
+    "she"
+   ],
+   "why": "Sau động từ dùng her.",
+   "g": "Unit 5 · A day out"
+  },
+  {
+   "q": "I'd like ___ be a doctor.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "I'd like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She'd like to ___ a singer.",
+   "o": [
+    "be",
+    "being",
+    "is"
+   ],
+   "why": "Sau to dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I ___ like to be a dentist. (không muốn)",
+   "o": [
+    "wouldn't",
+    "isn't",
+    "don't"
+   ],
+   "why": "I wouldn't like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "___ you like to be a pilot?",
+   "o": [
+    "Would",
+    "Are",
+    "Do"
+   ],
+   "why": "Would you like to be…?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Would you like to be a nurse? B: Yes, I ___.",
+   "o": [
+    "would",
+    "am",
+    "like"
+   ],
+   "why": "Trả lời Yes, I would.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He'd like to be a ___.",
+   "o": [
+    "cook",
+    "cooking",
+    "cooks"
+   ],
+   "why": "Sau a dùng danh từ số ít.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They ___ like to be mechanics.",
+   "o": [
+    "wouldn't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "They wouldn't like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "We'd like to be ___.",
+   "o": [
+    "astronauts",
+    "astronaut",
+    "an astronauts"
+   ],
+   "why": "Nhiều người → astronauts.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Would she like to be a teacher? B: No, she ___.",
+   "o": [
+    "wouldn't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "Trả lời No, she wouldn't.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I'd like to be ___ artist.",
+   "o": [
+    "an",
+    "a",
+    "the"
+   ],
+   "why": "artist bắt đầu bằng nguyên âm → an.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She'd like to ___ a nurse.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "Sau to dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I ___ like to be a waiter.",
+   "o": [
+    "wouldn't",
+    "isn't",
+    "don't"
+   ],
+   "why": "I wouldn't like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "___ he like to be a pilot?",
+   "o": [
+    "Would",
+    "Does",
+    "Is"
+   ],
+   "why": "Would he like to be…?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Would you like to be a singer? B: Yes, I ___.",
+   "o": [
+    "would",
+    "am",
+    "like"
+   ],
+   "why": "Trả lời Yes, I would.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They'd like ___ be engineers.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "I'd like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ like to be a dentist.",
+   "o": [
+    "wouldn't",
+    "doesn't",
+    "isn't"
+   ],
+   "why": "He wouldn't like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I'd like to be ___ doctor.",
+   "o": [
+    "a",
+    "the",
+    "an"
+   ],
+   "why": "doctor bắt đầu bằng phụ âm → a.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "We'd like to ___ astronauts.",
+   "o": [
+    "be",
+    "is",
+    "are"
+   ],
+   "why": "Sau to dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Would they like to be cooks? B: No, they ___.",
+   "o": [
+    "wouldn't",
+    "don't",
+    "aren't"
+   ],
+   "why": "Trả lời No, they wouldn't.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I like ___ songs.",
+   "o": [
+    "singing",
+    "sings",
+    "sing"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She loves ___ dinner.",
+   "o": [
+    "cooking",
+    "cook",
+    "cooks"
+   ],
+   "why": "Sau loves dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He hates ___ in cold water.",
+   "o": [
+    "swimming",
+    "swims",
+    "swim"
+   ],
+   "why": "Sau hates dùng V-ing; swim → swimming.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "My mum likes ___ pictures.",
+   "o": [
+    "painting",
+    "paint",
+    "paints"
+   ],
+   "why": "Sau likes dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They love ___ football.",
+   "o": [
+    "playing",
+    "play",
+    "plays"
+   ],
+   "why": "Sau love dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ waiting for the bus.",
+   "o": [
+    "hates",
+    "hate",
+    "hating"
+   ],
+   "why": "He → hates.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Do you like ___ photos?",
+   "o": [
+    "taking",
+    "take",
+    "takes"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Tom ___ drawing. He draws every day.",
+   "o": [
+    "loves",
+    "loving",
+    "love"
+   ],
+   "why": "Tom → loves.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Amy hates ___ the dishes.",
+   "o": [
+    "washing",
+    "wash",
+    "washes"
+   ],
+   "why": "Sau hates dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Does she like dancing? B: Yes, she ___.",
+   "o": [
+    "does",
+    "is",
+    "do"
+   ],
+   "why": "Trả lời Yes, she does.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I like ___ songs. (sing)",
+   "o": [
+    "singing",
+    "sing",
+    "sings"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She loves ___ pictures. (paint)",
+   "o": [
+    "painting",
+    "paints",
+    "paint"
+   ],
+   "why": "Sau loves dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He hates ___ at the dentist. (wait)",
+   "o": [
+    "waiting",
+    "waits",
+    "wait"
+   ],
+   "why": "Sau hates dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They like ___ football. (play)",
+   "o": [
+    "playing",
+    "play",
+    "plays"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "My dad ___ cooking. (love)",
+   "o": [
+    "loves",
+    "loving",
+    "love"
+   ],
+   "why": "My dad → loves.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I hate ___ in the rain. (run)",
+   "o": [
+    "running",
+    "runs",
+    "run"
+   ],
+   "why": "run gấp đôi n → running.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Do you like ___ photos? (take)",
+   "o": [
+    "taking",
+    "take",
+    "takes"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She likes ___ the piano. (play)",
+   "o": [
+    "playing",
+    "plays",
+    "play"
+   ],
+   "why": "Sau likes dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ swimming. He is afraid of water. (hate)",
+   "o": [
+    "hates",
+    "hating",
+    "hate"
+   ],
+   "why": "He → hates.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Do you like dancing? B: Yes, I ___.",
+   "o": [
+    "do",
+    "like",
+    "am"
+   ],
+   "why": "Trả lời Yes, I do.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where ___ a doctor work?",
+   "o": [
+    "does",
+    "do",
+    "is"
+   ],
+   "why": "a doctor (một người) → does.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A doctor works ___ a hospital.",
+   "o": [
+    "in",
+    "on",
+    "under"
+   ],
+   "why": "in a hospital.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where do pilots ___?",
+   "o": [
+    "work",
+    "works",
+    "working"
+   ],
+   "why": "Sau do dùng work.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A teacher works ___ a school.",
+   "o": [
+    "at",
+    "under",
+    "on"
+   ],
+   "why": "at a school.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A cook works ___ a kitchen.",
+   "o": [
+    "in",
+    "under",
+    "on"
+   ],
+   "why": "Làm việc trong nơi nào → in a kitchen.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where ___ nurses work?",
+   "o": [
+    "do",
+    "is",
+    "does"
+   ],
+   "why": "nurses (nhiều người) → do.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A nurse ___ in a hospital.",
+   "o": [
+    "works",
+    "work",
+    "working"
+   ],
+   "why": "a nurse → works.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where does an engineer ___?",
+   "o": [
+    "work",
+    "works",
+    "working"
+   ],
+   "why": "Sau does dùng work.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A pilot works ___ a plane.",
+   "o": [
+    "on",
+    "in",
+    "under"
+   ],
+   "why": "on a plane.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A waiter works ___ a restaurant.",
+   "o": [
+    "in",
+    "on",
+    "under"
+   ],
+   "why": "Làm việc trong nơi nào → in a restaurant.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where ___ a nurse work?",
+   "o": [
+    "does",
+    "is",
+    "do"
+   ],
+   "why": "a nurse → does.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A doctor ___ (work) in a hospital.",
+   "o": [
+    "works",
+    "work",
+    "working"
+   ],
+   "why": "a doctor → works.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "___ do teachers work?",
+   "o": [
+    "Where",
+    "Who",
+    "What"
+   ],
+   "why": "Hỏi nơi chốn → Where…?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where ___ pilots work?",
+   "o": [
+    "do",
+    "is",
+    "does"
+   ],
+   "why": "pilots (nhiều người) → do.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where ___ a mechanic work?",
+   "o": [
+    "does",
+    "do",
+    "is"
+   ],
+   "why": "a mechanic (một người) → does.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "A: Where does a singer work? B: A singer works ___ a stage.",
+   "o": [
+    "on",
+    "under",
+    "in"
+   ],
+   "why": "Làm việc trên sân khấu → on a stage.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ be a doctor. (có thể)",
+   "o": [
+    "could",
+    "is",
+    "coulds"
+   ],
+   "why": "could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She could ___ a singer.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "Sau could dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Who ___ she be?",
+   "o": [
+    "could",
+    "coulds",
+    "is"
+   ],
+   "why": "Who could she be?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He wears a uniform. He ___ be a pilot.",
+   "o": [
+    "could",
+    "coulds",
+    "does"
+   ],
+   "why": "Đoán → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They could be ___.",
+   "o": [
+    "cooks",
+    "cook",
+    "a cooks"
+   ],
+   "why": "Nhiều người → cooks.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ be a waiter. (có thể)",
+   "o": [
+    "could",
+    "couldn",
+    "coulds"
+   ],
+   "why": "could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She has a camera. She could ___ a photographer.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "Sau could dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He could be ___ engineer.",
+   "o": [
+    "an",
+    "the",
+    "a"
+   ],
+   "why": "engineer bắt đầu bằng nguyên âm → an.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She ___ be a nurse. I am not sure.",
+   "o": [
+    "could",
+    "does",
+    "coulds"
+   ],
+   "why": "Đoán → could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Who ___ they be?",
+   "o": [
+    "could",
+    "coulds",
+    "do"
+   ],
+   "why": "Who could they be?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He ___ be a doctor.",
+   "o": [
+    "could",
+    "coulds",
+    "is"
+   ],
+   "why": "could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She could ___ a nurse.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "Sau could dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Who ___ he be?",
+   "o": [
+    "could",
+    "coulds",
+    "is"
+   ],
+   "why": "Who could he be?",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "They ___ be pilots. (có thể)",
+   "o": [
+    "could",
+    "coulds",
+    "are"
+   ],
+   "why": "Đoán → could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He wears white clothes. He could ___ a dentist.",
+   "o": [
+    "be",
+    "being",
+    "is"
+   ],
+   "why": "Sau could dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She sings on the stage. She ___ be a singer.",
+   "o": [
+    "could",
+    "coulds",
+    "does"
+   ],
+   "why": "Đoán → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He could be ___ artist.",
+   "o": [
+    "an",
+    "a",
+    "the"
+   ],
+   "why": "artist bắt đầu bằng nguyên âm → an.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He has a big hat. He ___ be a cook.",
+   "o": [
+    "could",
+    "does",
+    "coulds"
+   ],
+   "why": "Đoán → could + be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She ___ be a teacher. I am not sure.",
+   "o": [
+    "could",
+    "coulds",
+    "is"
+   ],
+   "why": "Chưa chắc → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Tom: I'd like ___ be a pilot.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "I'd like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Amy: No, I ___.",
+   "o": [
+    "wouldn't",
+    "am not",
+    "don't"
+   ],
+   "why": "Trả lời No, I wouldn't.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He'd like ___ be a doctor for animals.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "He'd like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She ___ like to be a dentist.",
+   "o": [
+    "wouldn't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "She wouldn't like to be…",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Tom: I like ___ football.",
+   "o": [
+    "playing",
+    "plays",
+    "play"
+   ],
+   "why": "Sau like dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Boy: Yes, she ___ it.",
+   "o": [
+    "loves",
+    "loving",
+    "love"
+   ],
+   "why": "Your sister → loves.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Pupil: No, I ___ singing.",
+   "o": [
+    "hate",
+    "hates",
+    "hating"
+   ],
+   "why": "I → hate.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He loves ___.",
+   "o": [
+    "swimming",
+    "swim",
+    "swims"
+   ],
+   "why": "Sau loves dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She hates ___ to the dentist.",
+   "o": [
+    "going",
+    "go",
+    "goes"
+   ],
+   "why": "Sau hates dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He loves ___ for us.",
+   "o": [
+    "cooking",
+    "cook",
+    "cooks"
+   ],
+   "why": "Sau loves dùng V-ing.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Amy: A doctor works ___ a hospital.",
+   "o": [
+    "in",
+    "on",
+    "under"
+   ],
+   "why": "in a hospital.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Ben: They work ___ planes.",
+   "o": [
+    "on",
+    "in",
+    "under"
+   ],
+   "why": "on planes.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Boy: He ___ at a school. He is a teacher.",
+   "o": [
+    "works",
+    "work",
+    "working"
+   ],
+   "why": "He → works.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She works ___ a hospital.",
+   "o": [
+    "in",
+    "under",
+    "on"
+   ],
+   "why": "in a hospital.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He works ___ a kitchen.",
+   "o": [
+    "in",
+    "on",
+    "under"
+   ],
+   "why": "Làm việc trong bếp → in a kitchen.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Where does he ___?",
+   "o": [
+    "work",
+    "working",
+    "works"
+   ],
+   "why": "Sau does dùng work.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Amy: I am not sure. He ___ be a pilot.",
+   "o": [
+    "could",
+    "coulds",
+    "does"
+   ],
+   "why": "Chưa chắc → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Ben: She ___ be a nurse.",
+   "o": [
+    "could",
+    "does",
+    "coulds"
+   ],
+   "why": "Đoán → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "Boy: I think he could ___ a mechanic.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "Sau could dùng be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "She ___ be a photographer.",
+   "o": [
+    "could",
+    "does",
+    "coulds"
+   ],
+   "why": "Đoán → could be.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "He could be a ___.",
+   "o": [
+    "cook",
+    "cooks",
+    "cooking"
+   ],
+   "why": "a + danh từ số ít.",
+   "g": "Unit 6 · Dream jobs"
+  },
+  {
+   "q": "I think it ___ rain tomorrow.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ going to wear a costume. (đã định)",
+   "o": [
+    "am",
+    "is",
+    "will"
+   ],
+   "why": "Dự định → am going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She will ___ the queen.",
+   "o": [
+    "meet",
+    "meets",
+    "meeting"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Look at the clouds! It ___ to rain.",
+   "o": [
+    "is going",
+    "are going",
+    "will"
+   ],
+   "why": "Thấy dấu hiệu → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "A: The phone is ringing. B: I ___ answer it!",
+   "o": [
+    "will",
+    "is going to",
+    "am going to"
+   ],
+   "why": "Quyết định ngay lúc nói → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ going to climb the steps.",
+   "o": [
+    "are",
+    "will",
+    "is"
+   ],
+   "why": "We → are going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "They ___ go through the gate.",
+   "o": [
+    "won't",
+    "don't going to",
+    "isn't"
+   ],
+   "why": "will not = won't.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "He ___ going to meet the king on Friday.",
+   "o": [
+    "is",
+    "will",
+    "are"
+   ],
+   "why": "He → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think the king ___ be happy.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She ___ going to wear a crown tonight.",
+   "o": [
+    "is",
+    "will",
+    "are"
+   ],
+   "why": "She → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think it ___ be sunny tomorrow.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ going to visit the castle.",
+   "o": [
+    "are",
+    "will",
+    "is"
+   ],
+   "why": "We → are going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She ___ wear a crown.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will + động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "They are going ___ see the queen.",
+   "o": [
+    "to",
+    "will",
+    "for"
+   ],
+   "why": "are going to + verb.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "A: I'm thirsty. B: I ___ get you some water.",
+   "o": [
+    "will",
+    "am going to",
+    "is going"
+   ],
+   "why": "Quyết định ngay → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "He ___ going to climb the steps.",
+   "o": [
+    "is",
+    "are",
+    "will"
+   ],
+   "why": "He → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "They ___ go through the gate. (không)",
+   "o": [
+    "won't",
+    "isn't",
+    "aren't"
+   ],
+   "why": "will not = won't.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Look! The butterfly ___ going to fly away.",
+   "o": [
+    "is",
+    "will",
+    "are"
+   ],
+   "why": "Thấy dấu hiệu → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ going to wear a costume. I planned it.",
+   "o": [
+    "am",
+    "will",
+    "is"
+   ],
+   "why": "Dự định → am going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think she ___ like the ring.",
+   "o": [
+    "will",
+    "is going",
+    "are going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ the castle yesterday.",
+   "o": [
+    "visited",
+    "visiting",
+    "visit"
+   ],
+   "why": "yesterday → visited.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She ___ the queen last week.",
+   "o": [
+    "saw",
+    "seen",
+    "see"
+   ],
+   "why": "see → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "They ___ through the gate this morning.",
+   "o": [
+    "went",
+    "goes",
+    "go"
+   ],
+   "why": "go → went.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I didn't ___ the king.",
+   "o": [
+    "see",
+    "saw",
+    "seen"
+   ],
+   "why": "Sau didn't dùng động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "___ you see the queen?",
+   "o": [
+    "Did",
+    "Do",
+    "Were"
+   ],
+   "why": "Câu hỏi quá khứ → Did.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ the steps yesterday.",
+   "o": [
+    "climbed",
+    "climbing",
+    "climb"
+   ],
+   "why": "climb → climbed.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "He ___ a crown last night.",
+   "o": [
+    "wore",
+    "wears",
+    "wear"
+   ],
+   "why": "wear → wore.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She didn't ___ a costume.",
+   "o": [
+    "wear",
+    "worn",
+    "wore"
+   ],
+   "why": "Sau didn't dùng động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "A: Did he go to the castle? B: Yes, he ___.",
+   "o": [
+    "did",
+    "was",
+    "does"
+   ],
+   "why": "Trả lời Yes, he did.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Last year, we ___ a swan at the lake.",
+   "o": [
+    "saw",
+    "see",
+    "seeing"
+   ],
+   "why": "last year → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ the castle yesterday. (visit)",
+   "o": [
+    "visited",
+    "visit",
+    "visiting"
+   ],
+   "why": "yesterday → visited.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She ___ the king last week. (see)",
+   "o": [
+    "saw",
+    "seen",
+    "see"
+   ],
+   "why": "see → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "They ___ to the gate. (go)",
+   "o": [
+    "went",
+    "goes",
+    "go"
+   ],
+   "why": "go → went.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I didn't ___ the queen. (see)",
+   "o": [
+    "see",
+    "saw",
+    "seen"
+   ],
+   "why": "Sau didn't dùng động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "___ she wear a ring?",
+   "o": [
+    "Did",
+    "Do",
+    "Was"
+   ],
+   "why": "Câu hỏi quá khứ → Did.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ the steps. (climb)",
+   "o": [
+    "climbed",
+    "climb",
+    "climbing"
+   ],
+   "why": "climb → climbed.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "He ___ a costume yesterday. (wear)",
+   "o": [
+    "wore",
+    "wear",
+    "wears"
+   ],
+   "why": "wear → wore.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She didn't ___ a crown. (wear)",
+   "o": [
+    "wear",
+    "worn",
+    "wore"
+   ],
+   "why": "Sau didn't dùng động từ nguyên mẫu.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "A: Did you see a butterfly? B: Yes, I ___.",
+   "o": [
+    "did",
+    "do",
+    "was"
+   ],
+   "why": "Trả lời Yes, I did.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ a swan yesterday. (see)",
+   "o": [
+    "saw",
+    "see",
+    "seen"
+   ],
+   "why": "see → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Amy: I ___ going to visit the castle.",
+   "o": [
+    "am",
+    "will",
+    "is"
+   ],
+   "why": "Dự định có từ trước → am going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Dad: OK. I ___ buy some.",
+   "o": [
+    "will",
+    "is going to",
+    "am going to"
+   ],
+   "why": "Quyết định ngay → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Boy: I ___ going to be a king in the play.",
+   "o": [
+    "am",
+    "will",
+    "is"
+   ],
+   "why": "Đã định từ trước → am going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "It ___ going to rain.",
+   "o": [
+    "is",
+    "will",
+    "are"
+   ],
+   "why": "Thấy dấu hiệu → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think she ___ wear a beautiful ring.",
+   "o": [
+    "will",
+    "is going",
+    "are going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ going to see the king.",
+   "o": [
+    "are",
+    "is",
+    "will"
+   ],
+   "why": "Đã định từ trước → are going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think he ___ open the gate.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "She ___ going to visit the queen on Sunday.",
+   "o": [
+    "is",
+    "will",
+    "are"
+   ],
+   "why": "Đã định từ trước → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I think the butterflies ___ come.",
+   "o": [
+    "will",
+    "are going",
+    "is going"
+   ],
+   "why": "Đoán → will.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "The ring ___ going to fall from the window!",
+   "o": [
+    "is",
+    "are",
+    "will"
+   ],
+   "why": "Thấy dấu hiệu → is going to.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Tom: I ___ the castle.",
+   "o": [
+    "visited",
+    "visit",
+    "visiting"
+   ],
+   "why": "yesterday → visited.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Boy: No, I ___.",
+   "o": [
+    "didn't",
+    "wasn't",
+    "don't"
+   ],
+   "why": "Trả lời No, I didn’t.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "Pupil: We ___ to the gate of the castle.",
+   "o": [
+    "went",
+    "go",
+    "goes"
+   ],
+   "why": "go → went.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ the steps to the top.",
+   "o": [
+    "climbed",
+    "climb",
+    "climbing"
+   ],
+   "why": "last Saturday → climbed.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ a red crown.",
+   "o": [
+    "wore",
+    "wear",
+    "wears"
+   ],
+   "why": "wear → wore.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ a white swan.",
+   "o": [
+    "saw",
+    "see",
+    "seen"
+   ],
+   "why": "see → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "I ___ a blue costume.",
+   "o": [
+    "wore",
+    "wears",
+    "wear"
+   ],
+   "why": "yesterday → wore.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ him because he was tall.",
+   "o": [
+    "saw",
+    "see",
+    "seen"
+   ],
+   "why": "see → saw.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ go by bus. We walked.",
+   "o": [
+    "didn't",
+    "wasn't",
+    "don't"
+   ],
+   "why": "Việc đã xảy ra → didn't + động từ.",
+   "g": "Unit 7 · At the castle"
+  },
+  {
+   "q": "We ___ volleyball on Saturday.",
+   "o": [
+    "are playing",
+    "is playing",
+    "playing"
+   ],
+   "why": "Kế hoạch: We are playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Our team ___ a match tomorrow.",
+   "o": [
+    "is playing",
+    "playing",
+    "are playing"
+   ],
+   "why": "Our team (một đội) → is playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ in the race next week.",
+   "o": [
+    "am running",
+    "is running",
+    "running"
+   ],
+   "why": "I → am running.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Look! They ___ volleyball now.",
+   "o": [
+    "are playing",
+    "plays",
+    "is playing"
+   ],
+   "why": "now → đang chơi: are playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She ___ golf on Sunday.",
+   "o": [
+    "is playing",
+    "playing",
+    "are playing"
+   ],
+   "why": "She → is playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "___ you playing in the match tomorrow?",
+   "o": [
+    "Are",
+    "Do",
+    "Is"
+   ],
+   "why": "You → Are you playing…?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "My dad ___ to sports day on Friday.",
+   "o": [
+    "is coming",
+    "are coming",
+    "coming"
+   ],
+   "why": "My dad → is coming.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We ___ playing tomorrow. The match is cancelled.",
+   "o": [
+    "aren't",
+    "isn't",
+    "don't"
+   ],
+   "why": "We → aren't playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The winner ___ a prize on Saturday.",
+   "o": [
+    "is getting",
+    "are getting",
+    "getting"
+   ],
+   "why": "The winner → is getting.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They ___ for the competition now.",
+   "o": [
+    "are practising",
+    "is practising",
+    "practises"
+   ],
+   "why": "now → đang luyện: are practising.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We are ___ volleyball on Saturday. (play)",
+   "o": [
+    "playing",
+    "play",
+    "plays"
+   ],
+   "why": "are + V-ing → playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ meeting my team tomorrow.",
+   "o": [
+    "am",
+    "is",
+    "are"
+   ],
+   "why": "I → am meeting.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Our team ___ playing a match on Friday.",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "Our team → is playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "___ you running in the race on Sunday?",
+   "o": [
+    "Are",
+    "Is",
+    "Do"
+   ],
+   "why": "You → Are you running…?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She is ___ golf next week. (play)",
+   "o": [
+    "playing",
+    "play",
+    "plays"
+   ],
+   "why": "is + V-ing → playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They aren't ___ on Saturday. (play)",
+   "o": [
+    "playing",
+    "play",
+    "plays"
+   ],
+   "why": "aren't + V-ing → playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "My dad ___ coming to the match tomorrow.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "My dad → is coming.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We ___ going to sports day on Friday.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "We → are going.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ not playing tomorrow. My knee is sore.",
+   "o": [
+    "am",
+    "is",
+    "are"
+   ],
+   "why": "I → am not playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He is ___ his friend on Saturday. (meet)",
+   "o": [
+    "meeting",
+    "meet",
+    "meets"
+   ],
+   "why": "is + V-ing → meeting.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ going to win the race.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She ___ going to play golf.",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "She → is going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We are going to ___ a goal.",
+   "o": [
+    "score",
+    "scores",
+    "scoring"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They ___ going to lose the match.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "___ you going to play volleyball?",
+   "o": [
+    "Are",
+    "Am",
+    "Is"
+   ],
+   "why": "You → Are you going to…?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Look! He ___ going to fall over!",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "He → is going to. (thấy dấu hiệu)",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I am not going to ___ golf.",
+   "o": [
+    "play",
+    "plays",
+    "playing"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "A: Is she going to win? B: No, she ___.",
+   "o": [
+    "isn't",
+    "doesn't",
+    "aren't"
+   ],
+   "why": "Trả lời No, she isn't.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Our team ___ going to win the prize.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "Our team → is going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They aren't going ___ run in the race.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "going to + verb.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ going to play volleyball.",
+   "o": [
+    "am",
+    "is",
+    "are"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She is ___ to win the race.",
+   "o": [
+    "going",
+    "go",
+    "goes"
+   ],
+   "why": "is going to + verb.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They ___ going to score a goal.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He is going to ___ the match. (win)",
+   "o": [
+    "win",
+    "wins",
+    "winning"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We ___ not going to lose.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "We → are not going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "___ she going to play golf?",
+   "o": [
+    "Is",
+    "Are",
+    "Am"
+   ],
+   "why": "She → Is she going to…?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Are you going ___ run in the race?",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "are going to + verb.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "A: Is he going to win? B: Yes, he ___.",
+   "o": [
+    "is",
+    "does",
+    "are"
+   ],
+   "why": "Trả lời Yes, he is.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I'm going to ___ a prize. (get)",
+   "o": [
+    "get",
+    "gets",
+    "getting"
+   ],
+   "why": "Sau going to dùng động từ nguyên mẫu.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Look! The ball ___ going to hit the goal!",
+   "o": [
+    "is",
+    "am",
+    "are"
+   ],
+   "why": "The ball → is going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You are in the team, ___ you?",
+   "o": [
+    "aren't",
+    "are",
+    "don't"
+   ],
+   "why": "Câu (+) với are → đuôi aren't you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She plays golf, ___ she?",
+   "o": [
+    "doesn't",
+    "isn't",
+    "don't"
+   ],
+   "why": "plays → doesn't she?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They won the match, ___ they?",
+   "o": [
+    "didn't",
+    "weren't",
+    "don't"
+   ],
+   "why": "won (quá khứ) → didn't they?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He can run fast, ___ he?",
+   "o": [
+    "can't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "can → can't he?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We will win, ___ we?",
+   "o": [
+    "won't",
+    "aren't",
+    "can't"
+   ],
+   "why": "will → won't we?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "It isn't a goal, ___ it?",
+   "o": [
+    "is",
+    "isn't",
+    "does"
+   ],
+   "why": "Câu (−) → đuôi (+): is it?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You don't like golf, ___ you?",
+   "o": [
+    "do",
+    "don't",
+    "are"
+   ],
+   "why": "Câu (−) → đuôi (+): do you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She isn't sore, ___ she?",
+   "o": [
+    "is",
+    "does",
+    "isn't"
+   ],
+   "why": "Câu (−) → đuôi (+): is she?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The winner got a prize, ___ he?",
+   "o": [
+    "didn't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "got (quá khứ) → didn't he?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Tom and Ben are friends, ___ they?",
+   "o": [
+    "aren't",
+    "isn't",
+    "don't"
+   ],
+   "why": "are → aren't they?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You like volleyball, ___ you?",
+   "o": [
+    "don't",
+    "aren't",
+    "doesn't"
+   ],
+   "why": "like → don't you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She is a winner, ___ she?",
+   "o": [
+    "isn't",
+    "aren't",
+    "doesn't"
+   ],
+   "why": "is → isn't she?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They scored a goal, ___ they?",
+   "o": [
+    "didn't",
+    "weren't",
+    "don't"
+   ],
+   "why": "scored (quá khứ) → didn't they?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You aren't tired, ___ you?",
+   "o": [
+    "are",
+    "aren't",
+    "do"
+   ],
+   "why": "Câu (−) → đuôi (+): are you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He runs fast, ___ he?",
+   "o": [
+    "doesn't",
+    "isn't",
+    "don't"
+   ],
+   "why": "runs → doesn't he?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She doesn't play golf, ___ she?",
+   "o": [
+    "does",
+    "is",
+    "doesn't"
+   ],
+   "why": "Câu (−) → đuôi (+): does she?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We will win the prize, ___ we?",
+   "o": [
+    "won't",
+    "aren't",
+    "can't"
+   ],
+   "why": "will → won't we?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You can swim, ___ you?",
+   "o": [
+    "can't",
+    "don't",
+    "aren't"
+   ],
+   "why": "can → can't you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They didn't lose, ___ they?",
+   "o": [
+    "did",
+    "were",
+    "didn't"
+   ],
+   "why": "Câu (−) → đuôi (+): did they?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The team is great, ___ it?",
+   "o": [
+    "isn't",
+    "doesn't",
+    "aren't"
+   ],
+   "why": "is → isn't it?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I have already ___ the race.",
+   "o": [
+    "won",
+    "win",
+    "winning"
+   ],
+   "why": "have + V3: won.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She has already ___ a goal.",
+   "o": [
+    "scored",
+    "scoring",
+    "score"
+   ],
+   "why": "has + V3: scored.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We ___ already finished.",
+   "o": [
+    "have",
+    "are",
+    "has"
+   ],
+   "why": "We → have finished.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He has already ___ over.",
+   "o": [
+    "fallen",
+    "fell",
+    "fall"
+   ],
+   "why": "V3 của fall là fallen.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They have already ___ the match.",
+   "o": [
+    "won",
+    "win",
+    "wins"
+   ],
+   "why": "have + V3: won.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "My brother ___ already run ten kilometres.",
+   "o": [
+    "has",
+    "is",
+    "have"
+   ],
+   "why": "My brother → has.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I have already ___ my lunch.",
+   "o": [
+    "eaten",
+    "eat",
+    "ate"
+   ],
+   "why": "V3 của eat là eaten.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The team ___ already scored.",
+   "o": [
+    "has",
+    "have",
+    "are"
+   ],
+   "why": "The team (số ít) → has.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She has ___ finished her race.",
+   "o": [
+    "already",
+    "ago",
+    "ever"
+   ],
+   "why": "already đứng giữa has và V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Has the winner ___ got his prize?",
+   "o": [
+    "already",
+    "yesterday",
+    "ago"
+   ],
+   "why": "Câu hỏi: Has + chủ ngữ + already + V3?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I ___ already won the race.",
+   "o": [
+    "have",
+    "am",
+    "has"
+   ],
+   "why": "I → have + V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He ___ already scored a goal.",
+   "o": [
+    "has",
+    "is",
+    "have"
+   ],
+   "why": "He → has + V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They have already ___ volleyball. (play)",
+   "o": [
+    "played",
+    "play",
+    "plays"
+   ],
+   "why": "have + V3: played.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She has already ___ a race. (run)",
+   "o": [
+    "run",
+    "ran",
+    "running"
+   ],
+   "why": "V3 của run là run.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We have ___ finished.",
+   "o": [
+    "already",
+    "ago",
+    "tomorrow"
+   ],
+   "why": "already đứng giữa have và V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The winner has already ___ a prize. (get)",
+   "o": [
+    "got",
+    "get",
+    "getting"
+   ],
+   "why": "has + V3: got.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "I have already ___ my lunch. (eat)",
+   "o": [
+    "eaten",
+    "eat",
+    "ate"
+   ],
+   "why": "V3 của eat là eaten.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He has already ___ over. (fall)",
+   "o": [
+    "fallen",
+    "fall",
+    "fell"
+   ],
+   "why": "V3 của fall là fallen.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The match ___ already started.",
+   "o": [
+    "has",
+    "is",
+    "have"
+   ],
+   "why": "The match (số ít) → has + V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "___ she already scored a goal?",
+   "o": [
+    "Has",
+    "Is",
+    "Have"
+   ],
+   "why": "She → Has she already…?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Tom: I ___ in a volleyball match.",
+   "o": [
+    "am playing",
+    "is playing",
+    "playing"
+   ],
+   "why": "Kế hoạch: I am playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Boy: No, she ___ running. She is sore.",
+   "o": [
+    "isn't",
+    "doesn't",
+    "aren't"
+   ],
+   "why": "No, she isn't running.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Pupil: Yes, we ___.",
+   "o": [
+    "are",
+    "is",
+    "do"
+   ],
+   "why": "Trả lời Yes, we are.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We ___ at nine o'clock.",
+   "o": [
+    "are playing",
+    "playing",
+    "is playing"
+   ],
+   "why": "We → are playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "They ___ in the race now.",
+   "o": [
+    "are running",
+    "running",
+    "is running"
+   ],
+   "why": "now → đang chạy: are running.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He ___ playing on Saturday.",
+   "o": [
+    "isn't",
+    "doesn't",
+    "aren't"
+   ],
+   "why": "He isn't playing.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Tom: I ___ going to play volleyball.",
+   "o": [
+    "am",
+    "is",
+    "are"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Boy: Yes, it ___.",
+   "o": [
+    "is",
+    "does",
+    "are"
+   ],
+   "why": "Trả lời Yes, it is.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Pupil: No, I'm ___.",
+   "o": [
+    "not",
+    "don't",
+    "isn't"
+   ],
+   "why": "No, I'm not.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She ___ going to win the race.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "She → is going to.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He is ___ to score!",
+   "o": [
+    "going",
+    "go",
+    "goes"
+   ],
+   "why": "is going to score.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He ___ going to play today.",
+   "o": [
+    "isn't",
+    "doesn't",
+    "aren't"
+   ],
+   "why": "He isn't going to play.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Amy: Yes, I am. You are too, ___ you?",
+   "o": [
+    "aren't",
+    "don't",
+    "are"
+   ],
+   "why": "Câu (+) → đuôi aren't you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Girl: Yes, he does. He is good, ___ he?",
+   "o": [
+    "isn't",
+    "aren't",
+    "doesn't"
+   ],
+   "why": "is → isn't he?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Pupil: No, I don't. You like it, ___ you?",
+   "o": [
+    "don't",
+    "aren't",
+    "do"
+   ],
+   "why": "like → don't you?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She won, ___ she?",
+   "o": [
+    "didn't",
+    "doesn't",
+    "wasn't"
+   ],
+   "why": "won → didn't she?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "We are winning, ___ we?",
+   "o": [
+    "aren't",
+    "don't",
+    "isn't"
+   ],
+   "why": "are → aren't we?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He can win, ___ he?",
+   "o": [
+    "can't",
+    "doesn't",
+    "isn't"
+   ],
+   "why": "can → can't he?",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Tom: No, the race ___ already finished.",
+   "o": [
+    "has",
+    "have",
+    "is"
+   ],
+   "why": "The race → has already finished.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Girl: Our team has already ___ it!",
+   "o": [
+    "won",
+    "winning",
+    "win"
+   ],
+   "why": "has + V3: won.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "Girl: No, I ___ already eaten.",
+   "o": [
+    "have",
+    "am",
+    "has"
+   ],
+   "why": "I → have already eaten.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "She has already ___ two goals.",
+   "o": [
+    "scored",
+    "scoring",
+    "score"
+   ],
+   "why": "has + V3: scored.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "The winner has ___ got the prize.",
+   "o": [
+    "already",
+    "ever",
+    "ago"
+   ],
+   "why": "already đứng giữa has và V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "He has ___ fallen over.",
+   "o": [
+    "already",
+    "ago",
+    "tomorrow"
+   ],
+   "why": "already đứng giữa has và V3.",
+   "g": "Unit 8 · Sports day!"
+  },
+  {
+   "q": "You ___ take a torch.",
+   "o": [
+    "should",
+    "shoulds",
+    "are"
+   ],
+   "why": "Lời khuyên → should + verb.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "You should ___ a whistle.",
+   "o": [
+    "carry",
+    "carries",
+    "carrying"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ touch the fire. It can burn us.",
+   "o": [
+    "shouldn't",
+    "are",
+    "should"
+   ],
+   "why": "Không an toàn → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Should I ___ my torch?",
+   "o": [
+    "take",
+    "takes",
+    "taking"
+   ],
+   "why": "Sau Should I dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "A: Should we go into the cave alone? B: No, we ___.",
+   "o": [
+    "shouldn't",
+    "should",
+    "aren't"
+   ],
+   "why": "Trả lời No, we shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She should ___ warm clothes.",
+   "o": [
+    "wear",
+    "wearing",
+    "wears"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "You shouldn't ___ alone at night.",
+   "o": [
+    "walk",
+    "walks",
+    "walking"
+   ],
+   "why": "Sau shouldn't dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "It is dark. We ___ use the torch.",
+   "o": [
+    "should",
+    "shouldn't",
+    "are"
+   ],
+   "why": "Trời tối → nên dùng đèn pin.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They ___ shout in the cave. It is dangerous.",
+   "o": [
+    "shouldn't",
+    "are",
+    "should"
+   ],
+   "why": "Nguy hiểm → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "A: Should I put up the tent here? B: Yes, you ___.",
+   "o": [
+    "should",
+    "shouldn't",
+    "are"
+   ],
+   "why": "Trả lời Yes, you should.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "You should ___ a whistle. (carry)",
+   "o": [
+    "carry",
+    "carrying",
+    "carries"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Should I ___ my torch? (take)",
+   "o": [
+    "take",
+    "takes",
+    "taking"
+   ],
+   "why": "Sau Should I dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ wear warm clothes. It is cold.",
+   "o": [
+    "should",
+    "is",
+    "shouldn't"
+   ],
+   "why": "Trời lạnh → should wear.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ we put up the tent here?",
+   "o": [
+    "Should",
+    "Do",
+    "Are"
+   ],
+   "why": "Hỏi xin lời khuyên → Should we…?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "You shouldn't ___ alone. (go)",
+   "o": [
+    "go",
+    "goes",
+    "going"
+   ],
+   "why": "Sau shouldn't dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "A: Should I take a torch? B: Yes, you ___.",
+   "o": [
+    "should",
+    "are",
+    "shouldn't"
+   ],
+   "why": "Trả lời Yes, you should.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ go into the cave alone. It is dark.",
+   "o": [
+    "shouldn't",
+    "are",
+    "should"
+   ],
+   "why": "Tối và nguy hiểm → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They should ___ to the guide. (listen)",
+   "o": [
+    "listen",
+    "listening",
+    "listens"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I ___ in the tent when I heard a noise.",
+   "o": [
+    "was sleeping",
+    "sleeping",
+    "sleeps"
+   ],
+   "why": "Việc đang xảy ra → was sleeping.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We were walking when we ___ a cave.",
+   "o": [
+    "saw",
+    "see",
+    "were seeing"
+   ],
+   "why": "Việc xen vào → past simple: saw.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "While she ___, it began to rain.",
+   "o": [
+    "was cooking",
+    "cooks",
+    "cook"
+   ],
+   "why": "while + việc đang xảy ra → was cooking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "While they ___ up the hill, it began to rain.",
+   "o": [
+    "were walking",
+    "walks",
+    "walk"
+   ],
+   "why": "while + việc đang xảy ra → were walking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I was walking when I ___ a bear.",
+   "o": [
+    "saw",
+    "see",
+    "was seeing"
+   ],
+   "why": "Việc xen vào → past simple: saw.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "What ___ you doing at nine o'clock?",
+   "o": [
+    "were",
+    "was",
+    "did"
+   ],
+   "why": "You → were you doing?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ sleeping when the storm started.",
+   "o": [
+    "was",
+    "were",
+    "did"
+   ],
+   "why": "He → was sleeping.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ playing when it started to rain.",
+   "o": [
+    "were",
+    "was",
+    "did"
+   ],
+   "why": "We → were playing.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ listening. She was reading.",
+   "o": [
+    "wasn't",
+    "weren't",
+    "didn't"
+   ],
+   "why": "She → wasn't listening.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They were looking at the stars when it ___ cloudy.",
+   "o": [
+    "got",
+    "getting",
+    "gets"
+   ],
+   "why": "Việc xen vào → past simple: got.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I ___ sleeping when I heard a noise.",
+   "o": [
+    "was",
+    "did",
+    "were"
+   ],
+   "why": "I → was sleeping.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We were ___ when we saw a cave. (walk)",
+   "o": [
+    "walking",
+    "walk",
+    "walked"
+   ],
+   "why": "were + V-ing.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We were walking when we ___ a cave. (see)",
+   "o": [
+    "saw",
+    "see",
+    "seen"
+   ],
+   "why": "Việc xen vào → past simple: saw.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They ___ playing when the storm began.",
+   "o": [
+    "were",
+    "did",
+    "was"
+   ],
+   "why": "They → were playing.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ you sleeping when the noise started?",
+   "o": [
+    "Were",
+    "Did",
+    "Was"
+   ],
+   "why": "You → Were you sleeping?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I was walking ___ I saw the hill.",
+   "o": [
+    "when",
+    "because",
+    "while"
+   ],
+   "why": "Việc xen vào bằng past simple → when.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ her torch when she was running. (drop)",
+   "o": [
+    "dropped",
+    "was dropping",
+    "drop"
+   ],
+   "why": "Việc xen vào → past simple: dropped.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He wasn't ___ to the guide. (listen)",
+   "o": [
+    "listening",
+    "listen",
+    "listened"
+   ],
+   "why": "wasn't + V-ing.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ I was cooking, the wind blew.",
+   "o": [
+    "While",
+    "When",
+    "Because"
+   ],
+   "why": "Việc đang xảy ra (was cooking) → While.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ looking at the stars at nine.",
+   "o": [
+    "was",
+    "did",
+    "were"
+   ],
+   "why": "He → was looking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I have ___ a cave.",
+   "o": [
+    "explored",
+    "explore",
+    "exploring"
+   ],
+   "why": "have + V3: explored.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She has ___ in a tent.",
+   "o": [
+    "slept",
+    "sleep",
+    "sleeping"
+   ],
+   "why": "has + V3: slept.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Have you ever ___ a bear?",
+   "o": [
+    "seen",
+    "saw",
+    "see"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ never climbed that hill.",
+   "o": [
+    "have",
+    "has",
+    "are"
+   ],
+   "why": "We → have never climbed.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He has never ___ to a cave.",
+   "o": [
+    "been",
+    "be",
+    "was"
+   ],
+   "why": "has never + V3: been.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ been to the hill.",
+   "o": [
+    "has",
+    "have",
+    "is"
+   ],
+   "why": "She → has been.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They haven't ___ the stars tonight.",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "haven't + V3: seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Has he ever ___ a stone like this?",
+   "o": [
+    "found",
+    "finding",
+    "find"
+   ],
+   "why": "Has he ever + V3: found.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I ___ never slept in a tent.",
+   "o": [
+    "have",
+    "has",
+    "am"
+   ],
+   "why": "I → have never slept.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ you ever climbed a hill?",
+   "o": [
+    "Have",
+    "Are",
+    "Has"
+   ],
+   "why": "You → Have you ever…?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I have ___ a cave. (explore)",
+   "o": [
+    "explored",
+    "explore",
+    "exploring"
+   ],
+   "why": "have + V3: explored.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She has ___ in a tent. (sleep)",
+   "o": [
+    "slept",
+    "sleep",
+    "sleeping"
+   ],
+   "why": "has + V3: slept.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Have you ever ___ a bear? (see)",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He has never ___ to a cave. (be)",
+   "o": [
+    "been",
+    "was",
+    "be"
+   ],
+   "why": "has never + V3: been.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ never climbed this hill.",
+   "o": [
+    "have",
+    "has",
+    "are"
+   ],
+   "why": "We → have never climbed.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ you ever slept in a tent?",
+   "o": [
+    "Have",
+    "Has",
+    "Are"
+   ],
+   "why": "You → Have you ever…?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ never seen the stars.",
+   "o": [
+    "has",
+    "have",
+    "is"
+   ],
+   "why": "She → has never seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Has he ever ___ a stone? (find)",
+   "o": [
+    "found",
+    "find",
+    "finding"
+   ],
+   "why": "Has he ever + V3: found.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "I ___ not eaten food from a fire.",
+   "o": [
+    "have",
+    "has",
+    "am"
+   ],
+   "why": "I → have not eaten.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ climbed a hill. (chưa bao giờ)",
+   "o": [
+    "hasn't",
+    "isn't",
+    "haven't"
+   ],
+   "why": "He → hasn't climbed.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Dad: We ___ take a tent and a torch.",
+   "o": [
+    "should",
+    "are",
+    "shouldn't"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Girl: No, you ___.",
+   "o": [
+    "shouldn't",
+    "aren't",
+    "should"
+   ],
+   "why": "Không an toàn → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Boy: No, we ___. It is dark.",
+   "o": [
+    "shouldn't",
+    "should",
+    "aren't"
+   ],
+   "why": "Trả lời No, we shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ go in alone.",
+   "o": [
+    "shouldn't",
+    "should",
+    "aren't"
+   ],
+   "why": "Không an toàn → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ blow it to call for help.",
+   "o": [
+    "should",
+    "shouldn't",
+    "is"
+   ],
+   "why": "Cần giúp → should blow.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ go near the fire.",
+   "o": [
+    "shouldn't",
+    "should",
+    "is"
+   ],
+   "why": "Nguy hiểm → shouldn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ walk back before night.",
+   "o": [
+    "should",
+    "are",
+    "shouldn't"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ I put up the tent here?",
+   "o": [
+    "Should",
+    "Are",
+    "Do"
+   ],
+   "why": "Hỏi xin lời khuyên → Should I…?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Tom: I ___ in the tent.",
+   "o": [
+    "was sleeping",
+    "sleeps",
+    "sleeping"
+   ],
+   "why": "Việc đang xảy ra → was sleeping.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Boy: I was walking when I ___ a cave.",
+   "o": [
+    "saw",
+    "see",
+    "was seeing"
+   ],
+   "why": "Việc xen vào → past simple: saw.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We were looking at the sky ___ we saw a shooting star.",
+   "o": [
+    "when",
+    "while",
+    "because"
+   ],
+   "why": "Việc xen vào → when.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ she was cooking, a bear came.",
+   "o": [
+    "While",
+    "Because",
+    "But"
+   ],
+   "why": "Việc đang xảy ra → While.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ walking when he lost his torch.",
+   "o": [
+    "was",
+    "were",
+    "did"
+   ],
+   "why": "He → was walking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ talking when we heard a whistle.",
+   "o": [
+    "were",
+    "was",
+    "did"
+   ],
+   "why": "We → were talking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She was climbing ___ she saw a cave.",
+   "o": [
+    "when",
+    "because",
+    "while"
+   ],
+   "why": "Việc xen vào (saw) → when.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "They ___ looking at the stars when it started to rain.",
+   "o": [
+    "were",
+    "did",
+    "was"
+   ],
+   "why": "They → were looking.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Amy: Yes, I ___.",
+   "o": [
+    "have",
+    "has",
+    "am"
+   ],
+   "why": "Trả lời Yes, I have.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Boy: No, he ___.",
+   "o": [
+    "hasn't",
+    "haven't",
+    "isn't"
+   ],
+   "why": "He → hasn't.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "Pupil: Yes, we have ___ them.",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "have + V3: seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He has ___ in a tent many times.",
+   "o": [
+    "slept",
+    "sleep",
+    "sleeping"
+   ],
+   "why": "has + V3: slept.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She ___ explored a cave.",
+   "o": [
+    "hasn't",
+    "isn't",
+    "haven't"
+   ],
+   "why": "She → hasn't explored.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "___ you ever climbed a hill before?",
+   "o": [
+    "Have",
+    "Are",
+    "Has"
+   ],
+   "why": "You → Have you ever…?",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "He ___ explored three caves.",
+   "o": [
+    "has",
+    "is",
+    "have"
+   ],
+   "why": "He → has explored.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "She has never ___ so many stars.",
+   "o": [
+    "seen",
+    "saw",
+    "see"
+   ],
+   "why": "has never + V3: seen.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We ___ climbed two hills today.",
+   "o": [
+    "have",
+    "are",
+    "has"
+   ],
+   "why": "We → have climbed.",
+   "g": "Unit 9 · Our camping adventure"
+  },
+  {
+   "q": "We go ___ in winter.",
+   "o": [
+    "sledging",
+    "sledge",
+    "sledges"
+   ],
+   "why": "go + V-ing: sledging.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "I enjoy ___ snowmen.",
+   "o": [
+    "making",
+    "make",
+    "makes"
+   ],
+   "why": "enjoy + V-ing: making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "She likes ___ leaves.",
+   "o": [
+    "collecting",
+    "collect",
+    "collects"
+   ],
+   "why": "likes + V-ing: collecting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ snowballs is fun.",
+   "o": [
+    "Making",
+    "Make",
+    "Makes"
+   ],
+   "why": "V-ing làm chủ ngữ: Making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "He loves ___ in the snow.",
+   "o": [
+    "running",
+    "runs",
+    "runing"
+   ],
+   "why": "run gấp đôi n → running.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "They go ___ on the hill.",
+   "o": [
+    "snowboarding",
+    "snowboards",
+    "snowboard"
+   ],
+   "why": "go + V-ing: snowboarding.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We hate ___ in cold weather.",
+   "o": [
+    "waiting",
+    "wait",
+    "waits"
+   ],
+   "why": "hate + V-ing: waiting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "My brother enjoys ___ the sledge.",
+   "o": [
+    "pulling",
+    "pull",
+    "pulls"
+   ],
+   "why": "enjoys + V-ing: pulling.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "I like ___ flowers in spring.",
+   "o": [
+    "growing",
+    "grow",
+    "grows"
+   ],
+   "why": "like + V-ing: growing.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ leaves in autumn is fun.",
+   "o": [
+    "Collecting",
+    "Collect",
+    "Collects"
+   ],
+   "why": "V-ing làm chủ ngữ: Collecting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We go ___ in winter. (sledge)",
+   "o": [
+    "sledging",
+    "sledge",
+    "sledges"
+   ],
+   "why": "go + V-ing; bỏ e: sledging.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "I enjoy ___ snowmen. (make)",
+   "o": [
+    "making",
+    "make",
+    "makes"
+   ],
+   "why": "enjoy + V-ing; bỏ e: making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "She likes ___ leaves. (collect)",
+   "o": [
+    "collecting",
+    "collect",
+    "collects"
+   ],
+   "why": "likes + V-ing: collecting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ snowballs is fun. (make)",
+   "o": [
+    "Making",
+    "Makes",
+    "Make"
+   ],
+   "why": "V-ing làm chủ ngữ: Making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "He loves ___ in the snow. (run)",
+   "o": [
+    "running",
+    "runing",
+    "runs"
+   ],
+   "why": "run gấp đôi n → running.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "They go ___ on the hill. (snowboard)",
+   "o": [
+    "snowboarding",
+    "snowboards",
+    "snowboard"
+   ],
+   "why": "go + V-ing: snowboarding.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We hate ___ in the cold. (wait)",
+   "o": [
+    "waiting",
+    "waits",
+    "wait"
+   ],
+   "why": "hate + V-ing: waiting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "He enjoys ___ the sledge up the hill. (pull)",
+   "o": [
+    "pulling",
+    "pull",
+    "pulls"
+   ],
+   "why": "enjoys + V-ing: pulling.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "I like ___ flowers in spring. (grow)",
+   "o": [
+    "growing",
+    "grow",
+    "grows"
+   ],
+   "why": "like + V-ing: growing.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "She is good at ___. (swim)",
+   "o": [
+    "swimming",
+    "swim",
+    "swims"
+   ],
+   "why": "at + V-ing; swim gấp đôi m → swimming.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it snows, we ___ a snowman.",
+   "o": [
+    "will make",
+    "make",
+    "made"
+   ],
+   "why": "Kết quả tương lai → will make.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it ___, we will go sledging.",
+   "o": [
+    "snows",
+    "will snow",
+    "snowed"
+   ],
+   "why": "Vế If dùng present simple: snows.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it doesn't snow, we ___ go sledging.",
+   "o": [
+    "won't",
+    "don't",
+    "will"
+   ],
+   "why": "Không có tuyết → won't go.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If you push the sledge, it ___ move.",
+   "o": [
+    "will",
+    "won't",
+    "is"
+   ],
+   "why": "Đẩy thì xe sẽ chạy → will move.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If she ___ a snowboard, she will go snowboarding.",
+   "o": [
+    "has",
+    "will have",
+    "had"
+   ],
+   "why": "Vế If dùng present simple: has.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We will collect leaves if it ___ sunny.",
+   "o": [
+    "is",
+    "will be",
+    "was"
+   ],
+   "why": "Vế If dùng present simple: is.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ it rains, we will stay at home.",
+   "o": [
+    "If",
+    "Or",
+    "But"
+   ],
+   "why": "If = nếu → mệnh đề điều kiện.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If you don't pull the sledge, it ___ move.",
+   "o": [
+    "won't",
+    "doesn't",
+    "will"
+   ],
+   "why": "Không kéo thì không chạy → won't move.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "What will you do if it ___ tomorrow?",
+   "o": [
+    "snows",
+    "snowed",
+    "will snow"
+   ],
+   "why": "Vế If dùng present simple: snows.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If I win the race, I ___ happy.",
+   "o": [
+    "will be",
+    "being",
+    "was"
+   ],
+   "why": "Kết quả tương lai → will be.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it snows, we ___ make a snowman.",
+   "o": [
+    "will",
+    "are",
+    "would"
+   ],
+   "why": "Kết quả tương lai → will + verb.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it ___ (snow), we will go sledging.",
+   "o": [
+    "snows",
+    "snow",
+    "will snow"
+   ],
+   "why": "Vế If dùng present simple: it snows.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If I ___ (win), I will be happy.",
+   "o": [
+    "win",
+    "will win",
+    "wins"
+   ],
+   "why": "Vế If dùng present simple: I win.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If we ___ (collect) leaves, we will make a picture.",
+   "o": [
+    "collect",
+    "collects",
+    "will collect"
+   ],
+   "why": "Vế If dùng present simple: we collect.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it rains, we ___ stay at home.",
+   "o": [
+    "will",
+    "would",
+    "are"
+   ],
+   "why": "Kết quả tương lai → will stay.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We ___ go sledging if it snows.",
+   "o": [
+    "will",
+    "are",
+    "would"
+   ],
+   "why": "Kết quả tương lai → will go.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If you push, the sledge ___ move.",
+   "o": [
+    "will",
+    "is",
+    "won't"
+   ],
+   "why": "Đẩy thì xe sẽ chạy → will move.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If he ___ the sledge, it will move. (push)",
+   "o": [
+    "pushes",
+    "will push",
+    "push"
+   ],
+   "why": "Vế If dùng present simple: he pushes.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ it snows, we will make a snowman.",
+   "o": [
+    "If",
+    "Or",
+    "But"
+   ],
+   "why": "If = nếu → mệnh đề điều kiện.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Tom: I enjoy ___ snowmen.",
+   "o": [
+    "making",
+    "makes",
+    "make"
+   ],
+   "why": "enjoy + V-ing: making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Boy: Yes, we go ___ every winter.",
+   "o": [
+    "sledging",
+    "sledge",
+    "sledges"
+   ],
+   "why": "go + V-ing: sledging.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Pupil: She likes ___ leaves.",
+   "o": [
+    "collecting",
+    "collects",
+    "collect"
+   ],
+   "why": "likes + V-ing: collecting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Children love ___ leaves.",
+   "o": [
+    "collecting",
+    "collects",
+    "collect"
+   ],
+   "why": "love + V-ing: collecting.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "We go ___ on the hill.",
+   "o": [
+    "sledging",
+    "sledges",
+    "sledge"
+   ],
+   "why": "go + V-ing: sledging.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "He is good at ___.",
+   "o": [
+    "running",
+    "run",
+    "runs"
+   ],
+   "why": "at + V-ing: running.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "They love ___ the sledge up the hill.",
+   "o": [
+    "pulling",
+    "pulls",
+    "pull"
+   ],
+   "why": "love + V-ing: pulling.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "He enjoys ___ flowers.",
+   "o": [
+    "growing",
+    "grows",
+    "grow"
+   ],
+   "why": "enjoy + V-ing: growing.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "___ a snowman is their favourite game.",
+   "o": [
+    "Making",
+    "Makes",
+    "Make"
+   ],
+   "why": "V-ing làm chủ ngữ: Making.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "My brother hates ___ cold snowballs.",
+   "o": [
+    "throwing",
+    "throw",
+    "throws"
+   ],
+   "why": "hate + V-ing: throwing.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Tom: If it snows, we ___ a snowman.",
+   "o": [
+    "will make",
+    "make",
+    "made"
+   ],
+   "why": "Kết quả tương lai → will make.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Boy: If it ___ sunny, I will collect leaves.",
+   "o": [
+    "is",
+    "will be",
+    "was"
+   ],
+   "why": "Vế If dùng present simple: is.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "Pupil: If I push it, it ___ move.",
+   "o": [
+    "will",
+    "won't",
+    "is"
+   ],
+   "why": "Đẩy thì xe sẽ chạy → will move.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it ___ , we will make a snowman.",
+   "o": [
+    "snows",
+    "snowed",
+    "will snow"
+   ],
+   "why": "Vế If dùng present simple: snows.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If she ___ leaves, she will make a picture.",
+   "o": [
+    "collects",
+    "collected",
+    "will collect"
+   ],
+   "why": "Vế If dùng present simple: she collects.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If they ___ warm clothes, they will not feel cold.",
+   "o": [
+    "wear",
+    "wore",
+    "will wear"
+   ],
+   "why": "Vế If dùng present simple: they wear.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If he ___ the sledge, we will go down fast.",
+   "o": [
+    "pushes",
+    "will push",
+    "pushed"
+   ],
+   "why": "Vế If dùng present simple: he pushes.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If it ___ snow, we won't go.",
+   "o": [
+    "doesn't",
+    "won't",
+    "isn't"
+   ],
+   "why": "Vế If phủ định: doesn't snow.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "If we ___ the seeds, they will grow.",
+   "o": [
+    "plant",
+    "planted",
+    "will plant"
+   ],
+   "why": "Vế If dùng present simple: we plant.",
+   "g": "Unit 10 · A good year!"
+  },
+  {
+   "q": "It ___ be sunny tomorrow.",
+   "o": [
+    "will",
+    "is",
+    "does"
+   ],
+   "why": "Dự đoán tương lai → will be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I think it will ___ on Friday.",
+   "o": [
+    "rain",
+    "raining",
+    "rains"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ snow in the desert.",
+   "o": [
+    "won't",
+    "will",
+    "doesn't"
+   ],
+   "why": "Sa mạc nóng → won't snow.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ it be foggy tomorrow?",
+   "o": [
+    "Will",
+    "Does",
+    "Is"
+   ],
+   "why": "Hỏi tương lai → Will it be…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "A: Will it rain? B: No, it ___.",
+   "o": [
+    "won't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "Trả lời No, it won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ need gloves in the desert.",
+   "o": [
+    "won't",
+    "don't",
+    "aren't"
+   ],
+   "why": "Sa mạc nóng → won't need.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They will ___ a camel tomorrow.",
+   "o": [
+    "ride",
+    "riding",
+    "rides"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She ___ take her suitcase.",
+   "o": [
+    "will",
+    "is",
+    "does"
+   ],
+   "why": "Dự đoán / hứa → will take.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "A: Will there be a storm? B: Yes, there ___.",
+   "o": [
+    "will",
+    "is",
+    "does"
+   ],
+   "why": "Trả lời Yes, there will.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I ___ bring my sunglasses.",
+   "o": [
+    "will",
+    "do",
+    "am"
+   ],
+   "why": "Hứa / quyết định → will bring.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ it rain on Friday?",
+   "o": [
+    "Will",
+    "Does",
+    "Is"
+   ],
+   "why": "Hỏi tương lai → Will it…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I think it will ___ foggy. (be)",
+   "o": [
+    "be",
+    "being",
+    "is"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu: be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ need gloves. It is hot.",
+   "o": [
+    "won't",
+    "will",
+    "aren't"
+   ],
+   "why": "Trời nóng → won't need.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "A: Will it snow? B: No, it ___.",
+   "o": [
+    "won't",
+    "doesn't",
+    "isn't"
+   ],
+   "why": "Trả lời No, it won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She will ___ her suitcase. (pack)",
+   "o": [
+    "pack",
+    "packs",
+    "packing"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They ___ ride a camel tomorrow.",
+   "o": [
+    "will",
+    "are",
+    "do"
+   ],
+   "why": "Dự đoán / kế hoạch → will ride.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It will not rain = It ___ rain.",
+   "o": [
+    "won't",
+    "isn't",
+    "doesn't"
+   ],
+   "why": "will not = won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "You ___ take sunglasses. It is sunny. (nên)",
+   "o": [
+    "should",
+    "might",
+    "can't"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I am not sure. It ___ rain tomorrow.",
+   "o": [
+    "might",
+    "should",
+    "can't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It is forty degrees! It ___ snow today.",
+   "o": [
+    "can't",
+    "should",
+    "might"
+   ],
+   "why": "Chắc chắn không → can't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It might ___ foggy.",
+   "o": [
+    "be",
+    "is",
+    "being"
+   ],
+   "why": "might + động từ nguyên mẫu: be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ pack our suitcase now. (nên)",
+   "o": [
+    "should",
+    "might",
+    "can't"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He has a thick coat. He ___ be cold. (chắc chắn không)",
+   "o": [
+    "can't",
+    "should",
+    "might"
+   ],
+   "why": "Chắc chắn không → can't be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "There are black clouds. There ___ be a storm.",
+   "o": [
+    "might",
+    "can't",
+    "should"
+   ],
+   "why": "Có thể → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ snow in the desert. It is too hot.",
+   "o": [
+    "can't",
+    "should",
+    "might"
+   ],
+   "why": "Chắc chắn không → can't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "You should ___ gloves in the snow.",
+   "o": [
+    "wear",
+    "wearing",
+    "wears"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ see a camel. Maybe.",
+   "o": [
+    "might",
+    "should",
+    "can't"
+   ],
+   "why": "Có thể → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I am not sure. It ___ rain.",
+   "o": [
+    "might",
+    "should",
+    "can't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It is very hot. It ___ snow.",
+   "o": [
+    "can't",
+    "might",
+    "should"
+   ],
+   "why": "Chắc chắn không → can't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It might ___ foggy. (be)",
+   "o": [
+    "be",
+    "being",
+    "is"
+   ],
+   "why": "might + động từ nguyên mẫu: be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He is wearing a thick coat. He ___ be cold. (chắc chắn không)",
+   "o": [
+    "can't",
+    "might",
+    "should"
+   ],
+   "why": "Chắc chắn không → can't be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "You should ___ gloves. (wear)",
+   "o": [
+    "wear",
+    "wears",
+    "wearing"
+   ],
+   "why": "Sau should dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ rain in the desert. It is very dry. (chắc chắn không)",
+   "o": [
+    "can't",
+    "should",
+    "might"
+   ],
+   "why": "Sa mạc khô → can't rain.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ your suitcase!",
+   "o": [
+    "Pack",
+    "Packs",
+    "Packing"
+   ],
+   "why": "Câu mệnh lệnh dùng động từ nguyên mẫu: Pack.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ forget your sunglasses!",
+   "o": [
+    "Don't",
+    "Not",
+    "Doesn't"
+   ],
+   "why": "Cấm đoán → Don't + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ going to visit the desert.",
+   "o": [
+    "are",
+    "is",
+    "am"
+   ],
+   "why": "We → are going to.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She is going to ___ a camel.",
+   "o": [
+    "ride",
+    "rides",
+    "riding"
+   ],
+   "why": "going to + động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ your gloves, please. It is cold.",
+   "o": [
+    "Take",
+    "Takes",
+    "Taking"
+   ],
+   "why": "Câu mệnh lệnh dùng động từ nguyên mẫu: Take.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I ___ going to wear my sunglasses.",
+   "o": [
+    "am",
+    "is",
+    "are"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ touch the camel! It is dangerous.",
+   "o": [
+    "Don't",
+    "Not",
+    "Doesn't"
+   ],
+   "why": "Cấm đoán → Don't + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They ___ going to fly tomorrow.",
+   "o": [
+    "are",
+    "am",
+    "is"
+   ],
+   "why": "They → are going to.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Look at the dark sky! It ___ going to rain.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "It → is going to. (thấy dấu hiệu)",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ you going to ride a camel?",
+   "o": [
+    "Are",
+    "Do",
+    "Is"
+   ],
+   "why": "You → Are you going to…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ (pack) your suitcase!",
+   "o": [
+    "Pack",
+    "Packing",
+    "Packs"
+   ],
+   "why": "Câu mệnh lệnh dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ forget your gloves!",
+   "o": [
+    "Don't",
+    "Not",
+    "Doesn't"
+   ],
+   "why": "Cấm đoán → Don't + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She is ___ to ride a camel.",
+   "o": [
+    "going",
+    "goes",
+    "go"
+   ],
+   "why": "is going to + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ (take) your sunglasses!",
+   "o": [
+    "Take",
+    "Takes",
+    "Taking"
+   ],
+   "why": "Câu mệnh lệnh dùng động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I ___ going to wear my gloves.",
+   "o": [
+    "am",
+    "are",
+    "is"
+   ],
+   "why": "I → am going to.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They are going ___ fly tomorrow.",
+   "o": [
+    "to",
+    "for",
+    "at"
+   ],
+   "why": "are going to + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ she going to ride a camel?",
+   "o": [
+    "Is",
+    "Are",
+    "Do"
+   ],
+   "why": "She → Is she going to…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He is going to ___ the desert. (visit)",
+   "o": [
+    "visit",
+    "visits",
+    "visiting"
+   ],
+   "why": "going to + động từ nguyên mẫu.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I have ___ a camel.",
+   "o": [
+    "ridden",
+    "rode",
+    "ride"
+   ],
+   "why": "have + V3: ridden.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She has ___ to the desert.",
+   "o": [
+    "been",
+    "go",
+    "went"
+   ],
+   "why": "has + V3: been.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We have ___ on a plane.",
+   "o": [
+    "flown",
+    "flew",
+    "fly"
+   ],
+   "why": "have + V3: flown.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He has ___ photos.",
+   "o": [
+    "taken",
+    "took",
+    "take"
+   ],
+   "why": "has + V3: taken.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They have ___ the desert.",
+   "o": [
+    "visited",
+    "visiting",
+    "visit"
+   ],
+   "why": "Quy tắc: visit → visited.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Have you ever ___ snow?",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I have never ___ a storm.",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "have never + V3: seen.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She has ___ sunglasses today.",
+   "o": [
+    "worn",
+    "wore",
+    "wear"
+   ],
+   "why": "has + V3: worn.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "My dad has ___ his suitcase.",
+   "o": [
+    "packed",
+    "packing",
+    "pack"
+   ],
+   "why": "Quy tắc: pack → packed.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ she ever ridden a camel?",
+   "o": [
+    "Has",
+    "Is",
+    "Have"
+   ],
+   "why": "She → Has she ever…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I have ___ a camel. (ride)",
+   "o": [
+    "ridden",
+    "rode",
+    "ride"
+   ],
+   "why": "have + V3: ridden.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She has ___ to the desert. (be)",
+   "o": [
+    "been",
+    "was",
+    "be"
+   ],
+   "why": "has + V3: been.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We have ___ on a plane. (fly)",
+   "o": [
+    "flown",
+    "fly",
+    "flew"
+   ],
+   "why": "have + V3: flown.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He has ___ photos. (take)",
+   "o": [
+    "taken",
+    "took",
+    "take"
+   ],
+   "why": "has + V3: taken.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "They have ___ the desert. (visit)",
+   "o": [
+    "visited",
+    "visiting",
+    "visit"
+   ],
+   "why": "Quy tắc: visited.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Have you ever ___ snow? (see)",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She ___ never seen a storm.",
+   "o": [
+    "has",
+    "is",
+    "have"
+   ],
+   "why": "She → has never seen.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ you ever worn gloves in summer?",
+   "o": [
+    "Have",
+    "Has",
+    "Are"
+   ],
+   "why": "You → Have you ever…?",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "I ___ packed my suitcase.",
+   "o": [
+    "have",
+    "has",
+    "am"
+   ],
+   "why": "I → have packed.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "My dad has ___ his sunglasses. (wear)",
+   "o": [
+    "worn",
+    "wore",
+    "wear"
+   ],
+   "why": "has + V3: worn.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Dad: It ___ be sunny.",
+   "o": [
+    "will",
+    "is",
+    "does"
+   ],
+   "why": "Dự đoán → will be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Boy: No, we ___. It is hot.",
+   "o": [
+    "won't",
+    "don't",
+    "aren't"
+   ],
+   "why": "Trả lời No, we won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Pupil: No, it ___.",
+   "o": [
+    "won't",
+    "doesn't",
+    "isn't"
+   ],
+   "why": "Trả lời No, it won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "There ___ be a storm tonight.",
+   "o": [
+    "will",
+    "does",
+    "is"
+   ],
+   "why": "Dự đoán → will be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ rain there tomorrow.",
+   "o": [
+    "won't",
+    "doesn't",
+    "isn't"
+   ],
+   "why": "Dự đoán không xảy ra → won't rain.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Dad: Yes, you ___. It will be cold.",
+   "o": [
+    "should",
+    "might",
+    "can't"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Girl: I am not sure. It ___.",
+   "o": [
+    "might",
+    "can't",
+    "should"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Boy: That ___ be snow. It is too hot!",
+   "o": [
+    "can't",
+    "might",
+    "should"
+   ],
+   "why": "Chắc chắn không → can't be.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "There ___ be a storm.",
+   "o": [
+    "might",
+    "should",
+    "can't"
+   ],
+   "why": "Có thể → might.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "You ___ wear sunglasses. (nên)",
+   "o": [
+    "should",
+    "can't",
+    "might"
+   ],
+   "why": "Lời khuyên → should.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ rain here every day. (chắc chắn không)",
+   "o": [
+    "can't",
+    "might",
+    "should"
+   ],
+   "why": "Chắc chắn không → can't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Dad: ___ your gloves!",
+   "o": [
+    "Take",
+    "Takes",
+    "Taking"
+   ],
+   "why": "Câu mệnh lệnh: Take.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Boy: I am going ___ ride a camel.",
+   "o": [
+    "to",
+    "at",
+    "for"
+   ],
+   "why": "am going to + verb.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Pupil: OK! We ___ touch it.",
+   "o": [
+    "won't",
+    "don't going",
+    "aren't going"
+   ],
+   "why": "Hứa không làm → won't.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "___ your sunglasses!",
+   "o": [
+    "Take",
+    "Taking",
+    "Takes"
+   ],
+   "why": "Câu mệnh lệnh: Take.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ going to visit it tomorrow.",
+   "o": [
+    "are",
+    "is",
+    "am"
+   ],
+   "why": "We → are going to.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "It ___ going to snow.",
+   "o": [
+    "is",
+    "are",
+    "am"
+   ],
+   "why": "It → is going to. (thấy dấu hiệu)",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "Pupil: Yes, we have ___ to Egypt.",
+   "o": [
+    "flown",
+    "flew",
+    "fly"
+   ],
+   "why": "have + V3: flown.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "He has ___ the desert many times.",
+   "o": [
+    "visited",
+    "visiting",
+    "visit"
+   ],
+   "why": "has + V3: visited.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "She ___ ridden a camel.",
+   "o": [
+    "hasn't",
+    "haven't",
+    "isn't"
+   ],
+   "why": "She → hasn't ridden.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We have all ___ sunglasses.",
+   "o": [
+    "worn",
+    "wore",
+    "wear"
+   ],
+   "why": "have + V3: worn.",
+   "g": "Unit 11 · Our summer holidays"
+  },
+  {
+   "q": "We ___ to the pond yesterday.",
+   "o": [
+    "went",
+    "goes",
+    "have been"
+   ],
+   "why": "yesterday → past simple: went.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "I have ___ a rocket.",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "have + V3: seen.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She ___ a racing bike last year.",
+   "o": [
+    "rode",
+    "ride",
+    "has ridden"
+   ],
+   "why": "last year → past simple: rode.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Have you ever ___ an eagle?",
+   "o": [
+    "seen",
+    "saw",
+    "see"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "They ___ the spaceship two days ago.",
+   "o": [
+    "saw",
+    "have seen",
+    "see"
+   ],
+   "why": "two days ago → past simple: saw.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "I ___ never flown in a spaceship.",
+   "o": [
+    "have",
+    "did",
+    "was"
+   ],
+   "why": "never → present perfect: have never flown.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "In 2020 we ___ the pond.",
+   "o": [
+    "visited",
+    "have visited",
+    "visit"
+   ],
+   "why": "In 2020 → past simple: visited.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "What did you do ___?",
+   "o": [
+    "yesterday",
+    "ever",
+    "never"
+   ],
+   "why": "Câu hỏi quá khứ đơn → yesterday.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She ___ already landed the plane.",
+   "o": [
+    "has",
+    "is",
+    "was"
+   ],
+   "why": "already → present perfect: has landed.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Look! A spaceship! It ___ just landed.",
+   "o": [
+    "has",
+    "was",
+    "did"
+   ],
+   "why": "just → present perfect: has landed.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ to the pond yesterday. (go)",
+   "o": [
+    "went",
+    "go",
+    "have gone"
+   ],
+   "why": "yesterday → past simple: went.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "I have ___ a rocket. (see)",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "have + V3: seen.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She ___ a racing bike last year. (ride)",
+   "o": [
+    "rode",
+    "has ridden",
+    "ride"
+   ],
+   "why": "last year → past simple: rode.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Have you ever ___ an eagle? (see)",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "Have you ever + V3: seen.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "They ___ the spaceship two days ago. (see)",
+   "o": [
+    "saw",
+    "see",
+    "have seen"
+   ],
+   "why": "two days ago → past simple: saw.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She has ___ landed the plane. (rồi)",
+   "o": [
+    "already",
+    "yesterday",
+    "ago"
+   ],
+   "why": "already đứng giữa has và V3.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "In 2020 we ___ the pond. (visit)",
+   "o": [
+    "visited",
+    "have visited",
+    "visit"
+   ],
+   "why": "In 2020 → past simple: visited.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Look! It has ___ landed. (vừa mới)",
+   "o": [
+    "just",
+    "yesterday",
+    "ago"
+   ],
+   "why": "just đứng giữa has và V3.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "___ you ever ridden a racing bike?",
+   "o": [
+    "Have",
+    "Are",
+    "Did"
+   ],
+   "why": "ever → Have you ever + V3?",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "People ___ travel to space. I am sure. (chắc chắn)",
+   "o": [
+    "will",
+    "can't",
+    "might"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ see an alien. Maybe. (có thể)",
+   "o": [
+    "might",
+    "will",
+    "won't"
+   ],
+   "why": "Có thể → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Cars ___ fly in the future. I am not sure. (có thể)",
+   "o": [
+    "might",
+    "will",
+    "won't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "It ___ rain tomorrow. The forecast says 100%. (chắc chắn)",
+   "o": [
+    "will",
+    "might",
+    "may not"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ live on the sun. It is too hot. (chắc chắn không)",
+   "o": [
+    "won't",
+    "will",
+    "might"
+   ],
+   "why": "Chắc chắn không → won't.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ visit Mars. I am not sure. (có thể không)",
+   "o": [
+    "might not",
+    "will",
+    "won't"
+   ],
+   "why": "Có thể không → might not.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Rockets will ___ on other planets.",
+   "o": [
+    "land",
+    "lands",
+    "landing"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "They might ___ water on Mars.",
+   "o": [
+    "find",
+    "finding",
+    "finds"
+   ],
+   "why": "Sau might dùng động từ nguyên mẫu.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "A: Will we see aliens? B: I am not sure. We ___.",
+   "o": [
+    "might",
+    "will",
+    "won't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Spaceships ___ carry many people. I am sure. (chắc chắn)",
+   "o": [
+    "will",
+    "can't",
+    "might"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Rockets will ___ on other planets. (land)",
+   "o": [
+    "land",
+    "landing",
+    "lands"
+   ],
+   "why": "Sau will dùng động từ nguyên mẫu.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "They might ___ water. (find)",
+   "o": [
+    "find",
+    "finding",
+    "finds"
+   ],
+   "why": "Sau might dùng động từ nguyên mẫu.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Tom: I ___ it last night.",
+   "o": [
+    "saw",
+    "have seen",
+    "see"
+   ],
+   "why": "last night → past simple: saw.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Boy: Yes, I ___ been there twice.",
+   "o": [
+    "have",
+    "was",
+    "did"
+   ],
+   "why": "Present perfect: have been.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Pupil: Yes, I ___.",
+   "o": [
+    "did",
+    "was",
+    "have"
+   ],
+   "why": "Trả lời Yes, I did.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ a spaceship model there.",
+   "o": [
+    "saw",
+    "have seen",
+    "see"
+   ],
+   "why": "in 2022 → past simple: saw.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She has ___ ridden a racing bike.",
+   "o": [
+    "already",
+    "ago",
+    "yesterday"
+   ],
+   "why": "already đứng giữa has và V3.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "He ___ just gone to the pond.",
+   "o": [
+    "has",
+    "was",
+    "did"
+   ],
+   "why": "just → present perfect: has gone.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ a big rocket there.",
+   "o": [
+    "saw",
+    "see",
+    "have seen"
+   ],
+   "why": "Last summer → past simple: saw.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She ___ ridden a racing bike. She loves it.",
+   "o": [
+    "has",
+    "did",
+    "was"
+   ],
+   "why": "Trải nghiệm → has ridden.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "He has never ___ such a big bird.",
+   "o": [
+    "seen",
+    "see",
+    "saw"
+   ],
+   "why": "has never + V3: seen.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ the pond and fed the ducks.",
+   "o": [
+    "visited",
+    "have visited",
+    "visit"
+   ],
+   "why": "Yesterday → past simple: visited.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "He asks: \"___ you ever seen a spaceship?\"",
+   "o": [
+    "Have",
+    "Did",
+    "Are"
+   ],
+   "why": "ever → Have you ever + V3?",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Amy: I am not sure. They ___.",
+   "o": [
+    "might",
+    "will",
+    "won't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Boy: Yes, I am sure. They ___ be faster.",
+   "o": [
+    "will",
+    "might",
+    "may not"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Pupil: No, we ___. It is too hot.",
+   "o": [
+    "won't",
+    "will",
+    "might"
+   ],
+   "why": "Chắc chắn không → won't.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "They ___ find new planets.",
+   "o": [
+    "might",
+    "will",
+    "won't"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "I am sure it ___ land safely.",
+   "o": [
+    "will",
+    "might",
+    "won't"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ find water there. Maybe not.",
+   "o": [
+    "might not",
+    "will",
+    "won't"
+   ],
+   "why": "Có thể không → might not.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "I am sure it ___ fly very fast.",
+   "o": [
+    "will",
+    "can't",
+    "might"
+   ],
+   "why": "Chắc chắn → will.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "People ___ live on other planets. Who knows?",
+   "o": [
+    "might",
+    "won't",
+    "will"
+   ],
+   "why": "Chưa chắc → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "We ___ land on the sun.",
+   "o": [
+    "won't",
+    "will",
+    "might"
+   ],
+   "why": "Chắc chắn không → won't.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "She says: \"We ___ visit a new planet!\"",
+   "o": [
+    "might",
+    "did",
+    "won't"
+   ],
+   "why": "Còn mơ hồ → might.",
+   "g": "Unit 12 · Past and future"
+  },
+  {
+   "q": "Robots ___ help us in the future. Maybe.",
+   "o": [
+    "might",
+    "won't",
+    "will"
+   ],
+   "why": "Có thể → might.",
+   "g": "Unit 12 · Past and future"
+  }
+ ]
+}

@@ -1,0 +1,1329 @@
+{
+ "id": "movers--grammar",
+ "title": "Movers Grammar · câu trắc nghiệm",
+ "cur": "movers",
+ "unit": "grammar",
+ "items": [],
+ "mcq": [
+  {
+   "q": "Look! Jack ___ on one foot in the park.",
+   "o": [
+    "is hopping",
+    "hop",
+    "is hop",
+    "hopping"
+   ],
+   "why": "Chủ ngữ \"Jack\" số ít + is + V-ing \"hopping\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The children ___ rope together under the big tree.",
+   "o": [
+    "are skipping",
+    "skipping",
+    "is skipping",
+    "skips"
+   ],
+   "why": "Chủ ngữ \"The children\" số nhiều + are + V-ing \"skipping\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "She ___ a red coat today because it is cold.",
+   "o": [
+    "is wearing",
+    "wears",
+    "wearing",
+    "is wear"
+   ],
+   "why": "Thì HTTD diễn tả hành động đang mặc hôm nay: is wearing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What ___ you doing right now?",
+   "o": [
+    "are",
+    "do",
+    "is",
+    "be"
+   ],
+   "why": "Câu hỏi HTTD đi với \"you\": What are you doing?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at Ben! He ___ up the tall tree.",
+   "o": [
+    "is climbing",
+    "climbing",
+    "climbs",
+    "is climb"
+   ],
+   "why": "Chủ ngữ \"He\" + is + V-ing \"climbing\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My sister ___ a heavy bag on her shoulder.",
+   "o": [
+    "is carrying",
+    "carries",
+    "is carry",
+    "carrying"
+   ],
+   "why": "Chủ ngữ \"My sister\" + is + V-ing \"carrying\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "They aren't walking; they ___ in the lake!",
+   "o": [
+    "are swimming",
+    "is swimming",
+    "swimming",
+    "swims"
+   ],
+   "why": "Chủ ngữ \"They\" + are + V-ing \"swimming\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! The baby ___ because he lost his toy.",
+   "o": [
+    "is crying",
+    "crying",
+    "cries",
+    "is cry"
+   ],
+   "why": "Chủ ngữ \"The baby\" số ít + is + V-ing \"crying\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Listen! The children ___ loudly at the clown.",
+   "o": [
+    "are laughing",
+    "laughing",
+    "is laughing",
+    "laughs"
+   ],
+   "why": "Chủ ngữ \"The children\" + are + V-ing \"laughing\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! Daisy ___ behind the green bush.",
+   "o": [
+    "is hiding",
+    "hides",
+    "is hide",
+    "hiding"
+   ],
+   "why": "Chủ ngữ \"Daisy\" + is + V-ing \"hiding\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What is Jane wearing? — She ___ a blue swimsuit.",
+   "o": [
+    "is wearing",
+    "wearing",
+    "wears",
+    "is wear"
+   ],
+   "why": "Chủ ngữ \"She\" + is + V-ing \"wearing\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Tom and Peter ___ roller skating in the playground.",
+   "o": [
+    "are",
+    "is",
+    "do",
+    "be"
+   ],
+   "why": "Chủ ngữ số nhiều \"Tom and Peter\" + are + V-ing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "___ she carrying a yellow scarf?",
+   "o": [
+    "Is",
+    "Are",
+    "Does",
+    "Do"
+   ],
+   "why": "Câu hỏi Yes/No HTTD với chủ ngữ \"she\": Is she...?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "They ___ fishing by the river at the moment.",
+   "o": [
+    "are",
+    "is",
+    "do",
+    "have"
+   ],
+   "why": "Chủ ngữ \"They\" + are + V-ing \"fishing\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Be careful! You ___ off the wall!",
+   "o": [
+    "are falling",
+    "is falling",
+    "falling",
+    "fall"
+   ],
+   "why": "Cảnh báo hành động đang xảy ra: You are falling!.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! The boys ___ a funny dance.",
+   "o": [
+    "are doing",
+    "is doing",
+    "doing",
+    "does"
+   ],
+   "why": "Chủ ngữ \"The boys\" số nhiều + are + V-ing: are doing (do a dance).",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My father ___ a sweater today, he is wearing a jacket.",
+   "o": [
+    "isn't wearing",
+    "aren't wearing",
+    "not wearing",
+    "don't wear"
+   ],
+   "why": "Thể phủ định HTTD chủ ngữ \"My father\" số ít: isn't wearing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What ___ the girls carrying in their hands?",
+   "o": [
+    "are",
+    "is",
+    "do",
+    "does"
+   ],
+   "why": "Câu hỏi HTTD chủ ngữ \"the girls\" số nhiều: What are... carrying?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Listen! Somebody ___ your name outside.",
+   "o": [
+    "is calling",
+    "calling",
+    "are calling",
+    "calls"
+   ],
+   "why": "Chủ ngữ \"Somebody\" coi là số ít: is calling.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The children ___ T-shirts and shorts in the park.",
+   "o": [
+    "are wearing",
+    "wearing",
+    "is wearing",
+    "wears"
+   ],
+   "why": "Chủ ngữ \"The children\" + are + V-ing \"wearing\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at the dog! It ___ after the ball.",
+   "o": [
+    "is running",
+    "running",
+    "are running",
+    "runs"
+   ],
+   "why": "Chủ ngữ \"It\" + is + V-ing \"running\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Why ___ you laughing? — Because this picture is funny!",
+   "o": [
+    "are",
+    "do",
+    "is",
+    "be"
+   ],
+   "why": "Câu hỏi HTTD đi với \"you\": Why are you laughing?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Mary ___ her shoes; she is wearing boots.",
+   "o": [
+    "isn't wearing",
+    "isn't wear",
+    "aren't wearing",
+    "not wearing"
+   ],
+   "why": "Phủ định HTTD với \"Mary\" số ít: isn't + V-ing → isn't wearing (cô ấy đang mang ủng nên không mang giày).",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! The man ___ his red socks.",
+   "o": [
+    "is looking for",
+    "search",
+    "looking for",
+    "look for"
+   ],
+   "why": "Chủ ngữ \"The man\" + is looking for.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "___ the kids skipping in the garden?",
+   "o": [
+    "Are",
+    "Is",
+    "Do",
+    "Does"
+   ],
+   "why": "Câu hỏi Yes/No HTTD với \"the kids\" số nhiều: Are...?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Nick ___ a green T-shirt and grey trousers.",
+   "o": [
+    "is wearing",
+    "are wearing",
+    "wearing",
+    "is wear"
+   ],
+   "why": "Chủ ngữ \"Nick\" + is wearing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! She ___ to her friends near the bus stop.",
+   "o": [
+    "is waving",
+    "waving",
+    "wave",
+    "is wave"
+   ],
+   "why": "Chủ ngữ \"She\" + is waving.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The pupils ___ near the pond; they are drawing pictures.",
+   "o": [
+    "aren't fishing",
+    "isn't fishing",
+    "don't fishing",
+    "not fishing"
+   ],
+   "why": "Phủ định HTTD chủ ngữ \"The pupils\" số nhiều: aren't fishing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look! That man ___ glasses and a black hat.",
+   "o": [
+    "is wearing",
+    "wearing",
+    "are wearing",
+    "is wear"
+   ],
+   "why": "Chủ ngữ \"That man\" số ít: is wearing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Where ___ Jack going right now?",
+   "o": [
+    "is",
+    "are",
+    "do",
+    "does"
+   ],
+   "why": "Câu hỏi HTTD chủ ngữ \"Jack\" số ít: Where is Jack going?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Jack is very good ___ climbing trees.",
+   "o": [
+    "at",
+    "in",
+    "on",
+    "for"
+   ],
+   "why": "Cấu trúc \"be good at\" luôn đi với giới từ \"at\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Are you good at ___ tennis?",
+   "o": [
+    "playing",
+    "play",
+    "played",
+    "plays"
+   ],
+   "why": "Sau \"good at\" + V-ing: playing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My brother ___ good at swimming.",
+   "o": [
+    "is",
+    "are",
+    "do",
+    "am"
+   ],
+   "why": "Chủ ngữ \"My brother\" số ít đi với \"is\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "They aren't good at ___ pictures.",
+   "o": [
+    "drawing",
+    "draw",
+    "draws",
+    "drew"
+   ],
+   "why": "Sau \"good at\" + V-ing: drawing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Is she good ___ English?",
+   "o": [
+    "at",
+    "with",
+    "about",
+    "to"
+   ],
+   "why": "Cấu trúc \"good at + Danh từ\": good at English.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I am not good at ___ rope.",
+   "o": [
+    "skipping",
+    "skip",
+    "skipped",
+    "skips"
+   ],
+   "why": "Sau \"good at\" + V-ing: skipping.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What sport ___ you good at?",
+   "o": [
+    "are",
+    "do",
+    "is",
+    "be"
+   ],
+   "why": "Câu hỏi với \"you\": What sport are you good at?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My parents ___ good at playing badminton.",
+   "o": [
+    "are",
+    "is",
+    "am",
+    "be"
+   ],
+   "why": "Chủ ngữ \"My parents\" số nhiều đi với \"are\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "She is good at ___ cakes for her family.",
+   "o": [
+    "making",
+    "make",
+    "makes",
+    "made"
+   ],
+   "why": "Sau \"good at\" + V-ing: making.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "He isn't good at ___ fish in the lake.",
+   "o": [
+    "catching",
+    "catch",
+    "catches",
+    "caught"
+   ],
+   "why": "Sau \"good at\" + V-ing: catching.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "___ your friend good at roller skating?",
+   "o": [
+    "Is",
+    "Are",
+    "Do",
+    "Does"
+   ],
+   "why": "Câu hỏi Yes/No với \"your friend\" số ít: Is your friend...?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "We are good at ___ songs in class.",
+   "o": [
+    "singing",
+    "sing",
+    "sang",
+    "sings"
+   ],
+   "why": "Sau \"good at\" + V-ing: singing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Peter is good at math, but he ___ good at sports.",
+   "o": [
+    "isn't",
+    "is",
+    "aren't",
+    "doesn't"
+   ],
+   "why": "Vế sau mang nghĩa đối lập phủ định: he isn't good at.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Are the girls good at ___?",
+   "o": [
+    "dancing",
+    "dance",
+    "danced",
+    "dances"
+   ],
+   "why": "Sau \"good at\" + V-ing: dancing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My uncle is good at ___ cars.",
+   "o": [
+    "driving",
+    "drive",
+    "drives",
+    "drove"
+   ],
+   "why": "Sau \"good at\" + V-ing: driving.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who is good at ___ the guitar?",
+   "o": [
+    "playing",
+    "play",
+    "plays",
+    "played"
+   ],
+   "why": "Sau \"good at\" + V-ing: playing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Lucy ___ good at running fast.",
+   "o": [
+    "is",
+    "are",
+    "do",
+    "has"
+   ],
+   "why": "Chủ ngữ \"Lucy\" số ít đi với \"is\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I am good at tennis, but I am ___ good at basketball.",
+   "o": [
+    "not",
+    "no",
+    "don't",
+    "aren't"
+   ],
+   "why": "Phủ định của \"am good at\" là \"am not good at\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "___ you good at writing stories?",
+   "o": [
+    "Are",
+    "Is",
+    "Do",
+    "Have"
+   ],
+   "why": "Câu hỏi Yes/No đi với \"you\": Are you good at...?.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Ben and Sue ___ good at hopping.",
+   "o": [
+    "are",
+    "is",
+    "am",
+    "be"
+   ],
+   "why": "Chủ ngữ số nhiều \"Ben and Sue\" đi với \"are\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What activity is Daisy good ___?",
+   "o": [
+    "at",
+    "on",
+    "in",
+    "for"
+   ],
+   "why": "Giới từ đi với \"good\" là \"at\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Tom isn't good at ___ his homework quickly.",
+   "o": [
+    "doing",
+    "do",
+    "does",
+    "did"
+   ],
+   "why": "Sau \"good at\" + V-ing: doing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My grandfather is good at ___ stories.",
+   "o": [
+    "telling",
+    "tell",
+    "tells",
+    "told"
+   ],
+   "why": "Sau \"good at\" + V-ing: telling.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The pupils ___ not good at swimming in deep water.",
+   "o": [
+    "are",
+    "is",
+    "do",
+    "be"
+   ],
+   "why": "Chủ ngữ số nhiều \"The pupils\" đi với \"are\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Is Jack good at ___ a bike?",
+   "o": [
+    "riding",
+    "ride",
+    "rides",
+    "rode"
+   ],
+   "why": "Sau \"good at\" + V-ing: riding.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "She ___ good at music; she plays the piano well.",
+   "o": [
+    "is",
+    "isn't",
+    "are",
+    "am"
+   ],
+   "why": "Vế sau khen \"plays well\" nên vế trước khẳng định: is good at.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Are they good at ___ questions?",
+   "o": [
+    "answering",
+    "answer",
+    "answers",
+    "answered"
+   ],
+   "why": "Sau \"good at\" + V-ing: answering.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My cousin is good at ___ football.",
+   "o": [
+    "playing",
+    "play",
+    "plays",
+    "played"
+   ],
+   "why": "Sau \"good at\" + V-ing: playing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "He is not good at ___ trees because it is dangerous.",
+   "o": [
+    "climbing",
+    "climb",
+    "climbs",
+    "climbed"
+   ],
+   "why": "Sau \"good at\" + V-ing: climbing.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I'm good at drawing, but my brother ___ good at it.",
+   "o": [
+    "isn't",
+    "is",
+    "aren't",
+    "don't"
+   ],
+   "why": "Chủ ngữ \"my brother\" số ít, vế đối lập phủ định: isn't.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Tom is ___ child in our class.",
+   "o": [
+    "the tallest",
+    "tall",
+    "taller",
+    "tallest"
+   ],
+   "why": "Cấu trúc so sánh nhất: the + tall + est = the tallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This grey scarf is ___ scarf in the shop.",
+   "o": [
+    "the longest",
+    "long",
+    "longer",
+    "longest"
+   ],
+   "why": "long -> the longest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who is ___ person in your family?",
+   "o": [
+    "the oldest",
+    "older",
+    "old",
+    "oldest"
+   ],
+   "why": "old -> the oldest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My dog is ___ animal in the garden.",
+   "o": [
+    "the smallest",
+    "small",
+    "smaller",
+    "smallest"
+   ],
+   "why": "small -> the smallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at that yellow tree! It is ___ tree in the park.",
+   "o": [
+    "the tallest",
+    "tall",
+    "taller",
+    "most tall"
+   ],
+   "why": "tall -> the tallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Daisy is ___ girl in the group.",
+   "o": [
+    "the youngest",
+    "young",
+    "younger",
+    "youngest"
+   ],
+   "why": "young -> the youngest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "That blue flower is ___ flower here.",
+   "o": [
+    "the smallest",
+    "smaller",
+    "small",
+    "most small"
+   ],
+   "why": "small -> the smallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who is ___ boy in your team?",
+   "o": [
+    "the shortest",
+    "short",
+    "shorter",
+    "shortest"
+   ],
+   "why": "short -> the shortest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This elephant is ___ animal at the zoo.",
+   "o": [
+    "the biggest",
+    "big",
+    "bigger",
+    "biggest"
+   ],
+   "why": "big gấp đôi chữ g -> the biggest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "That building is ___ building in our town.",
+   "o": [
+    "the highest",
+    "high",
+    "higher",
+    "highest"
+   ],
+   "why": "high -> the highest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Which pencil is ___? — The red one!",
+   "o": [
+    "the shortest",
+    "shorter",
+    "short",
+    "most short"
+   ],
+   "why": "short -> the shortest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My grandmother is ___ person in our house.",
+   "o": [
+    "the oldest",
+    "older",
+    "old",
+    "more old"
+   ],
+   "why": "old -> the oldest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Ben has got ___ feet in his class.",
+   "o": [
+    "the biggest",
+    "big",
+    "bigger",
+    "most big"
+   ],
+   "why": "big -> the biggest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This lake is ___ lake in the countryside.",
+   "o": [
+    "the deepest",
+    "deep",
+    "deeper",
+    "deepest"
+   ],
+   "why": "deep -> the deepest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "What is ___ street in this city?",
+   "o": [
+    "the cleanest",
+    "clean",
+    "cleaner",
+    "cleanest"
+   ],
+   "why": "clean -> the cleanest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who is ___ runner in the race?",
+   "o": [
+    "the fastest",
+    "fast",
+    "faster",
+    "fastest"
+   ],
+   "why": "fast -> the fastest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This brown rabbit has got ___ ears.",
+   "o": [
+    "the longest",
+    "longer",
+    "long",
+    "most long"
+   ],
+   "why": "long -> the longest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "My bag is ___ bag on the table.",
+   "o": [
+    "the heaviest",
+    "heavy",
+    "heavier",
+    "heaviest"
+   ],
+   "why": "heavy đổi y thành i -> the heaviest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Summer is ___ season of the year.",
+   "o": [
+    "the hottest",
+    "hot",
+    "hotter",
+    "hottest"
+   ],
+   "why": "hot gấp đôi chữ t -> the hottest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "That red car is ___ car in the car park.",
+   "o": [
+    "the newest",
+    "new",
+    "newer",
+    "newest"
+   ],
+   "why": "new -> the newest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who is ___ baby in the hospital?",
+   "o": [
+    "the smallest",
+    "small",
+    "smaller",
+    "smallest"
+   ],
+   "why": "small -> the smallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This orange hat is ___ hat of all.",
+   "o": [
+    "the brightest",
+    "bright",
+    "brighter",
+    "brightest"
+   ],
+   "why": "bright -> the brightest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Which boy is ___? — Jack is!",
+   "o": [
+    "the tallest",
+    "taller",
+    "tall",
+    "most tall"
+   ],
+   "why": "tall -> the tallest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "That kitten is ___ pet in our home.",
+   "o": [
+    "the youngest",
+    "young",
+    "younger",
+    "youngest"
+   ],
+   "why": "young -> the youngest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Winter is ___ season in my country.",
+   "o": [
+    "the coldest",
+    "cold",
+    "colder",
+    "coldest"
+   ],
+   "why": "cold -> the coldest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This ruler is ___ ruler in my pencil case.",
+   "o": [
+    "the longest",
+    "long",
+    "longer",
+    "longest"
+   ],
+   "why": "long -> the longest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Who has got ___ hair in your family?",
+   "o": [
+    "the longest",
+    "long",
+    "longer",
+    "longest"
+   ],
+   "why": "long -> the longest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "That old man is ___ person in the village.",
+   "o": [
+    "the oldest",
+    "old",
+    "older",
+    "oldest"
+   ],
+   "why": "old -> the oldest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This apple is ___ apple on the tree.",
+   "o": [
+    "the biggest",
+    "big",
+    "bigger",
+    "biggest"
+   ],
+   "why": "big -> the biggest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Which girl is ___ in the park? — Grace is!",
+   "o": [
+    "the shortest",
+    "short",
+    "shorter",
+    "shortest"
+   ],
+   "why": "short -> the shortest.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Can you see the boy ___ is skipping?",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"the boy\" là người → dùng who.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at the tree ___ has got red flowers.",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the tree\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The woman ___ is wearing glasses is my teacher.",
+   "o": [
+    "both A and B are correct",
+    "that",
+    "who",
+    "which"
+   ],
+   "why": "\"the woman\" là người -> có thể dùng \"who\" hoặc \"that\" trong câu xác định, cả A và B đều đúng.",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I can see a dog ___ is brown and white.",
+   "o": [
+    "that",
+    "who",
+    "whose",
+    "where"
+   ],
+   "why": "\"a dog\" là động vật/vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Where is the man ___ is carrying a big bag?",
+   "o": [
+    "both A and B are correct",
+    "who",
+    "that",
+    "which"
+   ],
+   "why": "\"the man\" là người -> dùng \"who\" hoặc \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Show me the book ___ is on the table.",
+   "o": [
+    "that",
+    "who",
+    "whose",
+    "where"
+   ],
+   "why": "\"the book\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The girl ___ is riding a bike has got fair hair.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The girl\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Do you like the cat ___ is sleeping under the chair?",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the cat\" là động vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Find the boy ___ has got an ice cream!",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"the boy\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "This is the coat ___ my mother bought yesterday.",
+   "o": [
+    "that",
+    "who",
+    "whose",
+    "where"
+   ],
+   "why": "\"the coat\" là đồ vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The man ___ is fishing by the river is my uncle.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The man\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Can you find a bird ___ is flying in the sky?",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"a bird\" là động vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The girl ___ is wearing a purple sweater is Daisy.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The girl\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at the ball ___ is in the water!",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the ball\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The children ___ are dancing are very happy.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The children\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Where is the car ___ is red and green?",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the car\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The boy ___ is climbing the tree is brave.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The boy\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I like the sweater ___ has got yellow stars on it.",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the sweater\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The woman ___ is holding a baby is my aunt.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The woman\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Find the shoes ___ are blue and white!",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the shoes\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The teacher ___ is talking to Nick is very nice.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The teacher\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at the duck ___ is swimming in the pond.",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the duck\" là động vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The boy ___ is wearing green shorts is my friend.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The boy\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Show me the house ___ has got a blue door.",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the house\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The girl ___ is crying lost her doll.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The girl\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Where is the hat ___ is on your head?",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the hat\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The clown ___ is wearing big red shoes is funny.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The clown\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "Look at the flowers ___ are growing near the rock!",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the flowers\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "The man ___ is driving the bus is wearing a hat.",
+   "o": [
+    "who",
+    "which",
+    "where",
+    "whose"
+   ],
+   "why": "\"The man\" là người -> dùng \"who\".",
+   "g": "Unit 1 · At the park"
+  },
+  {
+   "q": "I want the comic book ___ has got pictures of robots.",
+   "o": [
+    "that",
+    "who",
+    "where",
+    "whose"
+   ],
+   "why": "\"the comic book\" là vật -> dùng \"that\".",
+   "g": "Unit 1 · At the park"
+  }
+ ]
+}

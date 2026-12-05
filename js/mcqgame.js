@@ -7,7 +7,7 @@
    ============================================================ */
 window.LSE = window.LSE || {};
 (function (L) {
-  const GAME_CURS = ["gs7", "gs8"];   /* giáo trình có note 🎮 (thêm id vào đây nếu muốn mở rộng) */
+  const GAME_CURS = ["gs7", "gs8", "grammar-xjj"];   /* giáo trình có note 🎮 (thêm id vào đây nếu muốn mở rộng) */
   const MIN_Q = 4;                    /* ít nhất bao nhiêu câu thì mới coi là chơi game được */
   const clean = s => String(s == null ? "" : s).replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   const blank = s => s.replace(/(_{2,}|\.{3,}|…+|\[\s*\])/g, "___");
