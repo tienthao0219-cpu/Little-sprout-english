@@ -53,11 +53,11 @@ window.LSE = window.LSE || {};
   /* ---------- trang chính ---------- */
   async function hubView() {
     L.ui.show(L.ui.spinner());
-    await Promise.all([loadData(), L.loadManifest()]);
+    await Promise.all([loadData(), L.loadManifest(), L.vocab ? L.vocab.load().catch(() => null) : null]);
     const m = L.state.manifest, curricula = (m.curricula || []);
     const q = urlQ(), saved = loadSel();
     const sel = { cur: q.get("cur") || saved.cur || "", unit: q.has("unit") ? q.get("unit") : (q.get("cur") ? "" : (saved.unit || "")) };
-    if (sel.cur && sel.cur !== "custom" && !curricula.some(c => c.id === sel.cur)) sel.cur = "";
+    if (sel.cur && sel.cur !== "custom" && sel.cur !== "vocab" && !curricula.some(c => c.id === sel.cur)) sel.cur = "";
     let cat = "all", term = "";
 
     const curSel = h("select.gh-sel", { "aria-label": "Giáo trình" });
@@ -69,11 +69,34 @@ window.LSE = window.LSE || {};
 
     curSel.append(h("option", { value: "" }, "— Chọn giáo trình —"));
     curricula.forEach(c => curSel.append(h("option", { value: c.id }, (c.group ? c.group + " › " : "") + c.name)));
+    curSel.append(h("option", { value: "vocab" }, "📚 GAME VOCAB (từ đã tick / theo unit)"));
     curSel.append(h("option", { value: "custom" }, "✍️ Tự dán từ vựng"));
 
     const curObj = () => curricula.find(c => c.id === sel.cur);
+    /* GAME VOCAB: nguồn từ = các từ đã tick (gom nhiều unit) hoặc cả một unit */
+    function fillVocabUnits() {
+      unitSel.classList.remove("hidden");
+      unitSel.append(h("option", { value: "" }, "— Chọn nguồn từ —"), h("option", { value: "picked" }, "🧺 Các từ đã tick (" + L.vocab.pickedCount() + " từ)"));
+      L.vocab.catalog().forEach(b => {
+        if (!b.units.length) return;
+        const g = h("optgroup", { label: b.name });
+        b.units.forEach(u => g.append(h("option", { value: b.id + "/" + u.id }, u.name + " (" + u.n + " từ)")));
+        unitSel.append(g);
+      });
+      if (!Array.from(unitSel.options).some(o => o.value === sel.unit)) sel.unit = "";
+      unitSel.value = sel.unit;
+    }
+    function showVocab() {
+      const open = h("a", { href: "#/vocab", style: "font-weight:800" }, "Mở GAME VOCAB ›");
+      if (!sel.unit) { info.append(h("div.gh-hint", "👆 Chọn “Các từ đã tick” hoặc một unit trong GAME VOCAB. ", open)); return; }
+      const d = L.vocab.itemsFor(sel.unit), n = d.items.length;
+      if (n < 3) { info.append(h("div.gh-hint", (sel.unit === "picked" ? "Chưa đủ từ đã tick (cần ít nhất 3). " : "Unit này chưa đủ từ (cần ít nhất 3). "), open)); return; }
+      current = { id: "custom", title: d.title, cur: "", unit: "", n, custom: true, items: d.items };
+      info.append(h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ"), sel.unit === "picked" ? h("div.small", { style: "margin-top:6px" }, h("a", { href: "#/vocab", style: "font-weight:800" }, "✏️ Chỉnh các từ đã tick ›")) : null);
+    }
     function fillUnits() {
       unitSel.innerHTML = "";
+      if (sel.cur === "vocab") { fillVocabUnits(); return; }
       const c = curObj();
       if (!c || !(c.units || []).length) { unitSel.classList.add("hidden"); return; }
       unitSel.classList.remove("hidden");
@@ -89,7 +112,8 @@ window.LSE = window.LSE || {};
       curSel.value = sel.cur; fillUnits();
       current = null; info.innerHTML = ""; pasteBox.classList.add("hidden"); hwBox.classList.add("hidden"); hwBox.innerHTML = ""; hwTok++;
       const c = curObj();
-      if (sel.cur === "custom") { showPaste("Dán từ vựng của em/cô vào đây (mỗi dòng: từ - nghĩa)"); }
+      if (sel.cur === "vocab") { showVocab(); }
+      else if (sel.cur === "custom") { showPaste("Dán từ vựng của em/cô vào đây (mỗi dòng: từ - nghĩa)"); }
       else if (c) {
         const needUnit = (c.units || []).length > 0;
         if (needUnit && !sel.unit) info.append(h("div.gh-hint", "👆 Chọn unit để lấy từ vựng của unit đó."));

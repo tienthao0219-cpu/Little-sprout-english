@@ -6,3 +6,4 @@ Website lớp tiếng Anh của Miss Thảo. Xem HUONG-DAN.md để cài đặt.
 - `apps/`: nơi chứa file HTML của app/game
 - `apps-script/Code.gs`: máy chủ lưu dữ liệu (dán vào Google Apps Script)
 - `docs/lse-report.js`: đoạn mã cho app mới muốn báo kết quả
+- `data/vocab/library.json`: kho từ vựng GAME VOCAB (sách → unit → từ). Cô thêm/sửa ngay trên web (trang GAME VOCAB), code ở `js/vocab.js`

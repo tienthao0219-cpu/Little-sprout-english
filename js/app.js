@@ -188,11 +188,12 @@
         h("div.em", L.ei(groupEmoji(cs) || "📁", 44)), h("h3", c.group),
         h("div.meta", cs.length + " giáo trình · " + (nu ? nu + " unit · " : "") + na + " app/game"), h("span.go", "→")));
     });
+    if (L.vocab) cards.push(L.vocab.homeCard());   /* thư mục GAME VOCAB: kho từ vựng để tick / random / chơi game */
     const statBox = h("div.stats");
     const who = isTeacher() ? "cô " + L.auth.name : L.auth.name;
     const hero = h("div.card.hero",
       h("div", h("div.bubble", TIPS[Math.floor(Math.random() * TIPS.length)]), h("h1", CFG.siteName), h("p", greeting() + ", " + who + "! Chọn giáo trình, chọn unit rồi chơi và ôn tập thật vui nhé."), statBox,
-        h("div.row", h("a.btn", { href: "#/hw" }, "📝 Bài tập của em"), h("a.btn.rose", { href: "#/games" }, "🎮 Trò chơi"), h("a.btn.ghost", { href: "#/me" }, "📈 Lịch sử chơi"))),
+        h("div.row", h("a.btn", { href: "#/hw" }, "📝 Bài tập của em"), h("a.btn.rose", { href: "#/games" }, "🎮 Trò chơi"), h("a.btn.sky", { href: "#/vocab" }, "📚 Game Vocab"), h("a.btn.ghost", { href: "#/me" }, "📈 Lịch sử chơi"))),
       h("div.hero-art", h("div.halo"), h("span.sp", "✨"), h("span.sp", "⭐"), h("span.sp", "🌿"), L.mascot.el({ pose: L.mascot.homePose(), height: 270, idleSleep: 60000 })));
     const hwBox = h("div");
     show(hero, isTeacher() ? null : L.extras.homeBlock(), h("h2", { style: "margin:22px 2px 12px;font-size:24px" }, "Giáo trình"), h("div.grid", cards), hwBox);
@@ -595,6 +596,7 @@
       if (p[0] === "c" && p[1]) return await curView(p[1]);
       if (p[0] === "play" && p[1]) return await playView(p[1]);
       if (p[0] === "games") return await L.gamehub.route(p.slice(1));
+      if (p[0] === "vocab") return await L.vocab.route(p.slice(1));
       if (p[0] === "practice" && p[1]) return await L.practiceView(p[1]);
       if (p[0] === "shop") return await L.shopView();
       if (p[0] === "review") return await L.extras.reviewView();

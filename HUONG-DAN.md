@@ -50,6 +50,7 @@ Token chỉ lưu trong trình duyệt của cô trên máy đó. Đổi máy th�
 **Đăng app:** Khu của cô → *Đăng app* → chọn giáo trình, chọn hoặc tạo unit → chọn file HTML → *Đăng lên web*. Sau 1–3 phút học viên chơi được.
 **Thêm unit / đổi tên / sắp xếp:** Khu của cô → *Giáo trình & unit*. Tên unit do cô tự đặt, website không có sẵn nội dung sách.
 **Tạo bài tập:** *Bài tập → Tạo bài tập mới*. Mỗi bài có nhiều phần, mỗi phần chọn một dạng. Nhấn **🤖 Prompt cho AI** để lấy câu lệnh gửi ChatGPT/Gemini/NotebookLM, rồi dán kết quả vào ô nội dung. Có xem trước ngay, báo lỗi cú pháp theo từng câu.
+**GAME VOCAB (kho từ vựng để chơi game):** trang chủ → thẻ *GAME VOCAB*. Cô bấm *➕ Thêm sách / giáo trình* (ví dụ Global Success 7, Cambridge Flyers) → vào sách, *➕ Thêm unit* hoặc *📥 Dán nhiều unit* (dòng `# Unit 1` rồi các dòng `từ - nghĩa`) → vào unit, *📥 Thêm từ* để dán từ vựng (dán thẳng từ Excel/Google Sheets cũng được). Mỗi từ có ô tick; tick được nhiều unit rồi bấm *🎮 Chơi game* ở thanh dưới để chơi mọi game bằng đúng các từ đã tick. Nút *🎲* lấy ngẫu nhiên N từ mỗi unit, chia đều: từ nào đã bốc thì không bị bốc lại cho tới khi cả unit đi hết một lượt. Từ vựng lưu trong `data/vocab/library.json` (cần token GitHub như khi *Đăng app*); ô tick và tiến độ random lưu trên máy đang dùng.
 **Xem báo cáo:** *Báo cáo học viên* → bấm tên học viên để xem chủ điểm sai nhiều, câu hay sai; có nút sao chép báo cáo.
 
 ## Học viên vào học
