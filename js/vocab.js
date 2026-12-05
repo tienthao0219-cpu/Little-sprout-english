@@ -1,10 +1,11 @@
 /* ============================================================
    GAME VOCAB — kho từ vựng để chơi game
+   Nằm trong khu Trò chơi (#/games/vocab). Mỗi từ gồm HÌNH + ĐỊNH NGHĨA; chỉ từ đủ cả hai mới nối được với game (có thể tắt).
    Giáo trình/sách → unit → từ. Mỗi từ có ô tick; tick gom được nhiều unit lại (ôn thi học kì);
    nút 🎲 random lấy từ đều tay theo "vòng": mỗi từ của unit được gặp đúng 1 lần rồi mới có thể gặp lại.
    - Dữ liệu từ vựng: data/vocab/library.json (cô sửa ngay trên web, lưu lên GitHub giống "Đăng app")
    - Ô tick + tiến độ vòng random: lưu trên máy đang dùng (localStorage)
-   - Route: #/vocab   #/vocab/<sách>   #/vocab/<sách>/<unit>
+   - Route: #/games/vocab   #/games/vocab/<sách>   #/games/vocab/<sách>/<unit>
    - Trung tâm trò chơi lấy từ qua L.vocab.catalog() / L.vocab.itemsFor()
    ============================================================ */
 window.LSE = window.LSE || {};
@@ -65,6 +66,7 @@ window.LSE = window.LSE || {};
     } else if (isTeacher()) d = jget(LOCAL_KEY, null);
     if (!d) { try { const r = await fetch(LIB_PATH + "?v=" + Date.now(), { cache: "no-store" }); if (r.ok) d = await r.json(); } catch (e) { } }
     LIB = cleanLib(d || emptyLib());
+    try { if (L.imgs) await L.imgs.load(); } catch (e) { }   /* thư viện hình của cô (data/images.json): từ nào có hình cùng tên thì tự dùng */
     return LIB;
   }
   /** sửa thư viện: nối GitHub thì ghi lên kho (đọc bản mới nhất → áp dụng → ghi, thử lại nếu bị đụng); chưa nối thì lưu tạm trên máy này */
@@ -104,7 +106,21 @@ window.LSE = window.LSE || {};
     while (list.some(x => x.id === id)) id = s + "-" + (i++);
     return id;
   }
-  const itemOf = w => { const o = { w: w.w, vi: w.vi }; if (w.ipa) o.ipa = w.ipa; if (w.img) o.img = w.img; return o; };
+  const STRICT_KEY = "lse_vocab_strict_v1";
+  const isStrict = () => jget(STRICT_KEY, true) !== false;
+  const setStrict = v => jset(STRICT_KEY, !!v);
+  const absUrl = p => { try { return new URL(p, document.baseURI).href; } catch (e) { return p; } };
+  /** hình của một từ: hình riêng gắn vào từ; chưa có thì lấy ảnh cùng tên trong Thư viện hình (emoji gợi ý không tính) */
+  function imgOf(w) {
+    if (w.img) return w.img;
+    try { const r = L.imgs && L.imgs.resolve(w.w); if (r && r.k === "img") return r.src; } catch (e) { }
+    return "";
+  }
+  const hasDef = w => !!(w.vi && String(w.vi).trim());
+  const eligible = w => hasDef(w) && !!imgOf(w);                 /* đủ HÌNH + ĐỊNH NGHĨA */
+  const usable = w => isStrict() ? eligible(w) : hasDef(w);      /* dùng được cho game theo chế độ đang bật */
+  const playKeys = u => u.words.filter(usable).map(w => keyOf(w.w));
+  const itemOf = w => { const o = { w: w.w, vi: w.vi }; if (w.ipa) o.ipa = w.ipa; const im = imgOf(w); if (im) o.img = absUrl(im); return o; };
 
   /* ============================================================
      Ô tick (gom nhiều unit)
@@ -118,11 +134,12 @@ window.LSE = window.LSE || {};
   function pickSummary() {
     const by = []; let words = 0; const seen = new Set();
     LIB.books.forEach(b => sortedUnits(b).forEach(u => { const ws = pickedIn(b, u); if (ws.length) { by.push({ b, u, ws }); ws.forEach(w => seen.add(keyOf(w.w))); words += ws.length; } }));
-    return { by, units: by.length, words, distinct: seen.size };
+    const play = new Set(); by.forEach(x => x.ws.forEach(w => { if (usable(w)) play.add(keyOf(w.w)); }));
+    return { by, units: by.length, words, distinct: seen.size, playable: play.size };
   }
   function pickedItems() {
     const seen = new Set(), out = [];
-    pickSummary().by.forEach(x => x.ws.forEach(w => { const k = keyOf(w.w); if (!seen.has(k)) { seen.add(k); out.push(itemOf(w)); } }));
+    pickSummary().by.forEach(x => x.ws.filter(usable).forEach(w => { const k = keyOf(w.w); if (!seen.has(k)) { seen.add(k); out.push(itemOf(w)); } }));
     return out;
   }
   function clearPicks() { jset(PICK_KEY, {}); emitPick(); }
@@ -170,7 +187,7 @@ window.LSE = window.LSE || {};
   function resetBag(k) { const bag = getBag(); delete bag[k]; jset(BAG_KEY, bag); }
   /** random N từ cho một unit → thay các từ đang tick của unit đó */
   function randomFor(b, u, n) {
-    const all = allKeys(u); if (!all.length) return [];
+    const all = playKeys(u); if (!all.length) return [];
     const keys = draw(buKey(b, u), all, n); setUnitPick(buKey(b, u), keys); return keys;
   }
   const getN = () => Math.max(1, Math.min(200, Math.round(+jget(N_KEY, 5)) || 5));
@@ -192,6 +209,8 @@ window.LSE = window.LSE || {};
     const o = { w: w.replace(/\s+/g, " "), vi };
     const ipa = tabbed ? stripIpa(parts[2]) : "";
     if (ipa) o.ipa = ipa;
+    const img = tabbed ? (parts[3] || "").trim() : "";
+    if (img) o.img = img;
     return o;
   }
   function parseWords(text) {
@@ -214,15 +233,15 @@ window.LSE = window.LSE || {};
     });
     return { units: units.map(u => { const p = parseWords(u.lines.join("\n")); return { name: u.name, words: p.words, bad: p.bad }; }), orphan: bad };
   }
-  const wordsToText = ws => ws.map(w => [w.w, w.vi].concat(w.ipa ? [w.ipa] : []).join(" | ")).join("\n");
+  const wordsToText = ws => ws.map(w => (w.img ? [w.w, w.vi, w.ipa || "", w.img] : [w.w, w.vi].concat(w.ipa ? [w.ipa] : [])).join(" | ")).join("\n");
 
   /* ============================================================
      Thành phần giao diện dùng chung
      ============================================================ */
   /** đi tới trang: nếu đang đứng đúng địa chỉ đó thì vẽ lại luôn (đổi hash trùng không kích hoạt gì) */
   const nav = (path, fn) => { if (location.hash === "#" + path) fn(); else L.go(path); };
-  const notFound = msg => L.show(h("div.card.empty", msg || "Không tìm thấy trang này.", h("div", h("a.btn", { href: "#/vocab" }, "Về GAME VOCAB"))));
-  const crumbs = (...parts) => h("div.crumbs", h("a", { href: "#/" }, "Trang chủ"), " › ", ...parts.flatMap((p, i) => [i ? " › " : "", p]));
+  const notFound = msg => L.show(h("div.card.empty", msg || "Không tìm thấy trang này.", h("div", h("a.btn", { href: "#/games/vocab" }, "Về GAME VOCAB"))));
+  const crumbs = (...parts) => h("div.crumbs", h("a", { href: "#/" }, "Trang chủ"), " › ", h("a", { href: "#/games" }, "Trò chơi"), " › ", ...parts.flatMap((p, i) => [i ? " › " : "", p]));
   const playHref = src => "#/games?cur=vocab&unit=" + encodeURIComponent(src);
   function bar(done, total) { return h("div.vc-bar", h("i", { style: "width:" + (total ? Math.round(100 * done / total) : 0) + "%" })); }
   function numInput(max) {
@@ -239,9 +258,9 @@ window.LSE = window.LSE || {};
       const s = pickSummary(); box.innerHTML = "";
       if (!s.words) { box.classList.add("none"); box.append(h("span.small", "🧺 Chưa tick từ nào. Tick từng từ trong unit, hoặc bấm 🎲 Random.")); return; }
       box.classList.remove("none");
-      box.append(h("span", h("b", "🧺 " + s.words + " từ"), h("span.small.muted", " · " + s.units + " unit")), h("span.grow"),
+      box.append(h("span", h("b", "🧺 " + s.words + " từ"), h("span.small.muted", " · " + s.units + " unit" + (s.playable !== s.distinct ? " · chơi được " + s.playable + " (đủ hình + định nghĩa)" : ""))), h("span.grow"),
         h("button.btn.sm.ghost", { type: "button", onclick: () => reviewModal(paint) }, "👀 Xem"),
-        h("a.btn.sm.rose", { href: playHref("picked"), onclick: e => { if (s.distinct < 3) { e.preventDefault(); toast("Cần tick ít nhất 3 từ để chơi game nhé!"); } } }, "🎮 Chơi game"),
+        h("a.btn.sm.rose", { href: playHref("picked"), onclick: e => { if (s.playable < 3) { e.preventDefault(); toast(s.distinct >= 3 ? "Các từ đã tick chưa đủ hình + định nghĩa (cần ít nhất 3 từ đủ cả hai)." : "Cần tick ít nhất 3 từ để chơi game nhé!", 4500); } } }, "🎮 Chơi game"),
         h("button.btn.sm.ghost", { type: "button", onclick: async () => { if (await confirmBox("Bỏ tick tất cả " + s.words + " từ đã chọn?", "Bỏ hết")) clearPicks(); } }, "🧹 Bỏ hết"));
     }
     activeTray = { paint, box }; paint();
@@ -275,9 +294,9 @@ window.LSE = window.LSE || {};
     const sum = pickSummary();
     const cards = books.map((b, i) => {
       const picked = sortedUnits(b).reduce((a, u) => a + pickedIn(b, u).length, 0);
-      return h("a.cur.tint" + (((b.tint != null ? b.tint : i) % 16 + 16) % 16), { href: "#/vocab/" + b.id },
+      return h("a.cur.tint" + (((b.tint != null ? b.tint : i) % 16 + 16) % 16), { href: "#/games/vocab/" + b.id },
         h("div.em", L.ei(b.emoji || "📘", 44)), h("h3", b.name),
-        h("div.meta", b.units.length + " unit · " + nWords(b) + " từ" + (picked ? " · 🧺 " + picked : "")), h("span.go", "→"));
+        h("div.meta", b.units.length + " unit · " + nWords(b) + " từ · " + b.units.reduce((a, u) => a + u.words.filter(eligible).length, 0) + " đủ hình" + (picked ? " · 🧺 " + picked : "")), h("span.go", "→"));
     });
     const teacherBar = t && books.length ? h("div.row", { style: "margin:14px 0 0" },
       h("button.btn.sm", { type: "button", onclick: () => bookModal(null) }, "➕ Thêm sách / giáo trình")) : null;
@@ -285,7 +304,7 @@ window.LSE = window.LSE || {};
       crumbs("GAME VOCAB"),
       h("div.card.gh-hero", h("span.gh-sp.s1", "✦"), h("span.gh-sp.s2", "♥"), h("span.gh-sp.s3", "★"), h("span.gh-sp.s4", "✿"),
         h("h1", "📚 GAME VOCAB"),
-        h("p", "Kho từ vựng để chơi game. Chọn sách → mở unit → tick những từ cần ôn (hoặc bấm 🎲 Random), gom nhiều unit lại rồi chơi bất kỳ game nào."),
+        h("p", "Kho từ vựng riêng cho các game từ vựng: mỗi từ có hình + định nghĩa. Chọn sách → mở unit → tick những từ cần ôn (hoặc bấm 🎲 Random), gom nhiều unit lại rồi chơi."),
         h("div.gh-steps", h("span", h("b", "1"), " Chọn unit"), h("span", h("b", "2"), " Tick / 🎲 Random"), h("span", h("b", "3"), " Chơi game"))),
       teacherBar,
       books.length ? h("h2", { style: "margin:18px 2px 12px;font-size:22px" }, "Sách & giáo trình") : null,
@@ -312,21 +331,21 @@ window.LSE = window.LSE || {};
       list.innerHTML = "";
       if (!book.units.length) { list.append(h("div.empty", "Sách này chưa có unit nào." + (t ? " Bấm “➕ Thêm unit” hoặc “📥 Dán nhiều unit” ở trên." : ""))); return; }
       units().forEach(u => {
-        const k = buKey(book, u), all = allKeys(u), st = bagStatus(k, all), nPick = pickedIn(book, u).length;
+        const k = buKey(book, u), all = playKeys(u), st = bagStatus(k, all), nPick = pickedIn(book, u).length, nOk = u.words.filter(eligible).length;
         const cb = h("input.vc-chk", { type: "checkbox", checked: sel.has(u.id), "aria-label": "Chọn " + u.name, onchange: e => { e.target.checked ? sel.add(u.id) : sel.delete(u.id); } });
         list.append(h("div.item.vc-unit",
           cb,
-          h("a.grow", { href: "#/vocab/" + book.id + "/" + u.id, style: "text-decoration:none" },
+          h("a.grow", { href: "#/games/vocab/" + book.id + "/" + u.id, style: "text-decoration:none" },
             h("b", u.name),
-            h("div.small.muted", u.words.length + " từ" + (nPick ? " · 🧺 đã tick " + nPick : "")),
-            u.words.length ? h("div.vc-mini", bar(st.done, st.total), h("span.small.muted", st.full ? "Đã đi hết lượt " + st.lap : "Lượt " + st.lap + ": " + st.done + "/" + st.total + " từ")) : null),
-          h("button.btn.sm.sky", { type: "button", title: "Random vào unit này", disabled: !u.words.length, onclick: () => { const n = nIn.get(); randomFor(book, u, n); toast("🎲 " + u.name + ": đã tick " + Math.min(n, u.words.length) + " từ"); paintList(); emitPick(); } }, "🎲"),
+            h("div.small.muted", u.words.length + " từ · " + nOk + " đủ hình + định nghĩa" + (nPick ? " · 🧺 đã tick " + nPick : "")),
+            all.length ? h("div.vc-mini", bar(st.done, st.total), h("span.small.muted", st.full ? "Đã đi hết lượt " + st.lap : "Lượt " + st.lap + ": " + st.done + "/" + st.total + " từ")) : null),
+          h("button.btn.sm.sky", { type: "button", title: "Random vào unit này", disabled: !all.length, onclick: () => { const n = nIn.get(); randomFor(book, u, n); toast("🎲 " + u.name + ": đã tick " + Math.min(n, all.length) + " từ"); paintList(); emitPick(); } }, "🎲"),
           t ? h("button.btn.sm.ghost", { type: "button", title: "Đổi tên unit", onclick: () => unitModal(book, u) }, "✏️") : null,
-          h("a.btn.sm.ghost", { href: "#/vocab/" + book.id + "/" + u.id }, "Mở ›")));
+          h("a.btn.sm.ghost", { href: "#/games/vocab/" + book.id + "/" + u.id }, "Mở ›")));
       });
     }
     function randomSelected() {
-      const chosen = units().filter(u => sel.has(u.id) && u.words.length);
+      const chosen = units().filter(u => sel.has(u.id) && playKeys(u).length);
       if (!chosen.length) { msg.textContent = "👆 Tick chọn các unit ở bên dưới trước nhé."; return; }
       const n = nIn.get(); let tot = 0;
       chosen.forEach(u => { tot += randomFor(book, u, n).length; });
@@ -335,7 +354,7 @@ window.LSE = window.LSE || {};
     }
     const allSel = () => units().length > 0 && units().every(u => sel.has(u.id));
     L.show(
-      crumbs(h("a", { href: "#/vocab" }, "GAME VOCAB"), book.name),
+      crumbs(h("a", { href: "#/games/vocab" }, "GAME VOCAB"), book.name),
       h("div.row", { style: "justify-content:space-between;margin-bottom:10px" },
         h("h1", { style: "font-size:30px;display:flex;align-items:center;gap:10px" }, L.ei(book.emoji || "📘", 40), book.name),
         t ? h("div.row",
@@ -344,10 +363,11 @@ window.LSE = window.LSE || {};
           h("button.btn.sm.ghost", { type: "button", onclick: () => bookModal(book) }, "✏️ Đổi tên / xoá sách")) : null),
       h("div.card",
         h("h3", { style: "margin-bottom:6px" }, "🎲 Random đều tay"),
-        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi lần random, từ nào đã được bốc sẽ không bị bốc lại cho tới khi cả unit đi hết một lượt — nên từ nào cũng có cơ hội như nhau."),
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi lần random, từ nào đã được bốc sẽ không bị bốc lại cho tới khi cả unit đi hết một lượt — nên từ nào cũng có cơ hội như nhau. Random chỉ lấy từ đủ hình + định nghĩa."),
         h("div.row", h("span", "Mỗi unit lấy"), nIn, h("span", "từ"),
           h("button.btn", { type: "button", onclick: randomSelected }, "🎲 Random cho các unit đã chọn"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => { if (allSel()) sel.clear(); else units().forEach(u => sel.add(u.id)); paintList(); } }, "☑️ Chọn / bỏ chọn tất cả unit")),
+        h("div", { style: "margin-top:8px" }, strictBox(() => { paintList(); emitPick(); })),
         msg),
       h("div", { style: "margin-top:14px" }, list),
       tray);
@@ -362,11 +382,16 @@ window.LSE = window.LSE || {};
     const book = findBook(bid), unit = findUnit(book, uidv);
     if (!unit) return notFound("Không tìm thấy unit này.");
     const t = isTeacher(), k = buKey(book, unit), keys = allKeys(unit), N = unit.words.length;
-    const nIn = numInput(N || 1), tray = makeTray();
+    const pk = playKeys(unit), nOk = unit.words.filter(eligible).length;
+    const nIn = numInput(pk.length || 1), tray = makeTray();
     const cnt = h("b", ""), barBox = h("div"), onlyCb = h("input.vc-chk", { type: "checkbox", id: "vcOnly" });
     const rows = unit.words.map((w, i) => {
-      const key = keys[i], cb = h("input.vc-chk", { type: "checkbox", "aria-label": "Tick " + w.w });
-      const tr = h("tr.vc-row", h("td", { style: "width:42px" }, cb), h("td.muted.small", { style: "width:34px" }, String(i + 1)), h("td", h("b", w.w)), h("td", w.vi), h("td.muted.small", w.ipa ? "/" + w.ipa + "/" : ""));
+      const key = keys[i], cb = h("input.vc-chk", { type: "checkbox", "aria-label": "Tick " + w.w }), im = imgOf(w);
+      const imgCell = h("td.vc-img" + (t ? ".edit" : ""), t ? { title: "Bấm để tải / đổi hình" } : null,
+        im ? h("img.vc-thumb", { src: im, alt: w.w, loading: "lazy" }) : h("span.vc-no", t ? "➕ hình" : "thiếu hình"));
+      if (t) imgCell.addEventListener("click", e => { e.stopPropagation(); pickImage(book, unit, w); });
+      const tr = h("tr.vc-row" + (eligible(w) ? "" : ".vc-miss"), h("td", { style: "width:42px" }, cb), h("td.muted.small", { style: "width:30px" }, String(i + 1)), imgCell,
+        h("td", h("b", w.w), w.ipa ? h("div.muted.small", "/" + w.ipa + "/") : null), h("td", hasDef(w) ? w.vi : h("span.vc-no", "thiếu định nghĩa")));
       cb.addEventListener("change", () => toggle(key, cb.checked));
       tr.addEventListener("click", e => { if (e.target === cb) return; cb.checked = !cb.checked; toggle(key, cb.checked); });
       return { key, cb, tr };
@@ -379,41 +404,123 @@ window.LSE = window.LSE || {};
       cnt.textContent = n + "/" + N; emitPick(); paintBar();
     }
     function paintBar() {
-      const st = bagStatus(k, keys); barBox.innerHTML = "";
-      if (!N) return;
+      const st = bagStatus(k, pk); barBox.innerHTML = "";
+      if (!pk.length) { barBox.append(h("div.small.muted", "Chưa có từ nào đủ hình + định nghĩa để random." + (t ? " Bấm “🖼️ Thêm hình” để bổ sung." : ""))); return; }
       barBox.append(bar(st.done, st.total), h("div.row.small", { style: "margin-top:4px" },
         h("span.muted", st.full ? "🎉 Đã đi hết 1 lượt (lượt " + st.lap + ")! Lần random tới sẽ bắt đầu lượt mới." : "Lượt " + st.lap + ": đã random " + st.done + "/" + st.total + " từ — còn " + (st.total - st.done) + " từ chưa bốc."),
         st.done ? h("button.btn.sm.ghost", { type: "button", onclick: () => { resetBag(k); paintBar(); toast("Đã làm lại vòng random của unit này"); } }, "↺ Làm lại vòng") : null));
     }
     onlyCb.addEventListener("change", paint);
     const doRandom = () => {
-      if (!N) return;
-      const n = nIn.get(), got = randomFor(book, unit, n), st = bagStatus(k, keys);
+      if (!pk.length) { toast("Unit này chưa có từ nào đủ hình + định nghĩa để random."); return; }
+      const n = nIn.get(), got = randomFor(book, unit, n), st = bagStatus(k, pk);
       paint();
       toast("🎲 Đã tick " + got.length + " từ" + (st.full ? " · đã đi hết 1 lượt!" : " · lượt " + st.lap + ": " + st.done + "/" + st.total));
     };
     L.show(
-      crumbs(h("a", { href: "#/vocab" }, "GAME VOCAB"), h("a", { href: "#/vocab/" + book.id }, book.name), unit.name),
+      crumbs(h("a", { href: "#/games/vocab" }, "GAME VOCAB"), h("a", { href: "#/games/vocab/" + book.id }, book.name), unit.name),
       h("div.row", { style: "justify-content:space-between;margin-bottom:10px" },
-        h("h1", { style: "font-size:30px" }, unit.name, h("span.small.muted", { style: "margin-left:10px;font-family:var(--bfont)" }, N + " từ")),
+        h("h1", { style: "font-size:30px" }, unit.name, h("span.small.muted", { style: "margin-left:10px;font-family:var(--bfont)" }, N + " từ · " + nOk + " đủ hình + định nghĩa")),
         t ? h("div.row",
           h("button.btn.sm", { type: "button", onclick: () => pasteModal(book, unit) }, "📥 Thêm từ"),
+          h("button.btn.sm.peach", { type: "button", onclick: () => imagesModal(book, unit) }, "🖼️ Thêm hình"),
           h("button.btn.sm.sky", { type: "button", onclick: () => editModal(book, unit) }, "✏️ Sửa / xoá từ"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => unitModal(book, unit) }, "Đổi tên / xoá unit")) : null),
       !N ? h("div.card.empty", "Unit này chưa có từ nào." + (t ? " Bấm “📥 Thêm từ” để dán từ vựng vào." : "")) : h("div.card",
         h("div.row", { style: "justify-content:space-between" },
           h("div.row", h("span", "Lấy ngẫu nhiên"), nIn, h("span", "từ"), h("button.btn", { type: "button", onclick: doRandom }, "🎲 Tick ngẫu nhiên")),
-          h("div.row", h("a.btn.sm.rose", { href: playHref(k), onclick: e => { if (N < 3) { e.preventDefault(); toast("Unit cần ít nhất 3 từ để chơi game"); } } }, "🎮 Chơi cả unit"))),
-        h("div", { style: "margin-top:10px" }, barBox)),
+          h("div.row", h("a.btn.sm.rose", { href: playHref(k), onclick: e => { if (pk.length < 3) { e.preventDefault(); toast("Cần ít nhất 3 từ đủ hình + định nghĩa để chơi game", 4500); } } }, "🎮 Chơi cả unit (" + pk.length + " từ)"))),
+        h("div", { style: "margin-top:10px" }, barBox),
+        h("div", { style: "margin-top:8px" }, strictBox(() => unitPage(bid, uidv)))),
       N ? h("div.card", { style: "margin-top:14px" },
         h("div.row", { style: "justify-content:space-between;margin-bottom:6px" },
           h("div.row", h("span", "Đã tick ", cnt, " từ"),
             h("button.btn.sm.ghost", { type: "button", onclick: () => { setUnitPick(k, keys.slice()); paint(); } }, "☑️ Tick hết"),
             h("button.btn.sm.ghost", { type: "button", onclick: () => { setUnitPick(k, []); paint(); } }, "⬜ Bỏ tick")),
           h("label.row", { style: "gap:6px;cursor:pointer", for: "vcOnly" }, onlyCb, h("span.small", "Chỉ xem từ đã tick"))),
-        h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["", "#", "Từ", "Nghĩa", "Phiên âm"].map(x => h("th", x)))), h("tbody", rows.map(r => r.tr))))) : null,
+        h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["", "#", "Hình", "Từ", "Định nghĩa"].map(x => h("th", x)))), h("tbody", rows.map(r => r.tr))))) : null,
       tray);
     paint();
+  }
+
+  /* ============================================================
+     Hình cho từ (cô tải ảnh lên kho GitHub, gắn vào từ)
+     ============================================================ */
+  function strictBox(onChange) {
+    return h("label.row", { style: "gap:8px;cursor:pointer" },
+      h("input.vc-chk", { type: "checkbox", checked: isStrict(), onchange: e => { setStrict(e.target.checked); onChange(); } }),
+      h("span.small", "Chỉ dùng từ đủ hình + định nghĩa cho game và random (khuyên dùng)"));
+  }
+  async function shrinkImg(file, max) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Không đọc được ảnh " + file.name)); i.src = url; });
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      let blob = await new Promise(r => cv.toBlob(r, "image/webp", 0.85)), ext = "webp";
+      if (!blob || blob.type !== "image/webp") { blob = await new Promise(r => cv.toBlob(r, "image/png")); ext = "png"; }
+      return { blob, ext };
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function needGh() {
+    if (L.gh && L.gh.configured()) return true;
+    toast("Cần nhập token GitHub ở Khu của cô → Cài đặt thì mới tải hình lên được.", 5500); return false;
+  }
+  async function putWordImage(book, unit, w, file) {
+    const r = await shrinkImg(file, 640), path = "assets/vocab/" + book.id + "/" + unit.id + "/" + (slug(w.w) || "word") + "." + r.ext;
+    await L.gh.putFile(path, await L.fileToBase64(r.blob), "Hình cho từ " + w.w);
+    return path + "?v=" + Date.now().toString(36);
+  }
+  function setImgs(book, unit, map, msg) {
+    return save(null, d => {
+      const b = d.books.find(x => x.id === book.id), u = b && b.units.find(x => x.id === unit.id); if (!u) throw new Error("Không thấy unit này (có thể vừa bị xoá)");
+      u.words.forEach(w => { const p = map[keyOf(w.w)]; if (p) w.img = p; });
+    }, msg);
+  }
+  function pickImage(book, unit, w) {
+    if (!needGh()) return;
+    const inp = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif" });
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      toast("Đang tải hình cho “" + w.w + "”…");
+      try { const path = await putWordImage(book, unit, w, f); if (await setImgs(book, unit, { [keyOf(w.w)]: path }, "Gắn hình cho từ " + w.w)) unitPage(book.id, unit.id); }
+      catch (e) { toast(e.message || String(e), 6000); }
+    };
+    inp.click();
+  }
+  /** tải nhiều ảnh một lượt: tên file = từ vựng (cooker.jpg → từ cooker) */
+  function imagesModal(book, unit) {
+    if (!needGh()) return;
+    modal(close => {
+      let files = []; const list = h("div"), msg = h("div.small", { style: "margin-top:8px;font-weight:800" });
+      const byKey = new Map(unit.words.map(w => [slug(w.w), w])), nameKey = f => slug(f.name.replace(/\.[^.]+$/, ""));
+      const ok = h("button.btn", { type: "button", disabled: true }, "⬆️ Tải lên");
+      const inp = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", multiple: true, class: "hidden", onchange: e => { files = Array.from(e.target.files).filter(f => /^image\//.test(f.type)); draw(); } });
+      const miss = unit.words.filter(w => !imgOf(w)).map(w => w.w);
+      function draw() {
+        const m = files.filter(f => byKey.has(nameKey(f))), u = files.filter(f => !byKey.has(nameKey(f)));
+        list.innerHTML = "";
+        if (files.length) list.append(h("div.small", { style: "font-weight:800" }, "✅ " + m.length + " ảnh khớp tên từ" + (u.length ? " · ⚠️ " + u.length + " ảnh không khớp (bỏ qua): " + u.slice(0, 4).map(f => f.name).join(", ") + (u.length > 4 ? "…" : "") : "")));
+        ok.disabled = !m.length; ok.textContent = "⬆️ Tải lên " + (m.length || "") + " hình";
+      }
+      ok.onclick = async () => {
+        const m = files.filter(f => byKey.has(nameKey(f))); if (!m.length) return;
+        ok.disabled = true; const map = {}; const bad = [];
+        for (let i = 0; i < m.length; i++) {
+          const w = byKey.get(nameKey(m[i])); msg.textContent = "Đang tải " + (i + 1) + "/" + m.length + ": " + w.w + "…";
+          try { map[keyOf(w.w)] = await putWordImage(book, unit, w, m[i]); } catch (e) { bad.push(w.w + ": " + (e.message || e)); }
+        }
+        if (Object.keys(map).length) await setImgs(book, unit, map, "Gắn " + Object.keys(map).length + " hình vào " + book.name + " › " + unit.name);
+        if (bad.length) { msg.textContent = "Có lỗi: " + bad.slice(0, 3).join(" · "); ok.disabled = false; return; }
+        close(); unitPage(book.id, unit.id);
+      };
+      return h("div", h("h3", { style: "margin-bottom:4px" }, "🖼️ Thêm hình cho " + unit.name),
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Chọn nhiều ảnh cùng lúc. Tên file = từ vựng (ví dụ ", h("b", "cooker.jpg"), " sẽ gắn cho từ “cooker”). Muốn đổi hình của một từ thì bấm vào ô hình của từ đó trong bảng."),
+        miss.length ? h("div.small", { style: "margin-bottom:8px" }, "Còn thiếu hình: ", h("b", miss.slice(0, 12).join(", ") + (miss.length > 12 ? "… (" + miss.length + " từ)" : ""))) : h("div.small", { style: "margin-bottom:8px" }, "✅ Unit này đã đủ hình."),
+        h("button.btn.sky", { type: "button", onclick: () => inp.click() }, "📂 Chọn ảnh…"), inp, list, msg,
+        h("div.row", { style: "justify-content:flex-end;margin-top:10px" }, h("button.btn.ghost", { type: "button", onclick: close }, "Đóng"), ok));
+    }, { wide: true });
   }
 
   /* ============================================================
@@ -434,7 +541,7 @@ window.LSE = window.LSE || {};
           if (book) { const b = d.books.find(x => x.id === book.id); if (b) { b.name = nm; b.emoji = emoji; } }
           else { newId = uniqueId(nm, d.books); d.books.push({ id: newId, name: nm, emoji, tint: d.books.length % 16, units: [] }); }
         }, (book ? "Đổi tên sách: " : "Thêm sách: ") + nm);
-        if (done) { close(); if (book) bookPage(book.id); else L.go("/vocab/" + newId); }
+        if (done) { close(); if (book) bookPage(book.id); else L.go("/games/vocab/" + newId); }
       };
       return h("div", h("h3", { style: "margin-bottom:10px" }, book ? "Sửa sách / giáo trình" : "Thêm sách / giáo trình"),
         h("label.field", h("span", "Tên"), name), h("div", { style: "margin:10px 0 4px" }, h("span.small.muted", "Biểu tượng")), eRow,
@@ -442,7 +549,7 @@ window.LSE = window.LSE || {};
           book ? h("button.btn.sm.ghost", { type: "button", style: "color:var(--bad)", onclick: async () => {
             if (!await confirmBox("Xoá sách “" + book.name + "” cùng " + book.units.length + " unit và " + nWords(book) + " từ trong đó? Không hoàn tác được.", "Xoá")) return;
             const bk = book; const done = await save(null, d => { d.books = d.books.filter(x => x.id !== bk.id); }, "Xoá sách: " + bk.name);
-            if (done) { bk.units.forEach(u => forgetUnit(buKey(bk, u))); close(); nav("/vocab", homePage); }
+            if (done) { bk.units.forEach(u => forgetUnit(buKey(bk, u))); close(); nav("/games/vocab", homePage); }
           } }, "🗑️ Xoá sách") : h("span"),
           h("div.row", h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok)));
     });
@@ -459,7 +566,7 @@ window.LSE = window.LSE || {};
           if (unit) { const u = b.units.find(x => x.id === unit.id); if (u) u.name = nm; }
           else { newId = uniqueId(nm, b.units); b.units.push({ id: newId, name: nm, words: [] }); }
         }, (unit ? "Đổi tên unit: " : "Thêm unit: ") + nm);
-        if (done) { close(); if (unit) { const here = location.hash.split("?")[0].split("/").filter(Boolean); here.length > 2 ? unitPage(book.id, unit.id) : bookPage(book.id); } else L.go("/vocab/" + book.id + "/" + newId); }
+        if (done) { close(); if (unit) { const here = location.hash.split("?")[0].split("/").filter(Boolean); here.length > 3 ? unitPage(book.id, unit.id) : bookPage(book.id); } else L.go("/games/vocab/" + book.id + "/" + newId); }
       };
       return h("div", h("h3", { style: "margin-bottom:10px" }, unit ? "Đổi tên unit" : "Thêm unit vào " + book.name),
         h("label.field", h("span", "Tên unit"), name),
@@ -467,12 +574,12 @@ window.LSE = window.LSE || {};
           unit ? h("button.btn.sm.ghost", { type: "button", style: "color:var(--bad)", onclick: async () => {
             if (!await confirmBox("Xoá “" + unit.name + "” cùng " + unit.words.length + " từ trong đó?", "Xoá")) return;
             const un = unit; const done = await save(null, d => { const b = d.books.find(x => x.id === book.id); if (b) b.units = b.units.filter(x => x.id !== un.id); }, "Xoá unit: " + un.name);
-            if (done) { forgetUnit(buKey(book, un)); close(); nav("/vocab/" + book.id, () => bookPage(book.id)); }
+            if (done) { forgetUnit(buKey(book, un)); close(); nav("/games/vocab/" + book.id, () => bookPage(book.id)); }
           } }, "🗑️ Xoá unit") : h("span"),
           h("div.row", h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok)));
     });
   }
-  const HELP = "Mỗi dòng một từ:  từ - nghĩa\nVí dụ:\napple - quả táo\nbanana - quả chuối\nCũng dán được từ Excel / Google Sheets (cột từ, cột nghĩa, cột phiên âm nếu có), hoặc dạng  từ | nghĩa | phiên âm.";
+  const HELP = "Mỗi dòng một từ:  từ - định nghĩa\nVí dụ:\napple - quả táo\nbanana - quả chuối\nCũng dán được từ Excel / Google Sheets (cột từ, cột định nghĩa, cột phiên âm nếu có), hoặc dạng  từ | định nghĩa | phiên âm.\nHình thêm sau bằng nút “🖼️ Thêm hình” (tên file = từ). Từ có đủ hình + định nghĩa mới chơi game được.";
   function previewText(p, existing) {
     const dup = existing ? p.words.filter(w => existing.has(keyOf(w.w))).length : 0;
     return (p.words.length ? "✅ Đọc được " + p.words.length + " từ" + (dup ? " (" + dup + " từ đã có sẽ được bỏ qua)" : "") : "Chưa có dòng hợp lệ") +
@@ -512,7 +619,7 @@ window.LSE = window.LSE || {};
         if (done) { close(); unitPage(book.id, unit.id); }
       };
       return h("div", h("h3", { style: "margin-bottom:4px" }, "✏️ Sửa / xoá từ trong " + unit.name),
-        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi dòng: từ | nghĩa | phiên âm (phiên âm có hoặc không). Sửa chữ, xoá dòng hay thêm dòng đều được, rồi bấm Lưu."), ta, info,
+        h("p.small.muted", { style: "margin:0 0 8px" }, "Mỗi dòng: từ | định nghĩa | phiên âm | đường dẫn hình (hai cột sau có hoặc không). Sửa chữ, xoá dòng hay thêm dòng đều được, rồi bấm Lưu."), ta, info,
         h("div.row", { style: "justify-content:flex-end;margin-top:10px" }, h("button.btn.ghost", { type: "button", onclick: close }, "Huỷ"), ok));
     }, { wide: true });
   }
@@ -546,26 +653,26 @@ window.LSE = window.LSE || {};
   /* ============================================================
      Cửa ngõ cho nơi khác
      ============================================================ */
-  /** thẻ "GAME VOCAB" trên trang chủ */
-  function homeCard(tint) {
-    const meta = h("div.meta", "Tick từ · Random · Chơi game");
-    const card = h("a.cur.tint" + (tint == null ? 11 : tint), { href: "#/vocab" }, h("div.em", L.ei("📚", 44)), h("h3", "GAME VOCAB"), meta, h("span.go", "→"));
-    load().then(lib => { if (lib.books.length) meta.textContent = lib.books.length + " sách · " + lib.books.reduce((a, b) => a + nWords(b), 0) + " từ"; }).catch(() => { });
-    return card;
-  }
-  /** danh mục cho Trung tâm trò chơi: [{id,name,units:[{id,name,n}]}] */
-  const catalog = () => (LIB ? LIB.books : []).map(b => ({ id: b.id, name: b.name, units: sortedUnits(b).map(u => ({ id: u.id, name: u.name, n: u.words.length })) }));
-  /** bộ từ cho game: src = "picked" (các từ đã tick) hoặc "<sách>/<unit>" (cả unit) */
+  /** danh mục cho Trung tâm trò chơi: [{id,name,units:[{id,name,n(từ dùng được),total}]}] */
+  const catalog = () => (LIB ? LIB.books : []).map(b => ({ id: b.id, name: b.name, units: sortedUnits(b).map(u => ({ id: u.id, name: u.name, n: u.words.filter(usable).length, total: u.words.length })) }));
+  /** bộ từ cho game: src = "picked" (các từ đã tick) hoặc "<sách>/<unit>" (cả unit). Chỉ từ dùng được (đủ hình + định nghĩa nếu đang bật) */
   function itemsFor(src) {
-    if (!LIB) return { title: "", items: [] };
-    if (src === "picked") { const s = pickSummary(); return { title: "GAME VOCAB · từ đã tick", items: pickedItems() }; }
-    const [bid, uid] = splitKey(src), b = findBook(bid), u = findUnit(b, uid);
-    return u ? { title: b.name + " · " + u.name, items: u.words.map(itemOf) } : { title: "", items: [] };
+    if (!LIB) return { title: "", items: [], total: 0, skipped: 0, strict: isStrict() };
+    let words = [], title = "";
+    if (src === "picked") {
+      const seen = new Set(); title = "GAME VOCAB · từ đã tick";
+      pickSummary().by.forEach(x => x.ws.forEach(w => { const k = keyOf(w.w); if (!seen.has(k)) { seen.add(k); words.push(w); } }));
+    } else {
+      const [bid, uid] = splitKey(src), b = findBook(bid), u = findUnit(b, uid);
+      if (u) { title = b.name + " · " + u.name; words = u.words; }
+    }
+    const ok = words.filter(usable);
+    return { title, items: ok.map(itemOf), total: words.length, skipped: words.length - ok.length, strict: isStrict() };
   }
 
   L.vocab = {
-    load, catalog, itemsFor, homeCard,
-    pickedCount: () => (LIB ? pickSummary().distinct : 0),
+    load, catalog, itemsFor,
+    pickedCount: () => (LIB ? pickSummary().playable : 0), isStrict, setStrict,
     route: async p => {
       if (!p[0]) return homePage();
       if (!p[1]) return bookPage(decodeURIComponent(p[0]));

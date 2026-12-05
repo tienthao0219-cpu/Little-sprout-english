@@ -900,3 +900,9 @@ tr.vc-row.on td{background:#FFEAF3}
 .vc-tray{position:sticky;bottom:12px;z-index:35;margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:26px;background:#fff;box-shadow:0 10px 30px rgba(138,92,214,.28),inset 0 0 0 2px #E7DFFF}
 .vc-tray.none{background:#fff;box-shadow:0 6px 18px rgba(138,92,214,.16),inset 0 0 0 2px #EEE8FA;color:var(--soft)}
 @media(max-width:640px){.vc-tray{margin-right:72px;border-radius:20px}}
+.vc-thumb{width:52px;height:52px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(43,53,80,.15)}
+td.vc-img{width:66px}
+td.vc-img.edit{cursor:pointer}
+td.vc-img.edit:hover .vc-thumb{box-shadow:0 0 0 3px var(--lav-d)}
+.vc-no{display:inline-block;font-size:12px;font-weight:800;color:#b4562f;background:var(--peach);border-radius:999px;padding:2px 9px;white-space:nowrap}
+tr.vc-miss td b{color:var(--soft)}

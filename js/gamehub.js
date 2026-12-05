@@ -66,10 +66,15 @@ window.LSE = window.LSE || {};
     let hwPre = q.get("hw") || "", hwTok = 0;   /* ?hw=<id>: tự chọn sẵn bài tập khi mở từ note 🎮 */
     const ta = h("textarea", { rows: 6, placeholder: "Mỗi dòng một từ, ví dụ:\napple - quả táo\nbanana - quả chuối\nI am ... " , spellcheck: "false" });
     const grid = h("div.gh-grid");
+    /* hai nguồn bài: bài theo giáo trình (bộ từ/ bài tập có sẵn) hoặc GAME VOCAB (kho từ vựng riêng: hình + định nghĩa) */
+    const modeBtns = [["lop", "📘 Bài theo giáo trình"], ["vocab", "📚 GAME VOCAB · từ vựng hình + định nghĩa"]].map(([k, t]) => h("button.gh-chip", { type: "button", "data-m": k, onclick: () => {
+      if (k === "vocab" && sel.cur !== "vocab") { sel.cur = "vocab"; sel.unit = ""; refresh(); }
+      else if (k === "lop" && sel.cur === "vocab") { sel.cur = ""; sel.unit = ""; refresh(); }
+    } }, t));
+    const modeBar = h("div.gh-chips", { style: "margin-bottom:10px" }, modeBtns);
 
     curSel.append(h("option", { value: "" }, "— Chọn giáo trình —"));
     curricula.forEach(c => curSel.append(h("option", { value: c.id }, (c.group ? c.group + " › " : "") + c.name)));
-    curSel.append(h("option", { value: "vocab" }, "📚 GAME VOCAB (từ đã tick / theo unit)"));
     curSel.append(h("option", { value: "custom" }, "✍️ Tự dán từ vựng"));
 
     const curObj = () => curricula.find(c => c.id === sel.cur);
@@ -80,19 +85,23 @@ window.LSE = window.LSE || {};
       L.vocab.catalog().forEach(b => {
         if (!b.units.length) return;
         const g = h("optgroup", { label: b.name });
-        b.units.forEach(u => g.append(h("option", { value: b.id + "/" + u.id }, u.name + " (" + u.n + " từ)")));
+        b.units.forEach(u => g.append(h("option", { value: b.id + "/" + u.id }, u.name + " (" + u.n + "/" + u.total + " từ dùng được)")));
         unitSel.append(g);
       });
       if (!Array.from(unitSel.options).some(o => o.value === sel.unit)) sel.unit = "";
       unitSel.value = sel.unit;
     }
     function showVocab() {
-      const open = h("a", { href: "#/vocab", style: "font-weight:800" }, "Mở GAME VOCAB ›");
-      if (!sel.unit) { info.append(h("div.gh-hint", "👆 Chọn “Các từ đã tick” hoặc một unit trong GAME VOCAB. ", open)); return; }
+      const open = h("a", { href: "#/games/vocab", style: "font-weight:800" }, "📚 Mở kho GAME VOCAB (tick từ, random) ›");
+      const strict = h("label.row", { style: "gap:8px;cursor:pointer;margin-top:8px" },
+        h("input", { type: "checkbox", style: "width:20px;height:20px", checked: L.vocab.isStrict(), onchange: e => { L.vocab.setStrict(e.target.checked); refresh(); } }),
+        h("span.small", "Chỉ dùng từ đủ hình + định nghĩa"));
+      if (!sel.unit) { info.append(h("div.gh-hint", "👆 Chọn “Các từ đã tick” hoặc một unit trong GAME VOCAB."), h("div", { style: "margin-top:8px" }, open)); return; }
       const d = L.vocab.itemsFor(sel.unit), n = d.items.length;
-      if (n < 3) { info.append(h("div.gh-hint", (sel.unit === "picked" ? "Chưa đủ từ đã tick (cần ít nhất 3). " : "Unit này chưa đủ từ (cần ít nhất 3). "), open)); return; }
+      const warn = d.skipped ? h("div.small", { style: "margin-top:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ thiếu hình hoặc định nghĩa nên chưa dùng được.") : null;
+      if (n < 3) { info.append(h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "đủ hình + định nghĩa" : "có định nghĩa") + ")."), warn, h("div", { style: "margin-top:8px" }, open), strict); return; }
       current = { id: "custom", title: d.title, cur: "", unit: "", n, custom: true, items: d.items };
-      info.append(h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ"), sel.unit === "picked" ? h("div.small", { style: "margin-top:6px" }, h("a", { href: "#/vocab", style: "font-weight:800" }, "✏️ Chỉnh các từ đã tick ›")) : null);
+      info.append(h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (đủ hình + định nghĩa)" : "")), warn, h("div", { style: "margin-top:8px" }, open), strict);
     }
     function fillUnits() {
       unitSel.innerHTML = "";
@@ -109,7 +118,9 @@ window.LSE = window.LSE || {};
     let current = null;                      // {id, title, cur, unit, n, pics, custom?, items?}
     function refresh() {
       lsSet(SELKEY, JSON.stringify(sel));
-      curSel.value = sel.cur; fillUnits();
+      curSel.value = sel.cur === "vocab" ? "" : sel.cur; fillUnits();
+      curSel.classList.toggle("hidden", sel.cur === "vocab");
+      modeBtns.forEach(b => b.classList.toggle("on", (b.dataset.m === "vocab") === (sel.cur === "vocab")));
       current = null; info.innerHTML = ""; pasteBox.classList.add("hidden"); hwBox.classList.add("hidden"); hwBox.innerHTML = ""; hwTok++;
       const c = curObj();
       if (sel.cur === "vocab") { showVocab(); }
@@ -219,6 +230,7 @@ window.LSE = window.LSE || {};
       const t = term.trim().toLowerCase();
       const hasQ = !!(current && current.mcq && current.mcq.length), nIt = hasQ ? (current.items || []).length : 99, shortG = g => hasQ && (g.mcq === "mix" ? nIt < 4 : (!g.mcq && nIt < 3));
       let list = GAMES.filter(g => (cat === "all" || (g.cats || []).includes(cat)) && (!t || (g.title + " " + g.desc + " " + (g.tags || []).join(" ")).toLowerCase().includes(t)));
+      if (sel.cur === "vocab") list = list.filter(g => !g.fixed && (g.cats || []).includes("vocab"));   /* GAME VOCAB chỉ nối với game từ vựng */
       if (hasQ) list = list.filter(g => g.mcq).concat(list.filter(g => !g.mcq));   /* game chơi được câu trắc nghiệm lên đầu */
       if (!list.length) { grid.append(h("div.empty", "Không tìm thấy game nào.")); return; }
       list.forEach(g => grid.append(h("div.gh-card.c-" + (g.color || "pink"),
@@ -238,7 +250,7 @@ window.LSE = window.LSE || {};
         h("h1", "🎮 Trung tâm trò chơi"),
         h("p", "Ôn từ vựng bằng game! Bài nào cũng chơi được: chọn bài, chọn game rồi chơi và kiếm xu nhé."),
         h("div.gh-steps", h("span", h("b", "1"), " Chọn bài"), h("span", h("b", "2"), " Chọn game"), h("span", h("b", "3"), " Chơi & kiếm xu"))),
-      h("div.card.gh-pick", h("h2", "① Chọn bài để chơi"), h("div.gh-row", curSel, unitSel), info, hwBox, pasteBox),
+      h("div.card.gh-pick", h("h2", "① Chọn bài để chơi"), modeBar, h("div.gh-row", curSel, unitSel), info, hwBox, pasteBox),
       h("div.gh-bar", h("h2", "② Chọn game"), h("div.gh-chips", chips), search),
       grid);
     refresh();
@@ -260,7 +272,7 @@ window.LSE = window.LSE || {};
   }
 
   L.gamehub = {
-    route: async p => { if (p[0] === "play" && p[1] && p[2]) return playGame(p[1], decodeURIComponent(p[2])); return hubView(); },
+    route: async p => { if (p[0] === "vocab") return L.vocab.route(p.slice(1)); if (p[0] === "play" && p[1] && p[2]) return playGame(p[1], decodeURIComponent(p[2])); return hubView(); },
     backHref: (cur, unit) => "#/games" + (cur ? "?cur=" + encodeURIComponent(cur) + "&unit=" + encodeURIComponent(unit || "") : "")
   };
 })(window.LSE);
