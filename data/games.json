@@ -576,6 +576,28 @@
    "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261205110000",
    "mcq": true
+  },
+  {
+   "id": "bom-chuyen-tay",
+   "title": "Bom Chuyền Tay",
+   "desc": "Trả lời đúng để chuyền quả bom cho người khác, bom nổ trên tay ai thì người đó mất tim ❤️. Chơi một mình gỡ bom, đấu với Bot, đấu đôi 1-1 hoặc cả nhóm 3–6 người; có vật phẩm, khiên và sự kiện bất ngờ.",
+   "file": "apps/games/bom-chuyen-tay.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-bom-chuyen-tay.webp",
+   "icon": "💣",
+   "color": "orange",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261205120000",
+   "mcq": true
   }
  ]
 }
