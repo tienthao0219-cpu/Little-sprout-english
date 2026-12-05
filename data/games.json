@@ -529,6 +529,50 @@
    "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); có hình thì có thêm câu Nghe chọn hình; chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261204170000",
    "mcq": true
+  },
+  {
+   "id": "dua-thuyen-vuot-bao",
+   "title": "Đua Thuyền Vượt Bão",
+   "desc": "Chèo thuyền đua trên dòng sông giữa cơn bão: trả lời đúng để chèo nhanh, né đá, nhặt mảnh bản đồ và về đích trước đối thủ. Chơi đấu đôi 1-1 hoặc đua với Bot; có đường đua nhiều vùng, sự kiện bão và nhiều dạng câu hỏi.",
+   "file": "apps/games/dua-thuyen-vuot-bao.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-dua-thuyen-vuot-bao.webp",
+   "icon": "🚣",
+   "color": "sky",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261205090000",
+   "mcq": true
+  },
+  {
+   "id": "leo-dinh-may",
+   "title": "Leo Đỉnh Mây",
+   "desc": "Trả lời đúng để nạp năng lượng ⚡ rồi nhảy từ bục này lên bục khác, leo qua bầu trời, hoàng hôn và vũ trụ tới đỉnh mây. Chơi một mình, đấu đôi 1-1 hoặc thi với Bot; chọn nhân vật thú cưng dễ thương.",
+   "file": "apps/games/leo-dinh-may.html",
+   "tags": [
+    "Từ vựng",
+    "Nhiều dạng bài"
+   ],
+   "cats": [
+    "vocab",
+    "speed",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-leo-dinh-may.webp",
+   "icon": "⛰️",
+   "color": "violet",
+   "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261205090100",
+   "mcq": true
   }
  ]
 }
