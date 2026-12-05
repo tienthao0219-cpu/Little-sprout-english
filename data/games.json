@@ -278,25 +278,6 @@
    "mcq": true
   },
   {
-   "id": "cau-ca-ra-khoi",
-   "title": "Ra Khơi Đánh Cá",
-   "desc": "Chèo thuyền ra biển, thả lưới bắt đúng cá mang đáp án, coi chừng cá mập! 3 vòng từ sáng đến chiều, có xu để nâng cấp thuyền, lưới và đồ nghề.",
-   "file": "apps/games/cau-ca-ra-khoi.html",
-   "tags": [
-    "Từ vựng",
-    "Nhiều dạng bài"
-   ],
-   "cats": [
-    "vocab"
-   ],
-   "poster": "sea",
-   "posterImg": "apps/games/img/poster-cau-ca-ra-khoi.webp",
-   "color": "ocean",
-   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ); có hình thì có thêm câu Nghe chọn hình",
-   "v": "20261126190000",
-   "mcq": true
-  },
-  {
    "id": "vong-chay",
    "title": "Vòng Chạy Vượt Chướng Ngại Vật",
    "desc": "Chạy đua với Bot hoặc bạn bè: trả lời đúng để nhảy qua chướng ngại vật. Có bứt tốc khi đúng liên tiếp, hộp quà bí mật (khiên, đóng băng, tên lửa), nước rút và xu để mở khóa nhân vật.",
