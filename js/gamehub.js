@@ -189,12 +189,22 @@ window.LSE = window.LSE || {};
         const pool = groups.length ? all.filter(m => on.has(m.g)) : all;
         current = pool.length >= L.mcq.MIN_Q ? { id: "custom", title: s.title, cur: s.cur, unit: s.unit, n: pool.length, custom: true, items: [], mcq: pool, grammar: true } : null;
         msg.innerHTML = ""; msg.append("📝 ", h("b", s.title), " · " + pool.length + " câu ngữ pháp" + (current ? "" : " (chọn thêm unit để đủ câu)"));
-        chipBox.querySelectorAll(".gh-chip").forEach(c => c.classList.toggle("on", on.has(c.dataset.g)));
+        chipBox.querySelectorAll(".gh-chip[data-g]").forEach(c => c.classList.toggle("on", on.has(c.dataset.g)));
+        const ga = chipBox.querySelector(".gh-all"); if (ga) ga.classList.toggle("on", allOn());
         drawGames();
       };
-      groups.forEach(g => chipBox.append(h("button.gh-chip.on", { type: "button", "data-g": g, onclick: () => { on.has(g) ? on.delete(g) : on.add(g); apply(); } }, g + " (" + all.filter(m => m.g === g).length + ")")));
+      /* Chọn unit kiểu bộ lọc: đang chơi tất cả mà bấm 1 unit → chỉ chơi unit đó; bấm thêm unit khác → trộn; bấm “Tất cả” → quay lại 970 câu */
+      const allOn = () => on.size === groups.length;
+      const pick = g => {
+        if (allOn()) { on.clear(); on.add(g); }
+        else if (on.has(g)) { on.delete(g); if (!on.size) groups.forEach(x => on.add(x)); }
+        else on.add(g);
+        apply();
+      };
+      chipBox.append(h("button.gh-chip.gh-all", { type: "button", onclick: () => { groups.forEach(x => on.add(x)); apply(); } }, "Tất cả"));
+      groups.forEach(g => chipBox.append(h("button.gh-chip.on", { type: "button", "data-g": g, onclick: () => pick(g) }, g + " (" + all.filter(m => m.g === g).length + ")")));
       info.append(msg);
-      if (groups.length > 1) info.append(h("div.small.muted", { style: "margin-top:6px" }, "Bấm để chọn / bỏ chọn từng unit ngữ pháp:"), chipBox);
+      if (groups.length > 1) info.append(h("div.small.muted", { style: "margin-top:6px" }, "Bấm vào unit muốn luyện (bấm thêm unit khác để trộn). Hồng = đang chơi:"), chipBox);
       apply();
     }
     function showPaste(msg) {
