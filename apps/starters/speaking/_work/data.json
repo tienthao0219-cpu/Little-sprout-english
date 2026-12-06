@@ -11321,5 +11321,1507 @@
       }
     }
   ],
-  "soon": []
+  "soon": [],
+  "p4bank": [
+    {
+      "no": 1,
+      "qs": [
+        {
+          "q": "What's your name?",
+          "a": "My name's Lan.",
+          "vi": "Tên em là gì?"
+        },
+        {
+          "q": "How many people are in your family?",
+          "a": "There are four people in my family.",
+          "vi": "Gia đình em có mấy người?"
+        },
+        {
+          "q": "What's your favourite colour?",
+          "a": "My favourite colour is pink.",
+          "vi": "Màu em thích nhất là gì?"
+        },
+        {
+          "q": "Who's your teacher?",
+          "a": "My teacher is Miss Lan.",
+          "vi": "Cô giáo của em là ai?"
+        },
+        {
+          "q": "Can you swim?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết bơi không?"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "qs": [
+        {
+          "q": "How old are you?",
+          "a": "I'm eight years old.",
+          "vi": "Em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your mum's name?",
+          "a": "Her name's Hoa.",
+          "vi": "Mẹ em tên là gì?"
+        },
+        {
+          "q": "What's your favourite fruit?",
+          "a": "My favourite fruit is banana.",
+          "vi": "Trái cây em thích nhất là gì?"
+        },
+        {
+          "q": "How many books have you got?",
+          "a": "I've got six books.",
+          "vi": "Em có bao nhiêu quyển sách?"
+        },
+        {
+          "q": "Can you cook?",
+          "a": "No, I can't.",
+          "vi": "Em có biết nấu ăn không?"
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "qs": [
+        {
+          "q": "When's your birthday?",
+          "a": "My birthday is in May.",
+          "vi": "Sinh nhật của em là khi nào?"
+        },
+        {
+          "q": "Have you got a brother?",
+          "a": "Yes, I have. I've got one brother.",
+          "vi": "Em có anh (em) trai không?"
+        },
+        {
+          "q": "What's your favourite sport?",
+          "a": "My favourite sport is swimming.",
+          "vi": "Môn thể thao em thích nhất là gì?"
+        },
+        {
+          "q": "Do you like English lessons?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích giờ học tiếng Anh không?"
+        },
+        {
+          "q": "What colour is your pet?",
+          "a": "It's brown.",
+          "vi": "Thú cưng của em màu gì?"
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "qs": [
+        {
+          "q": "Where do you live?",
+          "a": "I live in Ha Noi.",
+          "vi": "Em sống ở đâu?"
+        },
+        {
+          "q": "How old is your brother?",
+          "a": "He's five years old.",
+          "vi": "Anh (em) trai của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your favourite subject?",
+          "a": "My favourite subject is English.",
+          "vi": "Môn học em thích nhất là gì?"
+        },
+        {
+          "q": "Where's your school bag?",
+          "a": "It's on the chair.",
+          "vi": "Cặp của em ở đâu?"
+        },
+        {
+          "q": "What time do you go to bed?",
+          "a": "I go to bed at nine o'clock.",
+          "vi": "Em đi ngủ lúc mấy giờ?"
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "qs": [
+        {
+          "q": "Where are you from?",
+          "a": "I'm from Viet Nam.",
+          "vi": "Em đến từ đâu?"
+        },
+        {
+          "q": "How old is your mum?",
+          "a": "She's thirty-five.",
+          "vi": "Mẹ em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What do you like for breakfast?",
+          "a": "I like noodles.",
+          "vi": "Em thích ăn gì vào bữa sáng?"
+        },
+        {
+          "q": "What's in your bedroom?",
+          "a": "There's a bed and a desk.",
+          "vi": "Trong phòng ngủ của em có gì?"
+        },
+        {
+          "q": "What do you wear when it's cold?",
+          "a": "I wear a coat.",
+          "vi": "Em mặc gì khi trời lạnh?"
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "qs": [
+        {
+          "q": "Are you a boy or a girl?",
+          "a": "I'm a girl.",
+          "vi": "Em là con trai hay con gái?"
+        },
+        {
+          "q": "What does your dad do?",
+          "a": "He's a driver.",
+          "vi": "Bố em làm nghề gì?"
+        },
+        {
+          "q": "Do you like cats?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích mèo không?"
+        },
+        {
+          "q": "Have you got a TV in your bedroom?",
+          "a": "No, I haven't.",
+          "vi": "Phòng ngủ của em có ti vi không?"
+        },
+        {
+          "q": "Can you draw a cat?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết vẽ con mèo không?"
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "qs": [
+        {
+          "q": "What's your family name?",
+          "a": "My family name is Nguyen.",
+          "vi": "Họ của em là gì?"
+        },
+        {
+          "q": "How old is your friend?",
+          "a": "He's nine years old.",
+          "vi": "Bạn của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "Do you like pizza?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích pizza không?"
+        },
+        {
+          "q": "Is your bedroom tidy?",
+          "a": "Yes, it is.",
+          "vi": "Phòng ngủ của em có gọn gàng không?"
+        },
+        {
+          "q": "Have you got a pet?",
+          "a": "Yes, I have. I've got a dog.",
+          "vi": "Em có thú cưng không?"
+        }
+      ]
+    },
+    {
+      "no": 8,
+      "qs": [
+        {
+          "q": "What class are you in?",
+          "a": "I'm in class 3A.",
+          "vi": "Em học lớp nào?"
+        },
+        {
+          "q": "Where does your friend live?",
+          "a": "She lives near my house.",
+          "vi": "Bạn của em sống ở đâu?"
+        },
+        {
+          "q": "Do you like reading books?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích đọc sách không?"
+        },
+        {
+          "q": "What's in your school bag?",
+          "a": "There are two books and a pencil case.",
+          "vi": "Trong cặp của em có gì?"
+        },
+        {
+          "q": "What time do you go to school?",
+          "a": "I go to school at seven o'clock.",
+          "vi": "Em đi học lúc mấy giờ?"
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "qs": [
+        {
+          "q": "How are you today?",
+          "a": "I'm fine, thank you.",
+          "vi": "Hôm nay em thế nào?"
+        },
+        {
+          "q": "What does your friend like?",
+          "a": "He likes football.",
+          "vi": "Bạn của em thích gì?"
+        },
+        {
+          "q": "What do you like doing at the weekend?",
+          "a": "I like playing with my friends.",
+          "vi": "Em thích làm gì vào cuối tuần?"
+        },
+        {
+          "q": "What do you do at school?",
+          "a": "I learn English and play with my friends.",
+          "vi": "Em làm gì ở trường?"
+        },
+        {
+          "q": "What do you do in the evening?",
+          "a": "I watch TV with my family.",
+          "vi": "Em làm gì vào buổi tối?"
+        }
+      ]
+    },
+    {
+      "no": 10,
+      "qs": [
+        {
+          "q": "What colour is your hair?",
+          "a": "My hair is black.",
+          "vi": "Tóc em màu gì?"
+        },
+        {
+          "q": "Have you got a grandma?",
+          "a": "Yes, I have.",
+          "vi": "Em có bà không?"
+        },
+        {
+          "q": "What's your favourite food?",
+          "a": "My favourite food is chicken.",
+          "vi": "Món ăn em thích nhất là gì?"
+        },
+        {
+          "q": "What's in your pencil case?",
+          "a": "I've got a pen, a rubber and a ruler.",
+          "vi": "Trong hộp bút của em có gì?"
+        },
+        {
+          "q": "Can you jump?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết nhảy cao không?"
+        }
+      ]
+    },
+    {
+      "no": 11,
+      "qs": [
+        {
+          "q": "What colour are your eyes?",
+          "a": "My eyes are brown.",
+          "vi": "Mắt em màu gì?"
+        },
+        {
+          "q": "Do you love your family?",
+          "a": "Yes, I do. I love my family.",
+          "vi": "Em có yêu gia đình không?"
+        },
+        {
+          "q": "What's your favourite toy?",
+          "a": "My favourite toy is my teddy bear.",
+          "vi": "Đồ chơi em thích nhất là gì?"
+        },
+        {
+          "q": "How many rooms are there in your house?",
+          "a": "There are five rooms.",
+          "vi": "Nhà em có mấy phòng?"
+        },
+        {
+          "q": "Can you fly a kite?",
+          "a": "No, I can't.",
+          "vi": "Em có biết thả diều không?"
+        }
+      ]
+    },
+    {
+      "no": 12,
+      "qs": [
+        {
+          "q": "Are you tall or short?",
+          "a": "I'm tall.",
+          "vi": "Em cao hay thấp?"
+        },
+        {
+          "q": "What's your friend's favourite colour?",
+          "a": "Her favourite colour is blue.",
+          "vi": "Màu yêu thích của bạn em là gì?"
+        },
+        {
+          "q": "What's your favourite number?",
+          "a": "My favourite number is seven.",
+          "vi": "Con số em thích nhất là số mấy?"
+        },
+        {
+          "q": "Have you got a garden?",
+          "a": "Yes, I have.",
+          "vi": "Nhà em có vườn không?"
+        },
+        {
+          "q": "What time do you have breakfast?",
+          "a": "I have breakfast at half past six.",
+          "vi": "Em ăn sáng lúc mấy giờ?"
+        }
+      ]
+    },
+    {
+      "no": 13,
+      "qs": [
+        {
+          "q": "What are you wearing today?",
+          "a": "I'm wearing a blue T-shirt.",
+          "vi": "Hôm nay em mặc gì?"
+        },
+        {
+          "q": "Is your mum tall?",
+          "a": "No, she isn't. She's short.",
+          "vi": "Mẹ em có cao không?"
+        },
+        {
+          "q": "What's your favourite cartoon?",
+          "a": "I like Doraemon.",
+          "vi": "Phim hoạt hình em thích nhất là gì?"
+        },
+        {
+          "q": "What do you do at home?",
+          "a": "I watch TV and read books.",
+          "vi": "Em làm gì ở nhà?"
+        },
+        {
+          "q": "What do you do on Sundays?",
+          "a": "I go to the park.",
+          "vi": "Em làm gì vào Chủ nhật?"
+        }
+      ]
+    },
+    {
+      "no": 14,
+      "qs": [
+        {
+          "q": "Are you happy today?",
+          "a": "Yes, I am.",
+          "vi": "Hôm nay em có vui không?"
+        },
+        {
+          "q": "Who's in your family?",
+          "a": "My mum, my dad, my brother and me.",
+          "vi": "Trong gia đình em có những ai?"
+        },
+        {
+          "q": "Do you like bananas?",
+          "a": "No, I don't.",
+          "vi": "Em có thích chuối không?"
+        },
+        {
+          "q": "Do you like your school?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích trường của em không?"
+        },
+        {
+          "q": "Can you dance?",
+          "a": "No, I can't.",
+          "vi": "Em có biết nhảy không?"
+        }
+      ]
+    },
+    {
+      "no": 15,
+      "qs": [
+        {
+          "q": "Are you hungry?",
+          "a": "No, I'm not.",
+          "vi": "Em có đói không?"
+        },
+        {
+          "q": "What's your dad's name?",
+          "a": "His name's Nam.",
+          "vi": "Bố em tên là gì?"
+        },
+        {
+          "q": "Do you like swimming?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích bơi không?"
+        },
+        {
+          "q": "How many students are in your class?",
+          "a": "There are thirty students.",
+          "vi": "Lớp em có bao nhiêu học sinh?"
+        },
+        {
+          "q": "Can you spell your name?",
+          "a": "Yes, I can. L-A-N.",
+          "vi": "Em có đánh vần được tên em không?"
+        }
+      ]
+    },
+    {
+      "no": 16,
+      "qs": [
+        {
+          "q": "Do you speak English?",
+          "a": "Yes, I do. A little.",
+          "vi": "Em có nói tiếng Anh không?"
+        },
+        {
+          "q": "Have you got a sister?",
+          "a": "No, I haven't.",
+          "vi": "Em có chị (em) gái không?"
+        },
+        {
+          "q": "Do you like rain?",
+          "a": "No, I don't.",
+          "vi": "Em có thích trời mưa không?"
+        },
+        {
+          "q": "What colour is your school bag?",
+          "a": "It's red.",
+          "vi": "Cặp của em màu gì?"
+        },
+        {
+          "q": "Have you got a computer?",
+          "a": "No, I haven't.",
+          "vi": "Em có máy tính không?"
+        }
+      ]
+    },
+    {
+      "no": 17,
+      "qs": [
+        {
+          "q": "What's the weather like today?",
+          "a": "It's sunny.",
+          "vi": "Hôm nay thời tiết thế nào?"
+        },
+        {
+          "q": "How old is your sister?",
+          "a": "She's twelve years old.",
+          "vi": "Chị (em) gái của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "Do you like singing?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích hát không?"
+        },
+        {
+          "q": "Is your house big or small?",
+          "a": "It's small.",
+          "vi": "Nhà em to hay nhỏ?"
+        },
+        {
+          "q": "What do you do after school?",
+          "a": "I do my homework.",
+          "vi": "Em làm gì sau giờ học?"
+        }
+      ]
+    },
+    {
+      "no": 18,
+      "qs": [
+        {
+          "q": "What day is it today?",
+          "a": "It's Monday.",
+          "vi": "Hôm nay là thứ mấy?"
+        },
+        {
+          "q": "What does your mum do?",
+          "a": "She's a teacher.",
+          "vi": "Mẹ em làm nghề gì?"
+        },
+        {
+          "q": "What's your favourite animal?",
+          "a": "My favourite animal is the cat.",
+          "vi": "Con vật em thích nhất là gì?"
+        },
+        {
+          "q": "What's in your kitchen?",
+          "a": "There's a fridge and a table.",
+          "vi": "Trong bếp nhà em có gì?"
+        },
+        {
+          "q": "Can you sing?",
+          "a": "Yes, I can. I can sing 'Happy Birthday'.",
+          "vi": "Em có biết hát không?"
+        }
+      ]
+    },
+    {
+      "no": 19,
+      "qs": [
+        {
+          "q": "What time do you get up?",
+          "a": "I get up at six o'clock.",
+          "vi": "Em thức dậy lúc mấy giờ?"
+        },
+        {
+          "q": "Who's your best friend?",
+          "a": "My best friend is Minh.",
+          "vi": "Bạn thân nhất của em là ai?"
+        },
+        {
+          "q": "What's your favourite drink?",
+          "a": "I like orange juice.",
+          "vi": "Đồ uống em thích nhất là gì?"
+        },
+        {
+          "q": "Who's at home now?",
+          "a": "My mum and my brother.",
+          "vi": "Bây giờ ai ở nhà?"
+        },
+        {
+          "q": "Can you count to twenty?",
+          "a": "Yes, I can. One, two, three...",
+          "vi": "Em có đếm đến hai mươi được không?"
+        }
+      ]
+    },
+    {
+      "no": 20,
+      "qs": [
+        {
+          "q": "How do you come to school?",
+          "a": "I come to school by bike.",
+          "vi": "Em đến trường bằng gì?"
+        },
+        {
+          "q": "What's your friend's name?",
+          "a": "Her name's Linh.",
+          "vi": "Bạn của em tên là gì?"
+        },
+        {
+          "q": "What's your favourite day?",
+          "a": "My favourite day is Sunday.",
+          "vi": "Ngày em thích nhất là ngày nào?"
+        },
+        {
+          "q": "What's the name of your school?",
+          "a": "My school is Sunflower School.",
+          "vi": "Trường của em tên là gì?"
+        },
+        {
+          "q": "Have you got a bike?",
+          "a": "Yes, I have.",
+          "vi": "Em có xe đạp không?"
+        }
+      ]
+    },
+    {
+      "no": 21,
+      "qs": [
+        {
+          "q": "Where are you now?",
+          "a": "I'm at school.",
+          "vi": "Bây giờ em đang ở đâu?"
+        },
+        {
+          "q": "Is your friend a boy or a girl?",
+          "a": "My friend is a boy.",
+          "vi": "Bạn của em là con trai hay con gái?"
+        },
+        {
+          "q": "What's your favourite game?",
+          "a": "My favourite game is hide-and-seek.",
+          "vi": "Trò chơi em thích nhất là gì?"
+        },
+        {
+          "q": "What's in your classroom?",
+          "a": "There are tables, chairs and a board.",
+          "vi": "Trong lớp học của em có gì?"
+        },
+        {
+          "q": "What do you have for lunch?",
+          "a": "I have rice and fish.",
+          "vi": "Em ăn gì vào bữa trưa?"
+        }
+      ]
+    },
+    {
+      "no": 22,
+      "qs": [
+        {
+          "q": "What are you doing now?",
+          "a": "I'm talking to my teacher.",
+          "vi": "Bây giờ em đang làm gì?"
+        },
+        {
+          "q": "What do you do with your friend?",
+          "a": "We play games together.",
+          "vi": "Em làm gì cùng bạn?"
+        },
+        {
+          "q": "Do you like ice cream?",
+          "a": "Yes, I do. It's yummy.",
+          "vi": "Em có thích kem không?"
+        },
+        {
+          "q": "What's on your desk?",
+          "a": "There's a pencil and a ruler.",
+          "vi": "Trên bàn của em có gì?"
+        },
+        {
+          "q": "Can you ride a bike?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết đi xe đạp không?"
+        }
+      ]
+    },
+    {
+      "no": 23,
+      "qs": [
+        {
+          "q": "Do you like your name?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích tên của em không?"
+        },
+        {
+          "q": "Where does your grandma live?",
+          "a": "She lives in Hue.",
+          "vi": "Bà của em sống ở đâu?"
+        },
+        {
+          "q": "Do you like dogs?",
+          "a": "Yes, I do. Dogs are cute.",
+          "vi": "Em có thích chó không?"
+        },
+        {
+          "q": "Is your classroom big?",
+          "a": "Yes, it is.",
+          "vi": "Lớp học của em có to không?"
+        },
+        {
+          "q": "Can you play football?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết đá bóng không?"
+        }
+      ]
+    },
+    {
+      "no": 24,
+      "qs": [
+        {
+          "q": "Can you tell me about yourself?",
+          "a": "I'm Lan. I'm eight and I live in Ha Noi.",
+          "vi": "Em hãy giới thiệu về bản thân nhé."
+        },
+        {
+          "q": "Has your friend got a bike?",
+          "a": "Yes, he has.",
+          "vi": "Bạn của em có xe đạp không?"
+        },
+        {
+          "q": "Do you like football?",
+          "a": "No, I don't. I like basketball.",
+          "vi": "Em có thích bóng đá không?"
+        },
+        {
+          "q": "Where do you do your homework?",
+          "a": "I do my homework in my bedroom.",
+          "vi": "Em làm bài tập ở đâu?"
+        },
+        {
+          "q": "What's your pet's name?",
+          "a": "His name is Lucky.",
+          "vi": "Thú cưng của em tên là gì?"
+        }
+      ]
+    },
+    {
+      "no": 25,
+      "qs": [
+        {
+          "q": "Have you got an English name?",
+          "a": "Yes, I have. It's Lucy.",
+          "vi": "Em có tên tiếng Anh không?"
+        },
+        {
+          "q": "Has your friend got a pet?",
+          "a": "Yes, he has. He's got a dog.",
+          "vi": "Bạn của em có thú cưng không?"
+        },
+        {
+          "q": "Do you like dancing?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích nhảy múa không?"
+        },
+        {
+          "q": "Where do you sleep?",
+          "a": "I sleep in my bedroom.",
+          "vi": "Em ngủ ở đâu?"
+        },
+        {
+          "q": "What do you have for breakfast?",
+          "a": "I have bread and milk.",
+          "vi": "Em ăn gì vào bữa sáng?"
+        }
+      ]
+    },
+    {
+      "no": 26,
+      "qs": [
+        {
+          "q": "Are you happy today?",
+          "a": "Yes, I am.",
+          "vi": "Hôm nay em có vui không?"
+        },
+        {
+          "q": "Have you got a sister?",
+          "a": "No, I haven't.",
+          "vi": "Em có chị (em) gái không?"
+        },
+        {
+          "q": "What's your favourite subject?",
+          "a": "My favourite subject is English.",
+          "vi": "Môn học em thích nhất là gì?"
+        },
+        {
+          "q": "Where do you do your homework?",
+          "a": "I do my homework in my bedroom.",
+          "vi": "Em làm bài tập ở đâu?"
+        },
+        {
+          "q": "Can you dance?",
+          "a": "No, I can't.",
+          "vi": "Em có biết nhảy không?"
+        }
+      ]
+    },
+    {
+      "no": 27,
+      "qs": [
+        {
+          "q": "Where are you now?",
+          "a": "I'm at school.",
+          "vi": "Bây giờ em đang ở đâu?"
+        },
+        {
+          "q": "What's your friend's name?",
+          "a": "Her name's Linh.",
+          "vi": "Bạn của em tên là gì?"
+        },
+        {
+          "q": "Do you like pizza?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích pizza không?"
+        },
+        {
+          "q": "What's in your school bag?",
+          "a": "There are two books and a pencil case.",
+          "vi": "Trong cặp của em có gì?"
+        },
+        {
+          "q": "Have you got a computer?",
+          "a": "No, I haven't.",
+          "vi": "Em có máy tính không?"
+        }
+      ]
+    },
+    {
+      "no": 28,
+      "qs": [
+        {
+          "q": "When's your birthday?",
+          "a": "My birthday is in May.",
+          "vi": "Sinh nhật của em là khi nào?"
+        },
+        {
+          "q": "Has your friend got a bike?",
+          "a": "Yes, he has.",
+          "vi": "Bạn của em có xe đạp không?"
+        },
+        {
+          "q": "What's your favourite food?",
+          "a": "My favourite food is chicken.",
+          "vi": "Món ăn em thích nhất là gì?"
+        },
+        {
+          "q": "Is your house big or small?",
+          "a": "It's small.",
+          "vi": "Nhà em to hay nhỏ?"
+        },
+        {
+          "q": "Can you sing?",
+          "a": "Yes, I can. I can sing 'Happy Birthday'.",
+          "vi": "Em có biết hát không?"
+        }
+      ]
+    },
+    {
+      "no": 29,
+      "qs": [
+        {
+          "q": "What colour is your hair?",
+          "a": "My hair is black.",
+          "vi": "Tóc em màu gì?"
+        },
+        {
+          "q": "Have you got a brother?",
+          "a": "Yes, I have. I've got one brother.",
+          "vi": "Em có anh (em) trai không?"
+        },
+        {
+          "q": "What's your favourite cartoon?",
+          "a": "I like Doraemon.",
+          "vi": "Phim hoạt hình em thích nhất là gì?"
+        },
+        {
+          "q": "Who's your teacher?",
+          "a": "My teacher is Miss Lan.",
+          "vi": "Cô giáo của em là ai?"
+        },
+        {
+          "q": "Have you got a bike?",
+          "a": "Yes, I have.",
+          "vi": "Em có xe đạp không?"
+        }
+      ]
+    },
+    {
+      "no": 30,
+      "qs": [
+        {
+          "q": "What's the weather like today?",
+          "a": "It's sunny.",
+          "vi": "Hôm nay thời tiết thế nào?"
+        },
+        {
+          "q": "How old is your friend?",
+          "a": "He's nine years old.",
+          "vi": "Bạn của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "Do you like rain?",
+          "a": "No, I don't.",
+          "vi": "Em có thích trời mưa không?"
+        },
+        {
+          "q": "What's in your pencil case?",
+          "a": "I've got a pen, a rubber and a ruler.",
+          "vi": "Trong hộp bút của em có gì?"
+        },
+        {
+          "q": "Can you ride a bike?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết đi xe đạp không?"
+        }
+      ]
+    },
+    {
+      "no": 31,
+      "qs": [
+        {
+          "q": "Can you tell me about yourself?",
+          "a": "I'm Lan. I'm eight and I live in Ha Noi.",
+          "vi": "Em hãy giới thiệu về bản thân nhé."
+        },
+        {
+          "q": "Do you love your family?",
+          "a": "Yes, I do. I love my family.",
+          "vi": "Em có yêu gia đình không?"
+        },
+        {
+          "q": "What's your favourite drink?",
+          "a": "I like orange juice.",
+          "vi": "Đồ uống em thích nhất là gì?"
+        },
+        {
+          "q": "Who's at home now?",
+          "a": "My mum and my brother.",
+          "vi": "Bây giờ ai ở nhà?"
+        },
+        {
+          "q": "What's your pet's name?",
+          "a": "His name is Lucky.",
+          "vi": "Thú cưng của em tên là gì?"
+        }
+      ]
+    },
+    {
+      "no": 32,
+      "qs": [
+        {
+          "q": "Are you a boy or a girl?",
+          "a": "I'm a girl.",
+          "vi": "Em là con trai hay con gái?"
+        },
+        {
+          "q": "What's your dad's name?",
+          "a": "His name's Nam.",
+          "vi": "Bố em tên là gì?"
+        },
+        {
+          "q": "Do you like ice cream?",
+          "a": "Yes, I do. It's yummy.",
+          "vi": "Em có thích kem không?"
+        },
+        {
+          "q": "Do you like English lessons?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích giờ học tiếng Anh không?"
+        },
+        {
+          "q": "Can you swim?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết bơi không?"
+        }
+      ]
+    },
+    {
+      "no": 33,
+      "qs": [
+        {
+          "q": "What are you wearing today?",
+          "a": "I'm wearing a blue T-shirt.",
+          "vi": "Hôm nay em mặc gì?"
+        },
+        {
+          "q": "Who's your best friend?",
+          "a": "My best friend is Minh.",
+          "vi": "Bạn thân nhất của em là ai?"
+        },
+        {
+          "q": "Do you like dancing?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích nhảy múa không?"
+        },
+        {
+          "q": "Have you got a garden?",
+          "a": "Yes, I have.",
+          "vi": "Nhà em có vườn không?"
+        },
+        {
+          "q": "What colour is your pet?",
+          "a": "It's brown.",
+          "vi": "Thú cưng của em màu gì?"
+        }
+      ]
+    },
+    {
+      "no": 34,
+      "qs": [
+        {
+          "q": "How do you come to school?",
+          "a": "I come to school by bike.",
+          "vi": "Em đến trường bằng gì?"
+        },
+        {
+          "q": "Where does your grandma live?",
+          "a": "She lives in Hue.",
+          "vi": "Bà của em sống ở đâu?"
+        },
+        {
+          "q": "What's your favourite sport?",
+          "a": "My favourite sport is swimming.",
+          "vi": "Môn thể thao em thích nhất là gì?"
+        },
+        {
+          "q": "What's in your classroom?",
+          "a": "There are tables, chairs and a board.",
+          "vi": "Trong lớp học của em có gì?"
+        },
+        {
+          "q": "What do you wear when it's cold?",
+          "a": "I wear a coat.",
+          "vi": "Em mặc gì khi trời lạnh?"
+        }
+      ]
+    },
+    {
+      "no": 35,
+      "qs": [
+        {
+          "q": "How old are you?",
+          "a": "I'm eight years old.",
+          "vi": "Em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your mum's name?",
+          "a": "Her name's Hoa.",
+          "vi": "Mẹ em tên là gì?"
+        },
+        {
+          "q": "Do you like cats?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích mèo không?"
+        },
+        {
+          "q": "What's in your bedroom?",
+          "a": "There's a bed and a desk.",
+          "vi": "Trong phòng ngủ của em có gì?"
+        },
+        {
+          "q": "Have you got a pet?",
+          "a": "Yes, I have. I've got a dog.",
+          "vi": "Em có thú cưng không?"
+        }
+      ]
+    },
+    {
+      "no": 36,
+      "qs": [
+        {
+          "q": "How are you today?",
+          "a": "I'm fine, thank you.",
+          "vi": "Hôm nay em thế nào?"
+        },
+        {
+          "q": "What does your dad do?",
+          "a": "He's a driver.",
+          "vi": "Bố em làm nghề gì?"
+        },
+        {
+          "q": "What do you like doing at the weekend?",
+          "a": "I like playing with my friends.",
+          "vi": "Em thích làm gì vào cuối tuần?"
+        },
+        {
+          "q": "Do you like your school?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích trường của em không?"
+        },
+        {
+          "q": "What do you do in the evening?",
+          "a": "I watch TV with my family.",
+          "vi": "Em làm gì vào buổi tối?"
+        }
+      ]
+    },
+    {
+      "no": 37,
+      "qs": [
+        {
+          "q": "Do you speak English?",
+          "a": "Yes, I do. A little.",
+          "vi": "Em có nói tiếng Anh không?"
+        },
+        {
+          "q": "Have you got a grandma?",
+          "a": "Yes, I have.",
+          "vi": "Em có bà không?"
+        },
+        {
+          "q": "What's your favourite number?",
+          "a": "My favourite number is seven.",
+          "vi": "Con số em thích nhất là số mấy?"
+        },
+        {
+          "q": "Is your classroom big?",
+          "a": "Yes, it is.",
+          "vi": "Lớp học của em có to không?"
+        },
+        {
+          "q": "Can you fly a kite?",
+          "a": "No, I can't.",
+          "vi": "Em có biết thả diều không?"
+        }
+      ]
+    },
+    {
+      "no": 38,
+      "qs": [
+        {
+          "q": "Do you like your name?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích tên của em không?"
+        },
+        {
+          "q": "Who's in your family?",
+          "a": "My mum, my dad, my brother and me.",
+          "vi": "Trong gia đình em có những ai?"
+        },
+        {
+          "q": "Do you like swimming?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích bơi không?"
+        },
+        {
+          "q": "Is your bedroom tidy?",
+          "a": "Yes, it is.",
+          "vi": "Phòng ngủ của em có gọn gàng không?"
+        },
+        {
+          "q": "What do you do on Sundays?",
+          "a": "I go to the park.",
+          "vi": "Em làm gì vào Chủ nhật?"
+        }
+      ]
+    },
+    {
+      "no": 39,
+      "qs": [
+        {
+          "q": "Where are you from?",
+          "a": "I'm from Viet Nam.",
+          "vi": "Em đến từ đâu?"
+        },
+        {
+          "q": "What does your mum do?",
+          "a": "She's a teacher.",
+          "vi": "Mẹ em làm nghề gì?"
+        },
+        {
+          "q": "What's your favourite animal?",
+          "a": "My favourite animal is the cat.",
+          "vi": "Con vật em thích nhất là gì?"
+        },
+        {
+          "q": "What colour is your school bag?",
+          "a": "It's red.",
+          "vi": "Cặp của em màu gì?"
+        },
+        {
+          "q": "Can you spell your name?",
+          "a": "Yes, I can. L-A-N.",
+          "vi": "Em có đánh vần được tên em không?"
+        }
+      ]
+    },
+    {
+      "no": 40,
+      "qs": [
+        {
+          "q": "Are you tall or short?",
+          "a": "I'm tall.",
+          "vi": "Em cao hay thấp?"
+        },
+        {
+          "q": "What do you do with your friend?",
+          "a": "We play games together.",
+          "vi": "Em làm gì cùng bạn?"
+        },
+        {
+          "q": "What's your favourite game?",
+          "a": "My favourite game is hide-and-seek.",
+          "vi": "Trò chơi em thích nhất là gì?"
+        },
+        {
+          "q": "Where do you sleep?",
+          "a": "I sleep in my bedroom.",
+          "vi": "Em ngủ ở đâu?"
+        },
+        {
+          "q": "What do you do after school?",
+          "a": "I do my homework.",
+          "vi": "Em làm gì sau giờ học?"
+        }
+      ]
+    },
+    {
+      "no": 41,
+      "qs": [
+        {
+          "q": "What time do you get up?",
+          "a": "I get up at six o'clock.",
+          "vi": "Em thức dậy lúc mấy giờ?"
+        },
+        {
+          "q": "How many people are in your family?",
+          "a": "There are four people in my family.",
+          "vi": "Gia đình em có mấy người?"
+        },
+        {
+          "q": "Do you like football?",
+          "a": "No, I don't. I like basketball.",
+          "vi": "Em có thích bóng đá không?"
+        },
+        {
+          "q": "What do you do at school?",
+          "a": "I learn English and play with my friends.",
+          "vi": "Em làm gì ở trường?"
+        },
+        {
+          "q": "Can you count to twenty?",
+          "a": "Yes, I can. One, two, three...",
+          "vi": "Em có đếm đến hai mươi được không?"
+        }
+      ]
+    },
+    {
+      "no": 42,
+      "qs": [
+        {
+          "q": "What's your name?",
+          "a": "My name's Lan.",
+          "vi": "Tên em là gì?"
+        },
+        {
+          "q": "How old is your mum?",
+          "a": "She's thirty-five.",
+          "vi": "Mẹ em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your favourite fruit?",
+          "a": "My favourite fruit is banana.",
+          "vi": "Trái cây em thích nhất là gì?"
+        },
+        {
+          "q": "What's in your kitchen?",
+          "a": "There's a fridge and a table.",
+          "vi": "Trong bếp nhà em có gì?"
+        },
+        {
+          "q": "What do you have for lunch?",
+          "a": "I have rice and fish.",
+          "vi": "Em ăn gì vào bữa trưa?"
+        }
+      ]
+    },
+    {
+      "no": 43,
+      "qs": [
+        {
+          "q": "What class are you in?",
+          "a": "I'm in class 3A.",
+          "vi": "Em học lớp nào?"
+        },
+        {
+          "q": "What does your friend like?",
+          "a": "He likes football.",
+          "vi": "Bạn của em thích gì?"
+        },
+        {
+          "q": "What do you like for breakfast?",
+          "a": "I like noodles.",
+          "vi": "Em thích ăn gì vào bữa sáng?"
+        },
+        {
+          "q": "How many books have you got?",
+          "a": "I've got six books.",
+          "vi": "Em có bao nhiêu quyển sách?"
+        },
+        {
+          "q": "Can you play football?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết đá bóng không?"
+        }
+      ]
+    },
+    {
+      "no": 44,
+      "qs": [
+        {
+          "q": "Are you hungry?",
+          "a": "No, I'm not.",
+          "vi": "Em có đói không?"
+        },
+        {
+          "q": "Is your mum tall?",
+          "a": "No, she isn't. She's short.",
+          "vi": "Mẹ em có cao không?"
+        },
+        {
+          "q": "Do you like reading books?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích đọc sách không?"
+        },
+        {
+          "q": "How many rooms are there in your house?",
+          "a": "There are five rooms.",
+          "vi": "Nhà em có mấy phòng?"
+        },
+        {
+          "q": "What do you have for breakfast?",
+          "a": "I have bread and milk.",
+          "vi": "Em ăn gì vào bữa sáng?"
+        }
+      ]
+    },
+    {
+      "no": 45,
+      "qs": [
+        {
+          "q": "What are you doing now?",
+          "a": "I'm talking to my teacher.",
+          "vi": "Bây giờ em đang làm gì?"
+        },
+        {
+          "q": "How old is your sister?",
+          "a": "She's twelve years old.",
+          "vi": "Chị (em) gái của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your favourite toy?",
+          "a": "My favourite toy is my teddy bear.",
+          "vi": "Đồ chơi em thích nhất là gì?"
+        },
+        {
+          "q": "What's the name of your school?",
+          "a": "My school is Sunflower School.",
+          "vi": "Trường của em tên là gì?"
+        },
+        {
+          "q": "Can you cook?",
+          "a": "No, I can't.",
+          "vi": "Em có biết nấu ăn không?"
+        }
+      ]
+    },
+    {
+      "no": 46,
+      "qs": [
+        {
+          "q": "Where do you live?",
+          "a": "I live in Ha Noi.",
+          "vi": "Em sống ở đâu?"
+        },
+        {
+          "q": "Is your friend a boy or a girl?",
+          "a": "My friend is a boy.",
+          "vi": "Bạn của em là con trai hay con gái?"
+        },
+        {
+          "q": "Do you like bananas?",
+          "a": "No, I don't.",
+          "vi": "Em có thích chuối không?"
+        },
+        {
+          "q": "Where's your school bag?",
+          "a": "It's on the chair.",
+          "vi": "Cặp của em ở đâu?"
+        },
+        {
+          "q": "What time do you go to bed?",
+          "a": "I go to bed at nine o'clock.",
+          "vi": "Em đi ngủ lúc mấy giờ?"
+        }
+      ]
+    },
+    {
+      "no": 47,
+      "qs": [
+        {
+          "q": "What colour are your eyes?",
+          "a": "My eyes are brown.",
+          "vi": "Mắt em màu gì?"
+        },
+        {
+          "q": "Has your friend got a pet?",
+          "a": "Yes, he has. He's got a dog.",
+          "vi": "Bạn của em có thú cưng không?"
+        },
+        {
+          "q": "Do you like singing?",
+          "a": "Yes, I do.",
+          "vi": "Em có thích hát không?"
+        },
+        {
+          "q": "What do you do at home?",
+          "a": "I watch TV and read books.",
+          "vi": "Em làm gì ở nhà?"
+        },
+        {
+          "q": "Can you draw a cat?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết vẽ con mèo không?"
+        }
+      ]
+    },
+    {
+      "no": 48,
+      "qs": [
+        {
+          "q": "What day is it today?",
+          "a": "It's Monday.",
+          "vi": "Hôm nay là thứ mấy?"
+        },
+        {
+          "q": "How old is your brother?",
+          "a": "He's five years old.",
+          "vi": "Anh (em) trai của em bao nhiêu tuổi?"
+        },
+        {
+          "q": "What's your favourite day?",
+          "a": "My favourite day is Sunday.",
+          "vi": "Ngày em thích nhất là ngày nào?"
+        },
+        {
+          "q": "What's on your desk?",
+          "a": "There's a pencil and a ruler.",
+          "vi": "Trên bàn của em có gì?"
+        },
+        {
+          "q": "What time do you go to school?",
+          "a": "I go to school at seven o'clock.",
+          "vi": "Em đi học lúc mấy giờ?"
+        }
+      ]
+    },
+    {
+      "no": 49,
+      "qs": [
+        {
+          "q": "Have you got an English name?",
+          "a": "Yes, I have. It's Lucy.",
+          "vi": "Em có tên tiếng Anh không?"
+        },
+        {
+          "q": "Where does your friend live?",
+          "a": "She lives near my house.",
+          "vi": "Bạn của em sống ở đâu?"
+        },
+        {
+          "q": "Do you like dogs?",
+          "a": "Yes, I do. Dogs are cute.",
+          "vi": "Em có thích chó không?"
+        },
+        {
+          "q": "Have you got a TV in your bedroom?",
+          "a": "No, I haven't.",
+          "vi": "Phòng ngủ của em có ti vi không?"
+        },
+        {
+          "q": "Can you jump?",
+          "a": "Yes, I can.",
+          "vi": "Em có biết nhảy cao không?"
+        }
+      ]
+    },
+    {
+      "no": 50,
+      "qs": [
+        {
+          "q": "What's your family name?",
+          "a": "My family name is Nguyen.",
+          "vi": "Họ của em là gì?"
+        },
+        {
+          "q": "What's your friend's favourite colour?",
+          "a": "Her favourite colour is blue.",
+          "vi": "Màu yêu thích của bạn em là gì?"
+        },
+        {
+          "q": "What's your favourite colour?",
+          "a": "My favourite colour is pink.",
+          "vi": "Màu em thích nhất là gì?"
+        },
+        {
+          "q": "How many students are in your class?",
+          "a": "There are thirty students.",
+          "vi": "Lớp em có bao nhiêu học sinh?"
+        },
+        {
+          "q": "What time do you have breakfast?",
+          "a": "I have breakfast at half past six.",
+          "vi": "Em ăn sáng lúc mấy giờ?"
+        }
+      ]
+    }
+  ]
 }
