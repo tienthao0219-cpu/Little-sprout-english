@@ -210,6 +210,21 @@
     "Chơi theo đội"
    ],
    "v": "20261207i"
+  },
+  {
+   "id": "lucky-claw",
+   "title": "Lucky Claw – Máy Gắp Thú",
+   "desc": "Trả lời đúng để điều khiển móc gắp thú bông: có thú nhân điểm, hộp bí ẩn, bom trừ điểm. Câu hỏi hình, từ, định nghĩa, tiếng Việt, xếp chữ và ngữ pháp. Chơi theo đội.",
+   "file": "apps/vocab-games/lucky-claw.html",
+   "posterImg": "apps/vocab-games/img/lucky-claw.webp",
+   "icon": "🧸",
+   "color": "pink",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "Chơi theo đội"
+   ],
+   "v": "20261207j"
   }
  ]
 }
