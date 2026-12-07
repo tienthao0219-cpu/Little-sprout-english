@@ -354,7 +354,7 @@ window.LSE = window.LSE || {};
     const draw = () => {
       info.innerHTML = ""; grid.innerHTML = "";
       let ok = false;
-      if (!src) info.append(h("div.gh-hint", "👆 Chọn “Các từ đã tick” hoặc một unit để chơi."));
+      if (!src) info.append(h("div.gh-hint", LIB.books.length ? "👆 Chọn “Các từ đã tick” hoặc một unit để chơi." : "📚 Các game đã sẵn sàng. Thêm sách, unit và từ vựng có hình ở trên, rồi quay lại đây để chọn bài và chơi."));
       else {
         const d = itemsFor(src), n = d.items.length; ok = n >= 3;
         if (d.skipped) info.append(h("div.small", { style: "margin-bottom:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ chưa có hình nên chưa dùng được."));
@@ -404,7 +404,7 @@ window.LSE = window.LSE || {};
         ? [h("div", { style: "font-size:17px;font-weight:800" }, "Chưa có sách nào. Bắt đầu nhé!"), h("p.small", "Tạo một sách/giáo trình (ví dụ Global Success 7 hoặc Cambridge Flyers), rồi thêm unit và dán từ vựng vào."),
           h("button.btn", { type: "button", onclick: () => bookModal(null) }, "➕ Thêm sách đầu tiên")]
         : [h("div", { style: "font-size:17px;font-weight:800" }, "Chưa có từ vựng nào."), h("p.small", "Cô đang chuẩn bị, em quay lại sau nhé 🌱")]),
-      books.length || pre ? gameBox : null,
+      gameBox,
       sum.words || books.length ? makeTray() : null);
     if (pre) setTimeout(() => { const el = document.getElementById("vc-games"); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
   }
