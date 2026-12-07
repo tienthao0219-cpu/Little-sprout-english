@@ -389,9 +389,7 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Nút **⚙️ Cài đặt** trong game chỉ còn độ khó, loại câu hỏi, vòng may mắn, rương… (phần nhập bài thủ công đã ẩn vì bài lấy từ web).
 - File: `apps/games/boss-battle.html`, ảnh bìa `apps/games/img/poster-boss-battle.webp`, khai báo trong `data/games.json`.
 
-## Cập nhật: định nghĩa làm câu hỏi (GAME VOCAB)
-- Từ nào có định nghĩa tiếng Anh thì game dùng định nghĩa làm câu hỏi, còn đáp án là từ vựng.
-- Game câu hỏi (Buzzer Battle, Keep or Give, Lucky Claw, Lucky Ludo, Săn Xu Vàng, Treasure Island, Vocab Auction, Vịt Lười Né Bom) vốn có dạng câu hỏi 📖 Definition: hiện định nghĩa, chọn từ đúng.
-- Game đoán hình (Bão Mảnh Ghép, Cào Thẻ, Đèn Pin, UFO, Lò Nướng) hiện thêm khung 📖 định nghĩa (từ cần đoán được thay bằng ___) làm câu hỏi; khi hiện đáp án thì lộ từ vựng và định nghĩa đầy đủ.
-- Bể Cá Đục và Sinh Tố Từ Vựng có sẵn dạng câu hỏi bằng định nghĩa.
-- Từ không có định nghĩa thì chơi như cũ.
+## Cập nhật: câu hỏi bằng định nghĩa (GAME VOCAB)
+- Game câu hỏi (Buzzer Battle, Keep or Give, Lucky Claw, Lucky Ludo, Săn Xu Vàng, Treasure Island, Vocab Auction, Vịt Lười Né Bom): chọn loại câu 📖 Definition trong ⚙️ Cài đặt. Học sinh thấy định nghĩa, nói đáp án; giáo viên bấm đúng từ thì đáp án hiện ra luôn.
+- Game đoán hình (Bão Mảnh Ghép, Cào Thẻ, Đèn Pin, UFO, Lò Nướng): ⚙️ Cài đặt có mục **📖 Question type** (Picture only / Definition / Mix). Ở câu định nghĩa, màn hình chỉ hiện định nghĩa (từ cần đoán thay bằng ___). Học sinh nói, giáo viên bấm **Answer / Show answer** hoặc **Correct** thì hiện từ vựng và hình. Từ không có định nghĩa luôn chơi bằng hình.
+- Bể Cá Đục và Sinh Tố Từ Vựng đã có sẵn chế độ định nghĩa.

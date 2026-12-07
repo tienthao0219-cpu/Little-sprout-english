@@ -159,9 +159,9 @@ body{
 .endlist em{font-style:normal;color:var(--ink-soft);font-size:13px}
 .final{font-family:"Baloo 2";font-weight:800;font-size:44px;color:var(--amber-deep);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
 @media (max-height:560px){ .subtitle{display:none} }
-.defcap{position:absolute;left:4%;right:4%;top:clamp(50px,8.5vw,80px);z-index:30;text-align:center;font:700 clamp(15px,2.6vw,24px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:rgba(255,255,255,.95);border:3px solid var(--ink,#333);border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 var(--ink,#333);opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none}
-.defcap.on{opacity:1;transform:none}
-.defcap .dq{font-size:.62em;font-weight:800;letter-spacing:.08em;opacity:.6;display:block}
+.defcap{position:absolute;inset:4%;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font:800 clamp(20px,4vw,40px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:linear-gradient(#fffdf4,#fff1c9);border:4px solid var(--ink,#333);border-radius:22px;box-shadow:0 6px 0 var(--ink,#333);padding:4% 6%}
+.defcap.on{display:flex}
+.defcap .dq{font-size:.42em;letter-spacing:.1em;opacity:.65}
 </style>
 </head>
 <body>
@@ -265,6 +265,8 @@ body{
     <div class="paste" id="pasteBox" contenteditable="true">📋 Or tap here and <b>Paste</b> a picture (Ctrl+V)</div>
     <p style="font-size:13px;color:var(--ink-soft);margin:6px 2px">Tip: name the picture file with the word (e.g. <b>banana.png</b>) and the word box fills in by itself.</p>
 
+    <h3>📖 Question type</h3>
+    <div class="opt"><span data-opt="qdef" data-v="pic" class="chip">🖼️ Picture only</span><span data-opt="qdef" data-v="def" class="chip">📖 Definition (only words that have one)</span><span data-opt="qdef" data-v="mix" class="chip">🎲 Mix: picture / definition</span></div>
     <h3>🎮 Light mode</h3>
     <div class="opt"><span data-opt="mode" data-v="hand" class="chip">✋ Shine it yourself (drag)</span><span data-opt="mode" data-v="auto" class="chip">🎲 Auto light</span><span data-opt="mode" data-v="mix" class="chip">🔀 Mix randomly</span></div>
     <h3>🔥 Level</h3>
@@ -316,7 +318,7 @@ const PIC_IN = .64;                               // bóng hình chiếm 64% t�
 const LIGHT_MUL = [1, 1.25, 1.5];                   // đèn mạnh hơn: to + sáng hơn
 const SPEED = { slow:.16, mid:.27, fast:.42 };     // tốc độ đèn tự soi (chiều rộng / giây)
 const STORE = "easyeng.denpin.v3";
-let settings = { mode:"hand", level:"hard", sheets:"3", beam:"m", flicker:"on", mirror:"off", speed:"mid", cover:"none", shuffle:"on" };
+let settings = { qdef:"mix", mode:"hand", level:"hard", sheets:"3", beam:"m", flicker:"on", mirror:"off", speed:"mid", cover:"none", shuffle:"on" };
 const LEVELS = {
   easy: { sheets:"2", beam:"l", flicker:"off", mirror:"off", speed:"slow" },
   hard: { sheets:"3", beam:"m", flicker:"on",  mirror:"off", speed:"mid"  },
@@ -1018,13 +1020,21 @@ document.fonts&&document.fonts.ready.then(()=>{ paintPaper(); buildLit(); });
     cb.writeText=t=>{ if(cfg.n&&end&&!end.classList.contains("hidden")){ const s=scores(); t+=" | Teams: "+s.map((v,i)=>`${nm(i)} ${v}⭐`).join(", "); } return w(t); }; } }catch(e){}
 })();
 
-/* định nghĩa = câu hỏi; đáp án = từ vựng */
-(function(){ const d=$("defcap"); if(!d) return;
+/* câu hỏi bằng định nghĩa: chỉ hiện định nghĩa; giáo viên bấm đáp án thì hiện từ + hình */
+(function(){ const card=$("defcap"); if(!card) return;
+  const HIDE=["ctlReady", "ctlSoi"], PH='soi', CUSTOM=true; let isDef=false, ctl=null;
   const curW=()=>{ try{ return (typeof round!=="undefined"&&round&&round.w)?round.w:cur(); }catch(e){ return null; } };
-  const mask=(w)=>{ const t=String(w.def||"").trim(); return t.replace(new RegExp("\\b"+String(w.word).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"___"); };
-  const show=(txt,lbl)=>{ if(!txt){ d.classList.remove("on"); return; } d.innerHTML='<span class="dq">'+lbl+'</span>'+esc(txt); d.classList.add("on"); };
-  const sr=setupRound; setupRound=function(){ const r=sr.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(mask(w),"📖 WHAT IS THIS WORD?"); else d.classList.remove("on"); }catch(e){} return r; };
-  const rv=reveal; reveal=function(){ const r=rv.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(String(w.def).trim(),"📖 DEFINITION"); }catch(e){} return r; };
+  const hasDef=w=>!!(w&&String(w.def||"").trim());
+  const mask=w=>String(w.def).trim().replace(new RegExp("\\b"+String(w.word).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"___");
+  if(CUSTOM){ ctl=document.createElement("div"); ctl.id="defctl"; ctl.className=$("ctlNext").className.replace(/\bhidden\b/,"").trim()+" hidden";
+    const a=$("showBtn").cloneNode(true), b=$("rightBtn").cloneNode(true); a.id="dfShow"; b.id="dfOk";
+    a.onclick=()=>reveal(false); b.onclick=()=>reveal(true); ctl.append(a,b); $("ctlNext").parentNode.insertBefore(ctl,$("ctlNext")); }
+  function end(){ isDef=false; card.classList.remove("on"); if(ctl) ctl.classList.add("hidden"); }
+  function begin(w){ isDef=true; card.innerHTML='<span class="dq">📖 WHAT IS THIS WORD?</span><div>'+esc(mask(w))+'</div>'; card.classList.add("on");
+    if(ctl){ HIDE.forEach(id=>$(id).classList.add("hidden")); ctl.classList.remove("hidden"); } }
+  const sr=setupRound; setupRound=function(){ const r=sr.apply(this,arguments); end();
+    try{ const w=curW(), m=settings.qdef||"mix"; if(hasDef(w)&&(m==="def"||(m==="mix"&&Math.random()<.5))) begin(w); }catch(e){} return r; };
+  const rv=reveal; reveal=function(){ if(isDef){ end(); phase=PH; try{  }catch(e){} } return rv.apply(this,arguments); };
 })();
 </script>
 </body>

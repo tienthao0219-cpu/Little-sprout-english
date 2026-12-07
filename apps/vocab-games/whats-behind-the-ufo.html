@@ -117,9 +117,9 @@ body{
 .endlist{display:flex;flex-direction:column;gap:6px;margin:12px 0;text-align:left}
 .endlist div{background:#fff;border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;font-weight:700;box-shadow:0 2px 0 var(--panel-line)}
 .final{font-family:"Baloo 2";font-weight:800;font-size:44px;color:var(--sun-deep)}
-.defcap{position:absolute;left:4%;right:4%;top:clamp(50px,8.5vw,80px);z-index:30;text-align:center;font:700 clamp(15px,2.6vw,24px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:rgba(255,255,255,.95);border:3px solid var(--ink,#333);border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 var(--ink,#333);opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none}
-.defcap.on{opacity:1;transform:none}
-.defcap .dq{font-size:.62em;font-weight:800;letter-spacing:.08em;opacity:.6;display:block}
+.defcap{position:absolute;inset:4%;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font:800 clamp(20px,4vw,40px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:linear-gradient(#fffdf4,#fff1c9);border:4px solid var(--ink,#333);border-radius:22px;box-shadow:0 6px 0 var(--ink,#333);padding:4% 6%}
+.defcap.on{display:flex}
+.defcap .dq{font-size:.42em;letter-spacing:.1em;opacity:.65}
 </style>
 </head>
 <body>
@@ -206,6 +206,8 @@ body{
     <div class="paste" id="pasteBox" contenteditable="true">📋 Or tap here and <b>Paste</b> a picture (Ctrl+V)</div>
     <p style="font-size:13px;color:var(--ink-soft);margin:6px 2px">Tip: name the picture file with the word (e.g. <b>banana.png</b>) and the word box fills in by itself.</p>
 
+    <h3>📖 Question type</h3>
+    <div class="opt"><span data-opt="qdef" data-v="pic" class="chip">🖼️ Picture only</span><span data-opt="qdef" data-v="def" class="chip">📖 Definition (only words that have one)</span><span data-opt="qdef" data-v="mix" class="chip">🎲 Mix: picture / definition</span></div>
     <h3>🔮 Level</h3>
     <div class="opt"><span data-opt="level" data-v="easy" class="chip">🌤️ Easy</span><span data-opt="level" data-v="hard" class="chip">⚡ Challenge</span><span data-opt="level" data-v="mystery" class="chip">🔮 Mystery</span><span data-opt="level" data-v="crazy" class="chip">👽 Super mystery</span></div>
     <h3>🔦 Light style</h3>
@@ -253,7 +255,7 @@ const SAMPLE_WORDS = [
 const SIZE = { s:.06, m:.085, l:.125 };
 const SPEED = { slow:.3, mid:.48, fast:.7, crazy:1.0 };      // phần chiều rộng sân / giây
 const STORE = "easyeng.ufo.v2";
-let settings = { look:"random", size:"m", speed:"fast", trail:"off", shuffle:"on", flicker:"on", zoom:"on", wild:"on", level:"mystery" };
+let settings = { qdef:"mix", look:"random", size:"m", speed:"fast", trail:"off", shuffle:"on", flicker:"on", zoom:"on", wild:"on", level:"mystery" };
 const LEVELS = {
   easy:    { size:"l", speed:"mid",   flicker:"off", zoom:"off", wild:"off" },
   hard:    { size:"m", speed:"fast",  flicker:"off", zoom:"on",  wild:"on"  },
@@ -802,7 +804,7 @@ function renderList(){
   });
 }
 function renderOpts(){ document.querySelectorAll(".chip[data-opt]").forEach(c=>c.classList.toggle("on", settings[c.dataset.opt]===c.dataset.v)); }
-document.querySelectorAll(".chip[data-opt]").forEach(c=>c.onclick=()=>{ const o=c.dataset.opt; settings[o]=c.dataset.v; if(o==="level") Object.assign(settings,LEVELS[c.dataset.v]); else if(o!=="look"&&o!=="trail"&&o!=="shuffle") settings.level=""; renderOpts(); sPop(); });
+document.querySelectorAll(".chip[data-opt]").forEach(c=>c.onclick=()=>{ const o=c.dataset.opt; settings[o]=c.dataset.v; if(o==="level") Object.assign(settings,LEVELS[c.dataset.v]); else if(o!=="look"&&o!=="trail"&&o!=="shuffle"&&o!=="qdef") settings.level=""; renderOpts(); sPop(); });
 
 function fileToData(file){
   return new Promise((res,rej)=>{
@@ -977,13 +979,21 @@ new ResizeObserver(resize).observe(field);
     cb.writeText=t=>{ if(cfg.n&&end&&!end.classList.contains("hidden")){ const s=scores(); t+=" | Teams: "+s.map((v,i)=>`${nm(i)} ${v}⭐`).join(", "); } return w(t); }; } }catch(e){}
 })();
 
-/* định nghĩa = câu hỏi; đáp án = từ vựng */
-(function(){ const d=$("defcap"); if(!d) return;
+/* câu hỏi bằng định nghĩa: chỉ hiện định nghĩa; giáo viên bấm đáp án thì hiện từ + hình */
+(function(){ const card=$("defcap"); if(!card) return;
+  const HIDE=[], PH='idle', CUSTOM=false; let isDef=false, ctl=null;
   const curW=()=>{ try{ return (typeof round!=="undefined"&&round&&round.w)?round.w:cur(); }catch(e){ return null; } };
-  const mask=(w)=>{ const t=String(w.def||"").trim(); return t.replace(new RegExp("\\b"+String(w.word).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"___"); };
-  const show=(txt,lbl)=>{ if(!txt){ d.classList.remove("on"); return; } d.innerHTML='<span class="dq">'+lbl+'</span>'+esc(txt); d.classList.add("on"); };
-  const sr=setupRound; setupRound=function(){ const r=sr.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(mask(w),"📖 WHAT IS THIS WORD?"); else d.classList.remove("on"); }catch(e){} return r; };
-  const rv=reveal; reveal=function(){ const r=rv.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(String(w.def).trim(),"📖 DEFINITION"); }catch(e){} return r; };
+  const hasDef=w=>!!(w&&String(w.def||"").trim());
+  const mask=w=>String(w.def).trim().replace(new RegExp("\\b"+String(w.word).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"___");
+  if(CUSTOM){ ctl=document.createElement("div"); ctl.id="defctl"; ctl.className=$("ctlNext").className.replace(/\bhidden\b/,"").trim()+" hidden";
+    const a=$("showBtn").cloneNode(true), b=$("rightBtn").cloneNode(true); a.id="dfShow"; b.id="dfOk";
+    a.onclick=()=>reveal(false); b.onclick=()=>reveal(true); ctl.append(a,b); $("ctlNext").parentNode.insertBefore(ctl,$("ctlNext")); }
+  function end(){ isDef=false; card.classList.remove("on"); if(ctl) ctl.classList.add("hidden"); }
+  function begin(w){ isDef=true; card.innerHTML='<span class="dq">📖 WHAT IS THIS WORD?</span><div>'+esc(mask(w))+'</div>'; card.classList.add("on");
+    if(ctl){ HIDE.forEach(id=>$(id).classList.add("hidden")); ctl.classList.remove("hidden"); } }
+  const sr=setupRound; setupRound=function(){ const r=sr.apply(this,arguments); end();
+    try{ const w=curW(), m=settings.qdef||"mix"; if(hasDef(w)&&(m==="def"||(m==="mix"&&Math.random()<.5))) begin(w); }catch(e){} return r; };
+  const rv=reveal; reveal=function(){ if(isDef){ end(); phase=PH; try{  }catch(e){} } return rv.apply(this,arguments); };
 })();
 </script>
 </body>
