@@ -240,7 +240,7 @@ window.LSE = window.LSE || {};
       const t = term.trim().toLowerCase();
       const hasQ = !!(current && current.mcq && current.mcq.length), nIt = hasQ ? (current.items || []).length : 99, shortG = g => hasQ && (g.mcq === "mix" ? nIt < 4 : (!g.mcq && nIt < 3));
       let list = GAMES.filter(g => (cat === "all" || (g.cats || []).includes(cat)) && (!t || (g.title + " " + g.desc + " " + (g.tags || []).join(" ")).toLowerCase().includes(t)));
-      if (sel.cur === "vocab") list = list.filter(g => !g.fixed && (g.cats || []).includes("vocab"));   /* GAME VOCAB chỉ nối với game từ vựng */
+      if (sel.cur === "vocab") list = list.filter(g => !g.fixed && !g.curOnly && (g.cats || []).includes("vocab"));   /* GAME VOCAB chỉ nối với game từ vựng có hình; game đánh dấu curOnly (Đập Chuột, Đào Vàng, Xí Ngầu) chỉ nằm ở “Bài theo giáo trình” */
       if (hasQ) list = list.filter(g => g.mcq).concat(list.filter(g => !g.mcq));   /* game chơi được câu trắc nghiệm lên đầu */
       if (!list.length) { grid.append(h("div.empty", "Không tìm thấy game nào.")); return; }
       list.forEach(g => grid.append(h("div.gh-card.c-" + (g.color || "pink"),
