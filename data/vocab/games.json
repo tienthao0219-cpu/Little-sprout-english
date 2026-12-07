@@ -165,6 +165,21 @@
     "Vẽ đường bay"
    ],
    "v": "20261207d"
+  },
+  {
+   "id": "treasure-island",
+   "title": "Treasure Island – Săn Kho Báu Trên Đảo",
+   "desc": "Trả lời đúng để đào cát tìm kho báu: vàng, kim cương hay cua! Có câu hỏi hình, định nghĩa, xếp chữ và ngữ pháp. Ván 6 hoặc 15 phút.",
+   "file": "apps/vocab-games/treasure-island.html",
+   "posterImg": "apps/vocab-games/img/treasure-island.webp",
+   "icon": "🏝️",
+   "color": "aqua",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "6 hoặc 15 phút"
+   ],
+   "v": "20261207g"
   }
  ]
 }
