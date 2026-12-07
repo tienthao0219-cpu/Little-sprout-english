@@ -381,3 +381,10 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Câu nằm theo từng **unit**: chọn unit (hoặc các từ đã tick từ nhiều unit) rồi chơi thì câu ngữ pháp của các unit đó tự được trộn vào game.
 - Game có câu ngữ pháp: **Lucky Ludo, Keep or Give, Săn Xu Vàng, Vịt Lười Né Bom, Treasure Island**. Các game đoán hình vẫn chỉ dùng từ + hình.
 - Xoá từng câu bằng nút ✕ hoặc **🗑️ Xoá hết** ở khung "📝 Câu ngữ pháp". Câu lưu trong `data/vocab/library.json` (mục `qs` của từng unit), lưu lên GitHub giống từ vựng.
+
+## Cập nhật: Boss Battle trong "Game theo giáo trình"
+
+- Game **Boss Battle – Đánh Boss Từ Vựng** nằm ở tab **🎮 Game theo giáo trình** (`#/games`), không nằm trong GAME VOCAB.
+- Chọn bài ở bước ① rồi bấm **Chơi ▶**. Game tự lấy từ vựng, hình và câu trắc nghiệm của bài; chơi được cả bài chỉ có trắc nghiệm.
+- Nút **⚙️ Cài đặt** trong game chỉ còn độ khó, loại câu hỏi, vòng may mắn, rương… (phần nhập bài thủ công đã ẩn vì bài lấy từ web).
+- File: `apps/games/boss-battle.html`, ảnh bìa `apps/games/img/poster-boss-battle.webp`, khai báo trong `data/games.json`.

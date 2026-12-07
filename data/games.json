@@ -601,6 +601,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (cần ít nhất 4 từ); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261205120000",
    "mcq": true
+  },
+  {
+   "id": "boss-battle",
+   "title": "Boss Battle – Đánh Boss Từ Vựng",
+   "desc": "Cùng hoặc đấu với Bot đánh Boss: trả lời đúng để ra đòn, combo và tuyệt chiêu, hạ hết Boss để nhận rương. Ván 6 hoặc 15 phút.",
+   "file": "apps/games/boss-battle.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-boss-battle.webp",
+   "icon": "⚔️",
+   "color": "green",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261207h",
+   "mcq": true
   }
  ]
 }
