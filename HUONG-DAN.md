@@ -384,7 +384,7 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 
 ## Cập nhật: Boss Battle trong "Game theo giáo trình"
 
-- Game **Boss Battle – Đánh Boss Từ Vựng** và **Kingdom War – Đại Chiến Vương Quốc** nằm ở tab **🎮 Game theo giáo trình** (`#/games`), không nằm trong GAME VOCAB.
+- Game **Boss Battle – Đánh Boss Từ Vựng**, **Kingdom War – Đại Chiến Vương Quốc**, **Island Rush – Chiếm Đảo Trên Biển**, **Shadow Lands – Lãnh Thổ Bóng Tối** và **Tic-Tac-BOOM – Cờ Caro Khổng Lồ** nằm ở tab **🎮 Game theo giáo trình** (`#/games`), không nằm trong GAME VOCAB.
 - Chọn bài ở bước ① rồi bấm **Chơi ▶**. Game tự lấy từ vựng, hình và câu trắc nghiệm của bài; chơi được cả bài chỉ có trắc nghiệm.
 - Nút **⚙️ Cài đặt** trong game chỉ còn độ khó, loại câu hỏi, vòng may mắn, rương… (phần nhập bài thủ công đã ẩn vì bài lấy từ web).
 - File: `apps/games/boss-battle.html`, ảnh bìa `apps/games/img/poster-boss-battle.webp`, khai báo trong `data/games.json`.

@@ -643,6 +643,69 @@
    "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261207k",
    "mcq": true
+  },
+  {
+   "id": "island-rush",
+   "title": "Island Rush – Chiếm Đảo Trên Biển",
+   "desc": "Trả lời đúng để lái thuyền chiếm đảo, xây pháo đài và bắn pháo vào thuyền đối thủ. Có kho báu, bẫy, Kraken, cướp biển, xoáy nước. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/island-rush.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-island-rush.webp",
+   "icon": "⛵",
+   "color": "ocean",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261207m",
+   "mcq": true
+  },
+  {
+   "id": "shadow-lands",
+   "title": "Shadow Lands – Lãnh Thổ Bóng Tối",
+   "desc": "Trả lời đúng để rọi đèn pin xua bóng tối và chiếm lãnh thổ, tìm kho báu giấu trong sương mù. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/shadow-lands.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-shadow-lands.webp",
+   "icon": "🔦",
+   "color": "lilac",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261207m",
+   "mcq": true
+  },
+  {
+   "id": "tic-tac-boom",
+   "title": "Tic-Tac-BOOM – Cờ Caro Khổng Lồ",
+   "desc": "Trả lời đúng để đặt quân trên bàn cờ caro khổng lồ, 4 quân thẳng hàng là NỔ! Có ô đặc biệt, bom, lốc xoáy. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/tic-tac-boom.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-tic-tac-boom.webp",
+   "icon": "💥",
+   "color": "coral",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261207m",
+   "mcq": true
   }
  ]
 }
