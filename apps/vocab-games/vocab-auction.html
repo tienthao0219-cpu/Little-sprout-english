@@ -369,7 +369,6 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 .field.port .bidInfo{align-items:center;text-align:center}
 .hero .hTeams{position:absolute;left:6%;right:6%;bottom:6%;display:flex;gap:.6em;align-items:flex-end;font-size:.8em}
 .hero .hTeams .tp{cursor:default}
-.revdef{display:inline-block;margin-top:.25em;font-size:.92em;font-style:italic;opacity:.9}
 </style>
 </head>
 <body>
@@ -768,7 +767,7 @@ function makeQ(){
     Q.label="✏️ Grammar: choose the right answer"; Q.html=esc(q.s).replace("___","<u>&nbsp;?&nbsp;</u>"); Q.ans=q.a; Q.small=q.s.length>36;
     Q.opts=shuffle([q.a,...shuffle(q.x.slice()).slice(0,n-1)]); Q.reveal="<b>"+esc(q.full)+"</b>"+(q.note?"<br>"+esc(q.note):""); Q.key=q.full; Q.speakAfter=q.full; return Q; }
   const v=e.v, others=VOCAB.filter(x=>x!==v);
-  Q.v=v; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:"")+(v.d&&v.d!==v.vi?"<br><span class=\"revdef\">📖 "+esc(v.d)+"</span>":""); Q.speakAfter=v.w; Q.ans=v.w;
+  Q.v=v; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:""); Q.speakAfter=v.w; Q.ans=v.w;
   const wordOpts=()=>shuffle([v.w,...distract(v.w,others.map(x=>x.w),n-1)]);
   if(e.t==="pic"){ Q.label="🖼️ What is in the picture? (it zooms out slowly)"; Q.html=""; Q.opts=wordOpts(); }
   else if(e.t==="def"){ Q.label="📖 Which word matches the definition?"; Q.html=esc(v.d); Q.small=true; Q.opts=wordOpts(); }

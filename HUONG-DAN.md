@@ -389,6 +389,9 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Nút **⚙️ Cài đặt** trong game chỉ còn độ khó, loại câu hỏi, vòng may mắn, rương… (phần nhập bài thủ công đã ẩn vì bài lấy từ web).
 - File: `apps/games/boss-battle.html`, ảnh bìa `apps/games/img/poster-boss-battle.webp`, khai báo trong `data/games.json`.
 
-## Cập nhật: định nghĩa hiện cùng đáp án (GAME VOCAB)
-- Từ nào có định nghĩa tiếng Anh thì khi hiện đáp án, game hiện luôn dòng 📖 định nghĩa của từ đó: ở khung đáp án (game câu hỏi) hoặc ở khung trắng ngay dưới/trên hình (game đoán hình).
-- Từ không có định nghĩa thì không hiện gì thêm.
+## Cập nhật: định nghĩa làm câu hỏi (GAME VOCAB)
+- Từ nào có định nghĩa tiếng Anh thì game dùng định nghĩa làm câu hỏi, còn đáp án là từ vựng.
+- Game câu hỏi (Buzzer Battle, Keep or Give, Lucky Claw, Lucky Ludo, Săn Xu Vàng, Treasure Island, Vocab Auction, Vịt Lười Né Bom) vốn có dạng câu hỏi 📖 Definition: hiện định nghĩa, chọn từ đúng.
+- Game đoán hình (Bão Mảnh Ghép, Cào Thẻ, Đèn Pin, UFO, Lò Nướng) hiện thêm khung 📖 định nghĩa (từ cần đoán được thay bằng ___) làm câu hỏi; khi hiện đáp án thì lộ từ vựng và định nghĩa đầy đủ.
+- Bể Cá Đục và Sinh Tố Từ Vựng có sẵn dạng câu hỏi bằng định nghĩa.
+- Từ không có định nghĩa thì chơi như cũ.

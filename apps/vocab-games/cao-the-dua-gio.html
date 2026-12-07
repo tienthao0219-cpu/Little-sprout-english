@@ -154,8 +154,9 @@ body{
 .endlist em{font-style:normal;color:var(--ink-soft);font-size:13px}
 .final{font-family:"Baloo 2";font-weight:800;font-size:44px;color:var(--sun-deep);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
 @media (max-height:560px){ .subtitle{display:none} .ticket,.meter{width:min(100%,calc((100dvh - 230px)*4/3 + 32px))} }
-.defcap{position:absolute;left:4%;right:4%;top:10px;z-index:30;text-align:center;font:700 clamp(15px,2.6vw,24px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:rgba(255,255,255,.94);border:3px solid var(--ink,#333);border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 var(--ink,#333);opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.defcap{position:absolute;left:4%;right:4%;top:clamp(50px,8.5vw,80px);z-index:30;text-align:center;font:700 clamp(15px,2.6vw,24px)/1.3 "Baloo 2",sans-serif;color:#2b2b2b;background:rgba(255,255,255,.95);border:3px solid var(--ink,#333);border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 var(--ink,#333);opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s;pointer-events:none}
 .defcap.on{opacity:1;transform:none}
+.defcap .dq{font-size:.62em;font-weight:800;letter-spacing:.08em;opacity:.6;display:block}
 </style>
 </head>
 <body>
@@ -894,11 +895,14 @@ document.fonts&&document.fonts.ready.then(()=>{ makeTexture(); if(phase==="ready
     cb.writeText=t=>{ if(cfg.n&&end&&!end.classList.contains("hidden")){ const s=scores(); t+=" | Teams: "+s.map((v,i)=>`${nm(i)} ${v}⭐`).join(", "); } return w(t); }; } }catch(e){}
 })();
 
-/* định nghĩa hiện cùng đáp án */
-(function(){ const a=$("answer"), d=$("defcap"); if(!a||!d) return;
-  new MutationObserver(()=>{ const on=a.classList.contains("show")||a.classList.contains("on");
-    const w=on?(words||[]).find(x=>x.word===a.textContent):null; const t=w&&String(w.def||"").trim();
-    if(t){ d.innerHTML="📖 "+esc(t); d.classList.add("on"); } else d.classList.remove("on"); }).observe(a,{attributes:true,attributeFilter:["class"]}); })();
+/* định nghĩa = câu hỏi; đáp án = từ vựng */
+(function(){ const d=$("defcap"); if(!d) return;
+  const curW=()=>{ try{ return (typeof round!=="undefined"&&round&&round.w)?round.w:cur(); }catch(e){ return null; } };
+  const mask=(w)=>{ const t=String(w.def||"").trim(); return t.replace(new RegExp("\\b"+String(w.word).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),"___"); };
+  const show=(txt,lbl)=>{ if(!txt){ d.classList.remove("on"); return; } d.innerHTML='<span class="dq">'+lbl+'</span>'+esc(txt); d.classList.add("on"); };
+  const sr=setupRound; setupRound=function(){ const r=sr.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(mask(w),"📖 WHAT IS THIS WORD?"); else d.classList.remove("on"); }catch(e){} return r; };
+  const rv=reveal; reveal=function(){ const r=rv.apply(this,arguments); try{ const w=curW(); if(w&&String(w.def||"").trim()) show(String(w.def).trim(),"📖 DEFINITION"); }catch(e){} return r; };
+})();
 </script>
 </body>
 </html>
