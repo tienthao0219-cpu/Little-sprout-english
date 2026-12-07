@@ -26,3 +26,7 @@ Game đã có:
   + 7 game dùng danh sách "từ + hình" (be-ca-duc, sinh-to-tu-vung, den-pin-soi-hinh, lo-nuong-banh-quy, bao-manh-ghep, cao-the-dua-gio, whats-behind-the-ufo):
     lấy từ có hình trong kho (định nghĩa Anh nếu có), mỗi lần bấm chơi đều nạp lại từ kho; nút ⚙️ chỉ còn các tuỳ chọn độ khó, không còn phần thêm hình/từ.
   Mở trực tiếp file (không qua GAME VOCAB) thì các game vẫn chạy như bản gốc.
+
+Câu ngữ pháp (4 game: lucky-ludo, keep-or-give, san-xu-vang, vit-luoi-ne-bom):
+  Cô up file Word/PDF ở trang unit (📝 Thêm câu ngữ pháp). Câu lưu ở library.json (units[].qs = [{q, o:[đúng, ...nhiễu], why?}])
+  và được gửi sang game qua GAMESET.mcq. Game đổi bằng GAMESET.mcqBracket() thành câu "... [đúng|sai|sai] // giải thích" rồi đọc bằng parseQs có sẵn.

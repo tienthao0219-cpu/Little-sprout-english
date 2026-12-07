@@ -41,7 +41,18 @@ window.LSE = window.LSE || {};
           if (x.ipa) o.ipa = String(x.ipa); if (x.img) o.img = String(x.img);
           words.push(o);
         });
-        book.units.push({ id: String(u.id), name: String(u.name || u.id), words });
+        /* câu ngữ pháp (trắc nghiệm) của unit: {q, o:[đáp án đúng, ...nhiễu], why?} — lấy từ file Word/PDF, dùng cho các game có câu ngữ pháp */
+        const qs = [], seenQ = new Set();
+        (u.qs || []).forEach(m => {
+          if (!m || !m.q || !Array.isArray(m.o) || m.o.length < 3 || !m.o[0]) return;
+          const k = String(m.q).trim().toLowerCase(); if (!k || seenQ.has(k)) return; seenQ.add(k);
+          const o = { q: String(m.q).trim(), o: m.o.slice(0, 4).map(x => String(x).trim()) };
+          if (m.why && String(m.why).trim()) o.why = String(m.why).trim();
+          qs.push(o);
+        });
+        const unit = { id: String(u.id), name: String(u.name || u.id), words };
+        if (qs.length) unit.qs = qs;
+        book.units.push(unit);
       });
       out.books.push(book);
     });
@@ -51,7 +62,7 @@ window.LSE = window.LSE || {};
   function fmtLib(d) {
     const J = JSON.stringify;
     const books = d.books.map(b => '  {"id":' + J(b.id) + ',"name":' + J(b.name) + ',"emoji":' + J(b.emoji || "") + ',"tint":' + (b.tint | 0) + ',"units":[' +
-      b.units.map(u => '\n   {"id":' + J(u.id) + ',"name":' + J(u.name) + ',"words":[' + u.words.map(w => '\n    ' + J(w)).join(",") + (u.words.length ? "\n   " : "") + "]}").join(",") + (b.units.length ? "\n  " : "") + "]}");
+      b.units.map(u => '\n   {"id":' + J(u.id) + ',"name":' + J(u.name) + ',"words":[' + u.words.map(w => '\n    ' + J(w)).join(",") + (u.words.length ? "\n   " : "") + "]" + (u.qs && u.qs.length ? ',"qs":[' + u.qs.map(q => '\n    ' + J(q)).join(",") + "\n   ]" : "") + "}").join(",") + (b.units.length ? "\n  " : "") + "]}");
     return '{\n "version": 1,\n "books": [\n' + books.join(",\n") + (books.length ? "\n" : "") + " ]\n}\n";
   }
   async function load(force) {
@@ -332,7 +343,7 @@ window.LSE = window.LSE || {};
   function playGame(g, src) {
     const d = itemsFor(src);
     if (d.items.length < 3) { toast("Cần ít nhất 3 từ dùng được để chơi nhé!", 4500); return; }
-    try { sessionStorage.setItem("lse_custom_set", JSON.stringify({ title: d.title, items: d.items, mcq: [] })); } catch (e) { toast("Máy này không cho lưu tạm bộ từ"); return; }
+    try { sessionStorage.setItem("lse_custom_set", JSON.stringify({ title: d.title, items: d.items, mcq: d.mcq || [] })); } catch (e) { toast("Máy này không cho lưu tạm bộ từ"); return; }
     L.go("/games/vocab-play/" + encodeURIComponent(g.id) + "?src=" + encodeURIComponent(src));
   }
   async function playRoute(gid) {
@@ -358,7 +369,7 @@ window.LSE = window.LSE || {};
       else {
         const d = itemsFor(src), n = d.items.length; ok = n >= 3;
         if (d.skipped) info.append(h("div.small", { style: "margin-bottom:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ chưa có hình nên chưa dùng được."));
-        info.append(ok ? h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (có hình)" : "")) : h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "có hình" : "trong danh sách") + ")."));
+        info.append(ok ? h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (có hình)" : "") + (d.mcq && d.mcq.length ? " · 📝 " + d.mcq.length + " câu ngữ pháp" : "")) : h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "có hình" : "trong danh sách") + ")."));
       }
       if (!games.length) { grid.append(h("div.card.empty", h("div", { style: "font-size:17px;font-weight:800" }, "Chưa có game nào ở GAME VOCAB"), h("p.small", t ? "Cô gửi file game mới cho mình để up vào phần này nhé (bỏ vào apps/vocab-games/ và khai báo trong data/vocab/games.json)." : "Cô đang chuẩn bị game mới, em quay lại sau nhé 🌱"))); return; }
       games.forEach(g => grid.append(h("div.gh-card.c-" + (g.color || "pink"),
@@ -431,7 +442,7 @@ window.LSE = window.LSE || {};
           cb,
           h("a.grow", { href: "#/games/vocab/" + book.id + "/" + u.id, style: "text-decoration:none" },
             h("b", u.name),
-            h("div.small.muted", u.words.length + " từ · " + nOk + " có hình" + (nPick ? " · 🧺 đã tick " + nPick : "")),
+            h("div.small.muted", u.words.length + " từ · " + nOk + " có hình" + (u.qs && u.qs.length ? " · 📝 " + u.qs.length + " câu ngữ pháp" : "") + (nPick ? " · 🧺 đã tick " + nPick : "")),
             all.length ? h("div.vc-mini", bar(st.done, st.total), h("span.small.muted", st.full ? "Đã đi hết lượt " + st.lap : "Lượt " + st.lap + ": " + st.done + "/" + st.total + " từ")) : null),
           h("button.btn.sm.sky", { type: "button", title: "Random vào unit này", disabled: !all.length, onclick: () => { const n = nIn.get(); randomFor(book, u, n); toast("🎲 " + u.name + ": đã tick " + Math.min(n, all.length) + " từ"); paintList(); emitPick(); } }, "🎲"),
           t ? h("button.btn.sm.ghost", { type: "button", title: "Đổi tên unit", onclick: () => unitModal(book, u) }, "✏️") : null,
@@ -519,6 +530,7 @@ window.LSE = window.LSE || {};
         t ? h("div.row",
           h("button.btn.sm", { type: "button", onclick: () => pasteModal(book, unit) }, "📥 Thêm từ"),
           h("button.btn.sm.peach", { type: "button", onclick: () => imagesModal(book, unit) }, "🖼️ Thêm hình"),
+          h("button.btn.sm.mint", { type: "button", onclick: () => grammarModal(book, unit) }, "📝 Thêm câu ngữ pháp"),
           h("button.btn.sm.peach", { type: "button", onclick: () => aiModal(book, unit) }, "✨ Gemini tự build"),
           h("button.btn.sm.sky", { type: "button", onclick: () => editModal(book, unit) }, "✏️ Sửa / xoá từ"),
           h("button.btn.sm.ghost", { type: "button", onclick: () => unitModal(book, unit) }, "Đổi tên / xoá unit")) : null),
@@ -535,8 +547,86 @@ window.LSE = window.LSE || {};
             h("button.btn.sm.ghost", { type: "button", onclick: () => { setUnitPick(k, []); paint(); } }, "⬜ Bỏ tick")),
           h("label.row", { style: "gap:6px;cursor:pointer", for: "vcOnly" }, onlyCb, h("span.small", "Chỉ xem từ đã tick"))),
         h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["", "#", "Hình", "Từ", "Nghĩa (Việt)", "Định nghĩa (Anh)"].map(x => h("th", x)))), h("tbody", rows.map(r => r.tr))))) : null,
+      grammarCard(book, unit, t),
       tray);
     paint();
+  }
+
+  /* ============================================================
+     📝 Câu ngữ pháp của unit (từ file Word / PDF, giống phần Bài tập)
+     Các game có câu ngữ pháp (Lucky Ludo, Keep or Give, Săn Xu Vàng, Vịt Lười Né Bom) sẽ dùng các câu này khi chơi unit.
+     Chỉ lấy câu trắc nghiệm 1 đáp án (không gạch chân) vì game hiển thị dạng này.
+     ============================================================ */
+  const GR_GAMES = "Lucky Ludo, Keep or Give, Săn Xu Vàng, Vịt Lười Né Bom";
+  const plain = x => String(x || "").replace(/<[^>]+>/g, "");
+  function grammarCard(book, unit, t) {
+    const qs = unit.qs || [];
+    if (!qs.length && !t) return null;
+    const again = () => unitPage(book.id, unit.id);
+    const list = h("div", { style: "max-height:46vh;overflow:auto;margin-top:8px" });
+    qs.slice(0, 80).forEach((m, i) => list.append(h("div.item", { style: "align-items:flex-start;gap:8px" },
+      h("div.small.muted", { style: "width:26px;flex:none" }, String(i + 1)),
+      h("div.grow", h("div", plain(m.q)), h("div.small", { style: "color:#2E9C7C;font-weight:800" }, "✅ " + plain(m.o[0])), h("div.small.muted", m.o.slice(1).map(plain).join(" · ")), m.why ? h("div.small.muted", "💡 " + plain(m.why)) : null),
+      t ? h("button.btn.sm.ghost", { type: "button", title: "Xoá câu này", onclick: async () => {
+        if (await save(null, d => { const u = d.books.find(x => x.id === book.id).units.find(x => x.id === unit.id); u.qs = (u.qs || []).filter(x => x.q !== m.q); }, "Xoá câu ngữ pháp: " + unit.name)) again();
+      } }, "✕") : null)));
+    if (qs.length > 80) list.append(h("div.small.muted", { style: "margin-top:6px" }, "… và " + (qs.length - 80) + " câu nữa."));
+    return h("div.card", { style: "margin-top:14px" },
+      h("div.row", { style: "justify-content:space-between" },
+        h("h3", { style: "margin:0" }, "📝 Câu ngữ pháp ", h("span.small.muted", qs.length + " câu")),
+        t ? h("div.row",
+          h("button.btn.sm.mint", { type: "button", onclick: () => grammarModal(book, unit) }, "📄 Thêm từ file Word / PDF"),
+          qs.length ? h("button.btn.sm.ghost", { type: "button", onclick: async () => {
+            if (!await confirmBox("Xoá hết " + qs.length + " câu ngữ pháp của " + unit.name + "?")) return;
+            if (await save(null, d => { const u = d.books.find(x => x.id === book.id).units.find(x => x.id === unit.id); delete u.qs; }, "Xoá câu ngữ pháp: " + unit.name)) again();
+          } }, "🗑️ Xoá hết") : null) : null),
+      h("p.small.muted", { style: "margin:6px 0 0" }, qs.length ? "Khi chơi unit này (hoặc các unit có tick), game có câu ngữ pháp (" + GR_GAMES + ") sẽ trộn các câu này vào." : "Chưa có câu nào. Bấm “📄 Thêm từ file Word / PDF” để đưa câu ngữ pháp lên — cách làm giống phần Bài tập. Game có câu ngữ pháp: " + GR_GAMES + "."),
+      qs.length ? list : null);
+  }
+  function grammarModal(book, unit) {
+    modal(close => {
+      const box = h("div"), st = { res: null, qs: [], err: "" };
+      const draw = () => {
+        box.innerHTML = "";
+        box.append(h("h3", { style: "margin-bottom:6px" }, "📝 Thêm câu ngữ pháp từ file Word / PDF · " + unit.name));
+        if (!st.res) {
+          const inp = h("input", { type: "file", accept: ".docx,.pdf,application/pdf", style: "display:none", onchange: async e => {
+            const f = e.target.files[0]; if (!f) return;
+            box.innerHTML = ""; box.append(h("div.empty", h("span.spinner"), " Đang đọc file…"));
+            try {
+              if (!L.docx || !L.mcq) throw new Error("Chưa nạp bộ đọc file. Cô tải lại trang rồi thử lại.");
+              const r = await L.docx.parseFile(f);
+              st.qs = L.mcq.questionsOf({ sections: r.sections.map(x => ({ title: x.title, type: x.type, desc: x.desc, topic: x.topic, raw: x.raw, numFresh: !!x.numFresh, tfLabels: x.tfLabels || "en" })) });
+              st.res = r; st.err = "";
+            } catch (er) { st.err = er.message || String(er); st.res = null; }
+            draw();
+          } });
+          box.append(h("p.small.muted", { style: "margin-top:0" }, "Chọn file Word (.docx) hoặc PDF có chữ (không phải ảnh scan) giống file cô dùng để tạo Bài tập: các câu hỏi (Question 1. / Câu 1.) với đáp án A/B/C/D và bảng ĐÁP ÁN ở cuối. Web tự tách câu, cô xem lại rồi mới thêm vào unit."),
+            h("div.hint", { style: "margin-bottom:10px" }, h("div", "Game dùng được: câu trắc nghiệm 1 đáp án đúng (A/B/C/D)."), h("div", "Chưa dùng: câu có chữ gạch chân, nhiều đáp án đúng, điền từ, tìm lỗi, viết lại câu…")),
+            st.err ? h("div.err", st.err) : null, inp,
+            h("div.row", { style: "justify-content:flex-end;margin-top:10px" }, h("button.btn.ghost", { type: "button", onclick: close }, "Đóng"), h("button.btn.mint", { type: "button", onclick: () => inp.click() }, "Chọn file Word / PDF")));
+          return;
+        }
+        const r = st.res, have = new Set((unit.qs || []).map(x => x.q.toLowerCase())), fresh = st.qs.filter(x => !have.has(x.q.toLowerCase()));
+        box.append(h("p.small", "File: ", h("b", r.title || "(chưa có tiêu đề)"), " · nhận ra ", h("b", String(r.nQ)), " câu · dùng được cho game: ", h("b", String(st.qs.length)), " câu" + (st.qs.length - fresh.length ? " (" + (st.qs.length - fresh.length) + " câu đã có trong unit)" : "")));
+        if (r.nQ > st.qs.length) box.append(h("div.hint", { style: "margin-bottom:8px" }, "ℹ️ " + (r.nQ - st.qs.length) + " câu chưa dùng cho game (dạng điền từ / tìm lỗi / viết lại, hoặc có chữ gạch chân, nhiều đáp án). Những câu này vẫn dùng được ở phần Bài tập."));
+        if (r.warns && r.warns.length) box.append(h("div.err", { style: "margin-bottom:8px;max-height:110px;overflow:auto" }, h("b", "Cần cô lưu ý:"), r.warns.slice(0, 6).map(w => h("div", "• " + w))));
+        box.append(h("div", { style: "max-height:44vh;overflow:auto" }, st.qs.length ? st.qs.map((m, i) => h("div.item", { style: "align-items:flex-start;gap:8px" }, h("div.small.muted", { style: "width:26px;flex:none" }, String(i + 1)),
+          h("div.grow", h("div", plain(m.q)), h("div.small", { style: "color:#2E9C7C;font-weight:800" }, "✅ " + plain(m.o[0])), h("div.small.muted", m.o.slice(1).map(plain).join(" · ")), m.why ? h("div.small.muted", "💡 " + plain(m.why)) : null))) : h("div.empty", "Chưa có câu trắc nghiệm nào dùng được cho game trong file này. Cô thử file khác, hoặc kiểm tra file có bảng ĐÁP ÁN ở cuối nhé.")));
+        const add = h("button.btn.mint", { type: "button", disabled: !fresh.length }, fresh.length ? "➕ Thêm " + fresh.length + " câu vào " + unit.name : "Không có câu mới");
+        add.onclick = async () => {
+          const done = await save(add, d => {
+            const b = d.books.find(x => x.id === book.id), u = b && b.units.find(x => x.id === unit.id); if (!u) throw new Error("Không thấy unit này (có thể vừa bị xoá)");
+            const got = new Set((u.qs || []).map(x => x.q.toLowerCase()));
+            u.qs = (u.qs || []).concat(fresh.filter(x => !got.has(x.q.toLowerCase())).map(x => ({ q: x.q, o: x.o, why: x.why || undefined })));
+          }, "Thêm " + fresh.length + " câu ngữ pháp vào " + unit.name);
+          if (done) { close(); unitPage(book.id, unit.id); }
+        };
+        box.append(h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, h("button.btn.ghost", { type: "button", onclick: () => { st.res = null; draw(); } }, "← Chọn file khác"), h("button.btn.ghost", { type: "button", onclick: close }, "Đóng"), add));
+      };
+      draw();
+      return box;
+    }, { wide: true, sticky: true });
   }
 
   /* ============================================================
@@ -883,16 +973,17 @@ window.LSE = window.LSE || {};
   /** bộ từ cho game: src = "picked" (các từ đã tick) hoặc "<sách>/<unit>" (cả unit). Chỉ từ dùng được (có hình nếu đang bật “Chỉ dùng từ có hình”) */
   function itemsFor(src) {
     if (!LIB) return { title: "", items: [], total: 0, skipped: 0, strict: isStrict() };
-    let words = [], title = "";
+    let words = [], title = "", qs = [];
     if (src === "picked") {
       const seen = new Set(); title = "GAME VOCAB · từ đã tick";
-      pickSummary().by.forEach(x => x.ws.forEach(w => { const k = keyOf(w.w); if (!seen.has(k)) { seen.add(k); words.push(w); } }));
+      pickSummary().by.forEach(x => { qs = qs.concat(x.u.qs || []); x.ws.forEach(w => { const k = keyOf(w.w); if (!seen.has(k)) { seen.add(k); words.push(w); } }); });
     } else {
       const [bid, uid] = splitKey(src), b = findBook(bid), u = findUnit(b, uid);
-      if (u) { title = b.name + " · " + u.name; words = u.words; }
+      if (u) { title = b.name + " · " + u.name; words = u.words; qs = u.qs || []; }
     }
+    const seenQ = new Set(), mcq = qs.filter(m => { const k = m.q.toLowerCase(); if (seenQ.has(k)) return false; seenQ.add(k); return true; }).map(m => ({ q: m.q, o: m.o.slice(), why: m.why || "" }));
     const ok = words.filter(usable);
-    return { title, items: ok.map(itemOf), total: words.length, skipped: words.length - ok.length, strict: isStrict() };
+    return { title, items: ok.map(itemOf), mcq, total: words.length, skipped: words.length - ok.length, strict: isStrict() };
   }
 
   L.vocab = {

@@ -677,7 +677,7 @@ function parseLesson(){
   /* GAME VOCAB: có GAMESET (mở bằng ?set=custom) → lấy từ + hình từ kho từ vựng, bỏ bài học tự nhập */
   if(window.GAMESET && Array.isArray(GAMESET.items) && GAMESET.items.length){
     VOCAB=GAMESET.items.filter(it=>it&&it.w).map(it=>({w:String(it.w),alts:[String(it.w)],vi:it.vi||it.def||"",d:it.def||"",pic:""}));
-    const m={}; GAMESET.items.forEach(it=>{ if(it&&it.w&&it.img) m[it.w]=it.img; }); lesson.imgs=m; QS=[];
+    const m={}; GAMESET.items.forEach(it=>{ if(it&&it.w&&it.img) m[it.w]=it.img; }); lesson.imgs=m; QS=(GAMESET.mcq&&GAMESET.mcq.length&&GAMESET.mcqBracket)?parseQs(GAMESET.mcqBracket()).list:[];   /* câu ngữ pháp của unit (nếu có) */
     $("topicLbl").textContent=GAMESET.title||""; return; }
   VOCAB=parseVocab(lesson.vocab).list; QS=parseQs(lesson.questions).list; $("topicLbl").textContent=lesson.topic||""; }
 const LV=()=>LEVELS[lesson.level]||LEVELS.tb;
