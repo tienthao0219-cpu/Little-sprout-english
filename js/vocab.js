@@ -393,6 +393,7 @@ window.LSE = window.LSE || {};
       h("button.btn.sm", { type: "button", onclick: () => bookModal(null) }, "➕ Thêm sách / giáo trình")) : null;
     L.show(
       crumbs("GAME VOCAB"),
+      L.gamehub.tabs("vocab"),
       h("div.card.gh-hero", h("span.gh-sp.s1", "✦"), h("span.gh-sp.s2", "♥"), h("span.gh-sp.s3", "★"), h("span.gh-sp.s4", "✿"),
         h("h1", "📚 GAME VOCAB"),
         h("p", "Kho từ vựng riêng cho các game từ vựng: mỗi từ có hình (nghĩa Việt và định nghĩa tiếng Anh thì có hoặc không đều được). Chọn sách → mở unit → tick những từ cần ôn (hoặc bấm 🎲 Random), gom nhiều unit lại rồi chơi."),

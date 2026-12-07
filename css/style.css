@@ -906,3 +906,9 @@ td.vc-img.edit{cursor:pointer}
 td.vc-img.edit:hover .vc-thumb{box-shadow:0 0 0 3px var(--lav-d)}
 .vc-no{display:inline-block;font-size:12px;font-weight:800;color:#b4562f;background:var(--peach);border-radius:999px;padding:2px 9px;white-space:nowrap}
 tr.vc-miss td b{color:var(--soft)}
+
+/* hai tab song song của khu Trò chơi */
+.gh-tabs{display:flex;gap:10px;margin:0 0 14px}
+.gh-tab{flex:1;text-align:center;padding:13px 10px;border-radius:20px;background:#fff;color:#7A64D4;font-family:var(--hfont);font-weight:800;font-size:18px;text-decoration:none;box-shadow:inset 0 0 0 3px #E7DFFF}
+.gh-tab.on{background:#FF7FB0;color:#fff;box-shadow:0 4px 0 rgba(222,84,129,.3)}
+@media (max-width:520px){.gh-tab{font-size:15px;padding:11px 6px}}

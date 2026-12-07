@@ -50,6 +50,9 @@ window.LSE = window.LSE || {};
     return items;
   }
 
+  /* ---------- hai tab song song: game theo giáo trình (cũ) | GAME VOCAB (kho từ + game riêng) ---------- */
+  const tabs = active => h("div.gh-tabs", [["games", "🎮 Game theo giáo trình", "#/games"], ["vocab", "📚 GAME VOCAB", "#/games/vocab"]].map(([k, t, href]) => h("a.gh-tab" + (k === active ? ".on" : ""), { href }, t)));
+
   /* ---------- trang chính ---------- */
   async function hubView() {
     L.ui.show(L.ui.spinner());
@@ -221,12 +224,11 @@ window.LSE = window.LSE || {};
 
     L.ui.show(
       h("div.crumbs", h("a", { href: "#/" }, "Trang chủ"), " › Trò chơi"),
+      tabs("games"),
       h("div.card.gh-hero", h("span.gh-sp.s1", "✦"), h("span.gh-sp.s2", "♥"), h("span.gh-sp.s3", "★"), h("span.gh-sp.s4", "✿"),
         h("h1", "🎮 Trung tâm trò chơi"),
         h("p", "Ôn từ vựng bằng game! Bài nào cũng chơi được: chọn bài, chọn game rồi chơi và kiếm xu nhé."),
         h("div.gh-steps", h("span", h("b", "1"), " Chọn bài"), h("span", h("b", "2"), " Chọn game"), h("span", h("b", "3"), " Chơi & kiếm xu"))),
-      h("a.card", { href: "#/games/vocab", style: "display:flex;align-items:center;gap:12px;text-decoration:none;margin-bottom:12px" },
-        h("span", { style: "font-size:34px" }, "📚"), h("div", { style: "flex:1" }, h("b", "GAME VOCAB — kho từ vựng có hình + game riêng"), h("div.small.muted", "Phần riêng, có bộ game riêng. Các game ở trang này không dùng kho từ đó.")), h("span.btn.sm.rose", "Mở ›")),
       h("div.card.gh-pick", h("h2", "① Chọn bài để chơi"), h("div.gh-row", curSel, unitSel), info, hwBox, pasteBox),
       h("div.gh-bar", h("h2", "② Chọn game"), h("div.gh-chips", chips), search),
       grid);
@@ -249,6 +251,7 @@ window.LSE = window.LSE || {};
   }
 
   L.gamehub = {
+    tabs,
     route: async p => { if (p[0] === "vocab") return L.vocab.route(p.slice(1)); if (p[0] === "vocab-play" && p[1]) return L.vocab.playRoute(decodeURIComponent(p[1])); if (p[0] === "play" && p[1] && p[2]) return playGame(p[1], decodeURIComponent(p[2])); return hubView(); },
     backHref: (cur, unit) => cur === "vocab" ? "#/games/vocab" + (unit ? "?play=" + encodeURIComponent(unit) : "") : "#/games" + (cur ? "?cur=" + encodeURIComponent(cur) + "&unit=" + encodeURIComponent(unit || "") : "")
   };
