@@ -1,5 +1,6 @@
 {
  "version": 1,
  "books": [
+  {"id":"zgf","name":"zgf","emoji":"📘","tint":0,"units":[]}
  ]
 }
