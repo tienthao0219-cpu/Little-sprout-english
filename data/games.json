@@ -622,6 +622,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261207h",
    "mcq": true
+  },
+  {
+   "id": "kingdom-war",
+   "title": "Kingdom War – Đại Chiến Vương Quốc",
+   "desc": "Trả lời đúng để chiếm ô đất trên bản đồ lục giác, mở rương, rồi phá lâu đài đối thủ. Chơi theo đội hoặc đấu với Bot, nhiều dạng câu hỏi.",
+   "file": "apps/games/kingdom-war.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-kingdom-war.webp",
+   "icon": "🏰",
+   "color": "sky",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261207k",
+   "mcq": true
   }
  ]
 }
