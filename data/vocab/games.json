@@ -1,4 +1,20 @@
 {
  "version": 1,
- "games": []
+ "games": [
+  {
+   "id": "lucky-ludo",
+   "title": "Lucky Ludo – Cá Ngựa Từ Vựng",
+   "desc": "Đua cá ngựa: trả lời câu hỏi (nhìn hình đoán từ, đọc định nghĩa, xếp chữ) rồi lắc xí ngầu. Có ô phép thuật, chơi theo đội, ván 6 hoặc 20 phút.",
+   "file": "apps/vocab-games/lucky-ludo.html",
+   "posterImg": "apps/vocab-games/img/lucky-ludo.webp",
+   "icon": "🎲",
+   "color": "sky",
+   "tags": [
+    "Hình + từ vựng",
+    "Chơi theo đội",
+    "6 hoặc 20 phút"
+   ],
+   "v": "20261207c"
+  }
+ ]
 }
