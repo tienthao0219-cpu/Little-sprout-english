@@ -316,6 +316,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.gbtn .gift,.rays i,.prize .pe{animation:none}}
 .dot:empty,.tNames .dot:empty{width:14px!important;height:14px!important;flex:0 0 14px!important;border-radius:50%!important;font-size:0!important}
+.revdef{display:inline-block;margin-top:.25em;font-size:.92em;font-style:italic;opacity:.9}
 </style>
 </head>
 <body>
@@ -660,7 +661,7 @@ function makeQ(forBot){
     Q.label="✏️ Grammar: choose the right answer"; Q.html=esc(q.s).replace("___","<u>&nbsp;?&nbsp;</u>"); Q.ans=q.a; Q.small=q.s.length>36;
     Q.opts=shuffle([q.a,...shuffle(q.x.slice()).slice(0,n-1)]); Q.reveal="<b>"+esc(q.full)+"</b>"+(q.note?"<br>"+esc(q.note):""); Q.key=q.full; Q.speakAfter=q.full; return Q; }
   const v=e.v, others=VOCAB.filter(x=>x!==v);
-  Q.v=v; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:""); Q.speakAfter=v.w; Q.ans=v.w;
+  Q.v=v; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:"")+(v.d&&v.d!==v.vi?"<br><span class=\"revdef\">📖 "+esc(v.d)+"</span>":""); Q.speakAfter=v.w; Q.ans=v.w;
   const wordOpts=()=>shuffle([v.w,...distract(v.w,others.map(x=>x.w),n-1)]);
   if(e.t==="pic"){ Q.label="🖼️ Look at the corner of the picture. What is it?"; Q.html=""; Q.opts=wordOpts(); }
   else if(e.t==="def"){ Q.label="📖 Which word matches the definition?"; Q.html=esc(v.d); Q.small=true; Q.opts=wordOpts(); }

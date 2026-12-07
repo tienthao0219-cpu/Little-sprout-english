@@ -388,3 +388,7 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Chọn bài ở bước ① rồi bấm **Chơi ▶**. Game tự lấy từ vựng, hình và câu trắc nghiệm của bài; chơi được cả bài chỉ có trắc nghiệm.
 - Nút **⚙️ Cài đặt** trong game chỉ còn độ khó, loại câu hỏi, vòng may mắn, rương… (phần nhập bài thủ công đã ẩn vì bài lấy từ web).
 - File: `apps/games/boss-battle.html`, ảnh bìa `apps/games/img/poster-boss-battle.webp`, khai báo trong `data/games.json`.
+
+## Cập nhật: định nghĩa hiện cùng đáp án (GAME VOCAB)
+- Từ nào có định nghĩa tiếng Anh thì khi hiện đáp án, game hiện luôn dòng 📖 định nghĩa của từ đó: ở khung đáp án (game câu hỏi) hoặc ở khung trắng ngay dưới/trên hình (game đoán hình).
+- Từ không có định nghĩa thì không hiện gì thêm.

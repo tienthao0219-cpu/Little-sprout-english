@@ -282,6 +282,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-46px) scale(1.2)}}
 @keyframes frizz{50%{transform:translateY(-2px)}}
 .dot:empty,.tNames .dot:empty{width:14px!important;height:14px!important;flex:0 0 14px!important;border-radius:50%!important;font-size:0!important}
+.revdef{display:inline-block;margin-top:.25em;font-size:.92em;font-style:italic;opacity:.9}
 </style>
 </head>
 <body>
@@ -631,7 +632,7 @@ function makeQ(forBot){
   const v=e.it, others=VOCAB.filter(x=>x!==v);
   let ts=(lesson.types||[]).filter(t=>typeOk(t,v)); if(forBot) ts=ts.filter(t=>!["scramble","type"].includes(t)); if(!ts.length) ts=[v.vi?"en2vi":"listen"];
   const t=ts[typeTurn++%ts.length];
-  Q.type=t; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:""); Q.speakAfter=v.w; Q.alts=v.alts;
+  Q.type=t; Q.key=v.w+" = "+v.vi; Q.reveal="<b>"+esc(v.w)+"</b>"+(v.vi?" = "+esc(v.vi):"")+(v.pic?" "+v.pic:"")+(v.d&&v.d!==v.vi?"<br><span class=\"revdef\">📖 "+esc(v.d)+"</span>":""); Q.speakAfter=v.w; Q.alts=v.alts;
   if(t==="en2vi"){ Q.label="🇬🇧 → 🇻🇳 What does this word mean?"; Q.html=esc(v.w)+(v.pic?" "+v.pic:""); Q.ans=v.vi; Q.opts=shuffle([v.vi,...distract(v.vi,others.map(x=>x.vi).filter(Boolean),n-1)]); Q.speakStart=v.w; }
   else if(t==="vi2en"){ Q.label="🇻🇳 → 🇬🇧 Which English word means…"; Q.html=esc(v.vi); Q.ans=v.w; Q.opts=shuffle([v.w,...distract(v.w,others.map(x=>x.w),n-1)]); }
   else if(t==="def"){ Q.label="📖 Which word matches the definition?"; Q.html=esc(v.d); Q.small=true; Q.ans=v.w; Q.opts=shuffle([v.w,...distract(v.w,others.map(x=>x.w),n-1)]); if(v.dvi) Q.reveal+="<br>"+esc(v.dvi); }
