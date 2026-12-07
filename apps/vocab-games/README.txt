@@ -19,3 +19,10 @@ Game đã có:
 - lucky-ludo.html (Lucky Ludo – Cá Ngựa Từ Vựng): đã nối với GAMESET. Khi mở từ GAME VOCAB, game lấy từ + hình + nghĩa/định nghĩa từ kho,
   ẩn nút "Lesson" (không dùng bài học tự nhập). Câu hỏi tự chọn theo dữ liệu có sẵn: nhìn hình đoán từ (cần hình), đọc định nghĩa (cần định nghĩa Anh), xếp chữ (cần nghĩa).
   Mở trực tiếp file (không qua GAME VOCAB) thì vẫn chạy như bản gốc với bài học tự nhập.
+
+- 10 game nữa (keep-or-give, vit-luoi-ne-bom, san-xu-vang, be-ca-duc, sinh-to-tu-vung, den-pin-soi-hinh, lo-nuong-banh-quy, bao-manh-ghep, cao-the-dua-gio, whats-behind-the-ufo) cũng đã nối với GAMESET.
+  + 3 game dùng khung "bài học" như Lucky Ludo (keep-or-give, san-xu-vang, vit-luoi-ne-bom): từ, nghĩa, định nghĩa lấy từ kho, ẩn nút Lesson.
+    Câu hỏi nào cần dữ liệu mà từ không có (nghĩa Việt, định nghĩa Anh) thì tự bỏ qua cho từ đó.
+  + 7 game dùng danh sách "từ + hình" (be-ca-duc, sinh-to-tu-vung, den-pin-soi-hinh, lo-nuong-banh-quy, bao-manh-ghep, cao-the-dua-gio, whats-behind-the-ufo):
+    lấy từ có hình trong kho (định nghĩa Anh nếu có), mỗi lần bấm chơi đều nạp lại từ kho; nút ⚙️ chỉ còn các tuỳ chọn độ khó, không còn phần thêm hình/từ.
+  Mở trực tiếp file (không qua GAME VOCAB) thì các game vẫn chạy như bản gốc.

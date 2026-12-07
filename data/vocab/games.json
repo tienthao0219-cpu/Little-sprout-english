@@ -14,7 +14,157 @@
     "Chơi theo đội",
     "6 hoặc 20 phút"
    ],
-   "v": "20261207c"
+   "v": "20261207d"
+  },
+  {
+   "id": "keep-or-give",
+   "title": "Keep or Give? – Giữ Hay Tặng",
+   "desc": "Chọn hộp quà, trả lời đúng rồi quyết định giữ điểm hay tặng đi. Có hộp +/- điểm, đổi chỗ, x2 và bom.",
+   "file": "apps/vocab-games/keep-or-give.html",
+   "posterImg": "apps/vocab-games/img/keep-or-give.webp",
+   "icon": "🎁",
+   "color": "sky",
+   "tags": [
+    "Hình + từ vựng",
+    "Chơi theo đội",
+    "Hộp quà bí ẩn"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "vit-luoi-ne-bom",
+   "title": "Lazy Duck Bomb Dodge – Vịt Lười Né Bom",
+   "desc": "Trả lời đúng để rút bài, rút càng nhiều càng nhiều điểm nhưng chạm bom là mất điểm. Có thẻ may mắn, trứng vàng, hộp quà.",
+   "file": "apps/vocab-games/vit-luoi-ne-bom.html",
+   "posterImg": "apps/vocab-games/img/vit-luoi-ne-bom.webp",
+   "icon": "🦆",
+   "color": "gold",
+   "tags": [
+    "Từ vựng",
+    "Chơi theo đội",
+    "Rút bài mạo hiểm"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "san-xu-vang",
+   "title": "Gold Coin Hunt – Săn Xu Vàng",
+   "desc": "Chọn đồng xu, trả lời đúng để lấy điểm. Có xu bom, x2, cướp điểm và may mắn.",
+   "file": "apps/vocab-games/san-xu-vang.html",
+   "posterImg": "apps/vocab-games/img/san-xu-vang.webp",
+   "icon": "🪙",
+   "color": "green",
+   "tags": [
+    "Hình + từ vựng",
+    "Chơi theo đội",
+    "Xu may rủi"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "be-ca-duc",
+   "title": "Murky Fish Tank – Bể Cá Đục",
+   "desc": "Nước đục chỉ thấy bóng tối, lọc nước từng chút để nhìn rõ hình rồi đoán từ. Lọc ít thì được nhiều sao.",
+   "file": "apps/vocab-games/be-ca-duc.html",
+   "posterImg": "apps/vocab-games/img/be-ca-duc.webp",
+   "icon": "🐟",
+   "color": "teal",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Định nghĩa Anh"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "sinh-to-tu-vung",
+   "title": "Vocab Smoothie – Sinh Tố Từ Vựng",
+   "desc": "Giữ nút XAY để xay hình hoặc định nghĩa, xay càng lâu càng khó đoán. Chọn món hình, định nghĩa hoặc bất ngờ.",
+   "file": "apps/vocab-games/sinh-to-tu-vung.html",
+   "posterImg": "apps/vocab-games/img/sinh-to-tu-vung.webp",
+   "icon": "🍓",
+   "color": "pink",
+   "tags": [
+    "Hình + từ vựng",
+    "Định nghĩa Anh",
+    "5 mức khó"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "den-pin-soi-hinh",
+   "title": "Flashlight Shadows – Đèn Pin Soi Hình",
+   "desc": "Soi đèn pin trên màn nhiễu để tìm bóng của hình rồi đoán từ. Có chế độ đèn tự chạy, cô bấm Stop lúc nào cũng được.",
+   "file": "apps/vocab-games/den-pin-soi-hinh.html",
+   "posterImg": "apps/vocab-games/img/den-pin-soi-hinh.webp",
+   "icon": "🔦",
+   "color": "brown",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Tự soi đèn"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "lo-nuong-banh-quy",
+   "title": "Cookie Oven – Lò Nướng Bánh Quy",
+   "desc": "Bánh bị cháy đen, dùng chổi phủi vụn để lộ hình bên dưới rồi đoán từ. Lộ càng ít được càng nhiều sao.",
+   "file": "apps/vocab-games/lo-nuong-banh-quy.html",
+   "posterImg": "apps/vocab-games/img/lo-nuong-banh-quy.webp",
+   "icon": "🍪",
+   "color": "peach",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Phủi bánh"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "bao-manh-ghep",
+   "title": "Puzzle Storm – Bão Mảnh Ghép",
+   "desc": "Hình vỡ thành các mảnh bay về chỗ, đoán từ trước khi ghép xong. Có hố đen, mất điện và mảnh bí ẩn.",
+   "file": "apps/vocab-games/bao-manh-ghep.html",
+   "posterImg": "apps/vocab-games/img/bao-manh-ghep.webp",
+   "icon": "🧩",
+   "color": "rose",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Mảnh ghép"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "cao-the-dua-gio",
+   "title": "Scratch Card Race – Cào Thẻ Đua Giờ",
+   "desc": "Cào thẻ để lộ hình, cào ít và nhanh thì được nhiều sao. Có chế độ tự cào bí ẩn.",
+   "file": "apps/vocab-games/cao-the-dua-gio.html",
+   "posterImg": "apps/vocab-games/img/cao-the-dua-gio.webp",
+   "icon": "🎟️",
+   "color": "coral",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Đua giờ"
+   ],
+   "v": "20261207d"
+  },
+  {
+   "id": "whats-behind-the-ufo",
+   "title": "What's Behind the UFO? – Sau Chiếc UFO Là Gì?",
+   "desc": "Vẽ đường đi cho UFO, ánh sáng soi tới đâu hình hiện tới đó rồi đoán từ.",
+   "file": "apps/vocab-games/whats-behind-the-ufo.html",
+   "posterImg": "apps/vocab-games/img/whats-behind-the-ufo.webp",
+   "icon": "🛸",
+   "color": "orange",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Vẽ đường bay"
+   ],
+   "v": "20261207d"
   }
  ]
 }
