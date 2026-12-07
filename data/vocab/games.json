@@ -180,6 +180,36 @@
     "6 hoặc 15 phút"
    ],
    "v": "20261207g"
+  },
+  {
+   "id": "buzzer-battle",
+   "title": "Buzzer Battle – Bấm Chuông Giành Quyền",
+   "desc": "Các đội bấm chuông giành quyền trả lời: nhìn hình đoán từ, định nghĩa, xếp chữ và ngữ pháp. Có ô cướp điểm, nhân đôi, bom. Chơi theo đội, ván 6 hoặc 15 phút.",
+   "file": "apps/vocab-games/buzzer-battle.html",
+   "posterImg": "apps/vocab-games/img/buzzer-battle.webp",
+   "icon": "🔔",
+   "color": "rose",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "Chơi theo đội"
+   ],
+   "v": "20261207i"
+  },
+  {
+   "id": "vocab-auction",
+   "title": "Vocab Auction – Đấu Giá Từ Vựng",
+   "desc": "Đặt giá, gõ búa SOLD! rồi trả lời đúng để mang món đồ về: trứng vàng, kim cương, hộp bí ẩn… Có câu hình, định nghĩa, xếp chữ và ngữ pháp. Chơi theo đội.",
+   "file": "apps/vocab-games/vocab-auction.html",
+   "posterImg": "apps/vocab-games/img/vocab-auction.webp",
+   "icon": "🔨",
+   "color": "yellow",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "Chơi theo đội"
+   ],
+   "v": "20261207i"
   }
  ]
 }

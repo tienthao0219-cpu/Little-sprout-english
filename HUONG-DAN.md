@@ -379,7 +379,7 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Dùng đúng kiểu file như khi tạo **Bài tập** (Question 1. / Câu 1., đáp án A/B/C/D, bảng ĐÁP ÁN ở cuối, cột Giải thích sẽ thành lời giải thích trong game). Web dùng chung bộ đọc file với phần Bài tập.
 - Game chỉ dùng **câu trắc nghiệm 1 đáp án** (không chữ gạch chân). Các dạng khác (điền từ, tìm lỗi, viết lại câu…) web báo "chưa dùng cho game"; chúng vẫn làm được ở phần Bài tập.
 - Câu nằm theo từng **unit**: chọn unit (hoặc các từ đã tick từ nhiều unit) rồi chơi thì câu ngữ pháp của các unit đó tự được trộn vào game.
-- Game có câu ngữ pháp: **Lucky Ludo, Keep or Give, Săn Xu Vàng, Vịt Lười Né Bom, Treasure Island**. Các game đoán hình vẫn chỉ dùng từ + hình.
+- Game có câu ngữ pháp: **Lucky Ludo, Keep or Give, Săn Xu Vàng, Vịt Lười Né Bom, Treasure Island, Buzzer Battle, Vocab Auction**. Các game đoán hình vẫn chỉ dùng từ + hình.
 - Xoá từng câu bằng nút ✕ hoặc **🗑️ Xoá hết** ở khung "📝 Câu ngữ pháp". Câu lưu trong `data/vocab/library.json` (mục `qs` của từng unit), lưu lên GitHub giống từ vựng.
 
 ## Cập nhật: Boss Battle trong "Game theo giáo trình"
