@@ -225,6 +225,51 @@
     "Chơi theo đội"
    ],
    "v": "20261207p"
+  },
+  {
+   "id": "kaleidoscope",
+   "title": "Kaleidoscope – Kính Vạn Hoa",
+   "desc": "Nhìn vào kính vạn hoa đang xoay, giữ yên để hình rõ dần rồi đoán từ. Mỗi vòng có thể có hiệu ứng bất ngờ (lốc xoáy, mưa hạt, mê cung gương). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/kaleidoscope.html",
+   "posterImg": "apps/vocab-games/img/kaleidoscope.webp",
+   "icon": "🔭",
+   "color": "pink",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "v": "20261208a"
+  },
+  {
+   "id": "safe-cracker",
+   "title": "Safe Cracker – Phá Két Sắt",
+   "desc": "Vặn núm hoặc khoan lỗ để nhìn trộm hình trong két, mỗi lần dùng phải trả lời đúng một thử thách mật mã (nghe số, chính tả, chữ cái thiếu, tìm hình, câu ngữ pháp). Sai thì còi báo động. Chơi theo đội.",
+   "file": "apps/vocab-games/safe-cracker.html",
+   "posterImg": "apps/vocab-games/img/safe-cracker.webp",
+   "icon": "🔐",
+   "color": "gold",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "Chơi theo đội"
+   ],
+   "v": "20261208a"
+  },
+  {
+   "id": "secret-fireworks",
+   "title": "Secret Fireworks – Pháo Hoa Bí Mật",
+   "desc": "Bắn pháo hoa lên bầu trời, mỗi chùm sáng làm lộ dần một phần hình ẩn rồi đoán từ. Bắn càng ít càng được nhiều sao. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/secret-fireworks.html",
+   "posterImg": "apps/vocab-games/img/secret-fireworks.webp",
+   "icon": "🎆",
+   "color": "sky",
+   "tags": [
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "v": "20261208a"
   }
  ]
 }

@@ -393,3 +393,8 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - Game câu hỏi (Buzzer Battle, Keep or Give, Lucky Claw, Lucky Ludo, Săn Xu Vàng, Treasure Island, Vocab Auction, Vịt Lười Né Bom): chọn loại câu 📖 Definition trong ⚙️ Cài đặt. Học sinh thấy định nghĩa, nói đáp án; giáo viên bấm đúng từ thì đáp án hiện ra luôn.
 - Game đoán hình (Bão Mảnh Ghép, Cào Thẻ, Đèn Pin, UFO, Lò Nướng): ⚙️ Cài đặt có mục **📖 Question type** (Picture only / Definition / Mix). Ở câu định nghĩa, màn hình chỉ hiện định nghĩa (từ cần đoán thay bằng ___). Học sinh nói, giáo viên bấm **Answer / Show answer** hoặc **Correct** thì hiện từ vựng và hình. Từ không có định nghĩa luôn chơi bằng hình.
 - Bể Cá Đục và Sinh Tố Từ Vựng đã có sẵn chế độ định nghĩa.
+
+## Cập nhật: thêm 3 game vào GAME VOCAB (08/12)
+- **Kaleidoscope – Kính Vạn Hoa**, **Safe Cracker – Phá Két Sắt**, **Secret Fireworks – Pháo Hoa Bí Mật**: từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại. ⚙️ Options chỉ còn phần cài đặt game.
+- Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix). Câu định nghĩa: màn hình chỉ hiện định nghĩa (từ được che thành ___), học sinh nói, cô bấm **👀 Answer** hoặc **✅ Correct!** thì từ + hình hiện ra. Chế độ chơi theo đội vẫn hỏi đội nào đúng như bình thường.
+- **Safe Cracker**: nếu bài có câu ngữ pháp/trắc nghiệm thì các câu này tự thành "câu thử thách" của két (trộn với nghe số, chính tả, chữ cái thiếu, tìm hình). Bài không có câu trắc nghiệm thì ô nhập câu thử thách riêng vẫn hiện trong ⚙️ Options.
