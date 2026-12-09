@@ -1317,6 +1317,16 @@
       "size": 749620,
       "desc": "Bảng 20 từ: Verb – Noun – Adjective – Adverb – Meaning",
       "added": "2026-11-15T11:27:39.000Z"
+    },
+    {
+      "id": "on-thi-cuoi-ki-1-tieng-anh-4-r7kq",
+      "title": "Ôn thi cuối kì I – Tiếng Anh 4",
+      "cur": "gs4",
+      "unit": "review-g400",
+      "file": "apps/gs4/review-g400/on-thi-cuoi-ki-1-tieng-anh-4-r7kq.html",
+      "kind": "app",
+      "desc": "Link bài ôn thi (mở tab mới)",
+      "added": "2026-12-09T10:07:01.000Z"
     }
   ]
 }
