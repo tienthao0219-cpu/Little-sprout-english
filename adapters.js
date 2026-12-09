@@ -50,7 +50,9 @@
   })();`;
 
   const ADAPTERS = [
-    { name: "hub", detect: w => typeof w.bankUpdate === "function" && typeof w.qMax === "function", source: HUB_SOURCE }
+    { name: "hub", detect: w => typeof w.bankUpdate === "function" && typeof w.qMax === "function", source: HUB_SOURCE },
+    /* app tự báo bằng LSE_REPORT (xem docs/lse-report.js): không cần gắn mã thêm */
+    { name: "lse", detect: w => !!(w.LSE_REPORT && typeof w.LSE_REPORT.answer === "function"), source: "" }
   ];
 
   /** gắn vào iframe cùng nguồn gốc; trả về tên adapter hoặc null */
@@ -58,7 +60,7 @@
     let w;
     try { w = iframe.contentWindow; void w.document; } catch (e) { return null; }
     for (const a of ADAPTERS) {
-      try { if (a.detect(w)) { w.eval(a.source); return a.name; } } catch (e) { console.warn("adapter", a.name, e); }
+      try { if (a.detect(w)) { if (a.source) w.eval(a.source); return a.name; } } catch (e) { console.warn("adapter", a.name, e); }
     }
     return null;
   }
