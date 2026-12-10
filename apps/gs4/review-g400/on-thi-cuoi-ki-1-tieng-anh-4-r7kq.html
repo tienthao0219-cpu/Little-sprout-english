@@ -1043,8 +1043,7 @@ async function makePdf(teacher,btn){
   /* vùng vẽ nằm trong trang (sau lớp phủ trắng) để html2canvas chụp được, không bị trắng */
   const w=pdfWorker(teacher,name);
   if(dl){const blob=await w.outputPdf('blob');try{await dl.save({filename:name,data:blob});toast('Đã tải '+name)}catch(e){toast(e&&e.code==='declined'?'Đã huỷ tải xuống.':'Chưa tải được PDF ở đây. Hãy mở trang bằng trình duyệt trên máy tính.')}}
-  else if(window.top===window.self){await w.save();toast('Đã tải '+name)}
-  else toast('Trình xem này không cho tải file. Hãy mở trang trên claude.ai bằng trình duyệt máy tính.');
+  else{await w.save();toast('Đã tải '+name)}
  }catch(e){toast('Không tạo được PDF, cô thử lại giúp em nhé.')}
  btn.disabled=false;btn.innerHTML=old;
 }
