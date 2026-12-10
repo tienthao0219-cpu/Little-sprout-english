@@ -1340,6 +1340,16 @@
       "desc": "11 đề ôn thi (Nghe – Đọc – Viết + Luyện nói), tự chấm điểm",
       "added": "2026-12-09T10:07:01.000Z",
       "updated": "2026-12-09T10:20:00.000Z"
+    },
+    {
+      "id": "on-thi-cuoi-ki-1-tieng-anh-5-g5k2",
+      "title": "Ôn thi cuối kì I – Tiếng Anh 5",
+      "cur": "gs5",
+      "unit": "review-g500",
+      "file": "apps/gs5/review-g500/on-thi-cuoi-ki-1-tieng-anh-5-g5k2.html",
+      "kind": "app",
+      "desc": "Đề ôn thi (Nghe – Đọc – Viết + Luyện nói), tự chấm điểm",
+      "added": "2026-12-10T01:59:38.000Z"
     }
   ]
 }
