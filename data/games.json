@@ -748,6 +748,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261211a",
    "mcq": true
+  },
+  {
+   "id": "dino-valley",
+   "title": "Dino Valley – Thung Lũng Khủng Long",
+   "desc": "Trả lời đúng để chiếm tổ, ấp trứng nở khủng long và đánh chiếm tổ của đội khác. T-Rex thắng Raptor, Raptor thắng Triceratops, Triceratops thắng T-Rex, khủng long vàng thắng tất cả. Trả lời sai làm núi lửa nóng lên, phun nham thạch đổi bản đồ. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/dino-valley.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-dino-valley.webp",
+   "icon": "🦖",
+   "color": "lime",
+   "needs": "từ vựng có nghĩa tiếng Việt (có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261211a",
+   "mcq": true
   }
  ]
 }
