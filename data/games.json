@@ -727,6 +727,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261211a",
    "mcq": true
+  },
+  {
+   "id": "robot-arena",
+   "title": "Robot Arena – Đấu Trường Robot",
+   "desc": "Trả lời đúng để robot ra đòn, đánh combo hoặc tung Super. Mỗi trận có đồng hồ, đánh mạnh làm rơi bộ phận của đối thủ, Super cướp đồ, trước mỗi trận vào Garage lắp lại đồ. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/robot-arena.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-robot-arena.webp",
+   "icon": "🤖",
+   "color": "sky",
+   "needs": "từ vựng có nghĩa tiếng Việt (có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261211a",
+   "mcq": true
   }
  ]
 }
