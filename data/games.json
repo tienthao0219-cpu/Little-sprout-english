@@ -706,6 +706,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261207m",
    "mcq": true
+  },
+  {
+   "id": "space-colony",
+   "title": "Space Colony – Chiếm Hành Tinh",
+   "desc": "Trả lời đúng để kéo ná phóng tên lửa bay theo lực hút của mặt trời, cắm cờ chiếm hành tinh, xây căn cứ và giành hành tinh của đội khác. Có hố đen, mưa thiên thạch, UFO, khiên và siêu tân tinh. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/space-colony.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-space-colony.webp",
+   "icon": "🚀",
+   "color": "teal",
+   "needs": "từ vựng có nghĩa tiếng Việt (ít nhất 3 từ để có câu Anh→Việt; có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261211a",
+   "mcq": true
   }
  ]
 }
