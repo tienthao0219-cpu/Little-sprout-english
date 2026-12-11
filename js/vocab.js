@@ -350,6 +350,8 @@ window.LSE = window.LSE || {};
     L.show(L.ui.spinner());
     await load(); const games = await loadGames(), g = games.find(x => x.id === gid);
     if (!g) return notFound("Không tìm thấy game này.");
+    /* game có sẵn nội dung riêng (vd game đọc hiểu): chơi luôn, không cần bộ từ */
+    if (g.fixed) { await L.playApp({ id: "vgame-" + gid, title: g.title, cur: "vocab", unit: "", file: g.file, kind: "game", desc: "", hub: true, hubSet: "fixed", updated: g.v || "" }); return; }
     const src = new URLSearchParams(location.hash.split("?")[1] || "").get("src") || "";
     let title = ""; try { title = (JSON.parse(sessionStorage.getItem("lse_custom_set") || "null") || {}).title || ""; } catch (e) { }
     if (!title) { L.go("/games/vocab" + (src ? "?play=" + encodeURIComponent(src) : "")); toast("Hãy chọn lại bộ từ nhé"); return; }
@@ -375,7 +377,8 @@ window.LSE = window.LSE || {};
       games.forEach(g => grid.append(h("div.gh-card.c-" + (g.color || "pink"),
         h("div.gh-poster", g.posterImg ? h("img", { src: g.posterImg, alt: "", loading: "lazy" }) : { style: "display:flex;align-items:center;justify-content:center;font-size:72px;background:linear-gradient(135deg,#FFE3EF,#E6DAFF)" }, g.posterImg ? null : (g.icon || "🎮")),
         h("div.gh-body", h("h3", g.title), h("p", g.desc || ""), h("div.gh-tags", (g.tags || []).map(x => h("span.pill", x))),
-          h("button.btn.rose.gh-play" + (ok ? "" : ".ghost"), { type: "button", onclick: () => ok ? playGame(g, src) : (toast("Chọn bộ từ (ít nhất 3 từ) trước nhé!"), sel.scrollIntoView({ behavior: "smooth", block: "center" })) }, ok ? "Chơi ▶" : "Chọn bài trước ☝️")))));
+          g.fixed ? h("button.btn.rose.gh-play", { type: "button", onclick: () => L.go("/games/vocab-play/" + encodeURIComponent(g.id)) }, "Chơi ▶")
+            : h("button.btn.rose.gh-play" + (ok ? "" : ".ghost"), { type: "button", onclick: () => ok ? playGame(g, src) : (toast("Chọn bộ từ (ít nhất 3 từ) trước nhé!"), sel.scrollIntoView({ behavior: "smooth", block: "center" })) }, ok ? "Chơi ▶" : "Chọn bài trước ☝️")))));
     };
     sel.addEventListener("change", () => { src = sel.value; draw(); });
     const strict = h("label.row", { style: "gap:8px;cursor:pointer;margin-top:8px" },

@@ -300,6 +300,23 @@
     "Chơi theo đội"
    ],
    "v": "20261211"
+  },
+  {
+   "id": "dao-kho-bau",
+   "title": "Đảo Kho Báu – Đọc hiểu đối đầu",
+   "desc": "GAME ĐỌC HIỂU (không cần chọn từ): 2 đội hải tặc đọc đoạn văn rồi bấm phím giành đáp án. 6 dạng câu: săn thông tin, thật hay bịa, vẹt trộm từ, ống nhòm, dấu vết, sương mù. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/dao-kho-bau.html",
+   "posterImg": "apps/vocab-games/img/dao-kho-bau.webp",
+   "icon": "🏴‍☠️",
+   "color": "teal",
+   "tags": [
+    "📖 Đọc hiểu",
+    "2 đội đối đầu",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261211"
   }
  ]
 }

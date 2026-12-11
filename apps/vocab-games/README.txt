@@ -36,3 +36,12 @@ Câu ngữ pháp (8 game: lucky-ludo, keep-or-give, san-xu-vang, vit-luoi-ne-bom
 
 - mat-thu-dac-vu.html (Mật Thư Đặc Vụ – Secret Agents): 2–4 đội giải mật thư tìm từ, có in phiếu cho các đội; lớp đông chiếu máy chiếu.
   Đã nối với GAMESET (từ, hình, nghĩa, định nghĩa, câu ngữ pháp). Mở trực tiếp thì chọn bộ từ trên web hoặc dán từ.
+
+GAME ĐỌC HIỂU (không dùng bộ từ):
+- Trong data/vocab/games.json, game có "fixed": true thì nút Chơi luôn bấm được, mở thẳng file, không cần chọn từ. "kind": "reading" đánh dấu là game đọc hiểu.
+- dao-kho-bau.html (Đảo Kho Báu – Đọc hiểu đối đầu): game ĐỌC HIỂU cho lớp đông, 2 đội bấm phím A S D F / J K L ; trên 1 máy chiếu.
+  Mỗi đoạn văn là 1 hòn đảo. Cô dán bài đọc và câu hỏi trong Cài đặt của game (lưu trên máy đang mở).
+  Cú pháp: dòng "Tên bài: ...", các đoạn cách nhau 1 dòng trống, câu hỏi "? Câu hỏi = đáp án | nhiễu | nhiễu | nhiễu", đúng sai "+ câu đúng" / "- câu sai".
+  Game tự tạo thêm các dạng Vẹt trộm từ, Ống nhòm, Dấu vết, Sương mù từ đoạn văn. Nếu trang có window.READSET (chuỗi như trên, hoặc
+  {title, text, questions:[{q,a,opts,ev}], tf}) thì game đọc từ đó.
+  Ảnh do cô tự tạo, đã nhúng sẵn trong file (một file chạy được trên iPad).
