@@ -320,20 +320,21 @@
   },
   {
    "id": "pha-ket-sat",
-   "title": "Phá Két Sắt – Đọc hiểu theo nhóm",
-   "desc": "GAME ĐỌC HIỂU (không cần chọn từ): 2 đến 6 nhóm. Mỗi câu hỏi, mỗi nhóm có một số riêng cho từng đáp án; nhóm giơ bảng số, cô chạm số vào két của nhóm. Sửa bài có tô sáng câu trong bài đọc, rồi mở két dò từng ô để nhận vàng và quà bí mật. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "title": "Crack the Vault – Reading (Phá Két Sắt)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): 2 đến 6 nhóm. Mỗi câu hỏi, mỗi nhóm có một số riêng cho từng đáp án; nhóm giơ bảng số, cô chạm số vào két của nhóm. Sửa bài có tô sáng câu trong bài đọc, rồi mở két dò từng ô để nhận vàng và quà bí mật. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
    "file": "apps/vocab-games/pha-ket-sat.html",
    "posterImg": "apps/vocab-games/img/pha-ket-sat.webp",
    "icon": "🔐",
    "color": "teal",
    "tags": [
-    "📖 Đọc hiểu",
+    "📖 READING",
+    "Đọc hiểu",
     "Chơi theo nhóm",
     "Lớp đông, máy chiếu"
    ],
    "kind": "reading",
    "fixed": true,
-   "v": "20261211b"
+   "v": "20261211c"
   }
  ]
 }

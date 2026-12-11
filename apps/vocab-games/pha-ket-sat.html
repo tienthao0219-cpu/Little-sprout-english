@@ -20,6 +20,10 @@ body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#1d4a3f 0,var(--bg
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 120px);z-index:0}
 button{font:inherit;color:inherit;cursor:pointer}
 .hide{display:none!important}
+.vi{display:none;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:max(12px,.62em);font-weight:600;font-style:normal;line-height:1.25;letter-spacing:0;text-transform:none;opacity:.82;margin-top:2px;text-shadow:none}
+body.bi .vi{display:block}
+#start h1 .vi{font-size:.3em;margin-top:10px;color:#fff3d1;opacity:.9}
+.tog>span{display:block}
 .btn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid #3c6b5e;background:linear-gradient(#1d4a3f,#14362e);font-weight:800}
 .btn:hover{border-color:var(--brass)}
 .btn:focus-visible,.chip:focus-visible,.dg:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
@@ -235,13 +239,14 @@ textarea{width:100%;min-height:340px;font:15px/1.5 "Share Tech Mono",monospace;p
 <section id="start" class="screen">
  <div>
   <div class="hero"><svg viewBox="0 0 200 200" style="color:#f2c14e"><use href="#doorSym"/><use class="wheel" href="#wheelSym"/></svg></div>
-  <h1>PHÁ KÉT SẮT</h1>
+  <h1>CRACK THE VAULT<small class="vi">Phá Két Sắt</small></h1>
   <div class="tag">READING HEIST</div>
-  <div class="steps"><span><b>1</b>Giơ số</span><span><b>2</b>Sửa bài</span><span><b>3</b>Mở két</span></div>
+  <div class="steps"><span><b>1</b>Hold up numbers<small class="vi">Giơ số</small></span><span><b>2</b>Check answers<small class="vi">Sửa bài</small></span><span><b>3</b>Open the vaults<small class="vi">Mở két</small></span></div>
   <div class="row">
-   <button class="btn gold" id="bPlay">Bắt đầu phi vụ</button>
-   <button class="btn" id="bSetup">Bài đọc và cài đặt</button>
-   <button class="btn" id="bPrint">In bài đọc cho đội</button>
+   <button class="btn gold" id="bPlay">Start the heist<small class="vi">Bắt đầu phi vụ</small></button>
+   <button class="btn" id="bSetup">Passage &amp; settings<small class="vi">Bài đọc và cài đặt</small></button>
+   <button class="btn" id="bPrint">Print team sheets<small class="vi">In bài đọc cho đội</small></button>
+   <button class="btn" id="bBi" title="English + Vietnamese (V)"></button>
   </div>
   <div class="info" id="sInfo"></div>
  </div>
@@ -253,12 +258,13 @@ textarea{width:100%;min-height:340px;font:15px/1.5 "Share Tech Mono",monospace;p
   <div class="dots" id="dots"></div>
   <div class="clock" id="clock"></div>
   <div class="tools">
-   <button class="btn sm" id="tPass" title="Xem bài đọc (B)">Bài đọc</button>
-   <div class="morew"><button class="btn sm" id="tMoreB" aria-expanded="false">Thêm</button>
+   <button class="btn sm" id="tBi" title="English + Vietnamese (V)"></button>
+   <button class="btn sm" id="tPass" title="Show passage (B)">Passage<small class="vi">Bài đọc</small></button>
+   <div class="morew"><button class="btn sm" id="tMoreB" aria-expanded="false">More<small class="vi">Thêm</small></button>
     <div class="more hide" id="tMore">
-     <button class="btn sm" id="tSnd">Âm: bật</button>
-     <button class="btn sm" id="tFull">Toàn màn hình (F)</button>
-     <button class="btn sm" id="tHome">Thoát về màn hình đầu</button>
+     <button class="btn sm" id="tSnd">Sound: on</button>
+     <button class="btn sm" id="tFull">Full screen (F)<small class="vi">Toàn màn hình</small></button>
+     <button class="btn sm" id="tHome">Back to start<small class="vi">Thoát về màn hình đầu</small></button>
     </div></div>
   </div>
  </div>
@@ -266,7 +272,7 @@ textarea{width:100%;min-height:340px;font:15px/1.5 "Share Tech Mono",monospace;p
  <div class="view" id="vAsk">
   <div class="qpanel"><div class="qhead"><span id="aNum"></span><span id="aType"></span></div><div class="qtext" id="aQ"></div><div class="opts" id="aOpts"></div><div class="hint" id="aHint"></div></div>
   <div class="strip" id="strip"></div>
-  <div class="navbar"><button class="btn" id="aPrev">◀ Câu trước</button><div class="mid"><button class="btn red" id="aShow">SHOW! (Space)</button></div><button class="btn gold" id="aNext">Câu tiếp ▶</button></div>
+  <div class="navbar"><button class="btn" id="aPrev">◀ Previous<small class="vi">Câu trước</small></button><div class="mid"><button class="btn red" id="aShow">SHOW! (Space)<small class="vi">Giơ số!</small></button></div><button class="btn gold" id="aNext">Next ▶</button></div>
  </div>
 
  <div class="view hide" id="vRev">
@@ -274,50 +280,57 @@ textarea{width:100%;min-height:340px;font:15px/1.5 "Share Tech Mono",monospace;p
    <div class="pass" id="rPass"></div>
    <div>
     <div class="qpanel"><div class="qhead"><span id="rNum"></span><span>ANSWER</span></div><div class="qtext" id="rQ"></div><div class="opts" id="rOpts"></div></div>
-    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rFixB">Sửa số đã bấm</button></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="rFixB">Fix numbers<small class="vi">Sửa số đã bấm</small></button></div>
     <div class="fixbox hide" id="rFix"></div>
    </div>
   </div>
-  <div class="navbar"><button class="btn" id="rPrev">◀ Câu trước</button><button class="btn red" id="rShow">Hiện đáp án (Space)</button><button class="btn" id="rNext">Câu tiếp ▶</button><button class="btn gold" id="rGo">Kết quả két ▶</button></div>
+  <div class="navbar"><button class="btn" id="rPrev">◀ Previous<small class="vi">Câu trước</small></button><button class="btn red" id="rShow">Show answer (Space)<small class="vi">Hiện đáp án</small></button><button class="btn" id="rNext">Next ▶<small class="vi">Câu tiếp</small></button><button class="btn gold" id="rGo">Open the vaults ▶<small class="vi">Kết quả két</small></button></div>
  </div>
 
  <div class="view hide" id="vOpen">
   <div class="hall" id="hall"></div>
-  <div class="navbar"><span class="stat" style="align-self:center">Chạm vào két để mở từng két, hoặc mở lần lượt tất cả</span><div class="mid"><button class="btn gold" id="oAll">Mở tất cả (Space)</button><button class="btn hide" id="oSum">Bảng vàng ▶</button></div></div>
+  <div class="navbar"><span class="stat" style="align-self:center">Tap a vault to open it, or open them all<small class="vi">Chạm vào két để mở từng két, hoặc mở lần lượt tất cả</small></span><div class="mid"><button class="btn gold" id="oAll">Open all (Space)<small class="vi">Mở tất cả</small></button><button class="btn hide" id="oSum">Gold board ▶<small class="vi">Bảng vàng</small></button></div></div>
  </div>
 </section>
 
-<div id="brief" class="ov hide"><div class="card"><h2 id="bTitle"></h2><p class="sub" id="bSub"></p><div class="big" id="bBig"></div><div id="bX2"></div><div class="acts"><button class="btn gold" id="bGo">Bắt đầu (Space)</button></div></div></div>
-<div id="pass" class="ov hide"><div class="card" style="width:min(1100px,100%)"><div class="pass" id="pText" style="box-shadow:none"></div><div class="acts"><button class="btn" id="pClose">Đóng (Esc)</button></div></div></div>
+<div id="brief" class="ov hide"><div class="card"><h2 id="bTitle"></h2><p class="sub" id="bSub"></p><div class="big" id="bBig"></div><div id="bX2"></div><div class="acts"><button class="btn gold" id="bGo">Start (Space)<small class="vi">Bắt đầu</small></button></div></div></div>
+<div id="pass" class="ov hide"><div class="card" style="width:min(1100px,100%)"><div class="pass" id="pText" style="box-shadow:none"></div><div class="acts"><button class="btn" id="pClose">Close (Esc)<small class="vi">Đóng</small></button></div></div></div>
 <div id="tre" class="ov hide"><div class="card"><h2 id="trTitle">TREASURE!</h2><p class="sub" id="trWho"></p><svg class="icon" viewBox="0 0 200 200"><use id="trIc" href="#icDia"/></svg><div class="desc" id="trDesc"></div><div class="opts2" id="trOpts"></div></div></div>
-<div id="sum" class="ov hide"><div class="card"><h2 id="sTitle">RESULTS</h2><p class="sub" id="sSub"></p><div class="res" id="sRes"></div><div class="acts"><button class="btn gold" id="sNext">Két tiếp theo</button></div></div></div>
-<div id="fin" class="ov hide"><div class="card" style="text-align:center"><h2 style="color:#ffd77a">THE GREAT HEIST</h2><p class="sub" id="fSub"></p><div class="podium" id="fPod"></div><div class="res" id="fRes"></div><div class="acts" style="justify-content:center"><button class="btn" id="fHome">Màn hình đầu</button><button class="btn gold" id="fAgain">Chơi lại</button></div></div></div>
+<div id="sum" class="ov hide"><div class="card"><h2 id="sTitle">RESULTS</h2><p class="sub" id="sSub"></p><div class="res" id="sRes"></div><div class="acts"><button class="btn gold" id="sNext">Next vault</button></div></div></div>
+<div id="fin" class="ov hide"><div class="card" style="text-align:center"><h2 style="color:#ffd77a">THE GREAT HEIST</h2><p class="sub" id="fSub"></p><div class="podium" id="fPod"></div><div class="res" id="fRes"></div><div class="acts" style="justify-content:center"><button class="btn" id="fHome">Home<small class="vi">Màn hình đầu</small></button><button class="btn gold" id="fAgain">Play again<small class="vi">Chơi lại</small></button></div></div></div>
 
 <div id="setup" class="ov hide"><div class="card">
- <h2 style="font-size:clamp(24px,3vw,38px);color:#fff3d1">Bài đọc và cài đặt</h2>
+ <h2 style="font-size:clamp(24px,3vw,38px);color:#fff3d1">Passage &amp; settings<small class="vi">Bài đọc và cài đặt</small></h2>
  <div class="grid2">
   <div>
-   <div class="fld"><div class="lb">Số nhóm</div><div class="chips" id="cTeams"></div></div>
-   <div class="fld"><div class="lb">Tên nhóm</div><div class="names" id="cNames"></div></div>
-   <div class="fld"><div class="lb">Thời gian đọc mỗi câu</div><div class="chips" id="cTime"></div></div>
-   <label class="tog"><input type="checkbox" id="cItem"> Két mở hết có quà bí mật (kim cương, mặt nạ trộm, quả bom)</label>
-   <label class="tog"><input type="checkbox" id="cHide"> Che số khi cô bấm (chỉ hiện ● trên két)</label>
+   <div class="fld"><div class="lb">Number of teams<small class="vi">Số nhóm</small></div><div class="chips" id="cTeams"></div></div>
+   <div class="fld"><div class="lb">Team names<small class="vi">Tên nhóm</small></div><div class="names" id="cNames"></div></div>
+   <div class="fld"><div class="lb">Reading time per question<small class="vi">Thời gian đọc mỗi câu</small></div><div class="chips" id="cTime"></div></div>
+   <label class="tog"><input type="checkbox" id="cItem"><span>Fully opened vaults hold a mystery prize (diamond, thief mask, bomb)<small class="vi">Két mở hết có quà bí mật (kim cương, mặt nạ trộm, quả bom)</small></span></label>
+   <label class="tog"><input type="checkbox" id="cHide"><span>Hide the numbers when tapped (only ● shows on the vault)<small class="vi">Che số khi cô bấm (chỉ hiện ● trên két)</small></span></label>
   </div>
   <div>
-   <div class="fld"><label for="cText">Bài đọc và câu hỏi</label><textarea id="cText" spellcheck="false"></textarea></div>
+   <div class="fld"><label for="cText">Passage and questions<small class="vi">Bài đọc và câu hỏi</small></label><textarea id="cText" spellcheck="false"></textarea></div>
    <div id="cMsg"></div>
-   <details class="help"><summary>Cách viết bài</summary>
+   <details class="help"><summary>How to write it<small class="vi">Cách viết bài</small></summary>
+    First line <code>Title: passage name</code>, then the passage, with a blank line between paragraphs.<br>
+    Each vault starts with <code># Vault name | subtitle</code> and has 3 to 10 questions. Each question is one digit of the vault code.<br>
+    Multiple choice: <code>? question</code>, right answer <code>* ...</code>, wrong answers <code>- ...</code> (2 to 4 answers).<br>
+    True or false: <code>T: true sentence</code> or <code>F: false sentence</code><br>
+    To highlight the answer in the passage when checking: <code>&gt; quote from the passage</code> right under the question; for several places, separate them with <code>|</code><br>
+    The last vault gives double gold. 5 vaults at most.
+    <div class="vi">
     Dòng đầu <code>Title: tên bài</code>, sau đó là bài đọc, mỗi đoạn cách nhau một dòng trống.<br>
     Mỗi két bắt đầu bằng <code># Tên két | dòng phụ</code>, 3 đến 10 câu. Mỗi câu là một ô mã của két.<br>
     Câu trắc nghiệm: <code>? câu hỏi</code>, đáp án đúng <code>* ...</code>, đáp án sai <code>- ...</code> (2 đến 4 đáp án).<br>
     Câu đúng sai: <code>T: câu đúng</code> hoặc <code>F: câu sai</code><br>
     Câu trong bài cần tô sáng khi sửa bài: <code>&gt; câu trích trong bài</code> ngay dưới câu hỏi, nhiều chỗ thì cách nhau bằng <code>|</code><br>
-    Két cuối được nhân đôi vàng. Tối đa 5 két.
+    Két cuối được nhân đôi vàng. Tối đa 5 két.</div>
    </details>
-   <div style="margin-top:8px"><button class="btn sm" id="cSample">Dùng bài mẫu</button></div>
+   <div style="margin-top:8px"><button class="btn sm" id="cSample">Use the sample<small class="vi">Dùng bài mẫu</small></button></div>
   </div>
  </div>
- <div class="acts"><button class="btn" id="cCancel">Đóng</button><button class="btn gold" id="cSave">Lưu</button></div>
+ <div class="acts"><button class="btn" id="cCancel">Close<small class="vi">Đóng</small></button><button class="btn gold" id="cSave">Save<small class="vi">Lưu</small></button></div>
 </div></div>
 
 <div id="strobe"></div><canvas id="fx"></canvas><div id="shout"></div><div id="toast"></div>
@@ -388,18 +401,19 @@ F: The coin was still in the glass box at 9:20.
 T: The thief said sorry.
 > he said sorry`;
 const COLORS=['#ff5b5f','#4a95ff','#2fb66b','#e9a514','#a35cf0','#17b2a2'];
-const DEFN=['Đội Đỏ','Đội Xanh','Đội Lá','Đội Vàng','Đội Tím','Đội Ngọc'];
+const DEFN=['Red Team','Blue Team','Green Team','Yellow Team','Purple Team','Teal Team'],OLDN=['Đội Đỏ','Đội Xanh','Đội Lá','Đội Vàng','Đội Tím','Đội Ngọc'];
 const TIERS=[{n:'BRONZE',c:'#d58b4f'},{n:'GOLD',c:'#f2c14e'},{n:'SILVER',c:'#cfd8de'},{n:'PLATINUM',c:'#a4ece6'},{n:'DIAMOND',c:'#93cbff'}];
-const ITEMS=[{k:'dia',ic:'icDia',n:'DIAMOND',vi:'Kim cương',d:'Được thêm 3 vàng!',w:4},{k:'mask',ic:'icMask',n:'THIEF MASK',vi:'Mặt nạ trộm',d:'Chọn một nhóm để lấy 2 vàng của nhóm đó.',w:3},{k:'bomb',ic:'icBomb',n:'BOMB',vi:'Quả bom',d:'Chọn một nhóm để làm nhóm đó mất 2 vàng.',w:3}];
-let S=(()=>{const d={teams:4,names:DEFN.slice(),time:30,items:true,hide:true,sound:true,content:SAMPLE};
+const ITEMS=[{k:'dia',ic:'icDia',n:'DIAMOND',en:'Diamond',vi:'Kim cương',d:'You get 3 more gold!',dv:'Được thêm 3 vàng!',w:4},{k:'mask',ic:'icMask',n:'THIEF MASK',en:'Thief mask',vi:'Mặt nạ trộm',d:'Pick a team and take 2 of its gold.',dv:'Chọn một nhóm để lấy 2 vàng của nhóm đó.',w:3},{k:'bomb',ic:'icBomb',n:'BOMB',en:'Bomb',vi:'Quả bom',d:'Pick a team to make it lose 2 gold.',dv:'Chọn một nhóm để làm nhóm đó mất 2 vàng.',w:3}];
+let S=(()=>{const d={teams:4,names:DEFN.slice(),time:30,items:true,hide:true,sound:true,bi:false,content:SAMPLE};
  try{const o=JSON.parse(localStorage.getItem('pks2')||'{}');Object.assign(d,o)}catch(e){}
  if(typeof window.VAULTSET==='string'&&window.VAULTSET.trim())d.content=window.VAULTSET;
- if(!Array.isArray(d.names))d.names=DEFN.slice();for(let i=0;i<6;i++)if(!d.names[i])d.names[i]=DEFN[i];return d})();
+ if(!Array.isArray(d.names))d.names=DEFN.slice();for(let i=0;i<6;i++)if(!d.names[i]||d.names[i]===OLDN[i])d.names[i]=DEFN[i];return d})();
 const save=()=>{try{localStorage.setItem('pks2',JSON.stringify(S))}catch(e){}};
 const toast=(m,ms=2400)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
 const show=(id,on=true)=>$(id).classList.toggle('hide',!on);
 const tname=i=>S.names[i]||DEFN[i];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const V=(en,vi)=>en+'<small class="vi">'+vi+'</small>';
 
 /* ---------- parse ---------- */
 function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -473,7 +487,7 @@ function strobe(c){const s=$('strobe');s.className='';void s.offsetWidth;s.class
 const goldHTML=n=>`<svg viewBox="0 0 60 26"><use href="#bar"/></svg>${n}`;
 
 /* ---------- start ---------- */
-function startInfo(){load();$('sInfo').textContent=D.fatal?'Bài đọc còn lỗi, cô mở "Bài đọc và cài đặt" để sửa.':`${D.title} · ${D.rounds.length} két · ${D.rounds.reduce((a,r)=>a+r.qs.length,0)} câu · ${S.teams} nhóm · ${S.time?S.time+' giây mỗi câu':'không đếm giờ'}`}
+function startInfo(){load();const nq=D.rounds.reduce((a,r)=>a+r.qs.length,0);$('sInfo').innerHTML=D.fatal?V('The passage has errors. Open "Passage &amp; settings" to fix it.','Bài đọc còn lỗi, cô mở "Bài đọc và cài đặt" để sửa.'):V(`${esc(D.title)} · ${D.rounds.length} vaults · ${nq} questions · ${S.teams} teams · ${S.time?S.time+'s per question':'no timer'}`,`${D.rounds.length} két · ${nq} câu · ${S.teams} nhóm · ${S.time?S.time+' giây mỗi câu':'không đếm giờ'}`)}
 function goHome(){stopClock();G=null;['game','brief','sum','fin','pass','tre'].forEach(i=>show(i,false));show('start');startInfo()}
 
 /* ---------- game flow ---------- */
@@ -487,8 +501,8 @@ function initRound(){const rd=D.rounds[G.round],tr=tierOf(G.round),n=rd.qs.lengt
  document.documentElement.style.setProperty('--tier',tr.c);
  $('rName').textContent=`VAULT ${G.round+1} · ${tr.n}`;
  $('bTitle').textContent=(rd.name||tr.n+' VAULT').toUpperCase();
- $('bSub').textContent=`Két ${G.round+1}/${D.rounds.length}${rd.sub?' · '+rd.sub:''}`;
- $('bBig').textContent=`${n} câu hỏi, mỗi câu là một ô trong mã két. Mỗi nhóm tìm số của nhóm mình bên cạnh đáp án, hết giờ thì cả lớp cùng giơ số.`;
+ $('bSub').innerHTML=V(`Vault ${G.round+1}/${D.rounds.length}${rd.sub?' · '+esc(rd.sub):''}`,`Két ${G.round+1}/${D.rounds.length}`);
+ $('bBig').innerHTML=V(`${n} questions. Each question is one digit of the vault code. Find your team's number next to your answer. When time is up, everyone holds up their number.`,`${n} câu hỏi, mỗi câu là một ô trong mã két. Mỗi nhóm tìm số của nhóm mình bên cạnh đáp án, hết giờ thì cả lớp cùng giơ số.`);
  $('bX2').innerHTML=multOf(G.round)>1?'<span class="x2">FINAL VAULT · GOLD ×2</span>':'';
  G.phase='brief';setView('vAsk');buildStrip();renderAsk();show('brief')}
 function setView(v){['vAsk','vRev','vOpen'].forEach(x=>show(x,x===v))}
@@ -507,16 +521,16 @@ function doShow(){if(G.phase!=='ask')return;stopClock();$('clock').textContent='
 function chipsFor(r,k,j){return G.teams.map((_,t)=>`<span class="tc" style="--tc:${COLORS[t]}"><small>${esc(shortName(t))}</small>${DIG[t][r][k][j]}</span>`).join('')}
 function shortName(t){const n=tname(t);return n.length>9?n.slice(0,8)+'…':n}
 function renderAsk(){const r=G.round,k=G.q,q=D.rounds[r].qs[k],n=D.rounds[r].qs.length;
- $('rPhase').textContent='Phần 1 · Giơ số';$('aNum').textContent=`QUESTION ${k+1}/${n}`;$('aType').textContent=q.tf?'TRUE OR FALSE?':'';
+ $('rPhase').innerHTML=V('Part 1 · Hold up numbers','Phần 1 · Giơ số');$('aNum').textContent=`QUESTION ${k+1}/${n}`;$('aType').textContent=q.tf?'TRUE OR FALSE?':'';
  $('aQ').textContent=q.q;
  $('aOpts').innerHTML=optsOf(r,k).map((o,j)=>`<div class="opt"><span class="ot">${esc(o.t)}</span><span class="tchips">${chipsFor(r,k,j)}</span></div>`).join('');
  $('dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===k?'c':G.picks.every(p=>p[i]!=null)?'d':''}"></i>`).join('');
- {const o=optsOf(r,k);$('aHint').innerHTML=`Mỗi nhóm nhìn ô màu của nhóm mình. Ví dụ ${esc(tname(0))} chọn <b>${esc(o[0].t)}</b> thì giơ số <b>${DIG[0][r][k][0]}</b>, chọn <b>${esc(o[1].t)}</b> thì giơ số <b>${DIG[0][r][k][1]}</b>.`}
- $('aPrev').disabled=k===0;$('aNext').textContent=k===n-1?'Sửa bài ▶':'Câu tiếp ▶';show('aShow',!G.showed[k])}
+ {const o=optsOf(r,k),t0=esc(tname(0)),a=`<b>${esc(o[0].t)}</b>`,b=`<b>${esc(o[1].t)}</b>`,d0=`<b>${DIG[0][r][k][0]}</b>`,d1=`<b>${DIG[0][r][k][1]}</b>`;$('aHint').innerHTML=V(`Look for your team's colour. Example: if ${t0} chooses ${a}, hold up ${d0}. If it chooses ${b}, hold up ${d1}.`,`Mỗi nhóm nhìn ô màu của nhóm mình. Ví dụ ${t0} chọn ${a} thì giơ số ${d0}, chọn ${b} thì giơ số ${d1}.`)}
+ $('aPrev').disabled=k===0;$('aNext').innerHTML=k===n-1?V('Check answers ▶','Sửa bài'):V('Next ▶','Câu tiếp');show('aShow',!G.showed[k])}
 function vaultHTML(i,mini){const tr=tierOf(G.round);return`<div class="vault ${mini?'':'click'}" id="${mini?'m':'v'}${i}" style="--tc:${COLORS[i]}">
   <div class="plate"><span class="nm"><i></i>${esc(tname(i))}</span><span class="au" id="${mini?'mg':'g'}${i}">${goldHTML(G.teams[i].total)}</span></div>
   <div class="frame"><div class="inside"><svg viewBox="0 0 200 160"><use href="#loot"/></svg></div><svg class="door" viewBox="0 0 200 200" style="color:${tr.c}"><use href="#doorSym"/><use class="wheel" href="#wheelSym"/></svg><div class="flash"></div></div>
-  ${mini?'<div class="cap">MÃ KÉT</div>':''}<div class="led" id="${mini?'ml':'l'}${i}"></div>${mini?`<div class="cap" id="mc${i}"></div><div class="digs" id="md${i}"></div>`:`<div class="stat" id="s${i}"></div>`}</div>`}
+  ${mini?'<div class="cap">'+V('VAULT CODE','MÃ KÉT')+'</div>':''}<div class="led" id="${mini?'ml':'l'}${i}"></div>${mini?`<div class="cap" id="mc${i}"></div><div class="digs" id="md${i}"></div>`:`<div class="stat" id="s${i}"></div>`}</div>`}
 function sizeVars(el,n,mini){const L=D.rounds[G.round].qs.length;const cols=innerWidth<600?2:(mini?n:(innerHeight>innerWidth*1.1?Math.min(n,2):n<=4?n:3));const rows=Math.ceil(n/cols);
  const colW=(innerWidth-40)/cols-30;const sw=Math.max(16,Math.min(34,(colW-12)/L-4));
  el.style.setProperty('--n',cols);el.style.setProperty('--cols',cols);el.style.setProperty('--sw',sw+'px');
@@ -528,8 +542,8 @@ function ledCells(t,mode){const r=G.round,L=D.rounds[r].qs.length;return Array.f
  return`<i class="${v!=null?'f':''}" data-k="${k}">${v==null?'–':'●'}</i>`}).join('')}
 function refreshStrip(){const r=G.round,k=G.q;G.teams.forEach((_,t)=>{$('ml'+t).innerHTML=ledCells(t,'ask');
  const ds=DIG[t][r][k],cur=G.picks[t][k];
- $('md'+t).innerHTML=ds.map(d=>`<button class="dg ${String(cur)===String(d)?'on':''}" data-t="${t}" data-d="${d}">${d}</button>`).join('')+`<button class="dg skip ${cur==='x'?'on':''}" data-t="${t}" data-d="x" title="Nhóm không trả lời">Không giơ</button>`;
- $('mc'+t).textContent=cur==null?`Câu ${k+1}: nhóm giơ số mấy?`:`Câu ${k+1}: đã nhận ✓`;
+ $('md'+t).innerHTML=ds.map(d=>`<button class="dg ${String(cur)===String(d)?'on':''}" data-t="${t}" data-d="${d}">${d}</button>`).join('')+`<button class="dg skip ${cur==='x'?'on':''}" data-t="${t}" data-d="x" title="Team did not answer">${V('No answer','Không giơ')}</button>`;
+ $('mc'+t).innerHTML=cur==null?V(`Q${k+1}: which number?`,`Câu ${k+1}: nhóm giơ số mấy?`):V(`Q${k+1}: got it ✓`,`Câu ${k+1}: đã nhận`);
  $('m'+t).classList.toggle('done',cur!=null)})}
 function pick(t,d){if(!G||G.phase!=='ask')return;const k=G.q;G.picks[t][k]=d==='x'?'x':+d;const vv=$('m'+t);vv.classList.remove('got');void vv.offsetWidth;vv.classList.add('got');SFX.key();refreshStrip();
  const cell=$('ml'+t).children[k];if(cell&&G.picks[t][k]!=null&&G.picks[t][k]!=='x'){cell.textContent=G.picks[t][k];cell.classList.add('pop');setTimeout(()=>{if(S.hide&&cell.isConnected)cell.textContent='●'},800)}
@@ -546,7 +560,7 @@ function markPara(p,evs){const low=p.toLowerCase();let rs=[];for(const e of evs)
 function evidence(r,k){const q=D.rounds[r].qs[k];if(q.ev&&q.ev.length)return q.ev;if(q.tf)return[];const a=q.opts.find(o=>o.ok).t;return D.paras.some(p=>p.toLowerCase().includes(a.toLowerCase()))?[a]:[]}
 function passHTML(evs){return`<h3>${esc(D.title)}</h3>`+D.paras.map((p,i)=>`<p><b>${i+1}</b>${markPara(p,evs)}</p>`).join('')}
 function renderRev(){const r=G.round,k=G.rq,q=D.rounds[r].qs[k],n=D.rounds[r].qs.length,ri=rightIdx(r,k);
- $('rPhase').textContent='Phần 2 · Sửa bài';$('rNum').textContent=`QUESTION ${k+1}/${n}${q.tf?' · TRUE OR FALSE?':''}`;$('rQ').textContent=q.q;
+ $('rPhase').innerHTML=V('Part 2 · Check answers','Phần 2 · Sửa bài');$('rNum').textContent=`QUESTION ${k+1}/${n}${q.tf?' · TRUE OR FALSE?':''}`;$('rQ').textContent=q.q;
  const sh=!!G.rev[k];
  $('rOpts').innerHTML=optsOf(r,k).map((o,j)=>{const ok=sh&&j===ri;return`<div class="opt ${ok?'ok':''}"><span class="ot">${ok?'✓ ':''}${esc(o.t)}</span><span class="tchips">${ok?chipsFor(r,k,j):''}</span></div>`}).join('');
  const evs=sh?evidence(r,k):[];$('rPass').innerHTML=passHTML(evs);const m=$('rPass').querySelector('mark');if(m)try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}else try{$('rPass').scrollTop=0}catch(e){}
@@ -554,23 +568,23 @@ function renderRev(){const r=G.round,k=G.rq,q=D.rounds[r].qs[k],n=D.rounds[r].qs
  $('rPrev').disabled=k===0;$('rNext').disabled=k===n-1;renderDots();if(!$('rFix').classList.contains('hide'))renderFix()}
 function renderFix(){const r=G.round,k=G.rq;$('rFix').innerHTML=G.teams.map((_,t)=>`<div class="fr" style="--tc:${COLORS[t]}"><b>${esc(tname(t))}</b>${DIG[t][r][k].map(d=>`<button class="dg ${G.picks[t][k]===d?'on':''}" data-t="${t}" data-d="${d}">${d}</button>`).join('')}<button class="dg ${G.picks[t][k]==='x'?'on':''}" data-t="${t}" data-d="x">–</button></div>`).join('')}
 $('rFix').onclick=e=>{const b=e.target.closest('.dg');if(!b)return;const t=+b.dataset.t,d=b.dataset.d;G.picks[t][G.rq]=d==='x'?'x':+d;SFX.key();renderFix();renderDots()};
-$('rFixB').onclick=()=>{const h=$('rFix').classList.contains('hide');show('rFix',h);if(h)renderFix();$('rFixB').textContent=h?'Ẩn bảng sửa số':'Sửa số đã bấm'};
+$('rFixB').onclick=()=>{const h=$('rFix').classList.contains('hide');show('rFix',h);if(h)renderFix();$('rFixB').innerHTML=h?V('Hide fix panel','Ẩn bảng sửa số'):V('Fix numbers','Sửa số đã bấm')};
 function revShow(){if(!G||G.phase!=='review'||G.rev[G.rq])return;G.rev[G.rq]=true;SFX.good();renderRev()}
 function revMove(d){const n=D.rounds[G.round].qs.length;const k=G.rq+d;if(k<0||k>=n)return;G.rq=k;SFX.page();renderRev()}
 
 /* ---------- open ---------- */
 let opening=false;
-function toOpen(){if(G.phase!=='review')return;G.phase='open';show('rFix',false);$('rFixB').textContent='Sửa số đã bấm';setView('vOpen');$('rPhase').textContent='Phần 3 · Mở két';$('dots').innerHTML='';
+function toOpen(){if(G.phase!=='review')return;G.phase='open';show('rFix',false);$('rFixB').innerHTML=V('Fix numbers','Sửa số đã bấm');setView('vOpen');$('rPhase').innerHTML=V('Part 3 · Open the vaults','Phần 3 · Mở két');$('dots').innerHTML='';
  const el=$('hall');sizeVars(el,S.teams,false);el.innerHTML=G.teams.map((_,i)=>vaultHTML(i,false)).join('');
- G.teams.forEach((_,t)=>{$('l'+t).innerHTML=ledCells(t,'open');$('s'+t).textContent='Chạm để mở';$('v'+t).onclick=()=>openOne(t)});show('oAll');show('oSum',false);shout('OPEN THE VAULTS','#3dff8f')}
+ G.teams.forEach((_,t)=>{$('l'+t).innerHTML=ledCells(t,'open');$('s'+t).innerHTML=V('Tap to open','Chạm để mở');$('v'+t).onclick=()=>openOne(t)});show('oAll');show('oSum',false);shout('OPEN THE VAULTS','#3dff8f')}
 async function openOne(t){if(!G||G.phase!=='open'||G.res[t]||opening)return;opening=true;try{
- const r=G.round,L=D.rounds[r].qs.length,v=$('v'+t),cells=[...$('l'+t).children];let ok=0;v.classList.add('chk');$('s'+t).textContent='Đang dò mã…';
+ const r=G.round,L=D.rounds[r].qs.length,v=$('v'+t),cells=[...$('l'+t).children];let ok=0;v.classList.add('chk');$('s'+t).innerHTML=V('Checking the code…','Đang dò mã…');
  for(let k=0;k<L;k++){await wait(420);const p=G.picks[t][k],good=p===rightDig(t,r,k);if(good)ok++;const c=cells[k];c.textContent=p==null||p==='x'?'–':p;c.classList.remove('f');c.classList.add(good?'g':'r','pop');good?SFX.good():SFX.bad()}
  v.classList.remove('chk');const mult=multOf(r),full=ok===L;let gold=ok*mult+(full?3*mult:0);
  G.res[t]={ok,L,gold,item:null};G.teams[t].total+=gold;
  if(full){v.classList.add('spin');SFX.open();await wait(650);v.classList.add('open');const b=v.querySelector('.frame').getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,100);shout(`CRACKED!<small>${esc(tname(t))} · +${gold} gold</small>`,COLORS[t])}
  else{v.classList.add('fail');SFX.alarm();strobe('red');shout(`${ok}/${L}<small>${esc(tname(t))} · +${gold} gold</small>`,ok?'#ffd77a':'#ff4545');const b=v.querySelector('.frame').getBoundingClientRect();if(ok)burst(b.left+b.width/2,b.top+b.height/3,ok*8)}
- updGold();$('s'+t).textContent=full?`Mở hết! +${gold} vàng`:`Đúng ${ok}/${L} ô · +${gold} vàng`;
+ updGold();$('s'+t).innerHTML=full?V(`Cracked! +${gold} gold`,`Mở hết! +${gold} vàng`):V(`${ok}/${L} correct · +${gold} gold`,`Đúng ${ok}/${L} ô · +${gold} vàng`);
  if(full&&S.items)G.pend.push(t);
  if(G.res.every(x=>x)&&S.items&&!G.pend.length&&!G.bestDone){G.bestDone=true;const mx=Math.max(...G.res.map(x=>x.ok));if(mx>0)G.res.forEach((x,i)=>{if(x.ok===mx)G.pend.push(i)})}
  if(G.res.every(x=>x)&&G.pend.length){await wait(1800);shout('TREASURE TIME!','#ffd77a');await wait(1400);while(G.pend.length)await treasure(G.pend.shift())}
@@ -579,28 +593,28 @@ async function openOne(t){if(!G||G.phase!=='open'||G.res[t]||opening)return;open
 async function openAll(){if(!G||G.phase!=='open'||opening)return;show('oAll',false);for(let t=0;t<G.teams.length;t++){if(!G||G.phase!=='open')return;if(!G.res[t]){await openOne(t);await wait(900)}}}
 function updGold(){G.teams.forEach((tm,i)=>{const e=$('g'+i);if(e)e.innerHTML=goldHTML(tm.total);const m=$('mg'+i);if(m)m.innerHTML=goldHTML(tm.total)})}
 function pickItem(){const tot=ITEMS.reduce((a,b)=>a+b.w,0);let x=Math.random()*tot;for(const it of ITEMS){if((x-=it.w)<0)return it}return ITEMS[0]}
-function treasure(t){return new Promise(res=>{const it=S.teams>1?pickItem():ITEMS[0];G.res[t].item=it.vi;
- const c=$('tre').querySelector('.card');c.style.setProperty('--tc',COLORS[t]);$('trTitle').textContent=it.n+'!';$('trWho').textContent=tname(t)+' tìm thấy trong két';
- $('trIc').setAttribute('href','#'+it.ic);const ic=$('tre').querySelector('.icon');ic.style.animation='none';void ic.getBoundingClientRect();ic.style.animation='';$('trDesc').textContent=it.d;
+function treasure(t){return new Promise(res=>{const it=S.teams>1?pickItem():ITEMS[0];G.res[t].item=[it.en,it.vi];
+ const c=$('tre').querySelector('.card');c.style.setProperty('--tc',COLORS[t]);$('trTitle').textContent=it.n+'!';$('trWho').innerHTML=V(esc(tname(t))+' found it in the vault',esc(tname(t))+' tìm thấy trong két');
+ $('trIc').setAttribute('href','#'+it.ic);const ic=$('tre').querySelector('.icon');ic.style.animation='none';void ic.getBoundingClientRect();ic.style.animation='';$('trDesc').innerHTML=V(it.d,it.dv);
  const done=()=>{show('tre',false);updGold();res()};
- if(it.k==='dia'){$('trOpts').innerHTML='<button class="btn gold" id="trOk">+3 vàng</button>';$('trOk').onclick=()=>{G.teams[t].total+=3;G.res[t].gold+=3;burst(innerWidth/2,innerHeight/2,60);SFX.good();done()}}
+ if(it.k==='dia'){$('trOpts').innerHTML='<button class="btn gold" id="trOk">'+V('+3 gold','+3 vàng')+'</button>';$('trOk').onclick=()=>{G.teams[t].total+=3;G.res[t].gold+=3;burst(innerWidth/2,innerHeight/2,60);SFX.good();done()}}
  else{const tg=G.teams.map((_,i)=>i).filter(i=>i!==t&&G.teams[i].total>0);
-  $('trOpts').innerHTML=tg.length?tg.map(i=>`<button class="chip" style="--tc:${COLORS[i]}" data-i="${i}">${esc(tname(i))} (${G.teams[i].total})</button>`).join(''):'<button class="btn" id="trSkip">Chưa nhóm nào có vàng, bỏ qua</button>';
-  if(!tg.length)$('trSkip').onclick=()=>{G.res[t].item=it.vi+': chưa dùng được';done()};
+  $('trOpts').innerHTML=tg.length?tg.map(i=>`<button class="chip" style="--tc:${COLORS[i]}" data-i="${i}">${esc(tname(i))} (${G.teams[i].total})</button>`).join(''):'<button class="btn" id="trSkip">'+V('No team has gold yet, skip','Chưa nhóm nào có vàng, bỏ qua')+'</button>';
+  if(!tg.length)$('trSkip').onclick=()=>{G.res[t].item=[it.en+': not used',it.vi+': chưa dùng được'];done()};
   $('trOpts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,amt=Math.min(2,G.teams[i].total);G.teams[i].total-=amt;
-   if(it.k==='mask'){G.teams[t].total+=amt;G.res[t].gold+=amt;G.res[t].item=`Mặt nạ trộm: lấy ${amt} vàng của ${tname(i)}`;shout(`STOLEN!<small>${esc(tname(t))} +${amt}</small>`,COLORS[t]);SFX.good()}
-   else{G.res[t].item=`Quả bom: ${tname(i)} mất ${amt} vàng`;SFX.boom();strobe('red');shout(`BOOM!<small>${esc(tname(i))} −${amt}</small>`,'#ff4545')}
+   if(it.k==='mask'){G.teams[t].total+=amt;G.res[t].gold+=amt;G.res[t].item=[`Thief mask: took ${amt} gold from ${tname(i)}`,`Mặt nạ trộm: lấy ${amt} vàng của ${tname(i)}`];shout(`STOLEN!<small>${esc(tname(t))} +${amt}</small>`,COLORS[t]);SFX.good()}
+   else{G.res[t].item=[`Bomb: ${tname(i)} lost ${amt} gold`,`Quả bom: ${tname(i)} mất ${amt} vàng`];SFX.boom();strobe('red');shout(`BOOM!<small>${esc(tname(i))} −${amt}</small>`,'#ff4545')}
    done()})}
  show('tre');SFX.fan()})}
 function summary(){if(!G||G.phase!=='open'||opening||!G.res.every(x=>x))return;G.phase='sum';const last=G.round>=D.rounds.length-1;
  $('sTitle').textContent=`VAULT ${G.round+1} RESULTS`;$('sSub').textContent=D.rounds[G.round].sub||tierOf(G.round).n;
  const ord=G.teams.map((_,i)=>i).sort((a,b)=>G.teams[b].total-G.teams[a].total);
- $('sRes').innerHTML=ord.map(i=>{const x=G.res[i];return`<div class="r" style="--tc:${COLORS[i]}"><i></i><span>${esc(tname(i))}</span><span class="sc">${x.ok}/${x.L}</span><span class="gain">+${x.gold}</span><span class="it">${esc(x.item||'')}</span><span class="tot">${G.teams[i].total}</span></div>`}).join('');
- $('sNext').textContent=last?'Xem kết quả cuối':'Két tiếp theo';show('sum')}
+ $('sRes').innerHTML=ord.map(i=>{const x=G.res[i];return`<div class="r" style="--tc:${COLORS[i]}"><i></i><span>${esc(tname(i))}</span><span class="sc">${x.ok}/${x.L}</span><span class="gain">+${x.gold}</span><span class="it">${x.item?V(esc(x.item[0]),esc(x.item[1])):''}</span><span class="tot">${G.teams[i].total}</span></div>`}).join('');
+ $('sNext').innerHTML=last?V('Final results','Xem kết quả cuối'):V('Next vault','Két tiếp theo');show('sum')}
 function nextRound(){if(!G||G.phase!=='sum')return;show('sum',false);if(G.round>=D.rounds.length-1)return final();G.round++;initRound()}
 function final(){G.phase='final';const ord=G.teams.map((_,i)=>i).sort((a,b)=>G.teams[b].total-G.teams[a].total);
  const top=ord.slice(0,3),lay=top.length===3?[top[1],top[0],top[2]]:top;
- $('fSub').textContent=`${tname(ord[0])} mang về nhiều vàng nhất!`;
+ $('fSub').innerHTML=V(`${esc(tname(ord[0]))} got the most gold!`,`${esc(tname(ord[0]))} mang về nhiều vàng nhất!`);
  $('fPod').innerHTML=lay.map(i=>{const p=ord.indexOf(i);return`<div class="pod"><div class="nm" style="color:${COLORS[i]}">${esc(tname(i))}</div><div class="au">${goldHTML(G.teams[i].total)}</div><div class="blk" style="height:${[170,120,90][p]}px">${p+1}</div></div>`}).join('');
  $('fRes').innerHTML=ord.slice(3).map(i=>`<div class="r" style="--tc:${COLORS[i]};grid-template-columns:26px 1fr 60px"><i></i><span>${esc(tname(i))}</span><span class="tot">${G.teams[i].total}</span></div>`).join('');
  show('fin');SFX.fan();for(let k=0;k<4;k++)setTimeout(()=>burst(innerWidth*(.2+.2*k),innerHeight*.35,70,k%2===0),k*350)}
@@ -614,7 +628,7 @@ function chips(id,vals,cur,lab,set){$(id).innerHTML=vals.map(v=>`<button class="
  $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{set(+b.dataset.v);drawSetup()})}
 function openSetup(){draft=JSON.parse(JSON.stringify(S));$('cText').value=draft.content;drawSetup();validate();show('setup')}
 function drawSetup(){chips('cTeams',[2,3,4,5,6],draft.teams,v=>v,v=>draft.teams=v);
- chips('cTime',[15,20,30,45,60,0],draft.time,v=>v?v+' giây':'Không đếm',v=>draft.time=v);
+ chips('cTime',[15,20,30,45,60,0],draft.time,v=>v?v+'s':V('No timer','Không đếm'),v=>draft.time=v);
  $('cNames').innerHTML=Array.from({length:draft.teams},(_,i)=>`<input style="--tc:${COLORS[i]}" data-i="${i}" maxlength="16" value="${esc(draft.names[i]||DEFN[i])}" aria-label="Tên nhóm ${i+1}">`).join('');
  $('cNames').querySelectorAll('input').forEach(n=>n.oninput=()=>draft.names[+n.dataset.i]=n.value.trim()||DEFN[+n.dataset.i]);
  $('cItem').checked=draft.items;$('cHide').checked=draft.hide}
@@ -625,7 +639,7 @@ $('cSave').onclick=()=>{draft.content=$('cText').value;S=Object.assign(S,draft);
 
 /* ---------- print ---------- */
 function sheetHTML(){load();const body=[];
- for(let t=0;t<S.teams;t++)body.push(`<section class="pg"><div class="hd"><b>PHÁ KÉT SẮT</b><span>Nhóm: <u>${esc(tname(t))}</u></span></div><h1>${esc(D.title)}</h1>${D.paras.map((p,k)=>`<p><b>${k+1}</b> ${esc(p)}</p>`).join('')}
+ for(let t=0;t<S.teams;t++)body.push(`<section class="pg"><div class="hd"><b>CRACK THE VAULT</b><span>Team: <u>${esc(tname(t))}</u></span></div><h1>${esc(D.title)}</h1>${D.paras.map((p,k)=>`<p><b>${k+1}</b> ${esc(p)}</p>`).join('')}
   ${D.rounds.map((rd,r)=>`<div class="code"><span class="lb">VAULT ${r+1}</span>${rd.qs.map((_,k)=>`<span class="bx"><small>${k+1}</small></span>`).join('')}</div>`).join('')}<p class="note">Look at the screen. Find your team's number next to the answer. Write it big and hold it up when the screen says SHOW!</p></section>`);
  const css=`@page{size:A4;margin:12mm}body{font-family:"Be Vietnam Pro",Arial,sans-serif;color:#111;margin:0}.pg{break-after:page}.hd{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:8px;font-size:13px}h1{font-size:22px;margin:6px 0 10px}.pg>p{font-size:15.5px;line-height:1.65;margin:0 0 10px}.pg>p b{display:inline-block;width:22px;height:22px;border:1.5px solid #111;border-radius:50%;text-align:center;font-size:12px;line-height:20px;margin-right:4px}.code{display:flex;align-items:center;gap:6px;font-weight:800;margin-top:12px;flex-wrap:wrap}.code .lb{width:80px}.bx{width:34px;height:40px;border:2px solid #111;border-radius:6px;position:relative}.bx small{position:absolute;top:-1px;left:3px;font-size:9px;color:#777}.note{font-size:12px!important;color:#444;margin-top:12px!important}`;
  return`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bài đọc Phá Két Sắt</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${body.join('')}<script>window.onload=function(){setTimeout(function(){window.print()},700)}<\/script></body></html>`}
@@ -643,7 +657,9 @@ $('oAll').onclick=openAll;$('oSum').onclick=summary;$('sNext').onclick=nextRound
 $('tPass').onclick=openPass;$('pClose').onclick=()=>show('pass',false);
 $('tMoreB').onclick=e=>{e.stopPropagation();const h=$('tMore').classList.contains('hide');show('tMore',h);$('tMoreB').setAttribute('aria-expanded',h)};
 $('tMore').addEventListener('click',()=>show('tMore',false));document.addEventListener('click',e=>{if(!e.target.closest('.morew'))show('tMore',false)});
-const sndLabel=()=>$('tSnd').textContent=S.sound?'Âm: bật':'Âm: tắt';sndLabel();
+const sndLabel=()=>$('tSnd').innerHTML=S.sound?V('Sound: on','Âm: bật'):V('Sound: off','Âm: tắt');sndLabel();
+const biApply=()=>{document.body.classList.toggle('bi',!!S.bi);const l=S.bi?V('Bilingual: ON','Song ngữ: bật'):'Bilingual: OFF';$('bBi').innerHTML=l;$('tBi').innerHTML=l;$('bBi').setAttribute('aria-pressed',!!S.bi);$('tBi').setAttribute('aria-pressed',!!S.bi)};biApply();
+const toggleBi=()=>{S.bi=!S.bi;save();biApply()};$('bBi').onclick=toggleBi;$('tBi').onclick=toggleBi;
 $('tSnd').onclick=()=>{S.sound=!S.sound;save();sndLabel()};
 $('tFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('Màn hình này không cho toàn màn hình'))}catch(e){toast('Màn hình này không cho toàn màn hình')}};
 $('tHome').onclick=goHome;$('fAgain').onclick=()=>{show('fin',false);newGame()};$('fHome').onclick=goHome;
@@ -651,6 +667,7 @@ addEventListener('resize',()=>{if(!G||!D)return;if(G.phase==='ask'||G.phase==='b
 addEventListener('keydown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key,lk=k.toLowerCase();
  if(k==='Escape'){['pass','setup'].forEach(i=>show(i,false));return}
  if(!$('setup').classList.contains('hide')||!$('tre').classList.contains('hide'))return;
+ if(lk==='v'){toggleBi();return}
  if(!$('pass').classList.contains('hide')){if(k===' '||lk==='b'){e.preventDefault();show('pass',false)}return}
  if(!G)return;
  if(lk==='f'){$('tFull').click();return}if(lk==='m'){$('tSnd').click();return}if(lk==='b'&&G.phase!=='final'){openPass();return}
