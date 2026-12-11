@@ -769,6 +769,27 @@
    "needs": "từ vựng có nghĩa tiếng Việt (có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
    "v": "20261211a",
    "mcq": true
+  },
+  {
+   "id": "tower-defense",
+   "title": "Tower Defense – Thủ Thành Từ Vựng",
+   "desc": "Trả lời đúng để nhận vàng, xây và nâng cấp tháp dọc con đường, chặn quái vật trước khi chúng tới lâu đài. Có 10 loại tháp (cung, pháo, băng, sét, độc, lửa, cối xay gió, mỏ vàng, nỏ khổng lồ, phù thủy), 4 kiểu bản đồ, sự kiện bất ngờ và Đêm Rồng cuối trận. Trả lời sai làm quái nổi giận chạy nhanh hơn. Chơi theo đội hoặc đấu với Bot.",
+   "file": "apps/games/tower-defense.html",
+   "tags": [
+    "Từ vựng",
+    "Đấu với Bot"
+   ],
+   "cats": [
+    "vocab",
+    "duo"
+   ],
+   "poster": "race",
+   "posterImg": "apps/games/img/poster-tower-defense.webp",
+   "icon": "🏰",
+   "color": "orange",
+   "needs": "từ vựng có nghĩa tiếng Việt (có hình thì có thêm câu nhìn hình, có định nghĩa Anh thì có thêm câu định nghĩa); chơi được cả câu trắc nghiệm của bài tập Global 7, 8",
+   "v": "20261211a",
+   "mcq": true
   }
  ]
 }
