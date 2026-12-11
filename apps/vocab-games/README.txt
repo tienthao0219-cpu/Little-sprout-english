@@ -30,3 +30,6 @@ Game đã có:
 Câu ngữ pháp (8 game: lucky-ludo, keep-or-give, san-xu-vang, vit-luoi-ne-bom, treasure-island, buzzer-battle, vocab-auction, lucky-claw):
   Cô up file Word/PDF ở trang unit (📝 Thêm câu ngữ pháp). Câu lưu ở library.json (units[].qs = [{q, o:[đúng, ...nhiễu], why?}])
   và được gửi sang game qua GAMESET.mcq. Game đổi bằng GAMESET.mcqBracket() thành câu "... [đúng|sai|sai] // giải thích" rồi đọc bằng parseQs có sẵn.
+
+- tia-chop-doi-dau.html (Tia Chớp Đối Đầu – Lightning Duel): 2 đội bấm nhanh trên 1 bàn phím (A S D F / J K L ;) hoặc bấm ô, dùng cho lớp đông chiếu máy chiếu.
+  Đã nối với GAMESET (từ, hình, nghĩa, định nghĩa, câu ngữ pháp). Mở trực tiếp thì chọn bộ từ trên web hoặc dán từ.

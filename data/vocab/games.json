@@ -270,6 +270,21 @@
     "Chơi theo đội"
    ],
    "v": "20261208a"
+  },
+  {
+   "id": "tia-chop-doi-dau",
+   "title": "Tia Chớp Đối Đầu – Lightning Duel",
+   "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",
+   "file": "apps/vocab-games/tia-chop-doi-dau.html",
+   "posterImg": "apps/vocab-games/img/tia-chop-doi-dau.webp",
+   "icon": "⚡",
+   "color": "rose",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "2 đội"
+   ],
+   "v": "20261211"
   }
  ]
 }
