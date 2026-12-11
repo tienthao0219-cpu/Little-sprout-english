@@ -335,6 +335,24 @@
    "kind": "reading",
    "fixed": true,
    "v": "20261211c"
+  },
+  {
+   "id": "chiem-lanh-tho",
+   "title": "Reading Territory – Reading (Chiếm Lãnh Thổ)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): 2 đến 6 đội chiếm ô đất trên bản đồ. Trả lời đúng câu hỏi về bài đọc để chiếm ô, mở thẻ bí ẩn (rương vàng, tháp canh, cầu, động đất). Có nút EN + VI để học sinh xem tiếng Việt, có in phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/chiem-lanh-tho.html",
+   "posterImg": "apps/vocab-games/img/chiem-lanh-tho.webp",
+   "icon": "🗺️",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261211d"
   }
  ]
 }

@@ -49,3 +49,7 @@ GAME ĐỌC HIỂU (không dùng bộ từ):
   3 phần mỗi két: Giơ số (mỗi nhóm có số riêng cho từng đáp án, cô chạm số nhóm giơ vào két), Sửa bài (Space hiện đáp án + tô sáng câu trong bài), Mở két (dò từng ô, vàng + quà bí mật).
   Cô dán bài đọc và câu hỏi trong "Bài đọc và cài đặt" (lưu trên máy đang mở). Cú pháp: "Title: ...", đoạn cách 1 dòng trống, "# Tên két | dòng phụ",
   "? câu hỏi" + "* đúng" + "- sai", "T: câu đúng" / "F: câu sai", "> câu trích trong bài" để tô sáng. Nếu trang có window.VAULTSET (chuỗi như trên) thì game đọc từ đó.
+- chiem-lanh-tho.html (Reading Territory – Chiếm Lãnh Thổ, READING GAME): game ĐỌC HIỂU cho lớp đông, 2–6 đội chiếm ô đất trên bản đồ, chỉ cần máy chiếu.
+  Tiêu đề tiếng Anh, có nút EN + VI (phím B) để hiện tiếng Việt cho học sinh. Thẻ bí ẩn: rương vàng, tháp canh, cầu, động đất. Có in phiếu.
+  Cô dán bài đọc và câu hỏi trong Cài đặt của game (lưu trên máy đang mở); dòng đầu "Title: ..." (vẫn nhận "Tên bài: ...").
+  Ảnh do cô tự tạo, đã nhúng sẵn trong file (một file chạy được trên iPad).
