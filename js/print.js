@@ -21,7 +21,7 @@ window.LSE = window.LSE || {};
       }
       case "tf": { const lb = sec.tfLabels === "vi" ? ["Đúng", "Sai"] : ["True", "False"]; return { s: wrap(stem(h("span", "   ☐ " + lb[0] + "    ☐ " + lb[1])), pimg(q.img)), k: q.answer ? lb[0] : lb[1] }; }
       case "tf4": { const lb = sec.tfLabels === "vi" ? ["Đ", "S"] : ["T", "F"]; return { s: wrap(stem(), pimg(q.img), q.subs.map((s, i) => h("div", { style: "margin-left:18px" }, "abcdefgh"[i] + ") " + s.t, h("span", "    ☐ " + lb[0] + "   ☐ " + lb[1])))), k: q.subs.map((s, i) => "abcdefgh"[i] + ")" + (s.answer ? lb[0] : lb[1])).join("  ") }; }
-      case "fill": case "fillhint": case "fillchoose": case "fillbank": {
+      case "fill": case "fillhint": case "fillchoose": case "fillbank": case "dict": {
         let first = true; const k = [];
         const kids = q.parts.map(p => {
           if (p.k === "t") return document.createTextNode(p.s);

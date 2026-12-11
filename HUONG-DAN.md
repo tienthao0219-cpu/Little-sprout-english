@@ -398,3 +398,27 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - **Kaleidoscope – Kính Vạn Hoa**, **Safe Cracker – Phá Két Sắt**, **Secret Fireworks – Pháo Hoa Bí Mật**: từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại. ⚙️ Options chỉ còn phần cài đặt game.
 - Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix). Câu định nghĩa: màn hình chỉ hiện định nghĩa (từ được che thành ___), học sinh nói, cô bấm **👀 Answer** hoặc **✅ Correct!** thì từ + hình hiện ra. Chế độ chơi theo đội vẫn hỏi đội nào đúng như bình thường.
 - **Safe Cracker**: nếu bài có câu ngữ pháp/trắc nghiệm thì các câu này tự thành "câu thử thách" của két (trộn với nghe số, chính tả, chữ cái thiếu, tìm hình). Bài không có câu trắc nghiệm thì ô nhập câu thử thách riêng vẫn hiện trong ⚙️ Options.
+
+## Nghe chép chính tả (🎧 dạng bài mới trong Bài tập)
+
+**Cô làm:** soạn bài tập như mọi khi, thêm một phần, chọn dạng **🎧 Nghe chép chính tả** (nhóm "Nghe"), bấm **🎧 Tải file nghe & tự cắt câu**.
+1. Chọn file MP3 của giáo trình (dưới 40 MB).
+2. Dán lời bài nghe (tapescript). Xoá các dòng tiêu đề như "Track 12".
+3. Bấm **✂️ Tự cắt câu**. Hệ thống tìm chỗ người đọc ngắt nghỉ để cắt từng câu theo lời cô dán.
+4. Bấm ▶ ở từng câu để nghe thử. Lệch thì kéo vạch trên sóng âm, hoặc bấm Đầu/Cuối −/+ (mỗi lần 0,1 giây).
+5. Bấm vào từ để đục lỗ (tím). Câu cô không chọn thì hệ thống tự đục 1 từ (câu từ 12 từ trở lên thì 2 từ), tô vàng.
+6. Bấm **💾 Lưu vào bài**. File nghe được tải lên thư mục `assets/listening/` bằng token GitHub của cô (Bước 5), rồi lưu bài như thường.
+
+**Học sinh thấy:** mỗi câu có 3 nút **Normal (×1) · Medium (×0.8) · Slow (×0.6)**, giọng không bị méo, và câu có ô trống để gõ. Màn hình bằng tiếng Anh, có nút EN/VI đổi lời nhắc sang tiếng Việt.
+
+**Chấm:** không phân biệt hoa thường, bỏ dấu câu; đáp án là số thì gõ "five" hay "5" đều đúng. Muốn chấp nhận nhiều đáp án: `[[ride/cycle]]`. Điểm và từng câu đúng sai lưu vào báo cáo như các bài tập khác.
+
+**Cú pháp (nếu cô muốn sửa tay):**
+```
+AUDIO: assets/listening/unit-1-ab12.mp3
+[0:01.20 - 0:04.80] Hello, my name is [[Mai]].
+[0:05.10 - 0:08.00] I [[ride/cycle]] my bike to school.
+```
+Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình duyệt.
+
+**Nói thật:** cắt tự động khớp tốt khi người đọc ngắt nghỉ rõ giữa các câu. Bài hội thoại nói nhanh, hoặc chỗ dấu phẩy nghỉ lâu bằng chỗ hết câu, có thể lệch một hai câu, cô nghe thử và kéo lại là xong.
