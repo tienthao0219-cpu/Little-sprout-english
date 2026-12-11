@@ -45,3 +45,7 @@ GAME ĐỌC HIỂU (không dùng bộ từ):
   Game tự tạo thêm các dạng Vẹt trộm từ, Ống nhòm, Dấu vết, Sương mù từ đoạn văn. Nếu trang có window.READSET (chuỗi như trên, hoặc
   {title, text, questions:[{q,a,opts,ev}], tf}) thì game đọc từ đó.
   Ảnh do cô tự tạo, đã nhúng sẵn trong file (một file chạy được trên iPad).
+- pha-ket-sat.html (Phá Két Sắt – Đọc hiểu theo nhóm): game ĐỌC HIỂU cho lớp đông, 2–6 nhóm, chỉ cần máy chiếu. Khác với safe-cracker.html (game từ vựng).
+  3 phần mỗi két: Giơ số (mỗi nhóm có số riêng cho từng đáp án, cô chạm số nhóm giơ vào két), Sửa bài (Space hiện đáp án + tô sáng câu trong bài), Mở két (dò từng ô, vàng + quà bí mật).
+  Cô dán bài đọc và câu hỏi trong "Bài đọc và cài đặt" (lưu trên máy đang mở). Cú pháp: "Title: ...", đoạn cách 1 dòng trống, "# Tên két | dòng phụ",
+  "? câu hỏi" + "* đúng" + "- sai", "T: câu đúng" / "F: câu sai", "> câu trích trong bài" để tô sáng. Nếu trang có window.VAULTSET (chuỗi như trên) thì game đọc từ đó.
