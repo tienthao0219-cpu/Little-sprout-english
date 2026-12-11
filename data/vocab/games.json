@@ -285,6 +285,21 @@
     "2 đội"
    ],
    "v": "20261211"
+  },
+  {
+   "id": "mat-thu-dac-vu",
+   "title": "Mật Thư Đặc Vụ – Secret Agents",
+   "desc": "2 đến 4 đội cùng giải mật thư để tìm từ: mã số, mã ký hiệu, mã đổi chữ, mã tọa độ, Morse, chữ bị cắt, bóng bay đoán chữ, và bắt chữ bay để làm câu ngữ pháp. In phiếu mật thư phát cho các đội, ảnh bí mật mở khi giải xong, 90 giây mỗi mật thư. Hợp lớp đông, chỉ cần máy chiếu.",
+   "file": "apps/vocab-games/mat-thu-dac-vu.html",
+   "posterImg": "apps/vocab-games/img/mat-thu-dac-vu.webp",
+   "icon": "🕵️",
+   "color": "gold",
+   "tags": [
+    "Hình + từ vựng",
+    "Ngữ pháp",
+    "Chơi theo đội"
+   ],
+   "v": "20261211"
   }
  ]
 }

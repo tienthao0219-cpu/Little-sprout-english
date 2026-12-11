@@ -33,3 +33,6 @@ Câu ngữ pháp (8 game: lucky-ludo, keep-or-give, san-xu-vang, vit-luoi-ne-bom
 
 - tia-chop-doi-dau.html (Tia Chớp Đối Đầu – Lightning Duel): 2 đội bấm nhanh trên 1 bàn phím (A S D F / J K L ;) hoặc bấm ô, dùng cho lớp đông chiếu máy chiếu.
   Đã nối với GAMESET (từ, hình, nghĩa, định nghĩa, câu ngữ pháp). Mở trực tiếp thì chọn bộ từ trên web hoặc dán từ.
+
+- mat-thu-dac-vu.html (Mật Thư Đặc Vụ – Secret Agents): 2–4 đội giải mật thư tìm từ, có in phiếu cho các đội; lớp đông chiếu máy chiếu.
+  Đã nối với GAMESET (từ, hình, nghĩa, định nghĩa, câu ngữ pháp). Mở trực tiếp thì chọn bộ từ trên web hoặc dán từ.
