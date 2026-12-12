@@ -170,7 +170,14 @@
         h("span.b1-take-ok", quiet ? "Đã thu, nhưng tiếng hơi nhỏ" : "✓ Đã thu xong"),
         h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"),
         h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu lại"),
-        h("span.b1-take-tip", quiet ? "Cô nghe lại thử; nếu nhỏ quá thì thu lại gần micro hơn." : "Thấy ổn thì bấm “Nộp” ở cuối nhóm. Chưa ổn thì thu lại, web chỉ giữ bản mới nhất."));
+        h("button.b1-btn.send", { onclick: gradeNow }, "📤 Nộp chấm"),
+        h("span.b1-take-tip", quiet ? "Cô nghe lại thử; nếu nhỏ quá thì thu lại gần micro hơn, ổn rồi thì bấm Nộp chấm." : "Nghe lại thấy ổn thì bấm “Nộp chấm”, Gemini nhận xét ngay dưới dòng này. Chưa ổn thì thu lại, web chỉ giữ bản mới nhất."));
+    }
+    /** nộp riêng dòng này, xong cập nhật nút nộp chung của nhóm */
+    async function gradeNow() {
+      if (st.busy || !st.mine) return;
+      try { await row._b1.grade(); } catch (e) { }
+      row.dispatchEvent(new CustomEvent("b1rec", { bubbles: true }));
     }
     async function toggle() {
       if (st.busy) return;
@@ -204,9 +211,9 @@
           const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
           const pr = l.prog[t.id] || (l.prog[t.id] = { b: 0, d: 0, ok: 0, bad: 0 }); pr.pl = s; pr.ps = Math.max(pr.ps || 0, s); Z.dirty(l);
           badge.className = "b1-score " + scoreTone(s); badge.textContent = s;
-          res.innerHTML = ""; res.append(feedback(r, s)); st.graded = true; row.classList.remove("ready");
+          res.innerHTML = ""; res.append(feedback(r, s), h("div.b1-again", h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"), h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu lại để chấm lần nữa"))); st.graded = true; row.classList.remove("ready");
           return s;
-        } catch (e) { res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message)); throw e; }
+        } catch (e) { res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message), takeBox(false)); throw e; }
         finally { st.busy = false; recB.disabled = false; }
       }
     };
@@ -228,7 +235,7 @@
   /** khung một nhóm luyện + nút nộp chung */
   function practiceGroup(title, sub, rows, extra) {
     const btn = h("button.b1-submit", { disabled: true, onclick: submit }, "📤 Nộp cho Gemini nhận xét");
-    const box = h("div.b1-group", h("div.b1-group-h", h("div", h("h4", title), sub ? h("div.b1-sub", sub) : null), extra || null), h("div.b1-rows", rows), h("div.b1-group-f", h("span.b1-sub", "Thu âm từng dòng, xong bấm nộp. Gemini nhận xét riêng từng dòng."), btn));
+    const box = h("div.b1-group", h("div.b1-group-h", h("div", h("h4", title), sub ? h("div.b1-sub", sub) : null), extra || null), h("div.b1-rows", rows), h("div.b1-group-f", h("span.b1-sub", "Mỗi dòng thu xong có thể bấm Nộp chấm ngay, hoặc thu nhiều dòng rồi nộp một lần ở đây. Gemini nhận xét riêng từng dòng."), btn));
     const refresh = () => { const n = rows.filter(r => r._b1.ready()).length; btn.disabled = !n; btn.textContent = n ? "📤 Nộp " + n + " bản thu cho Gemini" : "📤 Nộp cho Gemini nhận xét"; };
     box.addEventListener("b1rec", refresh);
     async function submit() {
