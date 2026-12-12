@@ -89,6 +89,8 @@ button{font:inherit;color:inherit;cursor:pointer}input,select{font:inherit;color
 .play{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px;border-radius:99px;border:0;background:var(--sky);font-family:var(--fd);font-weight:700;font-size:16px;box-shadow:0 3px 0 var(--sky-d)}
 .play svg{width:16px;height:16px;fill:currentColor}
 .play.on{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+.spd{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.spd select{min-height:40px;padding:4px 10px;border-radius:12px;border:2px solid var(--sky-d);background:#fff;font:inherit;font-weight:700}
 .script{display:none;font-size:15px;background:#F6F3FF;border-radius:12px;padding:6px 12px;margin-top:8px}
 .script b{font-family:var(--fd)}.script small{color:var(--ink-soft)}
 body.teacher .script{display:block}
@@ -760,28 +762,61 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function toast(m,ms=4200){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,ms)}
 $('heroArt').innerHTML=(IMG.girl?`<img src="${IMG.girl}" alt="">`:'')+(IMG.boy?`<img src="${IMG.boy}" alt="">`:'');
 
-/* ================= GIỌNG ĐỌC ================= */
+/* ================= GIỌNG ĐỌC (nhịp đề thi) =================
+ Mỗi vai một giọng riêng: người dẫn, cô/thầy, bạn nữ, bạn nam (hai bạn cùng là nữ/nam cũng khác giọng).
+ Đọc chậm, ngắt giữa các câu, giữa hai lần nghe và giữa các câu hỏi như đề thi thật. */
 const FEMALE=/^(sarah|meera|celia|linda|jenny|emma|lisa|mai|lucy|linh|mary|lan|ms\.?|mrs\.?|miss|teacher|hoa|akiko|laura|daisy|lily|anna|amy|kate|jane|nga|hien|ha|trang|she|girl|her)/i;
+const ADULT_W=/^(ms\.?|mrs\.?|miss|teacher|mum|mom|mother|grandma|grandmother|aunt|madam)\b/i,ADULT_M=/^(mr\.?|dad|father|grandpa|grandfather|uncle|sir)\b/i;
+const roleOf=n=>ADULT_W.test(n)?'w':ADULT_M.test(n)?'m':FEMALE.test(n)?'g':'b';
+const SPEEDS={exam:{r:.72,g:1,lab:'Như đề thi'},slow:{r:.6,g:1.3,lab:'Chậm hơn'},fast:{r:.85,g:.75,lab:'Nhanh hơn'}};
+let spd=SPEEDS[ls.get('hk1g4-spd','exam')]?ls.get('hk1g4-spd','exam'):'exam';
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='spdSel'&&SPEEDS[e.target.value]){spd=e.target.value;ls.set('hk1g4-spd',spd)}});
 let tts=null,runId=0,speakingBtn=null;
 if(window.claude&&claude.use)claude.use('tts').then(t=>{tts=t}).catch(()=>{});
-const syn=window.speechSynthesis;let vF=null,vM=null;
-function loadV(){if(!syn)return;const en=syn.getVoices().filter(v=>/^en[-_]/i.test(v.lang));if(!en.length)return;
- const f=en.find(v=>/female|samantha|zira|susan|karen|serena|victoria|libby|sonia|aria|jenny|google us english/i.test(v.name));
- const m=en.find(v=>/male|daniel|david|alex|fred|guy|ryan|george|google uk english male/i.test(v.name)&&!/female/i.test(v.name));
- vF=f||en[0];vM=m||en.find(v=>v!==vF)||en[0]}
-if(syn){loadV();syn.onvoiceschanged=loadV}
-function utter(l){return new Promise(res=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=.85;const fem=l.g==='f';
- const v=l.g==='n'?vF:fem?vF:vM;if(v)u.voice=v;u.pitch=l.g==='n'?1:fem?1.2:(vM&&vM!==vF?1:.75);u.onend=u.onerror=()=>res();syn.speak(u)})}
+const syn=window.speechSynthesis;let CAST=null;
+const BADV=/espeak|compact|novelty|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|trinoids|whisper|zarvox|albert|\bfred\b|junior|kathy|ralph|grandma|grandpa|rocko|shelley|\bflo\b|\beddy\b|\breed\b|\bsandy\b/i;
+const FV=/female|woman|girl|samantha|zira|susan|karen|serena|victoria|libby|sonia|maisie|aria|jenny|\bana\b|emma|\bava\b|allison|kate|moira|tessa|fiona|veena|natasha|clara|michelle|nancy|\bsara\b|jane|\bamy\b|olivia|hazel|heera|catherine|nicky|joanna|salli|kimberly|\bivy\b|kendra|ashley|\bcora\b|elizabeth|monica|google us english/i;
+const MV=/\bmale\b|\bman\b|\bboy\b|daniel|david|\balex\b|\bguy\b|ryan|george|\bmark\b|thomas|arthur|oliver|aaron|rishi|\blee\b|james|william|christopher|\beric\b|roger|brian|andrew|matthew|joey|justin|russell|\bliam\b|\bnoah\b|ethan|\btony\b/i;
+const KIDV=/\bana\b|child|\bkid/i;
+function vq(v){let r=0;const n=v.name||'';if(/natural|online|neural|enhanced|premium|siri/i.test(n))r+=40;if(/google/i.test(n))r+=25;
+ if(/en[-_]GB/i.test(v.lang))r+=6;else if(/en[-_]US/i.test(v.lang))r+=5;else if(/en[-_](AU|IE|CA|NZ)/i.test(v.lang))r+=3;return r}
+function cast(){
+ if(CAST)return CAST;if(!syn)return null;let all=[];try{all=syn.getVoices()||[]}catch(e){}
+ const en=all.filter(v=>/^en([-_]|$)/i.test(v.lang)&&!BADV.test(v.name)).sort((a,b)=>vq(b)-vq(a));if(!en.length)return null;
+ const isF=v=>FV.test(v.name)&&!/\bmale\b/i.test(v.name),isM=v=>!isF(v)&&MV.test(v.name);
+ const F=en.filter(isF),M=en.filter(isM),U=en.filter(v=>!isF(v)&&!isM(v));
+ const Fs=F.length?F:(U.length?U:en),Ms=M.length?M:U.filter(v=>!Fs.includes(v));
+ const pick=(pool,avoid)=>pool.find(v=>!avoid.includes(v))||pool[0];
+ const kid=Fs.find(v=>KIDV.test(v.name)),af=Fs.filter(v=>v!==kid).length?Fs.filter(v=>v!==kid):Fs;
+ const g1=kid||af[0],g2=pick(kid?Fs:af,[g1]),w1=pick(af,[g1]);
+ const n1=pick(af.filter(v=>/en[-_]GB/i.test(v.lang)).concat(af),[g1,w1]);
+ const b1=Ms[0]||null,b2=Ms.length?pick(Ms,[b1]):null,m1=Ms.length?pick(Ms,[b1]):null;
+ const P=(v,p)=>({v,p});const gp=kid&&g1===kid?1.05:1.3;
+ CAST={
+  n:[P(n1,(n1===w1||n1===g1)?.92:1)],
+  w:[P(w1,w1===g1?.97:1.03),P(pick(af,[w1,g1]),1.12)],
+  g:[P(g1,gp),P(g2,g2===g1?gp-.24:(g2===kid?1.05:1.3))],
+  b:b1?[P(b1,1.22),P(b2,b2===b1?1.0:1.22)]:[P(af[0],.78),P(af[0],.62)],
+  m:m1?[P(m1,m1===b1?.82:.95),P(m1,.82)]:[P(af[0],.7),P(af[0],.7)]};
+ return CAST}
+if(syn){cast();try{syn.addEventListener('voiceschanged',()=>{CAST=null})}catch(e){syn.onvoiceschanged=()=>{CAST=null}}}
+const nap=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
+function utter(l){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(wd);res()}};
+ const u=new SpeechSynthesisUtterance(l.text);u.lang='en-GB';u.rate=SPEEDS[spd].r;u.volume=1;
+ const c=cast(),slot=c&&c[l.r]?c[l.r][Math.min(l.k||0,1)]:null;
+ if(slot&&slot.v){u.voice=slot.v;u.lang=slot.v.lang}u.pitch=slot?slot.p:1;
+ u.onend=u.onerror=fin;const wd=setTimeout(fin,3000+l.text.length*170/SPEEDS[spd].r);syn.speak(u);if(syn.paused)syn.resume()})}
 async function speak(lines,my){
- lines=lines.filter(l=>l.text);
- if(tts){try{await tts.speak(lines.map(l=>({text:l.text,voice:l.g==='n'?'glassy':l.g==='f'?'airy':'rounded',language:'en',rate:.9})));return}catch(e){if(my!==runId)return;tts=null}}
+ lines=lines.filter(l=>l.text);const G=SPEEDS[spd].g;
+ if(tts){try{for(const l of lines){if(my!==runId)return;await tts.speak([{text:l.text,voice:l.r==='n'?'glassy':(l.r==='g'||l.r==='w')?'airy':'rounded',language:'en',rate:Math.min(.9,SPEEDS[spd].r+.1)}]);if(my!==runId)return;await nap((l.p||0)*G)}return}catch(e){if(my!==runId)return;tts=null}}
  if(!syn){toast('Thiết bị này không đọc được. Hãy bật "Hiện script" để đọc lời thoại.');return}
- for(const l of lines){if(my!==runId)return;await utter(l)}
+ for(const l of lines){if(my!==runId)return;await utter(l);if(my!==runId)return;await nap((l.p||0)*G)}
 }
 function stopSpeech(){runId++;try{tts&&tts.stop()}catch(e){}try{syn&&syn.cancel()}catch(e){}setBtn(null)}
 function setBtn(b){document.querySelectorAll('[data-play]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.innerHTML=(on?ico.stop:ico.play)+`<span>${on?'Dừng':x.dataset.play.startsWith('all')?'Nghe cả phần':'Nghe'}</span>`});speakingBtn=b}
-const gOf=name=>FEMALE.test(name)?'f':'m';
-function dlg(s){return Array.isArray(s)?s.map(([who,t])=>({text:t,g:gOf(who)})):String(s).split(/\s+–\s+/).map((t,i)=>({text:t,g:i?'f':'m'}))}
+/* lời thoại -> danh sách câu đọc; người nói thứ hai cùng vai (vd. hai bạn nữ) lấy giọng khác */
+function dlg(s){const rows=Array.isArray(s)?s.map(([w,t])=>[w,t,roleOf(w)]):String(s).split(/\s+–\s+/).map((t,i)=>['#'+(i%2),t,i%2?'g':'b']);
+ const idx={},cnt={};return rows.map(([w,t,r])=>{if(!(w in idx)){idx[w]=cnt[r]||0;cnt[r]=idx[w]+1}return {text:t,r,k:idx[w],p:750}})}
 /* ===== ĐỘNG CƠ ĐỀ THI (dạng bài chung) =====
  Mỗi đề: {id,name,note,secs:[...]}. Mỗi phần (sec) có type:
   tick     – nghe, chọn tranh: items:[{s,src,p:[3 tranh],a}]
@@ -822,11 +857,13 @@ function keysOf(){const out=[];E.secs.forEach((s,k)=>{
 const isEx=(s,i)=>hasEx(s)&&i===0;
 
 /* ---------- nghe ---------- */
-function itemLines(k,i){const s=E.secs[k];const d=dlg(s.items[i].s);const lab=isEx(s,i)?'Example 0.':'Question '+(hasEx(s)?i:i+1)+'.';return [{text:lab,g:'n'},...d,{text:'Now listen again.',g:'n'},...d]}
+function itemLines(k,i,inAll){const s=E.secs[k];const lab=isEx(s,i)?'Example 0.':'Question '+(hasEx(s)?i:i+1)+'.';
+ const d1=dlg(s.items[i].s),d2=dlg(s.items[i].s);d1[d1.length-1].p=2600;d2[d2.length-1].p=inAll?5500:0;
+ return [{text:lab,r:'n',p:1400},...d1,{text:'Now listen again.',r:'n',p:1100},...d2]}
 async function playId(id,b){
  if(speakingBtn===b){stopSpeech();return}stopSpeech();const my=runId;setBtn(b);
  let lines=[];const [kind,k,i]=id.split('-');
- if(kind==='all'){let n=0;E.secs.forEach((s,kk)=>{if(!LISTEN_T.includes(s.type))return;n++;lines.push({text:`Listening ${n}. ${SAYS[s.type]}${exTxt(s)}`,g:'n'});s.items.forEach((_,j)=>lines.push(...itemLines(kk,j)))});lines.push({text:'That is the end of the listening test.',g:'n'})}
+ if(kind==='all'){let n=0;E.secs.forEach((s,kk)=>{if(!LISTEN_T.includes(s.type))return;n++;lines.push({text:`Listening ${n}. ${SAYS[s.type]}${exTxt(s)}`,r:'n',p:2800});s.items.forEach((_,j)=>lines.push(...itemLines(kk,j,true)))});lines.push({text:'That is the end of the listening test.',r:'n'})}
  else lines=itemLines(+k,+i);
  await speak(lines,my);if(my===runId)setBtn(null);
 }
@@ -872,7 +909,7 @@ const R={
 function build(){
  let h='',no=0,partII=false;
  const hasL=E.secs.some(s=>LISTEN_T.includes(s.type));
- if(hasL)h+=`<div class="part-h"><h2>Part I. Listening</h2><button class="btn sm primary" data-play="all" style="margin-left:auto">${ico.play}<span>Nghe cả phần</span></button></div>`;
+ if(hasL)h+=`<div class="part-h"><h2>Part I. Listening</h2><label class="spd" data-html2canvas-ignore="true">Tốc độ đọc <select id="spdSel">${Object.entries(SPEEDS).map(([k,o])=>`<option value="${k}"${k===spd?' selected':''}>${o.lab}</option>`).join('')}</select></label><button class="btn sm primary" data-play="all">${ico.play}<span>Nghe cả phần</span></button></div>`;
  E.secs.forEach((s,k)=>{no++;
   if(!LISTEN_T.includes(s.type)&&!partII){partII=true;h+=`<div class="part-h"><h2>${hasL?'Part II. ':''}Reading and Writing</h2></div>`}
   h+=`<div class="card q">${head(no,s)}${R[s.type](s,k)}</div>`});
@@ -1017,7 +1054,7 @@ $('p2new').onclick=()=>{stopSpeech();const c=SPEAK.cards[D2.next()];cur2=c;$('p2
 $('p2hint').onclick=()=>{const a=$('p2ans');if(!a)return;a.hidden=!a.hidden;$('p2hint').textContent=a.hidden?'Đáp án':'Ẩn đáp án'};
 $('p3new').onclick=()=>{stopSpeech();const t=SPEAK.topics[D3.next()];const art=IMG[t.img]?`<img class="scene" src="${IMG[t.img]}" alt="">`:`<div class="scene-tmp">${t.alt.map(k=>`<div class="pic-s">${pic(k)}</div>`).join('')}</div>`;$('p3stage').innerHTML=`<div class="pop scene-wrap">${art}</div><div class="qbox pop"><span class="lab">${esc(t.vi)} · Giáo viên chỉ tranh và hỏi 2 câu:</span><div class="tq">${t.qs.map((q,i)=>`<div class="item"><div class="row" style="justify-content:space-between"><div class="qq" style="flex:1 1 260px">${i+1}. ${esc(q[0])}</div><button class="btn sun sm" data-p3="${i}">Đáp án</button></div><div class="ans" data-p3a="${i}" hidden style="margin-top:8px">${esc(q[1])}</div></div>`).join('')}</div></div>`;$('p3info').textContent=D3.info()};
 $('p3stage').addEventListener('click',e=>{const b=e.target.closest('[data-p3]');if(!b)return;const a=$('p3stage').querySelector(`[data-p3a="${b.dataset.p3}"]`);a.hidden=!a.hidden;b.textContent=a.hidden?'Đáp án':'Ẩn'});
-document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const q=b.dataset.say==='p1'?cur1&&cur1[0]:cur2&&cur2[2];if(!q)return;stopSpeech();const my=runId;speak([{text:q,g:'f'}],my)});
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const q=b.dataset.say==='p1'?cur1&&cur1[0]:cur2&&cur2[2];if(!q)return;stopSpeech();const my=runId;speak([{text:q,r:'w'}],my)});
 
 /* ================= ĐIỀU HƯỚNG ================= */
 function route(){const v=location.hash==='#luyen-noi'?'speak':'exam';
