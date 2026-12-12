@@ -154,7 +154,7 @@
   async function decodeBlob(blob) {
     const ab = await blob.arrayBuffer(), c = AC();
     try { return await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
-    catch (e) { throw new Error("Trình duyệt không đọc được file âm thanh này. Cô thử đổi sang mp3 hoặc m4a nhé."); }
+    catch (e) { throw new Error("Trình duyệt không đọc được âm thanh này (mã lỗi: " + ((e && e.name) || "?") + ", " + (blob.type || "không rõ loại") + "). Cô chụp màn hình gửi mình nhé."); }
   }
   async function fileBuf(id) {
     if (bufCache.has(id)) return bufCache.get(id);
@@ -265,30 +265,44 @@
   const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   /** lời nhắn khi chưa mở được micro, đúng theo máy đang dùng */
   function micHelp(e) {
-    const n = e && e.name;
-    if (n === "NotFoundError" || n === "OverconstrainedError") return "Máy chưa tìm thấy micro. Cô kiểm tra tai nghe hoặc micro đã cắm chưa nhé.";
-    if (n === "NotReadableError" || n === "AbortError") return "Micro đang bị ứng dụng khác dùng (Zoom, Meet, Zalo gọi…). Cô tắt micro ở ứng dụng đó rồi bấm Thu âm lại nhé.";
-    if (isIOS()) {
-      const safari = !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
-      return safari
-        ? "Safari chưa cho dùng micro. Cô bấm biểu tượng ngay bên trái địa chỉ web (hình trang giấy hoặc chữ aA), chọn Cài đặt trang web, mục Micro chọn Cho phép, rồi tải lại trang. Nếu không thấy mục đó: mở app Cài đặt, vào Safari (hoặc Ứng dụng › Safari), mục Micro chọn Hỏi hoặc Cho phép."
-        : "Trình duyệt chưa cho dùng micro. Cô mở app Cài đặt, tìm tên trình duyệt đang dùng (Chrome…), bật Micro, rồi tải lại trang.";
+    const n = (e && e.name) || "", code = " (mã lỗi: " + (n || "không rõ") + (e && e.message ? ", " + String(e.message).slice(0, 80) : "") + ")";
+    if (n === "NotFoundError" || n === "OverconstrainedError") return "Máy chưa tìm thấy micro. Cô kiểm tra tai nghe hoặc micro đã cắm chưa nhé." + code;
+    if (n === "NotReadableError" || n === "AbortError") return "Micro đang bị ứng dụng khác dùng (Zoom, Meet, Zalo gọi…). Cô tắt micro ở ứng dụng đó rồi bấm Thu âm lại nhé." + code;
+    if (n !== "NotAllowedError" && n !== "PermissionDeniedError" && n !== "SecurityError") return "Chưa mở được micro" + code + ". Cô đóng hẳn tab này, mở lại trang rồi thử lại. Nếu vẫn lỗi, cô chụp màn hình gửi mình nhé.";
+    if (isIOS()) return "Safari đang chặn micro" + code + ". Cô bấm biểu tượng ngay bên trái địa chỉ web, chọn Cài đặt trang web, mục Micrô chọn Cho phép. Nếu đã là Cho phép rồi: đóng hẳn tab này (vuốt tab đi), mở lại trang, bấm Thu âm. Cũng kiểm tra Cài đặt › Thời gian sử dụng › Bạn có chặn Micrô không.";
+    if (/Android/i.test(navigator.userAgent)) return "Trình duyệt đang chặn micro" + code + ". Cô bấm biểu tượng bên trái địa chỉ web, chọn Quyền, bật Micro, rồi tải lại trang.";
+    if (isSafari()) return "Safari đang chặn micro" + code + ". Cô vào menu Safari › Cài đặt cho trang web này, mục Micro chọn Cho phép, rồi tải lại trang.";
+    return "Trình duyệt đang chặn micro" + code + ". Cô bấm biểu tượng bên trái địa chỉ web (ổ khoá hoặc nút chỉnh), bật Micro, rồi tải lại trang.";
+  }
+  /** xin micro: gọi ngay trong lúc bấm (Safari khó tính), thử lại với yêu cầu đơn giản nhất nếu lần đầu lỗi */
+  async function getMic() {
+    const tries = [{ audio: { echoCancellation: true, noiseSuppression: true } }, { audio: true }];
+    let last;
+    for (const c of tries) {
+      try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { last = e; }
     }
-    if (/Android/i.test(navigator.userAgent)) return "Trình duyệt chưa cho dùng micro. Cô bấm biểu tượng bên trái địa chỉ web, chọn Quyền (Permissions), bật Micro, rồi tải lại trang.";
-    if (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)) return "Safari chưa cho dùng micro. Cô vào menu Safari › Cài đặt cho trang web này (Settings for This Website), mục Micro chọn Cho phép, rồi tải lại trang.";
-    return "Trình duyệt chưa cho dùng micro. Cô bấm biểu tượng bên trái địa chỉ web (ổ khoá hoặc nút chỉnh), bật Micro, rồi tải lại trang.";
+    throw last;
   }
   const rec = { stream: null, mr: null, chunks: [], timer: null };
+  const isSafari = () => isIOS() || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|FxiOS/.test(navigator.userAgent));
   async function recStart(maxSec, onAuto) {
-    if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error("Trình duyệt này chưa ghi âm được. Cô dùng Chrome hoặc Safari bản mới nhé.");
-    stopAudio(); AC();
-    try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) throw new Error("Trình duyệt này chưa ghi âm được. Cô dùng Chrome hoặc Safari bản mới nhé.");
+    let stream;
+    try { stream = await getMic(); }   // xin micro trước, rồi mới đụng tới âm thanh đang phát
     catch (e) { throw new Error(micHelp(e)); }
-    rec.chunks = [];
-    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac", "audio/ogg;codecs=opus"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
-    try { rec.mr = mime ? new MediaRecorder(rec.stream, { mimeType: mime }) : new MediaRecorder(rec.stream); } catch (e) { rec.mr = new MediaRecorder(rec.stream); }
-    rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
-    rec.mr.start();
+    stopAudio();
+    rec.stream = stream; rec.chunks = [];
+    const order = isSafari() ? ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"] : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    const mime = order.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
+    try {
+      try { rec.mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { rec.mr = new MediaRecorder(stream); }
+      rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      rec.mr.start();
+    } catch (e) {
+      try { stream.getTracks().forEach(t => t.stop()); } catch (x) { }
+      rec.mr = null;
+      throw new Error("Máy mở được micro nhưng chưa ghi âm được (mã lỗi: " + (e.name || "?") + "). Cô chụp màn hình gửi mình nhé.");
+    }
     rec.timer = setTimeout(() => onAuto && onAuto(), (maxSec || 8) * 1000);
   }
   function recStop() {
