@@ -49,7 +49,15 @@
   const TONES = [[1, "ā", "cao, đều, kéo ngang"], [2, "á", "đi lên, như dấu sắc"], [3, "ǎ", "xuống thấp rồi hơi lên"], [4, "à", "rơi mạnh từ cao xuống"], [0, "a", "thanh nhẹ: ngắn và nhẹ"]];
 
   /* ---------- giọng thầy: tìm file nhóm và cắt thành từng âm ---------- */
-  const groupWord = (l, key) => l.words.find(w => w.key === key && w.clip && w.clip.f);
+  /** tên file -> khoá nhóm: "zh, ch, sh.aac" -> "zhchsh", "Y,W.aac" -> "yw" */
+  const fileKey = f => String(f.name || "").replace(/\.\w+$/, "").toLowerCase().replace(/[^a-zü]/g, "");
+  /** file giọng thầy của một nhóm: ưu tiên file đúng tên trong thư mục, không phụ thuộc bài đã lưu kiểu cũ */
+  function groupWord(l, key) {
+    const w = l.words.find(w => w.key === key && w.clip && w.clip.f);
+    const f = (l.files || []).find(f => f.kind !== "doc" && fileKey(f) === key);
+    if (f && (!w || w.clip.f !== f.id)) return { key, clip: { f: f.id, s: 0, e: null } };
+    return w || null;
+  }
   const segCache = new Map();
   /** cắt file nhóm thành n đoạn theo khoảng lặng; trả [{s,e}] (giây trong file) */
   function splitVoiced(x, sr, n, off) {
@@ -93,7 +101,8 @@
     return { buf: g.buf, s: sg.s, e: Math.min(g.buf.duration, sg.e) };
   }
   async function playSound(l, snd) {
-    try { const c = await soundClip(l, snd); if (c) return await Z.playBuf(c.buf, c.s, c.e); } catch (e) { console.warn(e); }
+    try { const c = await soundClip(l, snd); if (c) return await Z.playBuf(c.buf, c.s, c.e); }
+    catch (e) { console.warn(e); toast("Chưa phát được giọng thầy âm " + snd.i + ": " + e.message, 4000); }
     return Z.tts(snd.hz, 0.7);
   }
   async function playGroup(l, key) { const w = groupWord(l, key); if (w) return Z.playClip(w.clip).catch(e => toast(e.message, 3500)); }
@@ -252,7 +261,8 @@
       const s = BY[i]; openI = i; grid.querySelectorAll(".b1-cell").forEach(c => c.classList.toggle("on", c.dataset.i === i));
       playSound(l, s);
       panel.innerHTML = "";
-      panel.append(h("div.b1-detail-in",
+      const src = groupWord(l, s.clip) ? null : h("div.b1-nosrc", "Chưa tìm thấy file giọng thầy cho âm này nên đang dùng máy đọc.");
+      panel.append(src || "", h("div.b1-detail-in",
         h("div.b1-detail-big", h("b", s.i), h("span.zh-hz", s.hz), h("small", s.py)),
         h("div.grow",
           h("div.b1-detail-row", h("span.b1-lab", "Đặt miệng"), h("span", s.tip)),
@@ -304,10 +314,10 @@
   /* ===== Tab Luyện tập ===== */
   const MODES = [
     ["mix", "🎲", "Trộn tất cả", "Mỗi câu một dạng"],
-    ["hz2vi", "🀄", "Trung → Việt", "Nhìn chữ, chọn nghĩa"],
-    ["vi2hz", "🇻🇳", "Việt → Trung", "Nhìn nghĩa, chọn chữ"],
-    ["listen", "🎧", "Nghe chọn từ", "Nghe, chọn chữ đúng"],
-    ["py", "🎵", "Chọn pinyin đúng", "Chú ý dấu thanh"],
+    ["hz2vi", "🀄", "Trung → Việt", "Nhìn pinyin, chọn nghĩa"],
+    ["vi2hz", "🇻🇳", "Việt → Trung", "Nhìn nghĩa, chọn pinyin"],
+    ["listen", "🎧", "Nghe chọn từ", "Nghe, chọn pinyin đúng"],
+    ["py", "🎵", "Chọn đúng thanh", "Nghe và chọn dấu thanh đúng"],
     ["type", "⌨️", "Gõ pinyin", "Nhìn nghĩa, gõ cách đọc"],
     ["ini", "👂", "Nghe đoán thanh mẫu", "Nghe thầy, chọn âm đầu"],
     ["match", "🧩", "Ghép cặp", "Nối chữ với nghĩa"]
@@ -315,7 +325,7 @@
   function practiceTab(box, l) {
     const items = l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi));
     box.append(h("section.b1-card",
-      h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
+      h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu, chỉ dùng phiên âm, không cần đọc chữ Hán. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
       h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
     function run(mode) { box.innerHTML = ""; quiz(box, l, items, mode, () => { box.innerHTML = ""; practiceTab(box, l); }); }
   }
@@ -324,12 +334,12 @@
     const pick = (w, k, f) => shuffle(items.filter(x => x !== w && f(x) && f(x) !== f(w))).slice(0, k);
     switch (mode) {
       case "hz2vi": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.vi)]), show: o => o.vi };
-      case "vi2hz": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.hz)]), show: o => o.hz };
-      case "listen": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.hz)]), show: o => o.hz };
+      case "vi2hz": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.py)]) };
+      case "listen": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.py)]) };
       case "py": { const w = shuffle(items.filter(x => Z.sylls(x.py).length <= 4))[0] || one, v = Z.toneVariants(w.py, 3); return { k: mode, w, opts: shuffle(v.map(p => ({ py: p, ok: p === v[0] }))), show: o => o.py }; }
       case "type": { const w = shuffle(items.filter(x => Z.sylls(x.py).length <= 3))[0] || one; return { k: mode, w }; }
       case "ini": { const s = shuffle(SOUNDS)[0], d = shuffle(s.mix.length ? s.mix : SOUNDS.filter(x => x !== s).map(x => x.i)).slice(0, 3); while (d.length < 3) { const x = shuffle(SOUNDS)[0].i; if (x !== s.i && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.i, ...d]) }; }
-      case "match": return { k: mode, ws: shuffle(items.filter(x => x.hz.length <= 4)).slice(0, 4) };
+      case "match": { const seen = new Set(); return { k: mode, ws: shuffle(items.filter(x => x.hz.length <= 4)).filter(x => !seen.has(x.py) && seen.add(x.py)).slice(0, 4) }; }
     }
   }
   function quiz(box, l, items, mode, back) {
@@ -353,7 +363,7 @@
       const q = qs[i], foot = h("div.b1-qfoot");
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * i / qs.length) + "%" })), h("div.b1-qcount", (i + 1) + " / " + qs.length));
       const next = () => h("button.b1-submit", { onclick: () => { i++; draw(); } }, i + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả");
-      const reveal = w => h("div.b1-reveal", Z.toneHz(w.hz, w.py), h("span", Z.tonePy(w.py), " · ", w.vi), w.note ? h("small", "💡 " + w.note) : null);
+      const reveal = w => h("div.b1-reveal", Z.tonePy(w.py), h("span", w.vi), w.note ? h("small", "💡 " + w.note) : null);
       const choose = (opts, show, isOk, onDone, cls) => {
         let picked = false;
         const wrap = h("div.b1-opts" + (cls ? "." + cls : ""), opts.map(o => h("button.b1-opt", { onclick: e => {
@@ -365,15 +375,16 @@
         return wrap;
       };
       if (q.k === "hz2vi" || q.k === "vi2hz" || q.k === "listen") {
-        const prompt = q.k === "hz2vi" ? h("div.b1-qbig", Z.toneHz(q.w.hz, q.w.py, "q"), h("button.b1-play", { onclick: () => say(q.w) }, "🔊"))
+        const prompt = q.k === "hz2vi" ? h("div.b1-qbig", h("div.b1-qpy", Z.tonePy(q.w.py)), h("button.b1-play", { onclick: () => say(q.w) }, "🔊"))
           : q.k === "vi2hz" ? h("div.b1-qbig", h("div.b1-qvi", q.w.vi))
           : h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(q.w) }, "🔊"), h("small", "Bấm để nghe lại"));
-        stage.append(h("div.b1-qq", { hz2vi: "Chữ này nghĩa là gì?", vi2hz: "Chọn chữ Hán đúng", listen: "Nghe và chọn chữ đúng" }[q.k]), prompt,
-          choose(q.opts, o => q.k === "hz2vi" ? o.vi : h("span", h("span.zh-hz", o.hz), q.k === "vi2hz" ? null : null), o => o === q.w, ok => { if (Z.prog) Z.mark(l, q.w, ok); if (q.k !== "listen") say(q.w); foot.append(reveal(q.w), next()); }, q.k === "hz2vi" ? "" : "hz"), foot);
+        stage.append(h("div.b1-qq", { hz2vi: "Từ này nghĩa là gì?", vi2hz: "Nói câu này thế nào?", listen: "Nghe và chọn phiên âm đúng" }[q.k]), prompt,
+          choose(q.opts, o => q.k === "hz2vi" ? o.vi : Z.tonePy(o.py), o => o === q.w, ok => { Z.mark(l, q.w, ok); if (q.k !== "listen") say(q.w); foot.append(reveal(q.w), next()); }, q.k === "hz2vi" ? "" : "py"), foot);
         if (q.k === "listen") setTimeout(() => say(q.w), 300);
       } else if (q.k === "py") {
-        stage.append(h("div.b1-qq", "Pinyin nào đúng thanh điệu?"), h("div.b1-qbig", h("span.zh-hz.q", q.w.hz), h("small", q.w.vi)),
-          choose(q.opts, o => o.py, o => o.ok, ok => { Z.mark(l, q.w, ok); say(q.w); foot.append(reveal(q.w), next()); }, "py"), foot);
+        stage.append(h("div.b1-qq", "Nghe rồi chọn phiên âm đúng thanh điệu"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(q.w) }, "🔊"), h("small", q.w.vi)),
+          choose(q.opts, o => o.py, o => o.ok, ok => { Z.mark(l, q.w, ok); foot.append(reveal(q.w), next()); }, "py"), foot);
+        setTimeout(() => say(q.w), 300);
       } else if (q.k === "type") {
         const inp = h("input.b1-type", { placeholder: "ví dụ: ni3 hao3 hoặc nǐ hǎo", autocomplete: "off", autocapitalize: "off", spellcheck: false });
         const chk = h("button.b1-submit", { onclick: check }, "Kiểm tra");
@@ -393,7 +404,7 @@
       } else if (q.k === "ini") {
         stage.append(h("div.b1-qq", "Thầy đọc âm nào?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => playSound(l, q.s) }, "🔊"), h("small", "Bấm để nghe lại")),
           choose(q.opts, o => o, o => o === q.s.i, ok => { const p = l.prog["ini_" + q.s.i] || (l.prog["ini_" + q.s.i] = { ok: 0, bad: 0 }); ok ? p.ok++ : p.bad++; Z.dirty(l);
-            foot.append(h("div.b1-reveal", h("b.b1-ini", q.s.i), h("span.zh-hz", q.s.hz), h("span", q.s.py), h("small", q.s.like)), next()); }, "ini"), foot);
+            foot.append(h("div.b1-reveal", h("b.b1-ini", q.s.i), h("span", q.s.py), h("small", q.s.like)), next()); }, "ini"), foot);
         setTimeout(() => playSound(l, q.s), 300);
       } else if (q.k === "match") {
         const left = shuffle(q.ws.slice()), rightC = shuffle(q.ws.slice()); let selL = null, selR = null, got = 0, miss = 0;
@@ -405,9 +416,9 @@
           else { miss++; a.classList.add("no"); b.classList.add("no"); setTimeout(() => { a.classList.remove("no", "sel"); b.classList.remove("no", "sel"); }, 500); }
           a.classList.remove("sel"); b.classList.remove("sel");
         };
-        left.forEach(w => { const b = h("button.b1-opt.hz", { onclick: () => { if (selL) selL.classList.remove("sel"); selL = b; b.classList.add("sel"); tryPair(); } }, h("span.zh-hz", w.hz)); b._w = w; colL.append(b); });
+        left.forEach(w => { const b = h("button.b1-opt.pyo", { onclick: () => { if (selL) selL.classList.remove("sel"); selL = b; b.classList.add("sel"); tryPair(); } }, Z.tonePy(w.py)); b._w = w; colL.append(b); });
         rightC.forEach(w => { const b = h("button.b1-opt", { onclick: () => { if (selR) selR.classList.remove("sel"); selR = b; b.classList.add("sel"); tryPair(); } }, w.vi); b._w = w; colR.append(b); });
-        stage.append(h("div.b1-qq", "Nối chữ Hán với nghĩa đúng"), h("div.b1-match", colL, colR), foot);
+        stage.append(h("div.b1-qq", "Nối phiên âm với nghĩa đúng"), h("div.b1-match", colL, colR), foot);
       }
     }
     draw();
