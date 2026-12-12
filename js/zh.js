@@ -346,8 +346,8 @@
     try { list = await store.list(); } catch (e) { grid.innerHTML = ""; grid.append(h("div.err", e.message + (/Hành động không hợp lệ/.test(e.message) ? " (Apps Script chưa có phần tiếng Trung: cô dán Code.gs mới và triển khai phiên bản mới, xem HUONG-DAN.md)" : ""))); return; }
     grid.innerHTML = "";
     if (L.zh.STARTER && !list.some(x => x.meta && x.meta.starter === L.zh.STARTER.meta.starter)) {
-      body.insertBefore(h("div.card.zh-starter", h("span.zh-starter-ico", "🎁"), h("div.grow", h("b", "Bài 1 · Phiên âm và phát âm (dựng sẵn)"), h("div.small.muted", "Các nhóm thanh mẫu b p m f … y w, các từ và câu mẫu thầy cho, phần giải thích lại. Tạo xong cô dán link thư mục Drive để gắn giọng thầy.")),
-        h("button.btn.mint", { onclick: async e => { e.currentTarget.disabled = true; try { const l = await L.zh.makeStarter(); go("edit/" + encodeURIComponent(l.id)); } catch (err) { toast(err.message, 4000); e.currentTarget.disabled = false; } } }, "Tạo bài này")), grid.previousSibling);
+      body.insertBefore(h("div.card.zh-starter", h("span.zh-starter-ico", "🎁"), h("div.grow", h("b", "Bài 1 · Phiên âm và phát âm (dựng sẵn)"), h("div.small.muted", "Bảng thanh mẫu có giọng thầy, luyện từng âm, từ mở rộng và bài luyện tập. Bấm Mở bài, web tự lấy giọng thầy từ Drive.")),
+        h("button.btn.mint", { onclick: async e => { e.currentTarget.disabled = true; try { const l = await L.zh.makeStarter(); go("l/" + encodeURIComponent(l.id)); } catch (err) { toast(err.message, 4000); e.currentTarget.disabled = false; } } }, "Mở bài")), grid.previousSibling);
     }
     if (!list.length) {
       grid.append(h("div.zh-empty", h("div.zh-bigpanda.bob", "🐼"), h("h3", "Chưa có bài nào"), h("p.muted", "Cô bấm “Thêm bài mới”, gửi file PDF bài của thầy và file giọng thầy đọc. Gấu Trúc sẽ đọc PDF, lấy ra từ vựng và nối từng từ với giọng thầy."), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài đầu tiên")));

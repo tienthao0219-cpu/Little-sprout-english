@@ -25,9 +25,23 @@
   const audioFiles = l => l.files.filter(f => f.kind === "audio");
   const docFiles = l => l.files.filter(f => f.kind === "doc");
 
+  /** tên file có chữ Hán hoặc pinyin của từ -> nối luôn cả file (khớp "key" trước: "B,P,M, F.aac" -> bpmf) */
+  function autoByNameL(l) {
+    audioFiles(l).forEach(f => {
+      const nm = String(f.name).replace(/\.\w+$/, ""), np = nm.toLowerCase().replace(/[^a-zü]/g, "");
+      const byKey = l.words.find(w => w.key && w.key === np);
+      if (byKey) { if (!byKey.clip || byKey.clip.f !== f.id) byKey.clip = { f: f.id, s: 0, e: null }; return; }
+      const w = l.words.find(w => !w.key && !w.clip && ((w.hz && nm.includes(w.hz)) || (np.length > 1 && plainPy(w.py) === np)));
+      if (w) w.clip = { f: f.id, s: 0, e: null };
+    });
+  }
   /** Gemini đọc sẵn một từ/câu -> gắn w.ai (file WAV trong Drive) */
   async function makeAiVoice(w) {
-    const r = await L.api.call("zhSpeak", { hz: w.hz, py: w.py });
+    let r, err;
+    for (let k = 0; k < 3 && !r; k++) {   // Gemini đọc từ ngắn đôi khi trả về chữ thay vì tiếng: thử lại
+      try { r = await L.api.call("zhSpeak", { hz: w.hz, py: w.py }); } catch (e) { err = e; if (/hết lượt|429|quota/i.test(e.message)) break; await wait(800); }
+    }
+    if (!r) throw err || new Error("Chưa tạo được giọng đọc");
     const bin = atob(r.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     try { const d = await new Promise((res, rej) => { const q = indexedDB.open("lse_zh", 1); q.onsuccess = () => res(q.result); q.onerror = rej; }); d.transaction("files", "readwrite").objectStore("files").put(new Blob([u], { type: r.mimeType || "audio/wav" }), r.fileId); } catch (e) { }
     w.ai = r.fileId;
@@ -36,7 +50,7 @@
   /* Bài 1 dựng sẵn (từ slide và tin nhắn của thầy). Giọng thầy gắn sau bằng thư mục Drive: tên file khớp "key". */
   const G = (key, hz, py, vi, note) => ({ key, hz, py, vi, pos: "thanh mẫu", note });
   Z.STARTER = {
-    title: "Bài 1 · Phiên âm và phát âm", meta: { emoji: "🐼", starter: "bai1-phien-am" },
+    title: "Bài 1 · Phiên âm và phát âm", meta: { emoji: "🐼", starter: "bai1-phien-am", drive: "1Op3r7qJIyyJhX4ee--_ki3MXnH-3G5xB" },
     words: [
       G("bpmf", "玻坡摸佛", "bō pō mō fó", "Nhóm âm môi b, p, m, f (đọc kèm o)", "p bật hơi, b không bật hơi"),
       G("dtnl", "得特讷勒", "dé tè nè lè", "Nhóm đầu lưỡi d, t, n, l (đọc kèm e)", "e đọc như “ưa” trượt sang “ơ”. t bật hơi"),
@@ -207,13 +221,7 @@
       orderBtn.style.display = audioFiles(l).length >= 2 ? "" : "none";
     }
     /** tên file có chữ Hán hoặc pinyin của từ -> nối luôn cả file */
-    function autoByName() {
-      audioFiles(l).forEach(f => {
-        const nm = String(f.name).replace(/\.\w+$/, ""), np = nm.toLowerCase().replace(/[^a-zü]/g, "");
-        const w = l.words.find(w => !w.clip && ((w.key && w.key === np) || (w.hz && nm.includes(w.hz)) || (np.length > 1 && plainPy(w.py) === np)));
-        if (w) w.clip = { f: f.id, s: 0, e: null };
-      });
-    }
+    function autoByName() { autoByNameL(l); }
     function byOrder() {
       const fs = audioFiles(l).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
       fs.forEach((f, i) => { if (l.words[i]) l.words[i].clip = { f: f.id, s: 0, e: null }; });
@@ -335,6 +343,7 @@
     body.append(h("div.empty", h("span.spinner"), " Đang mở bài…"));
     let l; try { l = await loadLesson(id); } catch (e) { body.innerHTML = ""; body.append(h("div.err", e.message), h("a.btn.ghost", { href: "#/teacher/zh", style: "margin-top:10px" }, "← Về danh sách bài")); return; }
     body.innerHTML = "";
+    if (l.meta && l.meta.starter === "bai1-phien-am" && Z.bai1View) return Z.bai1View(body, l, sub);
     const known = Z.knownCount(l), n = l.words.length;
     body.append(h("div.zh-lhead",
       h("a.zh-back", { href: "#/teacher/zh" }, "← Các bài"),
@@ -637,4 +646,5 @@
       hist.length ? h("div.small.center", { style: "margin-top:8px" }, h("a", { href: "javascript:void 0", onclick: () => { hist = []; localStorage.removeItem(KEY); draw(); } }, "Xoá cuộc trò chuyện")) : null));
     draw();
   }
+  Object.assign(Z, { askView, makeAiVoice, autoByNameL, fixLesson, loadLesson, audioFiles });
 })(window.LSE);
