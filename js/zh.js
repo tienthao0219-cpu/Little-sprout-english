@@ -149,7 +149,7 @@
      4. Âm thanh: phát đoạn giọng thầy, đọc máy (TTS), ghi âm, WAV, đường cao độ
      ============================================================ */
   let ctx = null;
-  const AC = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) throw new Error("Trình duyệt chưa hỗ trợ âm thanh. Cô dùng Chrome hoặc Safari bản mới nhé."); ctx = new C(); } if (ctx.state === "suspended") ctx.resume(); return ctx; };
+  const AC = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) throw new Error("Trình duyệt chưa hỗ trợ âm thanh. Cô dùng Chrome hoặc Safari bản mới nhé."); ctx = new C(); } if (ctx.state !== "running" && ctx.state !== "closed") { try { ctx.resume(); } catch (e) { } } return ctx; };
   const bufCache = new Map();
   async function decodeBlob(blob) {
     const ab = await blob.arrayBuffer(), c = AC();
@@ -408,7 +408,7 @@
     return homeView(body);
   };
   /* phần còn lại (sửa bài, học, bài tập) nằm ở js/zh-study.js */
-  L.zh = { store, ai, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
+  L.zh = { AC, store, ai, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
   function editView(b, id) { return L.zh.editView(b, id); }
   function lessonView(b, id, sub) { return L.zh.lessonView(b, id, sub); }
 })(window.LSE);

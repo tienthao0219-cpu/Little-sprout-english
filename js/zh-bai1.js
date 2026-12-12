@@ -150,24 +150,45 @@
   const scoreWord = s => s >= 90 ? "Rất chuẩn" : s >= 75 ? "Tốt" : s >= 60 ? "Gần đúng" : "Cần luyện thêm";
   /** một dòng luyện: nghe thầy, thu âm, nghe lại, kết quả. t = {id, hz, py, vi, ref:()=>Promise<{buf,s,e}|null>, play:()=>void} */
   function practiceRow(l, t, head) {
-    const st = { blob: null, mine: null, graded: false, busy: false };
-    const res = h("div.b1-res"), recB = h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu âm"), meB = h("button.b1-btn", { disabled: true, onclick: () => st.mine && playF32(st.mine) }, "▶ Giọng mình");
+    const st = { blob: null, url: null, mine: null, graded: false, busy: false };
+    const res = h("div.b1-res"), recB = h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu âm"), meB = h("button.b1-btn.me", { disabled: true, onclick: playMine }, "▶ Nghe lại");
     const p = l.prog[t.id];
     const badge = h("span.b1-score" + (p && p.ps != null ? "." + scoreTone(p.pl) : ""), p && p.pl != null ? String(p.pl) : "");
     const row = h("div.b1-row", h("div.b1-row-top", head, h("div.b1-acts", h("button.b1-btn.teach", { onclick: t.play }, "🔊 Nghe thầy"), recB, meB), badge), res);
+    /** nghe lại bản vừa thu: phát đúng file đã ghi (iPad phát ổn hơn), lỗi thì phát bằng Web Audio */
+    async function playMine() {
+      if (!st.mine) return;
+      Z.stopAudio();
+      if (st.url) {
+        try { const a = new Audio(st.url); a.setAttribute("playsinline", ""); await a.play(); return; } catch (e) { }
+      }
+      try { await playF32(st.mine); } catch (e) { L.toast("Chưa phát lại được bản thu: " + e.message); }
+    }
+    /** khung sau khi thu: nghe lại / thu lại, rồi mới nộp */
+    function takeBox(quiet) {
+      return h("div.b1-take",
+        h("span.b1-take-ok", quiet ? "Đã thu, nhưng tiếng hơi nhỏ" : "✓ Đã thu xong"),
+        h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"),
+        h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu lại"),
+        h("span.b1-take-tip", quiet ? "Cô nghe lại thử; nếu nhỏ quá thì thu lại gần micro hơn." : "Thấy ổn thì bấm “Nộp” ở cuối nhóm. Chưa ổn thì thu lại, web chỉ giữ bản mới nhất."));
+    }
     async function toggle() {
       if (st.busy) return;
       if (Z.recording()) { if (row._stop) row._stop(); return; }
       try {
         await Z.recStart(t.hz.length > 4 ? 10 : 5, () => row._stop && row._stop());
         recB.classList.add("on"); recB.textContent = "■ Dừng"; res.innerHTML = "";
+        res.append(h("div.b1-msg.recing", h("span.b1-dot"), "Đang thu… đọc xong bấm ■ Dừng"));
         row._stop = async () => {
-          row._stop = null; const blob = await Z.recStop(); recB.classList.remove("on"); recB.textContent = "🎙 Thu lại"; if (!blob) return;
+          row._stop = null; const blob = await Z.recStop(); recB.classList.remove("on"); recB.textContent = "🎙 Thu lại"; res.innerHTML = ""; if (!blob) return;
           try {
-            const buf = await Z.decodeBlob(blob), x = Z.trimSilence(await Z.toMono16k(buf));
-            if (Z.peak(x) < 0.03 || x.length < 16000 * 0.2) { res.append(h("div.b1-msg.bad", "Chưa nghe thấy tiếng. Nói to và gần micro hơn chút nhé.")); return; }
+            const buf = await Z.decodeBlob(blob), x = Z.trimSilence(await Z.toMono16k(buf)), pk = Z.peak(x);
+            if (pk < 0.006 || x.length < 16000 * 0.15) { res.append(h("div.b1-msg.bad", "Chưa nghe thấy tiếng. Cô nói to và gần micro hơn rồi bấm 🎙 Thu lại nhé.")); return; }
+            if (pk < 0.3) { const g = Math.min(8, 0.6 / pk); for (let i = 0; i < x.length; i++) x[i] *= g; }   // tiếng nhỏ: tăng âm lượng để Gemini nghe rõ
+            if (st.url) try { URL.revokeObjectURL(st.url); } catch (e) { }
+            st.blob = blob; st.url = null; try { st.url = URL.createObjectURL(blob); } catch (e) { }
             st.mine = x; st.graded = false; meB.disabled = false; row.classList.add("ready");
-            res.append(h("div.b1-msg", "Đã thu. Bấm “Nộp” ở cuối nhóm để Gemini nhận xét."));
+            res.append(takeBox(pk < 0.03));
             row.dispatchEvent(new CustomEvent("b1rec", { bubbles: true }));
           } catch (e) { res.append(h("div.b1-msg.bad", e.message)); }
         };
@@ -202,7 +223,8 @@
       r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null,
       tips.length ? h("ul.b1-fb-tips", tips.map(x => h("li", x))) : null);
   }
-  function playF32(x) { const C = window.AudioContext || window.webkitAudioContext, c = new C(), b = c.createBuffer(1, x.length, 16000); b.getChannelData(0).set(x); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(); s.onended = () => c.close(); }
+  /** phát mảng âm 16 kHz qua AudioContext chung của trang (iPad không thích tạo AudioContext mới mỗi lần) */
+  function playF32(x) { const c = Z.AC ? Z.AC() : new (window.AudioContext || window.webkitAudioContext)(), b = c.createBuffer(1, x.length, 16000); b.getChannelData(0).set(x); return Z.playBuf(b); }
   /** khung một nhóm luyện + nút nộp chung */
   function practiceGroup(title, sub, rows, extra) {
     const btn = h("button.b1-submit", { disabled: true, onclick: submit }, "📤 Nộp cho Gemini nhận xét");
