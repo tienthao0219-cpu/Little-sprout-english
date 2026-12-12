@@ -353,6 +353,114 @@
    "kind": "reading",
    "fixed": true,
    "v": "20261211d"
+  },
+  {
+   "id": "dau-gia-dap-an",
+   "title": "Answer Auction – Reading (Đấu Giá Đáp Án)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Các nhóm trả giá mua từng câu về bài đọc: mua phải câu sai thì mất tiền, sửa được câu sai thì có thưởng. Có Lô vàng nhân đôi điểm. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/dau-gia-dap-an.html",
+   "posterImg": "apps/vocab-games/img/dau-gia-dap-an.webp",
+   "icon": "🔨",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "ban-tin-gia",
+   "title": "Fake News Desk – Reading (Bàn Tin Giả)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Màn hình chiếu bản tin về bài đọc, các đội đoán tin thật hay tin giả và đặt cược. Mỗi đội có 1 lần cược Trang nhất nhân đôi. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/ban-tin-gia.html",
+   "posterImg": "apps/vocab-games/img/ban-tin-gia.webp",
+   "icon": "📰",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "doc-dan-doan-truoc",
+   "title": "Read & Predict – Reading (Đọc Dần Đoán Trước)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Bài đọc hiện dần từng câu, đội nào đoán đúng câu trả lời sớm thì được nhiều điểm hơn. Có nút All-in cho đội dám đoán ngay từ đầu. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/doc-dan-doan-truoc.html",
+   "posterImg": "apps/vocab-games/img/doc-dan-doan-truoc.webp",
+   "icon": "🔦",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "ban-sao-danh-trao",
+   "title": "The Swap – Reading (Bản Sao Bị Đánh Tráo)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Bản sao bài đọc có vài từ bị đánh tráo cho sai nghĩa. Các đội thi nhau tìm từ bị tráo, đội tìm ra trước được nhiều điểm hơn. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/ban-sao-danh-trao.html",
+   "posterImg": "apps/vocab-games/img/ban-sao-danh-trao.webp",
+   "icon": "🔍",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "cau-bi-danh-cap",
+   "title": "Stolen Sentences – Reading (Câu Bị Đánh Cắp)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Phi vụ trộm: cả lớp đọc thuộc bài trên màn hình, rồi chim ác là cuỗm mất vài câu. Các nhóm giơ chữ cái của thẻ câu đúng cho từng chỗ trống, cẩn thận có thẻ mồi. Có chế độ thường để làm trên phiếu. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/cau-bi-danh-cap.html",
+   "posterImg": "apps/vocab-games/img/cau-bi-danh-cap.webp",
+   "icon": "🐦",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "san-tieu-de",
+   "title": "Headline Hunters – Reading (Săn Tiêu Đề)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Mỗi đoạn văn bị che mờ, các đội chọn tiêu đề đúng cho từng đoạn. Đoán sớm khi chỉ thấy từ khóa thì được 3 điểm, xem lâu hơn thì ít điểm hơn. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/san-tieu-de.html",
+   "posterImg": "apps/vocab-games/img/san-tieu-de.webp",
+   "icon": "🏷️",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
   }
  ]
 }

@@ -53,3 +53,12 @@ GAME ĐỌC HIỂU (không dùng bộ từ):
   Tiêu đề tiếng Anh, có nút EN + VI (phím B) để hiện tiếng Việt cho học sinh. Thẻ bí ẩn: rương vàng, tháp canh, cầu, động đất. Có in phiếu.
   Cô dán bài đọc và câu hỏi trong Cài đặt của game (lưu trên máy đang mở); dòng đầu "Title: ..." (vẫn nhận "Tên bài: ...").
   Ảnh do cô tự tạo, đã nhúng sẵn trong file (một file chạy được trên iPad).
+- 6 READING GAME thêm ngày 12/12/2026, dùng chung khung (tiêu đề tiếng Anh, nút EN + VI phím L, Space/Enter để cô điều khiển, in và tải phiếu).
+  Không có dạng Not Given. Cô dán bài đọc trong Cài đặt của game (lưu trên máy đang mở); mỗi game có bài mẫu và hướng dẫn cú pháp ngay trong Cài đặt.
+  · dau-gia-dap-an.html (Answer Auction – Đấu Giá Đáp Án): nhóm trả giá mua câu về bài đọc, lật màn thật hay giả, sửa câu giả có thưởng, Lô vàng x2.
+  · ban-tin-gia.html (Fake News Desk – Bàn Tin Giả): đoán tin thật hay giả và đặt cược, mỗi đội 1 lần cược Trang nhất x2.
+  · doc-dan-doan-truoc.html (Read & Predict – Đọc Dần Đoán Trước): bài hiện dần, đoán sớm nhiều điểm, nút All-in.
+  · ban-sao-danh-trao.html (The Swap – Bản Sao Bị Đánh Tráo): tìm từ bị tráo trong bản sao, chế độ đua: đội tìm ra trước 3/2/1 điểm.
+  · cau-bi-danh-cap.html (Stolen Sentences – Câu Bị Đánh Cắp): chế độ Phi vụ trộm (đọc nhớ rồi chim ác là trộm câu), nhóm giơ chữ cái thẻ câu cho từng chỗ trống, có thẻ mồi.
+  · san-tieu-de.html (Headline Hunters – Săn Tiêu Đề): chọn tiêu đề cho từng đoạn, 3 vòng (từ khóa 3 điểm, nhìn nhanh 2 điểm, mở hết 1 điểm); đánh dấu *từ khóa* trong bài hoặc để game tự chọn.
+  Ảnh bìa trong img/ là hình minh hoạ tạm, cô có thể thay bằng ảnh tự tạo (800x450, cùng tên file).
