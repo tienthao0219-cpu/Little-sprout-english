@@ -171,7 +171,7 @@
             row.dispatchEvent(new CustomEvent("b1rec", { bubbles: true }));
           } catch (e) { res.append(h("div.b1-msg.bad", e.message)); }
         };
-      } catch (e) { toast(e.message, 4000); }
+      } catch (e) { res.innerHTML = ""; res.append(h("div.b1-msg.bad.mic", "🎙 " + e.message)); }
     }
     row._b1 = {
       ready: () => !!st.mine && !st.graded,
