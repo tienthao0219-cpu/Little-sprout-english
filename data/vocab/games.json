@@ -461,6 +461,78 @@
    "kind": "reading",
    "fixed": true,
    "v": "20261212"
+  },
+  {
+   "id": "doi-go-bom",
+   "title": "Bomb Squad – Reading (Đội Gỡ Bom)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Quả bom đếm ngược cạnh bài đọc, mỗi câu hỏi là một sợi dây. Đa số nhóm đúng thì cắt được dây, đa số sai thì mất giờ và đồng hồ chạy nhanh hơn. Dây đỏ cuối cùng x2 điểm. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/doi-go-bom.html",
+   "posterImg": "apps/vocab-games/img/doi-go-bom.webp",
+   "icon": "💣",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "san-chu-sieu-toc",
+   "title": "Speed Scanner – Reading (Săn Chữ Siêu Tốc)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Gợi ý hiện ra, các nhóm đọc lướt tìm đúng chữ hoặc số trong bài rồi giơ bảng: nhất +3, nhì +2, ba +1. Có vòng chớp mắt: bài đọc biến mất sau vài giây. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/san-chu-sieu-toc.html",
+   "posterImg": "apps/vocab-games/img/san-chu-sieu-toc.webp",
+   "icon": "📡",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "co-may-thoi-gian",
+   "title": "Time Machine – Reading (Cỗ Máy Thời Gian)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Các sự kiện trong bài bị xáo trộn thành vé thời gian, nhóm ghi lại đúng thứ tự. Vòng trục trặc rơi thêm một vé giữa chừng. Mặc định phát bài đọc trên giấy, màn hình chỉ chiếu vé (đổi được trong Cài đặt). Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/co-may-thoi-gian.html",
+   "posterImg": "apps/vocab-games/img/co-may-thoi-gian.webp",
+   "icon": "⏳",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
+  },
+  {
+   "id": "no-bong-ngo",
+   "title": "Popcorn Party – Reading (Nổ Bỏng Ngô)",
+   "desc": "READING GAME – GAME ĐỌC HIỂU (không cần chọn từ): Hạt bỏng nổ trúng nhóm nào thì nhóm đó đứng lên đọc đáp án. Đúng thì được túi bỏng ngô bí mật, chọn giữ hay tặng nhóm khác (có vị cộng điểm, có vị trừ). Có đồng hồ chảo nóng, chuỗi thắng x2, túi vàng +10, bật tắt trong Cài đặt. Có nút EN + VI để học sinh xem tiếng Việt, có in và tải phiếu. Cô dán bài đọc và câu hỏi trong Cài đặt của game.",
+   "file": "apps/vocab-games/no-bong-ngo.html",
+   "posterImg": "apps/vocab-games/img/no-bong-ngo.webp",
+   "icon": "🍿",
+   "color": "teal",
+   "tags": [
+    "📖 READING",
+    "Đọc hiểu",
+    "Chơi theo nhóm",
+    "Lớp đông, máy chiếu"
+   ],
+   "kind": "reading",
+   "fixed": true,
+   "v": "20261212"
   }
  ]
 }

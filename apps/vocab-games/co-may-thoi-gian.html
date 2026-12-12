@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Machine – Cỗ Máy Thời Gian</title>
+<meta name="claude:search" content="Time Machine is a team sequencing game for a projector classroom. Events from the reading come out of the time machine in the wrong order, as lettered time tickets; teams write the right order on their boards. On glitch trips the machine shakes and drops one more event halfway through, so teams must fit it in. Then the machine travels stop by stop and puts each event on the timeline, highlighting it in the reading. It looks like a neon purple and cyan sci-fi time machine with glowing tickets and a timeline track.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Audiowide&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a24;--panel:#1a1640;--ink:#f1efff;--mute:#a9a3d6;--acc:#38f2ff;--accInk:#00222a;--accDeep:#1497a3;--line:#352f78;--bar:#09071ced;--bar2:#070516;--title:#d9b8ff;--tsh:0 4px 0 #7b3fe4,0 0 30px rgba(56,242,255,.45);--paper:#f8f6ff;--paperInk:#1b1640;--fh:"Audiowide";--hw:400;--fb:"Be Vietnam Pro"}
+body{background:radial-gradient(70% 60% at 50% 0,#2a1f6e 0,#0c0a24 55%,#04030f 100%)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fb),system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.hide{display:none!important}
+.vi{display:none;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:max(12px,.62em);font-weight:600;font-style:normal;line-height:1.25;letter-spacing:0;text-transform:none;opacity:.8;margin-top:2px;text-shadow:none}
+body.bi .vi{display:block}
+small.vi{display:none}body.bi small.vi{display:block}
+.btn{min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:800;line-height:1.2}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible,.chip:focus-visible,.kb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.go{background:var(--acc);color:var(--accInk);border-color:var(--acc);box-shadow:0 5px 0 var(--accDeep)}
+.btn.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accDeep)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.screen{min-height:100dvh;position:relative;z-index:1}
+#start{display:grid;place-items:center;padding:24px 16px;text-align:center}
+#start .hero{width:min(42vh,320px);margin:0 auto}
+#start .hero svg{width:100%;height:auto;display:block}
+#start h1{font:var(--hw) clamp(40px,6.5vw,82px)/1 var(--fh),sans-serif;margin:8px 0 4px;color:var(--title);text-shadow:var(--tsh)}
+#start h1 .vi{font-size:.32em;margin-top:10px}
+#start .tag{font-weight:800;color:var(--acc);font-size:clamp(15px,1.6vw,21px)}
+#start .steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px auto 0;max-width:980px}
+#start .steps span{padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;text-align:left}
+#start .steps b{color:var(--acc);margin-right:6px}
+#start .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 10px}
+#start .info{color:var(--mute);font-size:15px;font-weight:600}
+#game{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;padding:8px max(1.6vw,12px);background:var(--bar);border-bottom:2px solid var(--line);flex-wrap:wrap}
+.top .ttl{font:var(--hw) clamp(16px,1.6vw,24px)/1.1 var(--fh);color:var(--acc);flex:1 1 auto}
+.top .ttl small{display:block;font:700 13px var(--fb);color:var(--mute)}
+.clock{font:800 clamp(26px,2.8vw,42px)/1 var(--fb);color:var(--acc);min-width:2.4ch;text-align:right;font-variant-numeric:tabular-nums}
+.clock.warn{color:#ff4d4d;animation:pul .5s infinite alternate}
+@keyframes pul{to{transform:scale(1.15)}}
+.score{display:flex;gap:8px;flex-wrap:wrap;padding:8px max(1.6vw,12px);background:var(--bar2);border-top:2px solid var(--line)}
+.sc{flex:1 1 120px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--panel);border:2px solid var(--tc);font-weight:800}
+.sc i{width:14px;height:14px;border-radius:50%;background:var(--tc);flex:none}
+.sc span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc b{font-size:1.4em;color:var(--tc);font-variant-numeric:tabular-nums}
+.sc.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.08)}}
+.stage{flex:1;min-height:0;overflow:auto;padding:clamp(10px,1.6vw,22px)}
+.ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);overflow:auto}
+.card{width:min(1100px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(16px,2.4vw,30px);border-radius:22px;background:var(--panel);border:2px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card h2{font:var(--hw) clamp(24px,3vw,38px)/1.1 var(--fh);margin:0 0 14px;color:var(--title)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fld{margin:0 0 14px}
+.lb,.fld>label{display:block;font-weight:800;margin-bottom:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-width:46px;min-height:42px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.chip.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.names input{width:100%;font:16px var(--fb);padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-left:8px solid var(--tc)}
+textarea{width:100%;min-height:330px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.help{margin-top:8px;font-size:14px;color:var(--mute)}
+.help summary{cursor:pointer;font-weight:800;color:var(--ink)}
+.help code{background:var(--bg);padding:1px 5px;border-radius:5px;color:var(--acc);font-weight:700}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:700;cursor:pointer}
+.tog input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+#cMsg{font-size:14px;font-weight:700;margin-top:6px}
+#cMsg .err{color:#ff5b5b}#cMsg .ok{color:#3cc77a}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pass{background:var(--paper);color:var(--paperInk);border-radius:18px;padding:clamp(12px,1.8vw,24px);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:clamp(16px,1.45vw,22px);line-height:1.6}
+.pass h3{margin:0 0 8px;font:var(--hw) clamp(20px,2vw,30px)/1.15 var(--fh)}
+.pass p{margin:0 0 .7em}
+.pass p b.pn{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin-right:.4em;border-radius:50%;background:var(--paperInk);color:var(--paper);font-size:.7em;vertical-align:.15em}
+mark{background:#ffe066;color:#1a1300;border-radius:4px;padding:0 2px;box-shadow:0 0 0 3px #ffe06688;animation:mk .8s}
+@keyframes mk{from{background:#fff;box-shadow:0 0 0 12px #ffe06600}}
+#shout{position:fixed;left:50%;top:42%;z-index:40;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;text-align:center;font:var(--hw) clamp(46px,8vw,120px)/1 var(--fh);white-space:nowrap}
+#shout small{display:block;font:800 clamp(18px,2.2vw,30px) var(--fb);margin-top:8px}
+#shout.go{animation:sh 1.6s ease-out}
+@keyframes sh{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#toast{position:fixed;left:50%;bottom:18px;z-index:50;transform:translate(-50%,40px);opacity:0;transition:.3s;padding:10px 18px;border-radius:12px;background:#111;color:#fff;font-weight:700;max-width:92vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.kbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tbtn{min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid var(--tc);background:var(--panel);font-weight:800}
+.tbtn.on{background:var(--tc);color:#fff}
+.keys{color:var(--mute);font-size:13px;font-weight:700}
+.podium{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.pod{min-width:150px;padding:14px 18px;border-radius:16px;border:3px solid var(--tc);background:var(--bg);text-align:center}
+.pod .rk{font:var(--hw) 34px var(--fh);color:var(--tc)}
+.pod .nm{font-weight:800}
+.pod .pt{font:900 30px var(--fb)}
+.pod.win{transform:scale(1.08);box-shadow:0 0 0 6px var(--tc),0 0 40px var(--tc)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(10px,1.4vw,20px);height:100%}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr);height:auto}}
+.lay.solo{grid-template-columns:minmax(0,1fr)}
+.lay>.pass{overflow:auto;min-height:0;font-size:clamp(15px,1.25vw,20px)}
+.mach{display:flex;flex-direction:column;gap:12px;min-height:0}
+.pool{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;padding:4px}
+.tk{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 14px 12px 12px;border-radius:14px;background:linear-gradient(135deg,#261f63,#1b1648);border:2px solid #5b4fd0;box-shadow:0 0 18px rgba(123,63,228,.35);font-weight:700;font-size:clamp(15px,1.4vw,22px);line-height:1.35;transform:rotate(var(--r));transition:opacity .5s,transform .5s,filter .5s}
+.tk::after{content:"";position:absolute;right:-2px;top:12px;bottom:12px;width:0;border-right:4px dotted #0c0a24}
+.tk b{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:10px;background:var(--acc);color:var(--accInk);font:400 1.15em var(--fh);box-shadow:0 0 12px var(--acc)}
+.tk.new{border-color:#ff4fd8;box-shadow:0 0 26px #ff4fd8;animation:drop .9s cubic-bezier(.2,1.6,.4,1)}
+.tk.new b{background:#ff4fd8;box-shadow:0 0 12px #ff4fd8}
+@keyframes drop{from{transform:translateY(-60px) scale(.6) rotate(-20deg);opacity:0}}
+.tk.used{opacity:.22;filter:grayscale(1);transform:scale(.94)}
+.line{display:flex;gap:8px;align-items:stretch;padding:12px;border-radius:16px;background:var(--panel);border:2px solid var(--line);position:relative}
+.line::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:4px;background:linear-gradient(90deg,#7b3fe4,#38f2ff);opacity:.5;border-radius:4px}
+.slot{position:relative;flex:1;min-height:clamp(70px,10vh,110px);border-radius:12px;border:2px dashed #4d45a8;background:#120f33;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center}
+.slot .sn{font:400 clamp(12px,1vw,15px) var(--fh);color:var(--mute)}
+.slot .sl{font:400 clamp(26px,2.6vw,42px)/1 var(--fh);color:var(--acc);text-shadow:0 0 14px var(--acc)}
+.slot .st{font-size:clamp(11px,.9vw,14px);font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
+.slot.fill{border-style:solid;border-color:var(--acc);background:#14304a;animation:land .6s ease-out}
+.slot.cur{border-color:#ffe066;box-shadow:0 0 18px #ffe066}
+@keyframes land{from{transform:scale(1.25);box-shadow:0 0 40px var(--acc)}}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-weight:800;color:var(--title)}
+.pts{display:grid;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px}
+.pts .lr{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:8px;align-items:center}
+.pts .tn{font-weight:800;color:var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts .cs{display:flex;gap:6px;flex-wrap:wrap}
+.pts .cs button{min-width:44px;min-height:40px;border-radius:10px;border:2px solid var(--tc);background:transparent;font:400 18px var(--fh)}
+.pts .cs button.on{background:var(--tc);color:#fff}
+.pts .pf{color:#ffe066;font-weight:900}
+body.glitch #game{animation:glt .12s steps(2) 8}
+body.glitch .stage::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px);mix-blend-mode:screen}
+@keyframes glt{0%{transform:translate(4px,-2px) skewX(3deg);filter:hue-rotate(90deg)}50%{transform:translate(-5px,2px) skewX(-4deg);filter:hue-rotate(-90deg) saturate(2)}100%{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
+<canvas id="fx"></canvas>
+<div id="start" class="screen">
+ <div>
+  <div class="hero"><svg viewBox="0 0 320 250"><defs><radialGradient id="pg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#38f2ff"/><stop offset=".55" stop-color="#7b3fe4"/><stop offset="1" stop-color="#1b1648"/></radialGradient></defs><circle cx="160" cy="112" r="82" fill="#1b1648" stroke="#5b4fd0" stroke-width="6"/><circle cx="160" cy="112" r="62" fill="url(#pg)"/><g stroke="#f1efff" stroke-width="7" stroke-linecap="round"><path d="M160 112 V70"/><path d="M160 112 L190 128"/></g><circle cx="160" cy="112" r="8" fill="#f1efff"/><g fill="#d9b8ff"><rect x="155" y="26" width="10" height="16" rx="3"/><rect x="155" y="182" width="10" height="16" rx="3"/><rect x="74" y="107" width="16" height="10" rx="3"/><rect x="230" y="107" width="16" height="10" rx="3"/></g><path d="M40 222 H280" stroke="#38f2ff" stroke-width="5" stroke-linecap="round" opacity=".7"/><g font-family="Audiowide" font-size="20" text-anchor="middle"><rect x="40" y="200" width="44" height="44" rx="9" fill="#38f2ff"/><text x="62" y="229" fill="#00222a">C</text><rect x="110" y="200" width="44" height="44" rx="9" fill="#38f2ff"/><text x="132" y="229" fill="#00222a">A</text><rect x="180" y="200" width="44" height="44" rx="9" fill="#ff4fd8"/><text x="202" y="229" fill="#2a0020">E</text><rect x="250" y="200" width="44" height="44" rx="9" fill="#38f2ff"/><text x="272" y="229" fill="#00222a">B</text></g></svg></div>
+  <h1>Time Machine<span class="vi">Cỗ Máy Thời Gian</span></h1>
+  <div class="tag">The story got mixed up in time. Put it back in order!<small class="vi">Câu chuyện bị xáo trộn thời gian. Hãy xếp lại cho đúng!</small></div>
+  <div class="steps"><span><b>1</b>Read the reading on paper, then read the time tickets.<small class="vi">Đọc bài trên giấy, rồi đọc các vé thời gian</small></span><span><b>2</b>Write the letters in the right order.<small class="vi">Ghi các chữ cái theo đúng thứ tự</small></span><span><b>3</b>⚠ Glitch! One more ticket drops in.<small class="vi">⚠ Trục trặc! Rơi thêm một vé</small></span><span><b>4</b>1 point for each ticket in the right place.<small class="vi">Mỗi vé đúng vị trí được 1 điểm</small></span></div>
+  <div class="row">
+   <button class="btn go" id="sPlay" style="font-size:22px;padding:12px 34px">▶ Play<small class="vi">Bắt đầu</small></button>
+   <button class="btn" id="sSet">Reading &amp; settings<small class="vi">Bài đọc và cài đặt</small></button>
+   <button class="btn" id="sPrint">🖨 Student sheet<small class="vi">Phiếu in cho học sinh</small></button>
+   <button class="btn langB" title="English / Tiếng Việt (L)">🌐 EN / VI</button>
+   <button class="btn sndB" title="Sound">🔊</button>
+  </div>
+  <div class="info" id="sInfo"></div>
+ </div>
+</div>
+<div id="game" class="screen hide">
+ <div class="top">
+  <div class="ttl" id="gTtl"></div>
+  <div class="clock" id="clock"></div>
+  <div class="kbar">
+   <button class="btn sm" id="gFull" title="Full screen">⛶</button>
+   <button class="btn sm langB" title="English / Tiếng Việt (L)">🌐</button>
+   <button class="btn sm sndB">🔊</button>
+   <button class="btn sm" id="gHome">Home</button>
+  </div>
+ </div>
+ <div class="stage" id="stage"></div>
+ <div class="score" id="score"></div>
+</div>
+<div id="setup" class="ov hide"><div class="card">
+ <h2>Reading &amp; settings<small class="vi">Bài đọc và cài đặt</small></h2>
+ <div class="grid2">
+  <div>
+   <div class="fld"><div class="lb">Number of teams<small class="vi">Số nhóm</small></div><div class="chips" id="cTeams"></div></div>
+   <div class="fld"><div class="lb">Team names<small class="vi">Tên nhóm</small></div><div class="names" id="cNames"></div></div>
+   <div class="fld"><div class="lb">Thinking time for each trip<small class="vi">Thời gian suy nghĩ mỗi chuyến</small></div><div class="chips" id="cTime"></div></div>
+   <div class="fld"><div class="lb">Trips (rounds)<small class="vi">Số chuyến (vòng chơi)</small></div><div class="chips" id="xTrips"></div></div>
+<div class="fld"><div class="lb">Tickets in each trip<small class="vi">Số vé mỗi chuyến</small></div><div class="chips" id="xK"></div></div>
+<div class="fld"><div class="lb">⚠ Time glitch on every 2nd trip (one more ticket drops in)<small class="vi">⚠ Trục trặc thời gian ở chuyến thứ 2, 4 (rơi thêm một vé)</small></div><div class="chips" id="xGl"></div></div>
+<div class="fld"><div class="lb">Reading on the screen<small class="vi">Bài đọc trên màn hình</small></div><div class="chips" id="xRs"></div></div>
+<div class="fld"><div class="lb">Bonus for a perfect order<small class="vi">Thưởng khi xếp đúng hết</small></div><div class="chips" id="xPf"></div></div>
+  </div>
+  <div>
+   <div class="fld"><label for="cText">Reading and items<small class="vi">Bài đọc và nội dung game</small></label><textarea id="cText" spellcheck="false"></textarea></div>
+   <div id="cMsg"></div>
+   <details class="help"><summary>How to write it<small class="vi">Cách viết bài</small></summary>First line <code>Title: reading name</code>, then the reading, with a blank line between paragraphs.<br>
+That is enough: the game takes sentences from the reading as tickets.<br>
+Or write your own events: a line <code>===</code>, then one event per line, <b>in the right order</b>. Add <code>&gt;&gt; words from the reading</code> after an event to highlight them when the machine reaches it.<br>
+Short events (one idea each) work best. Write at least 2 more events than you use, so each trip gets new ones.
+<div class="vi">Dòng đầu <code>Title: tên bài</code>, rồi bài đọc, các đoạn cách nhau một dòng trống.<br>
+Vậy là đủ: game tự lấy các câu trong bài làm vé.<br>
+Hoặc cô tự viết sự kiện: một dòng <code>===</code>, rồi mỗi dòng một sự kiện, <b>theo đúng thứ tự</b>. Thêm <code>&gt;&gt; chữ trong bài</code> sau sự kiện để tô sáng khi cỗ máy tới đó.<br>
+Sự kiện ngắn, mỗi câu một ý là dễ chơi nhất.</div></details>
+   <div class="acts" style="margin-top:8px"><button class="btn sm" id="cSample">Use the sample<small class="vi">Dùng bài mẫu</small></button><button class="btn sm" id="cClear">Clear<small class="vi">Xoá trắng</small></button></div>
+  </div>
+ </div>
+ <div class="acts" style="justify-content:flex-end"><button class="btn" id="cCancel">Cancel<small class="vi">Huỷ</small></button><button class="btn go" id="cSave">Save<small class="vi">Lưu</small></button></div>
+</div></div>
+<div id="pBox" class="ov hide"><div class="card" style="max-width:560px;text-align:center">
+ <h2>Student sheet<small class="vi">Phiếu in cho học sinh</small></h2>
+ <p>The sheet opens in a new tab. Press Print there.<small class="vi">Phiếu mở ở tab mới, cô bấm In ở đó.</small></p>
+ <div class="acts" style="justify-content:center"><a class="btn go" id="pLink" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Open the sheet<small class="vi">Mở phiếu</small></a><a class="btn" id="pDl" download="sheet.html" style="text-decoration:none;display:inline-block">Download<small class="vi">Tải về</small></a><button class="btn" id="pClose">Close<small class="vi">Đóng</small></button></div>
+</div></div>
+<div id="fin" class="ov hide"><div class="card" style="text-align:center">
+ <h2>Back to the present!</h2><div id="fSub"></div><div class="podium" id="fPod"></div>
+ <div class="acts" style="justify-content:center"><button class="btn" id="fBack">Back to the board<small class="vi">Xem lại</small></button><button class="btn" id="fHome">Home<small class="vi">Màn hình đầu</small></button><button class="btn go" id="fAgain">Play again<small class="vi">Chơi lại</small></button></div>
+</div></div>
+<div id="shout"></div><div id="toast" role="status"></div>
+<script>
+{
+window.GAME={key:'rg-time',titleEn:'Time Machine',sample:"Title: Lan's Trip to Hoi An\n\nLast summer, Lan visited Hoi An with her parents. They took a bus from Da Nang early in the morning, and the trip took about forty-five minutes. Lan was excited because she had never been to an old town before.\n\nIn the morning, they walked along the narrow streets and looked at the old yellow houses. Lan's father bought her a small silk bag at the market. At noon, they ate cao lau, a famous noodle dish of Hoi An. Lan thought it was a little spicy, but she finished the whole bowl.\n\nIn the afternoon, it rained heavily, so they stayed in a small cafe and played cards. When the rain stopped, Lan joined a class to make a paper lantern. It was harder than she expected, and her first lantern was not very round. The teacher helped her, and her second one was beautiful.\n\nIn the evening, the old town was full of colourful lanterns. Lan and her mother put a candle on the river to make a wish. Lan wished that she could come back the next year with her best friend, Mai. It was the best day of her summer holiday.\n\n===\nThe family took a bus from Da Nang. >> took a bus from Da Nang\nThe trip took about forty-five minutes. >> about forty-five minutes\nThey walked past old yellow houses. >> looked at the old yellow houses\nLan got a silk bag from her father. >> bought her a small silk bag\nLan ate a bowl of cao lau. >> they ate cao lau\nIt started to rain heavily. >> it rained heavily\nThe family played cards in a cafe. >> played cards\nLan's first lantern was not very round. >> her first lantern was not very round\nThe teacher helped Lan with her lantern. >> The teacher helped her\nThe old town was full of colourful lanterns. >> full of colourful lanterns\nLan put a candle on the river. >> put a candle on the river\nLan made a wish about her best friend. >> come back the next year with her best friend\nLan said it was her best day of the summer. >> the best day of her summer holiday\n",defTime:60,times:[0,45,60,90,120],defOpt:{trips:3,k:4,gl:1,pf:2,rs:0},confetti:['#38f2ff','#7b3fe4','#ff4fd8','#ffe066'],
+ parse(txt){const sp=splitContent(txt);const errs=[];let ev=sp.items.map(({l})=>{const i=l.indexOf('>>');let t=(i<0?l:l.slice(0,i)).replace(/^(\d+[.)]|[-*•])\s*/,'').trim();const q=i<0?[]:l.slice(i+2).split('|').map(x=>x.trim()).filter(Boolean);return{t,ev:q.length?q:[t]}}).filter(e=>e.t);
+  const own=ev.length>0;if(!own){sp.paras.forEach(p=>sentences(p).forEach(s=>{const w=s.split(/\s+/).length;if(w>=4&&w<=30)ev.push({t:s,ev:[s]})}))}
+  if(!sp.paras.length)errs.push('No reading yet. · Chưa có bài đọc.');
+  else if(ev.length<4)errs.push(own?'Write at least 4 events. · Cần ít nhất 4 sự kiện.':'The reading needs at least 4 sentences. · Bài đọc cần ít nhất 4 câu.');
+  ev.forEach((e,i)=>e.o=i);
+  return{title:sp.title||'Time Machine',paras:sp.paras,ev,own,errs,fatal:errs.length>0,info:[`${ev.length} ${own?'events':'sentences'}`,`${ev.length} ${own?'sự kiện':'câu trong bài'}`]}},
+ setupFill(){const c=(id,arr,key,fmt)=>{$(id).innerHTML=arr.map(n=>`<button class="chip ${S.opt[key]===n?'on':''}" data-n="${n}">${fmt?fmt(n):n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.opt[key]=+b.dataset.n;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b))}};
+  c('xTrips',[1,2,3,4,5],'trips');c('xK',[3,4,5,6],'k');c('xGl',[1,0],'gl',n=>n?'On · Bật':'Off · Tắt');c('xPf',[0,2,3],'pf',n=>n?'+'+n:'0');c('xRs',[0,1],'rs',n=>n?'Always · Luôn hiện':'Paper first · Phát giấy, chỉ hiện khi chấm')},
+ start(){G.trips=planTrips();G.t=0;startTrip()},
+ onKey(k){if(k===' '||k==='Enter'||k==='ArrowRight')adv();else if((k==='g'||k==='G')&&G&&G.phase==='think')glitch()},
+ onHome(){clearTimeout(GAME.gt);document.body.classList.remove('glitch')}
+};
+function planTrips(){const E=D.ev,N=E.length;let T=S.opt.trips,k=S.opt.k;const gl=t=>S.opt.gl&&t%2===1;
+ const need=()=>{let s=0;for(let t=0;t<T;t++)s+=k+(gl(t)?1:0);return s};
+ while(need()>N&&k>3)k--;while(need()>N&&T>1)T--;while(need()>N&&k>2)k--;
+ const M=need(),idx=[];for(let i=0;i<M;i++)idx.push(Math.floor((i+.5)*N/M));const sel=[...new Set(idx)].map(i=>E[i]);
+ const cap=Array.from({length:T},(_,t)=>k+(gl(t)?1:0)),trips=cap.map(()=>[]);let ti=0;sel.forEach(e=>{let g=0;while(trips[ti%T].length>=cap[ti%T]&&g++<T)ti++;trips[ti%T].push(e);ti++});
+ return trips.map((evs,t)=>{evs.sort((a,b)=>a.o-b.o);let extra=null;if(gl(t)&&evs.length>2){const j=1+Math.floor(Math.random()*(evs.length-2));extra=evs[j]}
+  const first=evs.filter(e=>e!==extra);let disp;do{disp=shuf(first.slice())}while(disp.length>1&&disp.every((e,i)=>e===first[i]));
+  const cards=disp.map((e,i)=>({e,L:LETTERS[i],r:(Math.random()*3-1.5).toFixed(1)}));if(extra)cards.push({e:extra,L:LETTERS[disp.length],r:'0',extra:true,hid:true});
+  return{cards,truth:evs,glitched:false,shown:0,got:{}}})}
+function cardsOn(tr){return tr.cards.filter(c=>!c.hid)}
+function order(tr){const on=cardsOn(tr);return tr.truth.filter(e=>on.some(c=>c.e===e)).map(e=>on.find(c=>c.e===e))}
+function startTrip(){const tr=G.trips[G.t];G.phase='think';clearTimeout(GAME.gt);render();SFX.show();shout(V(`TRIP ${G.t+1}`,`Chuyến ${G.t+1}`),'#38f2ff');
+ if(tr.cards.some(c=>c.extra)){const ms=S.time?S.time*500:25000;GAME.gt=setTimeout(()=>{if(G&&G.phase==='think'&&G.trips[G.t]===tr)glitch()},ms)}
+ startClock(S.time,()=>{if(G&&G.phase==='think')toast('Time! Press Enter to travel. · Hết giờ! Bấm Enter để cỗ máy chạy.',3000)})}
+function glitch(){const tr=G.trips[G.t];const c=tr.cards.find(x=>x.hid);if(!c)return;clearTimeout(GAME.gt);document.body.classList.add('glitch');SFX.boom();tone(1800,.4,'sawtooth',.05,0,200);
+ setTimeout(()=>document.body.classList.remove('glitch'),1000);c.hid=false;c.fresh=true;tr.glitched=true;render();shout(V('⚠ TIME GLITCH!','Trục trặc thời gian!'),'#ff4fd8');
+ setTimeout(()=>toast(`Ticket ${c.L} dropped in! Fit it into your order. · Rơi thêm vé ${c.L}! Xếp nó vào thứ tự của nhóm.`,4000),900);
+ if(S.time&&cLeft<15000)startClock(15,()=>{if(G&&G.phase==='think')toast('Time! Press Enter to travel. · Hết giờ! Bấm Enter để cỗ máy chạy.',3000)})}
+function render(){const tr=G.trips[G.t],on=cardsOn(tr),ord=order(tr),n=G.trips.length,ph=G.phase;
+ $('gTtl').innerHTML=`Trip ${G.t+1} of ${n}<small>${ph==='think'?'Xếp các vé theo thứ tự':ph==='travel'?'Cỗ máy đang chạy':'Chấm điểm'}</small>`;
+ const placed=ord.slice(0,tr.shown);const cur=ph==='travel'&&tr.shown>0?ord[tr.shown-1]:null;
+ const pool=`<div class="pool">${on.map(c=>`<div class="tk ${c.fresh&&ph==='think'?'new':''} ${placed.includes(c)?'used':''}" style="--r:${c.r}deg"><b>${c.L}</b><span>${esc(c.e.t)}</span></div>`).join('')}</div>`;
+ const line=`<div class="line">${ord.map((c,i)=>{const f=i<tr.shown;return`<div class="slot ${f?'fill':''} ${f&&i===tr.shown-1&&ph==='travel'?'cur':''}"><span class="sn">STOP ${i+1}</span>${f?`<span class="sl">${c.L}</span>`:'<span class="sl" style="opacity:.25">?</span>'}</div>`}).join('')}</div>`;
+ let ctl='';
+ if(ph==='think')ctl=`<div class="bar2"><span class="note">${V(`Teams: write ${on.length} letters in order on your board.`,`Các nhóm ghi ${on.length} chữ cái theo thứ tự lên bảng.`)}</span></div><div class="bar2"><button class="btn go" id="bNext">${V('Travel! ▶','Cỗ máy chạy')}</button>${tr.cards.some(c=>c.hid)?`<button class="btn sm" id="bGl">${V('⚠ Glitch now (G)','Trục trặc ngay')}</button>`:''}</div>`;
+ else if(ph==='travel')ctl=`<div class="bar2"><span class="note">${V(`Stop ${tr.shown} of ${ord.length}`,`Điểm dừng ${tr.shown}/${ord.length}`)}${cur?` · <span style="color:var(--acc)">${cur.L}</span>`:''}</span><button class="btn go" id="bNext">${tr.shown<ord.length?V('Next stop ▶','Điểm dừng tiếp'):V('Score the trip ▶','Chấm điểm')}</button></div>`;
+ else ctl=`<div class="pts"><div class="note">${V('How many letters did each team put in the right place?','Mỗi nhóm có bao nhiêu chữ cái đúng vị trí?')}</div>${G.teams.map((_,t)=>{const g=tr.got[t];return`<div class="lr" style="--tc:${COLORS[t]}"><span class="tn">${esc(tname(t))}</span><span class="cs">${Array.from({length:ord.length+1},(_,v)=>`<button data-t="${t}" data-v="${v}" class="${g===v?'on':''}">${v}</button>`).join('')}${g===ord.length&&S.opt.pf?`<span class="pf">★ +${S.opt.pf}</span>`:''}</span></div>`}).join('')}</div><div class="bar2"><button class="btn go" id="bNext">${G.t<n-1?V('Next trip ▶','Chuyến tiếp theo'):V('Final scores ▶','Xem kết quả')}</button></div>`;
+ const keys=`<div class="keys">${V('Enter or Space = travel / next stop / next trip'+(tr.cards.some(c=>c.hid)?' · G = glitch now':''),'Enter hoặc Space: cỗ máy chạy / điểm dừng tiếp / chuyến tiếp')}</div>`;
+ const hideR=!S.opt.rs&&ph==='think';
+ $('stage').innerHTML=`<div class="lay ${hideR?'solo':''}">${hideR?'':`<div class="pass" id="pass">${passHTML(cur?cur.e.ev:[])}</div>`}<div class="mach">${pool}${line}${ctl}${keys}</div></div>`;
+ if(cur&&$('pass'))scrollMark($('pass'));const b=$('bNext');if(b)b.onclick=adv;const g=$('bGl');if(g)g.onclick=glitch}
+async function adv(){if(!G||adv.busy)return;const tr=G.trips[G.t];
+ if(G.phase==='think'){if(tr.cards.some(c=>c.hid)&&!adv.ok){adv.ok=true;toast('The glitch has not happened yet. Press Enter again to travel without it. · Chưa có trục trặc, bấm Enter lần nữa để chạy luôn.',3500);return}
+  adv.ok=false;stopClock();clearTimeout(GAME.gt);tr.cards.forEach(c=>{if(c.hid)c.hid=false});tr.cards=tr.cards.filter(c=>!c.extra||c.fresh);
+  G.phase='travel';tr.shown=0;adv.busy=true;SFX.drum();for(let i=0;i<3;i++){tone(300+i*200,.3,'sine',.07,0,600+i*300);await wait(260)}adv.busy=false;if(!G)return}
+ if(G.phase==='travel'){const ord=order(tr);if(tr.shown<ord.length){tr.shown++;SFX.page();tone(1200,.12,'triangle',.07,.05);render();const s=document.querySelector('.slot.cur');if(s)burstEl(s,24,['#38f2ff','#d9b8ff','#ffffff']);return}
+  G.phase='score';SFX.show();render();return}
+ if(G.phase==='score'){if(Object.keys(tr.got).length<G.teams.length&&!adv.ok2){adv.ok2=true;toast('Some teams have no score yet. Press Enter again to go on. · Còn nhóm chưa chấm, bấm Enter lần nữa để đi tiếp.',3500);return}adv.ok2=false;
+  if(G.t<G.trips.length-1){G.t++;SFX.page();startTrip();return}
+  finish(V('Most points wins!','Nhóm nhiều điểm nhất thắng!'))}}
+GAME.init=()=>$('stage').addEventListener('click',e=>{if(!G||G.phase!=='score')return;const b=e.target.closest('.cs button');if(!b)return;const tr=G.trips[G.t],t=+b.dataset.t,v=+b.dataset.v,N=order(tr).length;
+ const val=x=>x==null?0:x+(x===N&&S.opt.pf?S.opt.pf:0);const old=tr.got[t];addPts(t,-val(old));if(old===v){delete tr.got[t];SFX.key()}else{tr.got[t]=v;addPts(t,val(v));if(v===N){SFX.fan();shout(V('★ PERFECT!','Đúng hết!'),COLORS[t])}else SFX.good()}render()});
+GAME.sheet=function(){const T=S.opt.trips;return`<h1>${esc(D.title)} – Time Machine</h1><div class="name"><span>Name: <span class="blank" style="min-width:220px"></span></span><span>Team: <span class="blank"></span></span></div>${D.paras.map((p,i)=>`<p><span class="ln">${i+1}</span>${esc(p)}</p>`).join('')}<h2>My order</h2><p>Write the letters of the time tickets in the order they happened.</p><table>${Array.from({length:T},(_,t)=>`<tr><td style="width:90px"><b>Trip ${t+1}</b></td>${Array.from({length:S.opt.k+(S.opt.gl&&t%2===1?1:0)},(_,i)=>`<td style="text-align:center"><small class="ln">${i+1}</small> &nbsp;</td>`).join('')}</tr>`).join('')}</table>`};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=(en,vi)=>en+'<small class="vi">'+vi+'</small>';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const COLORS=['#e8453c','#2f7cf6','#22a35a','#e0a100','#9b4fe8','#0fa39a'];
+const DEFN=['Red Team','Blue Team','Green Team','Yellow Team','Purple Team','Teal Team'];
+const LETTERS='ABCDEFGHIJ';
+const GM=window.GAME;
+let S=(()=>{const d={teams:4,names:DEFN.slice(),time:GM.defTime||30,sound:true,bi:false,content:GM.sample,opt:Object.assign({},GM.defOpt||{})};
+ try{const o=JSON.parse(localStorage.getItem(GM.key)||'{}');Object.assign(d,o);d.opt=Object.assign({},GM.defOpt||{},o.opt||{})}catch(e){}
+ if(!Array.isArray(d.names))d.names=DEFN.slice();for(let i=0;i<6;i++)if(!d.names[i])d.names[i]=DEFN[i];return d})();
+const save=()=>{try{localStorage.setItem(GM.key,JSON.stringify(S))}catch(e){}};
+const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms)};
+const show=(id,on=true)=>$(id).classList.toggle('hide',!on);
+const tname=i=>S.names[i]||DEFN[i];
+const shortName=t=>{const n=tname(t);return n.length>10?n.slice(0,9)+'…':n};
+let D=null,G=null;
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* passage: Title line, paragraphs, stop at '===' or a line the game says starts the items */
+function splitContent(txt,isItem){const lines=String(txt||'').replace(/\r/g,'').split('\n');let title='',paras=[],cur=[],items=[],inI=false;
+ const flush=()=>{if(cur.length){paras.push(cur.join(' ').replace(/\s+/g,' ').trim());cur=[]}};
+ lines.forEach((raw,n)=>{const l=raw.trim();let m;
+  if(!inI){if(/^={3,}$/.test(l)){flush();inI=true;return}
+   if((m=l.match(/^(title|tên bài)\s*:\s*(.+)$/i))){title=m[2].trim();return}
+   if(isItem&&l&&isItem(l)){flush();inI=true}else{if(!l)flush();else cur.push(l);return}}
+  if(l)items.push({l,n:n+1})});
+ flush();return{title,paras,items}}
+function sentences(p){return(p.match(/[^.!?]+(?:[.!?]+["”’']?|$)/g)||[p]).map(s=>s.trim()).filter(Boolean)}
+function markText(p,evs){const low=p.toLowerCase();let rs=[];for(const e0 of evs||[]){const e=e0.toLowerCase().replace(/\s+/g,' ').trim();if(!e)continue;const i=low.indexOf(e);if(i>=0)rs.push([i,i+e.length])}
+ rs.sort((a,b)=>a[0]-b[0]);let out='',pos=0;for(const[a,b]of rs){if(a<pos)continue;out+=esc(p.slice(pos,a))+'<mark>'+esc(p.slice(a,b))+'</mark>';pos=b}return out+esc(p.slice(pos))}
+function passHTML(evs,title){return`<h3>${esc(title==null?D.title:title)}</h3>`+D.paras.map((p,i)=>`<p><b class="pn">${i+1}</b>${markText(p,evs)}</p>`).join('')}
+function scrollMark(el){const m=el.querySelector('mark');if(m)try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+/* evidence/items helpers shared by T/F games */
+function parseTF(items,errs){const out=[];let last=null;const TF=/^(T|F|True|False|Đ|S|Đúng|Sai)\s*:\s*(.+)$/i;
+ items.forEach(({l,n})=>{let m;
+  if((m=l.match(TF))){last={s:m[2].trim(),ok:/^(t|true|đ|đúng)$/i.test(m[1]),ev:[],fix:''};out.push(last);return}
+  if(l[0]==='>'){if(!last)return errs.push(`Line ${n}: the quote is not under a sentence`);last.ev=last.ev.concat(l.slice(1).split('|').map(x=>x.trim()).filter(Boolean));return}
+  if(l[0]==='='){if(!last)return errs.push(`Line ${n}: the correction is not under a sentence`);last.fix=l.slice(1).trim();return}
+  errs.push(`Line ${n}: not understood "${l.slice(0,40)}"`)});return out}
+
+/* sound */
+let AC=null;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d,type='square',v=.08,t0=0,f2){if(!S.sound)return;const a=ac();if(!a)return;try{const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const SFX={key:()=>tone(1250,.05,'square',.05),good:()=>{tone(880,.1,'triangle',.08);tone(1320,.16,'triangle',.08,.09)},bad:()=>tone(170,.3,'sawtooth',.07),
+ tick:()=>tone(1050,.04,'sine',.05),page:()=>tone(600,.08,'triangle',.05,0,900),show:()=>{tone(392,.1,'square',.06);tone(523,.1,'square',.06,.1);tone(784,.25,'square',.06,.2)},
+ drum:()=>{for(let i=0;i<10;i++)tone(120+Math.random()*30,.06,'triangle',.12,i*.07)},boom:()=>{tone(90,.6,'sawtooth',.18,0,30);tone(60,.7,'square',.1,.05,25)},
+ fan:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.32,'triangle',.08,i*.13)),stamp:()=>{tone(80,.18,'square',.2,0,40);tone(200,.08,'sawtooth',.08)},
+ gavel:()=>{tone(300,.07,'square',.15,0,120);tone(300,.07,'square',.15,.18,120)}};
+
+/* fx */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],fxOn=false;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}addEventListener('resize',fit);fit();
+function burst(x,y,n,cols){cols=cols||GM.confetti||COLORS;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-7,r:Math.random()*3,vr:(Math.random()-.5)*.4,w:8+Math.random()*10,h:5+Math.random()*5,c:cols[i%cols.length],l:120+Math.random()*60})}
+ if(!fxOn){fxOn=true;requestAnimationFrame(step)}}
+function burstEl(el,n,cols){if(!el)return;const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,n,cols)}
+function step(){const k=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0&&p.y<innerHeight+40);
+ for(const p of parts){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x*k,p.y*k);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w*k/2,-p.h*k/2,p.w*k,p.h*k);cx.restore()}
+ if(parts.length)requestAnimationFrame(step);else{fxOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function shout(html,color){const s=$('shout');s.innerHTML=html;s.style.color=color||'var(--acc)';s.style.textShadow=`0 5px 0 rgba(0,0,0,.45),0 0 30px ${color||'#000'}`;s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
+
+/* clock */
+let clk=null,cLeft=0,cLast=0,cEnd=null;
+function stopClock(){clearInterval(clk);clk=null;$('clock').textContent='';$('clock').classList.remove('warn')}
+function startClock(sec,onEnd){stopClock();if(!sec)return;cLeft=sec*1000;cLast=performance.now();cEnd=onEnd;drawClock();
+ clk=setInterval(()=>{const now=performance.now();cLeft-=now-cLast;cLast=now;const s=Math.ceil(cLeft/1000);if(s!==drawClock.s&&s<=5&&s>0)SFX.tick();drawClock();if(cLeft<=0){stopClock();SFX.show();if(cEnd)cEnd()}},200)}
+function drawClock(){const s=Math.max(0,Math.ceil(cLeft/1000));drawClock.s=s;$('clock').textContent=s;$('clock').classList.toggle('warn',s<=5)}
+const timeOn=()=>clk!=null;
+
+/* score */
+function renderScore(){if(!G)return;$('score').innerHTML=G.teams.map((tm,i)=>`<div class="sc" id="sc${i}" style="--tc:${COLORS[i]}"><i></i><span>${esc(tname(i))}</span><b>${tm.pts}</b></div>`).join('')}
+function addPts(t,n){G.teams[t].pts+=n;renderScore();const e=$('sc'+t);if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+function teamBtns(cls,cur,label){return G.teams.map((_,t)=>`<button class="tbtn ${cls} ${cur&&cur[t]?'on':''}" data-t="${t}" style="--tc:${COLORS[t]}">${label?label(t):esc(shortName(t))}</button>`).join('')}
+
+/* screens */
+function load(){D=GM.parse(S.content||'')}
+function startInfo(){load();$('sInfo').innerHTML=D.fatal?V('The reading has errors. Open "Reading &amp; settings" to fix it.','Bài đọc còn lỗi, cô mở "Bài đọc và cài đặt" để sửa.'):V(`${esc(D.title)} · ${D.info[0]} · ${S.teams} teams`,`${D.info[1]} · ${S.teams} nhóm`)}
+function goHome(){stopClock();G=null;show('game',false);show('fin',false);show('start');startInfo();if(GM.onHome)GM.onHome()}
+function newGame(){ac();load();if(D.fatal){openSetup();toast('Bài đọc còn lỗi, cô sửa giúp mình nhé',3500);return}
+ G={teams:Array.from({length:S.teams},()=>({pts:GM.startPts||0}))};show('start',false);show('fin',false);show('game');
+ try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+ renderScore();GM.start()}
+function finish(sub){stopClock();if(!G)return;const order=G.teams.map((t,i)=>({i,p:t.pts})).sort((a,b)=>b.p-a.p);const top=order[0].p;
+ $('fSub').innerHTML=sub||'';$('fPod').innerHTML=order.map((o,k)=>{const rk=order.findIndex(x=>x.p===o.p)+1;return`<div class="pod ${o.p===top?'win':''}" style="--tc:${COLORS[o.i]}"><div class="rk">#${rk}</div><div class="nm">${esc(tname(o.i))}</div><div class="pt">${o.p}</div></div>`}).join('');
+ show('fin');SFX.fan();setTimeout(()=>burst(innerWidth/2,innerHeight/3,180),300);setTimeout(()=>burst(innerWidth/4,innerHeight/2,90),900);setTimeout(()=>burst(innerWidth*.75,innerHeight/2,90),1300)}
+
+/* setup */
+function openSetup(){const tc=$('cTeams');tc.innerHTML=[2,3,4,5,6].map(n=>`<button class="chip ${S.teams===n?'on':''}" data-n="${n}">${n}</button>`).join('');
+ $('cNames').innerHTML=Array.from({length:6},(_,i)=>`<input id="nm${i}" style="--tc:${COLORS[i]}" value="${esc(S.names[i])}" ${i>=S.teams?'disabled':''} aria-label="Team ${i+1}">`).join('');
+ $('cTime').innerHTML=(GM.times||[0,20,30,45,60,90]).map(n=>`<button class="chip ${S.time===n?'on':''}" data-n="${n}">${n?n+'s':'Off'}</button>`).join('');
+ if(GM.setupFill)GM.setupFill();
+ $('cText').value=S.content||'';checkText();show('setup')}
+function checkText(){const r=GM.parse($('cText').value);$('cMsg').innerHTML=r.errs.length?r.errs.slice(0,6).map(e=>`<div class="err">• ${esc(e)}</div>`).join(''):`<div class="ok">✓ ${esc(r.title)} · ${r.info[0]}</div>`}
+$('cTeams').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.teams=+b.dataset.n;openSetup()};
+$('cTime').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.time=+b.dataset.n;[...$('cTime').children].forEach(c=>c.classList.toggle('on',c===b))};
+$('cText').oninput=()=>{clearTimeout(checkText.h);checkText.h=setTimeout(checkText,300)};
+$('cSample').onclick=()=>{$('cText').value=GM.sample;checkText()};
+$('cClear').onclick=()=>{$('cText').value='Title: \n\n';checkText();$('cText').focus()};
+$('cSave').onclick=()=>{for(let i=0;i<6;i++){const v=$('nm'+i).value.trim();S.names[i]=v||DEFN[i]}S.content=$('cText').value;if(GM.setupRead)GM.setupRead();save();show('setup',false);startInfo();toast('Saved · Đã lưu')};
+$('cCancel').onclick=()=>show('setup',false);
+
+/* print */
+function printSheet(){load();if(D.fatal){toast('Bài đọc còn lỗi');return}const body=GM.sheet();const css=`body{font:15px/1.55 "Be Vietnam Pro",Arial,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 20px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:18px 0 6px;border-bottom:2px solid #111}p{margin:0 0 .6em}.ln{color:#888;font-size:12px;margin-right:6px}.box{border:2px solid #111;border-radius:10px;padding:10px 14px;margin:10px 0}.blank{display:inline-block;min-width:90px;border-bottom:1.5px solid #111}table{border-collapse:collapse;width:100%}td,th{border:1.5px solid #111;padding:6px 8px;text-align:left}.name{display:flex;gap:24px;margin-bottom:12px}.pb{page-break-before:always}@media print{button{display:none}}`;
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(D.title)} – ${esc(GM.titleEn)}</title><style>${css}</style></head><body><button onclick="print()" style="font:700 16px sans-serif;padding:10px 18px;margin-bottom:16px">Print · In</button>${body}</body></html>`;
+ const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));const a=$('pLink');a.href=url;const dl=$('pDl');if(dl){dl.href=url;dl.download=(D.title+' - '+GM.titleEn).replace(/[\\/:*?"<>|]+/g,'')+'.html'}show('pBox');}
+$('pClose').onclick=()=>show('pBox',false);
+
+/* lang, sound */
+function setBi(on){S.bi=on;document.body.classList.toggle('bi',on);save()}
+function setSound(on){S.sound=on;save();document.querySelectorAll('.sndB').forEach(b=>b.innerHTML=on?'🔊':'🔇')}
+document.querySelectorAll('.langB').forEach(b=>b.onclick=()=>setBi(!S.bi));
+document.querySelectorAll('.sndB').forEach(b=>b.onclick=()=>setSound(!S.sound));
+$('sPlay').onclick=newGame;$('sSet').onclick=openSetup;$('sPrint').onclick=printSheet;$('gHome').onclick=()=>{if(G&&!goHome.ok){goHome.ok=true;toast('Bấm Home lần nữa để về màn hình đầu · Press again to quit');setTimeout(()=>goHome.ok=false,2500);return}goHome.ok=false;goHome()};
+$('gFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('fHome').onclick=goHome;$('fAgain').onclick=newGame;$('fBack').onclick=()=>show('fin',false);
+addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key;
+ if(!$('setup').classList.contains('hide')){if(k==='Escape')show('setup',false);return}
+ if(k==='l'||k==='L'){setBi(!S.bi);return}
+ if(!G||$('game').classList.contains('hide')){if(k==='Enter'&&!$('start').classList.contains('hide')){e.preventDefault();newGame()}return}
+ if(k===' '||k==='Enter'||k.startsWith('Arrow')||/^[0-9]$/.test(k))e.preventDefault();
+ try{GM.onKey(k,e)}catch(er){console.error(er)}});
+if(GM.init)GM.init();setBi(!!S.bi);setSound(S.sound!==false);startInfo();
+
+}
+</script>
+</body>
+</html>

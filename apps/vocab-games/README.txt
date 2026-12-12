@@ -62,3 +62,8 @@ GAME ĐỌC HIỂU (không dùng bộ từ):
   · cau-bi-danh-cap.html (Stolen Sentences – Câu Bị Đánh Cắp): chế độ Phi vụ trộm (đọc nhớ rồi chim ác là trộm câu), nhóm giơ chữ cái thẻ câu cho từng chỗ trống, có thẻ mồi.
   · san-tieu-de.html (Headline Hunters – Săn Tiêu Đề): chọn tiêu đề cho từng đoạn, 3 vòng (từ khóa 3 điểm, nhìn nhanh 2 điểm, mở hết 1 điểm); đánh dấu *từ khóa* trong bài hoặc để game tự chọn.
   Ảnh bìa trong img/ là hình minh hoạ tạm, cô có thể thay bằng ảnh tự tạo (800x450, cùng tên file).
+- 4 READING GAME thêm ngày 12/12/2026 (cùng khung với 6 game trên, không có dạng Not Given):
+  · doi-go-bom.html (Bomb Squad – Đội Gỡ Bom): mỗi câu đúng cắt một dây, sai thì mất giờ và đồng hồ chạy nhanh hơn, dây đỏ cuối x2.
+  · san-chu-sieu-toc.html (Speed Scanner – Săn Chữ Siêu Tốc): tìm đúng chữ trong bài theo gợi ý, nhất/nhì/ba 3/2/1 điểm, có vòng chớp mắt.
+  · co-may-thoi-gian.html (Time Machine – Cỗ Máy Thời Gian): xếp vé sự kiện theo đúng thứ tự, có vé trục trặc; mặc định phát bài đọc trên giấy.
+  · no-bong-ngo.html (Popcorn Party – Nổ Bỏng Ngô): hạt nổ trúng nhóm nào thì nhóm đó trả lời; đúng được túi bỏng ngô giữ hoặc tặng; có chảo nóng, chuỗi thắng x2, túi vàng +10.
