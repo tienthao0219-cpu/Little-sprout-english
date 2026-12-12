@@ -7,7 +7,7 @@
   /* chỉ cần cho iPhone/iPad; Android/máy tính không cần (tránh giữ luồng âm thanh làm nhiễu giọng đọc) */
   var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (!isIOS) return;
-  var done = false, el = null;
+  var done = false, el = null, mic = false;
   function wav() {
     var n = 8000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
     function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
@@ -17,6 +17,7 @@
     return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
   }
   function unlock() {
+    if (mic) return;
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
     try {
       if (!el) { el = new Audio(wav()); el.loop = true; el.volume = 0.05; el.setAttribute("playsinline", ""); }
@@ -24,8 +25,19 @@
     } catch (e) { }
     done = true;
   }
+  /* Thu âm: kiểu "playback" làm Safari từ chối micro (InvalidStateError). Trước khi thu: dừng file im lặng, chuyển sang "play-and-record";
+     thu xong: trả lại "playback" và phát lại file im lặng. */
+  window.__lseMicOn = function () {
+    mic = true;
+    try { if (el) el.pause(); } catch (e) { }
+    try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) { }
+  };
+  window.__lseMicOff = function () {
+    if (!mic) return; mic = false;
+    if (done) { done = false; unlock(); }
+  };
   ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(function (ev) {
     addEventListener(ev, function () { if (!done) unlock(); }, { passive: true, capture: true });
   });
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && el && done) { try { el.play().catch(function () { }); } catch (e) { } } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && el && done && !mic) { try { el.play().catch(function () { }); } catch (e) { } } });
 })();

@@ -275,12 +275,16 @@
     return "Trình duyệt đang chặn micro" + code + ". Cô bấm biểu tượng bên trái địa chỉ web (ổ khoá hoặc nút chỉnh), bật Micro, rồi tải lại trang.";
   }
   /** xin micro: gọi ngay trong lúc bấm (Safari khó tính), thử lại với yêu cầu đơn giản nhất nếu lần đầu lỗi */
+  const micOn = () => { try { if (window.__lseMicOn) window.__lseMicOn(); else if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (e) { } };
+  const micOff = () => { try { if (window.__lseMicOff) window.__lseMicOff(); } catch (e) { } };
   async function getMic() {
+    micOn();
     const tries = [{ audio: { echoCancellation: true, noiseSuppression: true } }, { audio: true }];
     let last;
     for (const c of tries) {
       try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { last = e; }
     }
+    micOff();
     throw last;
   }
   const rec = { stream: null, mr: null, chunks: [], timer: null };
@@ -300,7 +304,7 @@
       rec.mr.start();
     } catch (e) {
       try { stream.getTracks().forEach(t => t.stop()); } catch (x) { }
-      rec.mr = null;
+      rec.mr = null; micOff();
       throw new Error("Máy mở được micro nhưng chưa ghi âm được (mã lỗi: " + (e.name || "?") + "). Cô chụp màn hình gửi mình nhé.");
     }
     rec.timer = setTimeout(() => onAuto && onAuto(), (maxSec || 8) * 1000);
@@ -309,7 +313,7 @@
     clearTimeout(rec.timer);
     return new Promise(res => {
       if (!rec.mr || rec.mr.state === "inactive") { res(null); return; }
-      rec.mr.onstop = () => { const b = new Blob(rec.chunks, { type: rec.mr.mimeType || "audio/webm" }); try { rec.stream.getTracks().forEach(t => t.stop()); } catch (e) { } rec.mr = null; res(b); };
+      rec.mr.onstop = () => { const b = new Blob(rec.chunks, { type: rec.mr.mimeType || "audio/webm" }); try { rec.stream.getTracks().forEach(t => t.stop()); } catch (e) { } rec.mr = null; setTimeout(micOff, 150); res(b); };
       rec.mr.stop();
     });
   }
