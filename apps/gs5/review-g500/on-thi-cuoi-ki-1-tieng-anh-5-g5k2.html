@@ -89,6 +89,8 @@ button{font:inherit;color:inherit;cursor:pointer}input,select{font:inherit;color
 .play{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px;border-radius:99px;border:0;background:var(--sky);font-family:var(--fd);font-weight:700;font-size:16px;box-shadow:0 3px 0 var(--sky-d)}
 .play svg{width:16px;height:16px;fill:currentColor}
 .play.on{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral-d)}
+.spd{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.spd select{min-height:40px;padding:4px 10px;border-radius:12px;border:2px solid var(--sky-d);background:#fff;font:inherit;font-weight:700}
 .script{display:none;font-size:15px;background:#F6F3FF;border-radius:12px;padding:6px 12px;margin-top:8px}
 .script b{font-family:var(--fd)}.script small{color:var(--ink-soft)}
 body.teacher .script{display:block}
@@ -5681,35 +5683,65 @@ const pic=k=>`<span class="art">${IMG[k]?`<img src="${IMG[k]}" alt="">`:`<svg vi
 $('heroArt').innerHTML=(IMG.U1_girl?`<img src="${IMG.U1_girl}" alt="">`:'')+(IMG.U1_boy_2?`<img src="${IMG.U1_boy_2}" alt="">`:'');
 const UN={1:'Unit 1 · All about me!',2:'Unit 2 · Our homes',3:'Unit 3 · My foreign friends',4:'Unit 4 · Our free-time activities',5:'Unit 5 · My future job',6:'Unit 6 · Our school rooms'};
 
-/* ================= GIỌNG ĐỌC ================= */
+/* ================= GIỌNG ĐỌC (nhịp đề thi) =================
+ Mỗi vai một giọng riêng: người dẫn, cô/thầy, bạn nữ, bạn nam (hai bạn cùng là nữ/nam cũng khác giọng).
+ Đọc chậm, ngắt giữa các câu, giữa hai lần nghe và giữa các câu hỏi như đề thi thật. */
 const FEMALE=/^(sarah|meera|celia|linda|jenny|emma|lisa|mai|lucy|linh|mary|lan|ms\.?|mrs\.?|miss|teacher|hoa|akiko|laura|daisy|lily|anna|amy|kate|jane|nga|hien|ha|trang|girl|sally|kiko|hana|sakura|aiko|vy|mum|mother|grandma|sister|woman)\b/i;
+const ADULT_W=/^(ms\.?|mrs\.?|miss|teacher|mum|mom|mother|grandma|grandmother|aunt|madam|woman)\b/i,ADULT_M=/^(mr\.?|dad|father|grandpa|grandfather|uncle|sir)\b/i;
+const roleOf=n=>ADULT_W.test(n)?'w':ADULT_M.test(n)?'m':FEMALE.test(n)?'g':'b';
+const SPEEDS={exam:{r:.72,g:1,lab:'Như đề thi'},slow:{r:.6,g:1.3,lab:'Chậm hơn'},fast:{r:.85,g:.75,lab:'Nhanh hơn'}};
+let spd=SPEEDS[ls.get('hk1g5-spd','exam')]?ls.get('hk1g5-spd','exam'):'exam';
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='spdSel'&&SPEEDS[e.target.value]){spd=e.target.value;ls.set('hk1g5-spd',spd)}});
 let tts=null,runId=0,speakingBtn=null;
 if(window.claude&&claude.use)claude.use('tts').then(t=>{tts=t}).catch(()=>{});
-const syn=window.speechSynthesis;let vF=null,vM=null,vN=null;
-function loadV(){if(!syn)return;const en=syn.getVoices().filter(v=>/^en[-_]/i.test(v.lang));if(!en.length)return;
- const nat=v=>/natural|neural|online|premium|enhanced/i.test(v.name)?0:1;en.sort((a,b)=>nat(a)-nat(b));
- const f=en.find(v=>/aria|jenny|ava|emma|samantha|libby|sonia|serena|karen|google us english|female|zira|susan|victoria/i.test(v.name));
- const m=en.find(v=>/guy|andrew|brian|ryan|daniel|alex|george|google uk english male|\bmale|david|fred/i.test(v.name)&&!/female/i.test(v.name));
- vF=f||en[0];vM=m||en.find(v=>v!==vF)||en[0];const fems=en.filter(v=>v!==vM&&v!==vF&&!/\bmale|guy|andrew|brian|ryan|daniel|alex|george|david|fred/i.test(v.name)||/female/i.test(v.name)&&v!==vF);vN=fems[0]||vF}
-if(syn){loadV();syn.onvoiceschanged=loadV}
-function utter(l){return new Promise(res=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';const fem=l.g==='f';u.rate=l.g==='n'?.8:.95;
- const v=l.g==='n'?vN:fem?vF:vM;if(v)u.voice=v;u.pitch=l.g==='n'?(vN===vF?.8:1):fem?(l.v?1.25:1.1):(vM&&vM!==vF?(l.v?.9:1):.8);u.onend=u.onerror=()=>res();syn.speak(u)})}
+const syn=window.speechSynthesis;let CAST=null;
+const BADV=/espeak|compact|novelty|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|trinoids|whisper|zarvox|albert|\bfred\b|junior|kathy|ralph|grandma|grandpa|rocko|shelley|\bflo\b|\beddy\b|\breed\b|\bsandy\b/i;
+const FV=/female|woman|girl|samantha|zira|susan|karen|serena|victoria|libby|sonia|maisie|aria|jenny|\bana\b|emma|\bava\b|allison|kate|moira|tessa|fiona|veena|natasha|clara|michelle|nancy|\bsara\b|jane|\bamy\b|olivia|hazel|heera|catherine|nicky|joanna|salli|kimberly|\bivy\b|kendra|ashley|\bcora\b|elizabeth|monica|google us english/i;
+const MV=/\bmale\b|\bman\b|\bboy\b|daniel|david|\balex\b|\bguy\b|ryan|george|\bmark\b|thomas|arthur|oliver|aaron|rishi|\blee\b|james|william|christopher|\beric\b|roger|brian|andrew|matthew|joey|justin|russell|\bliam\b|\bnoah\b|ethan|\btony\b/i;
+const KIDV=/\bana\b|child|\bkid/i;
+function vq(v){let r=0;const n=v.name||'';if(/natural|online|neural|enhanced|premium|siri/i.test(n))r+=40;if(/google/i.test(n))r+=25;
+ if(/en[-_]GB/i.test(v.lang))r+=6;else if(/en[-_]US/i.test(v.lang))r+=5;else if(/en[-_](AU|IE|CA|NZ)/i.test(v.lang))r+=3;return r}
+function cast(){
+ if(CAST)return CAST;if(!syn)return null;let all=[];try{all=syn.getVoices()||[]}catch(e){}
+ const en=all.filter(v=>/^en([-_]|$)/i.test(v.lang)&&!BADV.test(v.name)).sort((a,b)=>vq(b)-vq(a));if(!en.length)return null;
+ const isF=v=>FV.test(v.name)&&!/\bmale\b/i.test(v.name),isM=v=>!isF(v)&&MV.test(v.name);
+ const F=en.filter(isF),M=en.filter(isM),U=en.filter(v=>!isF(v)&&!isM(v));
+ const Fs=F.length?F:(U.length?U:en),Ms=M.length?M:U.filter(v=>!Fs.includes(v));
+ const pick=(pool,avoid)=>pool.find(v=>!avoid.includes(v))||pool[0];
+ const kid=Fs.find(v=>KIDV.test(v.name)),af=Fs.filter(v=>v!==kid).length?Fs.filter(v=>v!==kid):Fs;
+ const g1=kid||af[0],g2=pick(kid?Fs:af,[g1]),w1=pick(af,[g1]);
+ const n1=pick(af.filter(v=>/en[-_]GB/i.test(v.lang)).concat(af),[g1,w1]);
+ const b1=Ms[0]||null,b2=Ms.length?pick(Ms,[b1]):null,m1=Ms.length?pick(Ms,[b1]):null;
+ const P=(v,p)=>({v,p});const gp=kid&&g1===kid?1.05:1.3;
+ CAST={
+  n:[P(n1,(n1===w1||n1===g1)?.92:1)],
+  w:[P(w1,w1===g1?.97:1.03),P(pick(af,[w1,g1]),1.12)],
+  g:[P(g1,gp),P(g2,g2===g1?gp-.24:(g2===kid?1.05:1.3))],
+  b:b1?[P(b1,1.22),P(b2,b2===b1?1.0:1.22)]:[P(af[0],.78),P(af[0],.62)],
+  m:m1?[P(m1,m1===b1?.82:.95),P(m1,.82)]:[P(af[0],.7),P(af[0],.7)]};
+ return CAST}
+if(syn){cast();try{syn.addEventListener('voiceschanged',()=>{CAST=null})}catch(e){syn.onvoiceschanged=()=>{CAST=null}}}
+const nap=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
+function utter(l){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(wd);res()}};
+ const u=new SpeechSynthesisUtterance(l.text);u.lang='en-GB';u.rate=SPEEDS[spd].r;u.volume=1;
+ const c=cast(),slot=c&&c[l.r]?c[l.r][Math.min(l.k||0,1)]:null;
+ if(slot&&slot.v){u.voice=slot.v;u.lang=slot.v.lang}u.pitch=slot?slot.p:1;
+ u.onend=u.onerror=fin;const wd=setTimeout(fin,3000+l.text.length*170/SPEEDS[spd].r);syn.speak(u);if(syn.paused)syn.resume()})}
 const clean=t=>String(t).replace(/^\s*(?:Ms |Mr |Mrs )?[A-Z][a-z]+:\s+/,'').replace(/[’‘]/g,"'");
 async function speak(lines,my){
- lines=lines.filter(l=>l.text).map(l=>({...l,text:clean(l.text)}));
- if(tts){try{await tts.speak(lines.map(l=>({text:l.text,voice:l.g==='n'?'airy':l.g==='f'?'buttery':(l.v?'glassy':'rounded'),language:'en',rate:l.g==='n'?.82:(l.g==='f'&&l.v?1.05:.95)})));return}catch(e){if(my!==runId)return;tts=null}}
+ lines=lines.filter(l=>l.text).map(l=>({...l,text:clean(l.text)}));const G=SPEEDS[spd].g;
+ if(tts){try{for(const l of lines){if(my!==runId)return;await tts.speak([{text:l.text,voice:l.r==='n'?'glassy':(l.r==='g'||l.r==='w')?'airy':'rounded',language:'en',rate:Math.min(.9,SPEEDS[spd].r+.1)}]);if(my!==runId)return;await nap((l.p||0)*G)}return}catch(e){if(my!==runId)return;tts=null}}
  if(!syn){toast('Thiết bị này không đọc được. Hãy bật "Hiện script" để đọc lời thoại.');return}
- for(const l of lines){if(my!==runId)return;await utter(l)}
+ for(const l of lines){if(my!==runId)return;await utter(l);if(my!==runId)return;await nap((l.p||0)*G)}
 }
 function stopSpeech(){runId++;try{tts&&tts.stop()}catch(e){}try{syn&&syn.cancel()}catch(e){}setBtn(null)}
 function setBtn(b){document.querySelectorAll('[data-play]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.innerHTML=(on?ico.stop:ico.play)+`<span>${on?'Dừng':x.dataset.lab||'Nghe'}</span>`});speakingBtn=b}
-/* lời thoại: [[người nói, câu]]; 'Q'/'A' = không tên → đoán giọng theo tên được gọi trong câu hỏi */
+/* lời thoại: [[người nói, câu]]; 'Q'/'A' = không tên → đoán giọng theo tên được gọi trong câu hỏi.
+ Mỗi nhân vật một giọng riêng; hai bạn cùng là nữ (hoặc cùng là nam) thì người thứ hai khác giọng. */
 function dlg(s){const named=s.some(([w])=>w!=='Q'&&w!=='A');let who;
- if(named)who=s.map(([w])=>[w,FEMALE.test(w)?'f':'m']);
- else{const m=s[0][1].match(/,\s*([A-Z][a-z]+)\?/);const ans=m?(FEMALE.test(m[1])?'f':'m'):'m';const q=ans==='f'?'m':'f';who=s.map((_,i)=>[i%2?'A':'Q',i%2?ans:q])}
- /* mỗi nhân vật một giọng riêng; 2 bạn cùng giới thì giọng thứ hai khác */
- const seen={},cnt={f:0,m:0};
- return s.map(([w,t],i)=>{const [id,g]=who[i];if(!(id in seen))seen[id]=cnt[g]++;return {text:t,g,v:seen[id]%2}})}
+ if(named)who=s.map(([w])=>[w,roleOf(w)]);
+ else{const m=s[0][1].match(/,\s*([A-Z][a-z]+)\?/);const ans=m?(FEMALE.test(m[1])?'g':'b'):'b';const q=ans==='g'?'b':'g';who=s.map((_,i)=>[i%2?'A':'Q',i%2?ans:q])}
+ const idx={},cnt={};return s.map(([w,t],i)=>{const [id,r]=who[i];if(!(id in idx)){idx[id]=cnt[r]||0;cnt[r]=idx[id]+1}return {text:t,r,k:idx[id],p:750}})}
 
 /* ================= DỮ LIỆU → CÂU HỎI =================
  Mỗi đề có 9 Question (Q1–Q9) + phần Nói. Khoá câu: "q1-2", "q2-c", "q8-3"… */
@@ -5830,7 +5862,7 @@ function speakHtml(){const s=E.sp,n=E.no;const sc=IMG['scene'+n];
  <div class="card spx"><h3>II. Look, point and say. <span class="chip">0,75 điểm</span></h3><p class="small muted">Nghe câu hỏi, chỉ vào thẻ đúng và trả lời.</p>${s.p2.map((c,i)=>`<div class="it"><div class="it-top"><span class="n">${i+1}</span><span class="qtext">${esc(c.q)}</span><button class="play" data-play="say-${i}" data-lab="Nghe">${ico.play}<span>Nghe</span></button></div><div class="fc2">${c.p.map((p,j)=>`<div>${pic(p)}<small>Flashcard ${j+1}</small></div>`).join('')}</div><details class="hint"><summary>Đáp án</summary><p>${esc(c.hint)}<b>${esc(c.a)}</b></p></details></div>`).join('')}</div>
  <div class="card spx"><h3>III. Look at the picture and answer the questions. <span class="chip">0,75 điểm</span></h3><p>${esc(s.p3.intro)}</p>${sc?`<img class="scene" src="${sc}" alt="Tranh tình huống ${esc(E.name)}">`:`<div class="scene-tmp">${(E.l1.slice(1,4).map(x=>x.p[x.a])).map(k=>`<div class="pic-s">${pic(k)}</div>`).join('')}</div><p class="small muted" style="text-align:center">Đề này chưa có tranh tình huống, tạm dùng tranh nhỏ.</p>`}<ol>${s.p3.qs.map((q,i)=>`<li><b>${esc(q)}</b><details class="hint"><summary>Gợi ý</summary><p>${esc(a3[i]||'')}</p></details></li>`).join('')}</ol></div>`}
 function build(){
- let h=`<div class="part-h"><h2>Part I. Listening</h2><span class="chip sky">2,5 điểm</span><button class="btn sm primary" data-play="all" data-lab="Nghe cả phần" style="margin-left:auto">${ico.play}<span>Nghe cả phần</span></button></div>`;
+ let h=`<div class="part-h"><h2>Part I. Listening</h2><span class="chip sky">2,5 điểm</span><label class="spd" data-html2canvas-ignore="true">Tốc độ đọc <select id="spdSel">${Object.entries(SPEEDS).map(([k,o])=>`<option value="${k}"${k===spd?' selected':''}>${o.lab}</option>`).join('')}</select></label><button class="btn sm primary" data-play="all" data-lab="Nghe cả phần">${ico.play}<span>Nghe cả phần</span></button></div>`;
  QS.forEach(q=>{if(q.no===4)h+=`<div class="part-h"><h2>Part II. Reading and Writing</h2><span class="chip sky">5 điểm</span></div>`;
   h+=`<div class="card q"><div class="q-head"><span class="q-num">Question ${q.no}</span><h3>${esc(q.t)}${q.ex?' There is one example.':''}</h3><span class="chip sun">${String(q.pts).replace('.',',')} điểm</span></div>${R[q.kind](q)}</div>`});
  h+=`<div class="card" id="submitBox" style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><p>Kiểm tra lại bài trước khi nộp nhé!</p><button class="btn leaf big" id="submit" style="min-width:220px">Nộp bài</button></div><div class="card result" id="result" hidden></div>`;
@@ -5874,12 +5906,14 @@ ex.addEventListener('input',onIn);ex.addEventListener('change',onIn);
 /* ---------- nghe ---------- */
 const SAYS={1:'Listen and tick the box.',2:'Listen and number.',3:'Listen and complete.'};
 function sOf(q,i){return q===1?E.l1[i].s:q===2?E.l2.s[i]:E.l3[i].s}
-function itemLines(q,i){const d=dlg(sOf(q,i));const lab=(i?'Number '+i+'.':'Example.')+(q===1?' '+E.l1[i].q:'');return [{text:lab,g:'n'},...d,{text:'Listen again.',g:'n'},...d]}
+function itemLines(q,i,inAll){const lab=(i?'Number '+i+'.':'Example.')+(q===1?' '+E.l1[i].q:'');
+ const d1=dlg(sOf(q,i)),d2=dlg(sOf(q,i));d1[d1.length-1].p=2600;d2[d2.length-1].p=inAll?5500:0;
+ return [{text:lab,r:'n',p:1400},...d1,{text:'Listen again.',r:'n',p:1100},...d2]}
 async function playId(id,b){
  if(speakingBtn===b){stopSpeech();return}stopSpeech();const my=runId;setBtn(b);
  let lines=[];const p=id.split('-');
- if(p[0]==='all'){[1,2,3].forEach(q=>{lines.push({text:`Listening ${q}. ${SAYS[q]} There is one example.`,g:'n'});const n=q===1?E.l1.length:q===2?E.l2.s.length:E.l3.length;for(let i=0;i<n;i++)lines.push(...itemLines(q,i))});lines.push({text:'That is the end of the listening test.',g:'n'})}
- else if(p[0]==='say'){lines=[{text:E.sp.p2[+p[1]].q,g:'f'}]}
+ if(p[0]==='all'){[1,2,3].forEach(q=>{lines.push({text:`Listening ${q}. ${SAYS[q]} There is one example.`,r:'n',p:2800});const n=q===1?E.l1.length:q===2?E.l2.s.length:E.l3.length;for(let i=0;i<n;i++)lines.push(...itemLines(q,i,true))});lines.push({text:'That is the end of the listening test.',r:'n'})}
+ else if(p[0]==='say'){lines=[{text:E.sp.p2[+p[1]].q,r:'w'}]}
  else lines=itemLines(+p[1],+p[2]);
  await speak(lines,my);if(my===runId)setBtn(null);
 }
@@ -5990,7 +6024,7 @@ $('p3new').onclick=()=>{stopSpeech();const t=POOL.p3[D3.next()],e=t.e,sc=IMG['sc
  const art=sc?`<img class="scene" src="${sc}" alt="">`:`<div class="scene-tmp">${e.l1.slice(1,4).map(x=>`<div class="pic-s">${pic(x.p[x.a])}</div>`).join('')}</div>`;
  $('p3stage').innerHTML=`<div class="pop scene-wrap">${art}</div><div class="qbox pop"><span class="lab">${esc(t.d)} · ${esc(e.sp.p3.intro.replace(/^The teacher says: /,''))}</span><div class="tq">${e.sp.p3.qs.map((q,i)=>`<div class="item"><div class="qq">${esc(q)}</div><div class="row" style="margin-top:6px"><button class="btn sun sm" data-p3="${i}">Đáp án</button></div><div class="ans" data-p3a="${i}" hidden>${esc(a3[i]||'')}</div></div>`).join('')}</div></div>`;$('p3info').textContent=D3.info()};
 $('p3stage').addEventListener('click',e=>{const b=e.target.closest('[data-p3]');if(!b)return;const a=$('p3stage').querySelector(`[data-p3a="${b.dataset.p3}"]`);a.hidden=!a.hidden;b.textContent=a.hidden?'Đáp án':'Ẩn'});
-document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const q=b.dataset.say==='p1'?cur1&&cur1.q:cur2&&cur2.q;if(!q)return;stopSpeech();const my=runId;speak([{text:q,g:'f'}],my)});
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const q=b.dataset.say==='p1'?cur1&&cur1.q:cur2&&cur2.q;if(!q)return;stopSpeech();const my=runId;speak([{text:q,r:'w'}],my)});
 
 /* ================= ĐIỀU HƯỚNG ================= */
 function route(){const v=location.hash==='#luyen-noi'?'speak':'exam';
