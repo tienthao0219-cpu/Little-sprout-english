@@ -1,0 +1,378 @@
+/* Khu giáo viên › 🀄 Tự học tiếng Trung (chỉ cô thấy)
+   - Mỗi bài: từ vựng (chữ Hán, pinyin, nghĩa), câu mẫu, lý thuyết, giọng thầy đọc từng từ, các bộ bài tập, tiến độ ôn.
+   - Gemini (qua Apps Script, khoá không lộ ra trình duyệt): đọc PDF bài học, nối giọng thầy với từng từ, chấm phát âm, soạn bài tập, trả lời câu hỏi.
+   - Lưu trữ: Google Drive của cô (qua Apps Script). File âm thanh được nhớ tạm trong trình duyệt (IndexedDB) để lần sau mở nhanh.
+   - Chế độ DEMO (chưa có apiUrl): lưu hết trong trình duyệt, không có Gemini. */
+(function (L) {
+  "use strict";
+  const { h, toast, modal, confirmBox, uid, shuffle, fmtDate } = L;
+  const isDemo = () => L.api.isDemo();
+  const go = p => L.go("/teacher/zh" + (p ? "/" + p : ""));
+
+  /* ============================================================
+     1. IndexedDB nhỏ: files (bản sao file âm thanh/PDF) + lessons (chỉ dùng ở DEMO)
+     ============================================================ */
+  let dbP = null;
+  function db() {
+    if (dbP) return dbP;
+    dbP = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error("Trình duyệt không hỗ trợ IndexedDB")); return; }
+      const r = indexedDB.open("lse_zh", 1);
+      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("files")) d.createObjectStore("files"); if (!d.objectStoreNames.contains("lessons")) d.createObjectStore("lessons"); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return dbP;
+  }
+  async function idb(store, mode, fn) {
+    const d = await db();
+    return new Promise((res, rej) => { const tx = d.transaction(store, mode), st = tx.objectStore(store); const r = fn(st); tx.oncomplete = () => res(r && "result" in r ? r.result : undefined); tx.onerror = () => rej(tx.error); });
+  }
+  const idbGet = (s, k) => idb(s, "readonly", st => st.get(k)).catch(() => undefined);
+  const idbPut = (s, k, v) => idb(s, "readwrite", st => st.put(v, k)).catch(() => undefined);
+  const idbDel = (s, k) => idb(s, "readwrite", st => st.delete(k)).catch(() => undefined);
+  const idbAll = s => idb(s, "readonly", st => st.getAll()).catch(() => []);
+
+  const b64ToBlob = (b64, mime) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime || "application/octet-stream" }); };
+
+  /* ============================================================
+     2. Lưu trữ bài học + file
+     ============================================================ */
+  const store = {
+    async list() {
+      if (isDemo()) return (await idbAll("lessons")).map(l => ({ id: l.id, title: l.title, updated: l.updated, meta: lessonMeta(l) }));
+      return (await L.api.call("zhList")).list || [];
+    },
+    async get(id) {
+      if (isDemo()) { const l = await idbGet("lessons", id); if (!l) throw new Error("Không tìm thấy bài này"); return l; }
+      return (await L.api.call("zhGet", { id })).lesson;
+    },
+    async save(l) {
+      l.updated = new Date().toISOString(); l.meta = Object.assign({}, l.meta, { known: knownCount(l) });
+      if (isDemo()) { await idbPut("lessons", l.id, JSON.parse(JSON.stringify(l))); return; }
+      await L.api.call("zhSave", { lesson: l });
+    },
+    async del(id) {
+      if (isDemo()) { await idbDel("lessons", id); return; }
+      await L.api.call("zhDelete", { id });
+    },
+    /** gửi 1 file lên Drive, trả về {id, name, mime, size} */
+    async putFile(file) {
+      let mime = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : /\.(m4a|mp4)$/i.test(file.name) ? "audio/mp4" : /\.mp3$/i.test(file.name) ? "audio/mpeg" : /\.wav$/i.test(file.name) ? "audio/wav" : /\.aac$/i.test(file.name) ? "audio/aac" : /\.ogg$/i.test(file.name) ? "audio/ogg" : /\.(jpe?g)$/i.test(file.name) ? "image/jpeg" : /\.png$/i.test(file.name) ? "image/png" : "application/octet-stream");
+      if (/^image\//.test(mime)) { file = await shrinkImage(file); mime = file.type; }   // ảnh chụp màn hình: thu nhỏ cho nhẹ
+      if (file.size > 19 * 1024 * 1024) throw new Error("“" + file.name + "” nặng quá 19 MB. Cô cắt nhỏ file rồi gửi lại nhé.");
+      const blob = new Blob([await file.arrayBuffer()], { type: mime });
+      let id;
+      if (isDemo()) id = uid("f");
+      else { const r = await L.api.call("zhFilePut", { fileName: file.name, mimeType: mime, data: await L.fileToBase64(file) }); id = r.fileId; }
+      await idbPut("files", id, blob);
+      return { id, name: file.name, mime, size: file.size };
+    },
+    /** lấy file (ưu tiên bản đã nhớ trong trình duyệt) */
+    async fileBlob(id) {
+      const c = await idbGet("files", id);
+      if (c) return c;
+      if (isDemo()) throw new Error("Không còn file này trong trình duyệt.");
+      const r = await L.api.call("zhFileGet", { fileId: id });
+      const b = b64ToBlob(r.data, r.mimeType);
+      await idbPut("files", id, b);
+      return b;
+    }
+  };
+  /** ảnh -> JPEG rộng tối đa 1000px (ảnh chụp màn hình điện thoại rất cao: giữ nguyên tỉ lệ, chữ vẫn đọc rõ) */
+  async function shrinkImage(file) {
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const k = Math.min(1, 1000 / img.naturalWidth, 2400 / img.naturalHeight);
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.85));
+      if (!blob) return file;
+      return new File([blob], String(file.name || "anh").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (e) { return file; }
+  }
+  async function ai(mode, payload) {
+    if (isDemo()) throw new Error("Chế độ DEMO chưa nối Gemini. Cô cần dán địa chỉ Apps Script vào js/config.js.");
+    const r = await L.api.call("zhAi", Object.assign({ mode }, payload));
+    return r.raw || {};
+  }
+
+  /* ============================================================
+     3. Pinyin & thanh điệu
+     ============================================================ */
+  const TONE_CH = { "ā": ["a", 1], "á": ["a", 2], "ǎ": ["a", 3], "à": ["a", 4], "ē": ["e", 1], "é": ["e", 2], "ě": ["e", 3], "è": ["e", 4], "ī": ["i", 1], "í": ["i", 2], "ǐ": ["i", 3], "ì": ["i", 4], "ō": ["o", 1], "ó": ["o", 2], "ǒ": ["o", 3], "ò": ["o", 4], "ū": ["u", 1], "ú": ["u", 2], "ǔ": ["u", 3], "ù": ["u", 4], "ǖ": ["ü", 1], "ǘ": ["ü", 2], "ǚ": ["ü", 3], "ǜ": ["ü", 4], "ń": ["n", 2], "ň": ["n", 3], "ǹ": ["n", 4] };
+  const MARKS = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", "ü": "ǖǘǚǜ" };
+  /** "nǐ" -> {base:"ni", tone:3}; "ni3" -> tone 3 */
+  function parseSyl(s) {
+    s = String(s || "").normalize("NFC").toLowerCase();
+    let tone = 0, base = "";
+    for (const ch of s) { if (TONE_CH[ch]) { base += TONE_CH[ch][0]; tone = TONE_CH[ch][1]; } else base += ch; }
+    const m = base.match(/^([a-zü:v]+)([0-5])$/); if (m) { base = m[1]; tone = +m[2] % 5; }
+    return { base: base.replace(/v|u:/g, "ü"), tone };
+  }
+  /** đặt dấu thanh đúng nguyên âm: a/e trước, "ou" -> o, còn lại nguyên âm cuối */
+  function markSyl(base, tone) {
+    if (!tone || tone > 4) return base;
+    let i = base.search(/[ae]/);
+    if (i < 0) i = base.indexOf("ou");
+    if (i < 0) { for (let k = base.length - 1; k >= 0; k--) if ("iouü".includes(base[k])) { i = k; break; } }
+    if (i < 0) return base;
+    const v = base[i]; return base.slice(0, i) + (MARKS[v] ? MARKS[v][tone - 1] : v) + base.slice(i + 1);
+  }
+  const sylls = py => String(py || "").normalize("NFC").replace(/[，。！？、,.!?;；：:“”"()（）]/g, " ").split(/[\s'’-]+/).filter(Boolean);
+  const isHan = ch => /[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
+  /** chữ Hán tô màu theo thanh (khi số chữ khớp số âm tiết) */
+  function toneHz(hz, py, cls) {
+    const chars = Array.from(String(hz || "")), ss = sylls(py), hanN = chars.filter(isHan).length;
+    const wrap = h("span.zh-hz" + (cls ? "." + cls : ""));
+    if (!ss.length || hanN !== ss.length) { wrap.textContent = hz || ""; return wrap; }
+    let k = 0;
+    chars.forEach(ch => { if (isHan(ch)) { const t = parseSyl(ss[k++]).tone; wrap.append(h("span.zt" + t, ch)); } else wrap.append(ch); });
+    return wrap;
+  }
+  function tonePy(py) { const w = h("span.zh-py"); sylls(py).forEach((s, i) => { if (i) w.append(" "); w.append(h("span.zt" + parseSyl(s).tone, s)); }); return w; }
+  /** các cách viết pinyin sai thanh (để làm câu hỏi chọn thanh đúng) */
+  function toneVariants(py, n) {
+    const ss = sylls(py).map(parseSyl); if (!ss.length) return [];
+    const right = ss.map(s => markSyl(s.base, s.tone)).join(" "), out = new Set([right]);
+    for (let tries = 0; out.size < n + 1 && tries < 40; tries++) {
+      const c = ss.map(s => ({ ...s })), k = Math.floor(Math.random() * c.length);
+      let t; do { t = 1 + Math.floor(Math.random() * 4); } while (t === c[k].tone);
+      c[k].tone = t; if (c.length > 1 && Math.random() < .3) { const j = (k + 1) % c.length; c[j].tone = 1 + Math.floor(Math.random() * 4); }
+      out.add(c.map(s => markSyl(s.base, s.tone)).join(" "));
+    }
+    out.delete(right); return [right, ...Array.from(out).slice(0, n)];
+  }
+
+  /* ============================================================
+     4. Âm thanh: phát đoạn giọng thầy, đọc máy (TTS), ghi âm, WAV, đường cao độ
+     ============================================================ */
+  let ctx = null;
+  const AC = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) throw new Error("Trình duyệt chưa hỗ trợ âm thanh. Cô dùng Chrome hoặc Safari bản mới nhé."); ctx = new C(); } if (ctx.state === "suspended") ctx.resume(); return ctx; };
+  const bufCache = new Map();
+  async function decodeBlob(blob) {
+    const ab = await blob.arrayBuffer(), c = AC();
+    try { return await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
+    catch (e) { throw new Error("Trình duyệt không đọc được file âm thanh này. Cô thử đổi sang mp3 hoặc m4a nhé."); }
+  }
+  async function fileBuf(id) {
+    if (bufCache.has(id)) return bufCache.get(id);
+    const p = store.fileBlob(id).then(decodeBlob);
+    bufCache.set(id, p); p.catch(() => bufCache.delete(id));
+    return p;
+  }
+  let playing = null;
+  function stopAudio() { if (playing) { try { playing.stop(); } catch (e) { } playing = null; } try { speechSynthesis.cancel(); } catch (e) { } }
+  function playBuf(buf, s, e) {
+    stopAudio();
+    const c = AC(), src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
+    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration;
+    src.start(0, s, Math.max(0.05, end - s)); playing = src;
+    return new Promise(r => { src.onended = r; });
+  }
+  const clipRange = (clip, dur) => ({ s: Math.max(0, (+clip.s || 0) - 0.08), e: clip.e ? Math.min(dur, +clip.e + 0.12) : dur });
+  async function playClip(clip) { const b = await fileBuf(clip.f), r = clipRange(clip, b.duration); return playBuf(b, r.s, r.e); }
+  let zhVoice = null;
+  function pickVoice() { try { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
+  try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
+  function tts(text, rate) {
+    return new Promise(res => {
+      try {
+        stopAudio(); if (!zhVoice) pickVoice();
+        const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;
+        u.onend = res; u.onerror = res; speechSynthesis.speak(u);
+        if (!zhVoice) toast("Máy này chưa có giọng đọc tiếng Trung, có thể sẽ không nghe được 🙏", 3500);
+      } catch (e) { res(); }
+    });
+  }
+  /** nghe một từ: ưu tiên giọng thầy, không có thì máy đọc */
+  async function sayWord(w, rate) {
+    try { if (w && w.clip && w.clip.f) return await playClip(w.clip); } catch (e) { toast(e.message, 3500); }
+    try { if (w && w.ai) { const b = await fileBuf(w.ai); return await playBuf(b, 0, b.duration); } } catch (e) { console.warn(e); }
+    return tts(w.hz || w.py, rate);
+  }
+  /** nguồn âm thanh của một từ: giọng thầy > giọng Gemini đọc sẵn > máy đọc */
+  const voiceKind = w => w && w.clip ? "teacher" : w && w.ai ? "ai" : "tts";
+  /** AudioBuffer (đoạn s..e) -> mono 16 kHz Float32 */
+  async function toMono16k(buf, s, e) {
+    s = Math.max(0, s || 0); e = Math.min(buf.duration, e || buf.duration);
+    const sr = 16000, len = Math.max(1, Math.ceil((e - s) * sr));
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new O(1, len, sr);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0, s, e - s);
+    const r = await new Promise((res, rej) => { off.oncomplete = ev => res(ev.renderedBuffer); const p = off.startRendering(); if (p && p.then) p.then(res, rej); });
+    return r.getChannelData(0).slice(0);
+  }
+  function wavB64(x, sr) {
+    const n = x.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    const bytes = new Uint8Array(ab); let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  /** cắt bớt khoảng lặng đầu/cuối (mono 16 kHz) */
+  function trimSilence(x) {
+    const fr = 320, n = Math.floor(x.length / fr); if (n < 4) return x;
+    const rms = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * fr; j < (i + 1) * fr; j++) s += x[j] * x[j]; rms.push(Math.sqrt(s / fr)); }
+    const mx = Math.max(...rms); if (mx < 0.01) return x;
+    const th = Math.max(0.012, mx * 0.12); let a = rms.findIndex(r => r > th), b = n - 1 - rms.slice().reverse().findIndex(r => r > th);
+    a = Math.max(0, a - 10); b = Math.min(n - 1, b + 14);
+    return x.slice(a * fr, (b + 1) * fr);
+  }
+  const peak = x => { let m = 0; for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > m) m = a; } return m; };
+
+  /** đường cao độ (bán âm so với giọng giữa của chính người nói), dùng để so hình dáng thanh điệu */
+  function pitchTrack(x, sr) {
+    const win = 640, hop = 160, minLag = Math.floor(sr / 420), maxLag = Math.floor(sr / 70), out = [];
+    let maxE = 0; const es = [];
+    for (let p = 0; p + win + maxLag < x.length; p += hop) { let e = 0; for (let i = 0; i < win; i++) e += x[p + i] * x[p + i]; es.push(e); if (e > maxE) maxE = e; }
+    for (let k = 0, p = 0; p + win + maxLag < x.length; p += hop, k++) {
+      if (es[k] < maxE * 0.03) { out.push(null); continue; }
+      let best = 0, bestLag = 0;
+      for (let lag = minLag; lag <= maxLag; lag++) {
+        let num = 0, e1 = 0, e2 = 0;
+        for (let i = 0; i < win; i++) { const a = x[p + i], b = x[p + i + lag]; num += a * b; e1 += a * a; e2 += b * b; }
+        const r = num / Math.sqrt(e1 * e2 + 1e-12); if (r > best) { best = r; bestLag = lag; }
+      }
+      out.push(best > 0.62 ? sr / bestLag : null);
+    }
+    const f = out.slice(); for (let i = 2; i < f.length - 2; i++) { const w = out.slice(i - 2, i + 3).filter(Boolean); f[i] = out[i] && w.length >= 3 ? w.sort((a, b) => a - b)[Math.floor(w.length / 2)] : out[i]; }
+    const voiced = f.filter(Boolean); if (voiced.length < 5) return null;
+    const med = voiced.slice().sort((a, b) => a - b)[Math.floor(voiced.length / 2)];
+    let st = f.map(v => v ? 12 * Math.log2(v / med) : null);
+    st = st.map(v => v == null ? null : v > 9 ? v - 12 : v < -9 ? v + 12 : v);
+    const a = st.findIndex(v => v != null), b = st.length - 1 - st.slice().reverse().findIndex(v => v != null);
+    return st.slice(a, b + 1);
+  }
+  function drawPitch(canvas, tracks) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth || 320, H = canvas.clientHeight || 150;
+    canvas.width = W * dpr; canvas.height = H * dpr; const g = canvas.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+    const y = st => H / 2 - st / 9 * (H / 2 - 12);
+    g.strokeStyle = "rgba(43,53,80,.08)"; g.lineWidth = 1; [-6, -3, 0, 3, 6].forEach(s => { g.beginPath(); g.moveTo(0, y(s)); g.lineTo(W, y(s)); g.stroke(); });
+    g.fillStyle = "rgba(103,114,141,.8)"; g.font = "11px Nunito,sans-serif"; g.fillText("cao", 6, 13); g.fillText("thấp", 6, H - 5);
+    tracks.forEach(t => {
+      if (!t.data) return; const n = t.data.length; g.strokeStyle = t.color; g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round";
+      let pen = false; g.beginPath();
+      t.data.forEach((v, i) => { const X = 30 + (W - 40) * (n < 2 ? 0 : i / (n - 1)); if (v == null) { pen = false; return; } const Y = y(Math.max(-9, Math.min(9, v))); if (pen) g.lineTo(X, Y); else g.moveTo(X, Y); pen = true; });
+      g.stroke();
+    });
+  }
+
+  /* Ghi âm bằng micro */
+  const rec = { stream: null, mr: null, chunks: [], timer: null };
+  async function recStart(maxSec, onAuto) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error("Trình duyệt này chưa ghi âm được. Cô dùng Chrome hoặc Safari bản mới nhé.");
+    stopAudio(); AC();
+    try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { throw new Error("Chưa được dùng micro. Cô bấm vào biểu tượng ổ khoá cạnh địa chỉ web và cho phép Micro nhé."); }
+    rec.chunks = []; rec.mr = new MediaRecorder(rec.stream);
+    rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    rec.mr.start();
+    rec.timer = setTimeout(() => onAuto && onAuto(), (maxSec || 8) * 1000);
+  }
+  function recStop() {
+    clearTimeout(rec.timer);
+    return new Promise(res => {
+      if (!rec.mr || rec.mr.state === "inactive") { res(null); return; }
+      rec.mr.onstop = () => { const b = new Blob(rec.chunks, { type: rec.mr.mimeType || "audio/webm" }); try { rec.stream.getTracks().forEach(t => t.stop()); } catch (e) { } rec.mr = null; res(b); };
+      rec.mr.stop();
+    });
+  }
+  const recording = () => !!(rec.mr && rec.mr.state === "recording");
+
+  /* ============================================================
+     5. Tiến độ ôn (hộp Leitner) + chuỗi ngày học
+     ============================================================ */
+  const DAY = 86400000, GAPS = [0, 1, 2, 4, 7, 15, 30];
+  const prog = (l, w) => { l.prog = l.prog || {}; return l.prog[w.id] || (l.prog[w.id] = { b: 0, d: 0, ok: 0, bad: 0 }); };
+  function mark(l, w, good) {
+    const p = prog(l, w);
+    if (good) { p.ok++; p.b = Math.min(6, p.b + 1); p.d = Date.now() + GAPS[p.b] * DAY - 3600000; }
+    else { p.bad++; p.b = 0; p.d = Date.now() + 60000; }
+    touchStreak(); dirty(l);
+  }
+  const knownCount = l => (l.words || []).filter(w => l.prog && l.prog[w.id] && l.prog[w.id].b >= 3).length;
+  const lessonMeta = l => ({ words: (l.words || []).length, clips: (l.words || []).filter(w => w.clip).length, sets: (l.sets || []).length, known: knownCount(l), emoji: (l.meta || {}).emoji, starter: (l.meta || {}).starter });
+  const SK = "lse_zh_streak_v1";
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  function streak() { try { const s = JSON.parse(localStorage.getItem(SK) || "{}"); const y = new Date(Date.now() - DAY); const yd = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate(); return s.last === today() || s.last === yd ? (s.n || 0) : 0; } catch (e) { return 0; } }
+  function touchStreak() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SK) || "{}"); if (s.last === today()) return;
+      const y = new Date(Date.now() - DAY), yd = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+      s.n = s.last === yd ? (s.n || 0) + 1 : 1; s.last = today(); localStorage.setItem(SK, JSON.stringify(s));
+    } catch (e) { }
+  }
+  /* lưu tiến độ chậm (gộp nhiều lần bấm thành 1 lần lưu) */
+  let saveT = null, saveL = null;
+  function dirty(l) { saveL = l; clearTimeout(saveT); saveT = setTimeout(flush, 5000); }
+  async function flush() { clearTimeout(saveT); saveT = null; const l = saveL; saveL = null; if (!l) return; try { await store.save(l); } catch (e) { console.warn("zh save", e); toast("Chưa lưu được tiến độ: " + e.message, 4000); } }
+  window.addEventListener("hashchange", () => { stopAudio(); if (recording()) recStop(); flush(); });
+  window.addEventListener("pagehide", () => { flush(); });
+
+  /* ============================================================
+     6. Vẻ ngoài dùng chung
+     ============================================================ */
+  const EMOJI = ["🐼", "🏮", "🥟", "🍵", "🐉", "🌸", "🎋", "🧧", "🐱", "🍜"];
+  const busy = (text) => h("div.zh-busy", h("span.zh-panda.bob", "🐼"), h("div", h("b", text || "Gấu Trúc đang làm…"), h("div.small.muted", "Thường mất 10 đến 60 giây, cô chờ chút nhé")));
+  function banner(sub) {
+    const s = streak();
+    return h("div.zh-banner",
+      h("div.zh-lanterns", h("i"), h("i"), h("i")),
+      h("div.zh-banner-in",
+        h("div.zh-bigpanda", "🐼"),
+        h("div.grow", h("div.zh-hello", "你好, Thảo! ", h("span", "Nǐ hǎo")), h("h2", sub || "Góc tự học tiếng Trung"), h("div.zh-sub", "Ôn từ của thầy · Nghe giọng thầy · Gấu Trúc chấm phát âm")),
+        s ? h("div.zh-streak", h("b", "🔥 " + s), h("span", s > 1 ? "ngày liền" : "ngày")) : null));
+  }
+  function noKeyHint(box) {
+    if (isDemo()) { box.append(h("div.hint", "Đang ở chế độ DEMO: bài học chỉ lưu trong trình duyệt này và chưa dùng được Gemini.")); return; }
+    L.api.call("spgInfo").then(r => { if (r && r.hasKey === false) box.append(h("div.err", "Apps Script chưa có khoá Gemini nên chưa đọc PDF và chấm phát âm được. Xem HUONG-DAN.md, mục Tự học tiếng Trung.")); }).catch(() => { });
+  }
+  const VOICE_ICON = { teacher: "🔊", ai: "🔈", tts: "🤖" }, VOICE_TITLE = { teacher: "Nghe giọng thầy", ai: "Nghe giọng đọc chuẩn (Gemini đọc sẵn)", tts: "Máy đọc (chưa có giọng thầy)" };
+  const btnPlay = (w, label) => h("button.zh-play.v-" + voiceKind(w), { title: VOICE_TITLE[voiceKind(w)], onclick: e => { e.stopPropagation(); sayWord(w); } }, label || VOICE_ICON[voiceKind(w)]);
+
+  /* ============================================================
+     7. Trang chính: danh sách bài
+     ============================================================ */
+  async function homeView(body) {
+    body.append(banner());
+    const hintBox = h("div"); body.append(hintBox); noKeyHint(hintBox);
+    const grid = h("div.zh-lessons", h("div.empty", h("span.spinner"), " Đang tải các bài…"));
+    body.append(h("div.row.space", { style: "margin:18px 0 10px" }, h("h3", "📚 Bài học của mình"), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài mới")), grid);
+    let list = [];
+    try { list = await store.list(); } catch (e) { grid.innerHTML = ""; grid.append(h("div.err", e.message + (/Hành động không hợp lệ/.test(e.message) ? " (Apps Script chưa có phần tiếng Trung: cô dán Code.gs mới và triển khai phiên bản mới, xem HUONG-DAN.md)" : ""))); return; }
+    grid.innerHTML = "";
+    if (L.zh.STARTER && !list.some(x => x.meta && x.meta.starter === L.zh.STARTER.meta.starter)) {
+      body.insertBefore(h("div.card.zh-starter", h("span.zh-starter-ico", "🎁"), h("div.grow", h("b", "Bài 1 · Phiên âm và phát âm (dựng sẵn)"), h("div.small.muted", "Các nhóm thanh mẫu b p m f … y w, các từ và câu mẫu thầy cho, phần giải thích lại. Tạo xong cô dán link thư mục Drive để gắn giọng thầy.")),
+        h("button.btn.mint", { onclick: async e => { e.currentTarget.disabled = true; try { const l = await L.zh.makeStarter(); go("edit/" + encodeURIComponent(l.id)); } catch (err) { toast(err.message, 4000); e.currentTarget.disabled = false; } } }, "Tạo bài này")), grid.previousSibling);
+    }
+    if (!list.length) {
+      grid.append(h("div.zh-empty", h("div.zh-bigpanda.bob", "🐼"), h("h3", "Chưa có bài nào"), h("p.muted", "Cô bấm “Thêm bài mới”, gửi file PDF bài của thầy và file giọng thầy đọc. Gấu Trúc sẽ đọc PDF, lấy ra từ vựng và nối từng từ với giọng thầy."), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài đầu tiên")));
+      return;
+    }
+    list.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+    list.forEach((x, i) => {
+      const m = x.meta || {}, pct = m.words ? Math.round(100 * (m.known || 0) / m.words) : 0;
+      grid.append(h("a.zh-lcard.t" + (i % 6), { href: "#/teacher/zh/l/" + encodeURIComponent(x.id) },
+        h("div.zh-ring", { style: "--p:" + pct }, h("span", m.emoji || EMOJI[i % EMOJI.length])),
+        h("div.grow", h("b", x.title || "Bài chưa đặt tên"),
+          h("div.row", { style: "gap:6px;margin-top:6px" }, h("span.pill.rose", (m.words || 0) + " từ"), m.clips ? h("span.pill.mint", "🔊 " + m.clips + " giọng thầy") : null, m.sets ? h("span.pill.butter", "📝 " + m.sets + " bộ bài tập") : null),
+          h("div.small.muted", { style: "margin-top:6px" }, "Đã thuộc " + pct + "% · " + fmtDate(x.updated)))));
+    });
+  }
+
+  L.zhTab = async function (body, rest) {
+    rest = rest || [];
+    body.classList.add("zh");
+    if (rest[0] === "edit") return editView(body, rest[1] ? decodeURIComponent(rest[1]) : "new");
+    if (rest[0] === "l" && rest[1]) return lessonView(body, decodeURIComponent(rest[1]), rest[2] || "cards");
+    return homeView(body);
+  };
+  /* phần còn lại (sửa bài, học, bài tập) nằm ở js/zh-study.js */
+  L.zh = { store, ai, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
+  function editView(b, id) { return L.zh.editView(b, id); }
+  function lessonView(b, id, sub) { return L.zh.lessonView(b, id, sub); }
+})(window.LSE);

@@ -22,14 +22,17 @@ const SHEETS = {
   profiles: ['name', 'data', 'updated'],
   // Chấm Speaking bằng AI: cấu hình từng bài + kết quả đã chấm (data = JSON)
   spgLessons: ['id', 'title', 'data', 'updated'],
-  spgResults: ['id', 'time', 'student', 'lessonId', 'lessonTitle', 'total', 'band', 'durationSec', 'data', 'status']
+  spgResults: ['id', 'time', 'student', 'lessonId', 'lessonTitle', 'total', 'band', 'durationSec', 'data', 'status'],
+  // Tự học tiếng Trung của cô: mỗi bài là 1 file JSON trong Drive (thư mục LittleSprout_TiengTrung), sheet này chỉ là mục lục
+  zhLessons: ['id', 'title', 'updated', 'fileId', 'meta']
 };
 const MAX_REPORT_ANSWERS = 8000;
 const DETAIL_COLS = ['sec', 'no', 'ans', 'key'];   // cột nặng: không gửi trong 'report' tổng hợp, chỉ gửi khi xem chi tiết 1 bài nộp (hwDetail)
 
 const READ_ONLY = {
   login: 1, myPlays: 1, report: 1, hwDetail: 1, studentList: 1, profileGet: 1, profileList: 1, appAccess: 1, appAssignList: 1,
-  hwList: 1, hwGet: 1, hwMine: 1, hwResults: 1, spgInfo: 1, spgLessonList: 1, spgResultList: 1, spgResultGet: 1
+  hwList: 1, hwGet: 1, hwMine: 1, hwResults: 1, spgInfo: 1, spgLessonList: 1, spgResultList: 1, spgResultGet: 1,
+  zhList: 1, zhGet: 1
 };
 
 function doGet() {
@@ -50,6 +53,10 @@ function doPost(e) {
   // GAME VOCAB: Gemini điền nghĩa / định nghĩa / phiên âm và vẽ hình cho từ vựng (mỗi lượt vài giây đến vài chục giây)
   if (body.action === 'vocabAi' || body.action === 'vocabImg') {
     try { return json_(body.action === 'vocabAi' ? vocabAi_(body) : vocabImg_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+  }
+  // Tự học tiếng Trung: gọi Gemini / gửi và lấy file âm thanh, PDF (vài giây đến vài chục giây): không giữ khoá chung
+  if (body.action === 'zhAi' || body.action === 'zhFilePut' || body.action === 'zhFileGet' || body.action === 'zhSpeak' || body.action === 'zhImportDrive') {
+    try { return json_(body.action === 'zhAi' ? zhAi_(body) : body.action === 'zhFilePut' ? zhFilePut_(body) : body.action === 'zhSpeak' ? zhSpeak_(body) : body.action === 'zhImportDrive' ? zhImportDrive_(body) : zhFileGet_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
   }
   // Thao tác CHỈ ĐỌC (đăng nhập, xem danh sách, báo cáo...) không giữ khoá chung -> không phải xếp hàng sau các lượt ghi
   if (READ_ONLY[body.action] === 1) {
@@ -125,6 +132,11 @@ function route_(b) {
     case 'spgResultList': needT(); return spgResultList_();
     case 'spgResultGet': needT(); return spgResultGet_(b.id);
     case 'spgResultDelete': needT(); deleteRow_('spgResults', 'id', cut_(b.id, 40)); return { ok: true };
+    // Tự học tiếng Trung (zhAi, zhFilePut, zhFileGet xử lý riêng ở doPost)
+    case 'zhList': needT(); return zhList_();
+    case 'zhGet': needT(); return zhGet_(cut_(b.id, 60));
+    case 'zhSave': needT(); return zhSave_(b.lesson);
+    case 'zhDelete': needT(); return zhDelete_(cut_(b.id, 60));
   }
   throw new Error('Hành động không hợp lệ: ' + b.action);
 }
@@ -1116,4 +1128,299 @@ function kiemTraGemini() {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   const r = spgFetch_(url, key, JSON.stringify({ contents: [{ parts: [{ text: 'Reply with the single word OK' }] }] }));
   Logger.log('Model: ' + model + ' | Mã phản hồi: ' + r.code + ' | ' + (r.code === 200 ? 'THÀNH CÔNG, sẵn sàng chấm.' : spgHttpError_(r, model)));
+}
+
+/* ============================================================
+   TỰ HỌC TIẾNG TRUNG (Gemini) — chỉ dành cho cô giáo
+   Bài học (từ vựng, lý thuyết, bài tập, tiến độ) lưu thành file JSON; PDF và giọng thầy lưu nguyên file,
+   tất cả trong thư mục Drive "LittleSprout_TiengTrung". Dùng chung GEMINI_API_KEY / GEMINI_MODEL với Chấm Speaking.
+   zhAi chỉ nhận các chế độ có sẵn bên dưới (lời nhắc dựng ở đây, không nhận lời nhắc tự do từ trình duyệt).
+   ============================================================ */
+const ZH_MAX_FILE_B64 = 26 * 1024 * 1024;   // file gửi lên (PDF, giọng thầy) tối đa khoảng 19 MB
+const ZH_MAX_AUDIO_B64 = 15 * 1024 * 1024;  // âm thanh gửi kèm một lần nhờ Gemini nghe
+const ZH_MAX_LESSON = 2 * 1024 * 1024;      // nội dung một bài (chữ) tối đa khoảng 2 triệu ký tự
+
+function zhTeacher_(b) {
+  const a = auth_(b);
+  if (!a || a.role !== 'teacher') throw new Error('Chỉ dành cho cô giáo');
+}
+function zhFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('ZH_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { } }
+  const f = DriveApp.createFolder('LittleSprout_TiengTrung');
+  props.setProperty('ZH_FOLDER', f.getId());
+  return f;
+}
+/** chỉ trả về file nằm trong thư mục tiếng Trung (không cho đọc file khác trong Drive của cô) */
+function zhOwnFile_(fileId) {
+  if (!/^[A-Za-z0-9_-]{10,100}$/.test(String(fileId || ''))) throw new Error('Mã file không hợp lệ');
+  const f = DriveApp.getFileById(fileId), folderId = zhFolder_().getId();
+  const ps = f.getParents();
+  while (ps.hasNext()) { if (ps.next().getId() === folderId) return f; }
+  throw new Error('File này không thuộc thư mục tiếng Trung');
+}
+function zhList_() {
+  return { ok: true, list: rows_('zhLessons').map(function (r) { return { id: String(r.id), title: String(r.title), updated: r.updated, meta: parseObj_(r.meta) }; }) };
+}
+function zhGet_(id) {
+  const row = findRow_('zhLessons', 'id', id);
+  if (!row) throw new Error('Không tìm thấy bài này');
+  const fileId = sheet_('zhLessons').getRange(row, SHEETS.zhLessons.indexOf('fileId') + 1).getValue();
+  let lesson;
+  try { lesson = JSON.parse(DriveApp.getFileById(fileId).getBlob().getDataAsString('UTF-8')); } catch (e) { throw new Error('Không đọc được file của bài này trong Drive'); }
+  return { ok: true, lesson: lesson };
+}
+function zhSave_(l) {
+  if (!l || !/^[A-Za-z0-9_-]{3,60}$/.test(String(l.id || ''))) throw new Error('Thiếu mã bài');
+  const content = JSON.stringify(l);
+  if (content.length > ZH_MAX_LESSON) throw new Error('Bài này quá lớn để lưu. Hãy xoá bớt bộ bài tập cũ.');
+  const now = new Date().toISOString(), cols = SHEETS.zhLessons, row = findRow_('zhLessons', 'id', l.id);
+  const meta = JSON.stringify({ words: (l.words || []).length, clips: (l.words || []).filter(function (w) { return w && w.clip; }).length, sets: (l.sets || []).length, known: +((l.meta || {}).known) || 0, emoji: cut_((l.meta || {}).emoji, 8), starter: cut_((l.meta || {}).starter, 40) });
+  let fileId = '';
+  if (row) {
+    fileId = sheet_('zhLessons').getRange(row, cols.indexOf('fileId') + 1).getValue();
+    try { DriveApp.getFileById(fileId).setContent(content); } catch (e) { fileId = ''; }
+  }
+  if (!fileId) fileId = zhFolder_().createFile('zh_' + l.id + '.json', content, MimeType.PLAIN_TEXT).getId();
+  upsertRow_('zhLessons', 'id', l.id, { id: l.id, title: safe_(cut_(l.title, 150)), updated: now, fileId: fileId, meta: meta });
+  return { ok: true, id: l.id, updated: now };
+}
+function zhDelete_(id) {
+  const row = findRow_('zhLessons', 'id', id);
+  if (!row) return { ok: true };
+  const fileId = sheet_('zhLessons').getRange(row, SHEETS.zhLessons.indexOf('fileId') + 1).getValue();
+  try {
+    const f = DriveApp.getFileById(fileId), l = JSON.parse(f.getBlob().getDataAsString('UTF-8'));
+    (l.files || []).forEach(function (x) { try { zhOwnFile_(x.id).setTrashed(true); } catch (e) { } });   // vào Thùng rác Drive (30 ngày), không xoá hẳn
+    f.setTrashed(true);
+  } catch (e) { }
+  deleteRow_('zhLessons', 'id', id);
+  return { ok: true };
+}
+function zhFilePut_(b) {
+  zhTeacher_(b);
+  const data = String(b.data || ''), mime = String(b.mimeType || '');
+  if (data.length < 100) throw new Error('Không nhận được dữ liệu file.');
+  if (data.length > ZH_MAX_FILE_B64) throw new Error('File quá nặng (tối đa khoảng 19 MB). Hãy cắt nhỏ file rồi gửi lại.');
+  if (!/^(audio\/[\w.+-]+|video\/(mp4|webm|quicktime|3gpp)|application\/pdf|image\/(jpeg|png|webp|heic|heif)|application\/octet-stream)$/.test(mime)) throw new Error('Chỉ nhận file PDF, ảnh hoặc file âm thanh.');
+  const name = cut_(String(b.fileName || 'file').replace(/[\\/:*?"<>|]+/g, '_'), 120);
+  const blob = Utilities.newBlob(Utilities.base64Decode(data), mime, name);
+  const f = zhFolder_().createFile(blob);
+  return { ok: true, fileId: f.getId(), size: f.getSize() };
+}
+/** Chép các file PDF, ảnh, âm thanh trong một thư mục Google Drive của cô vào thư mục LittleSprout_TiengTrung (bản gốc giữ nguyên). */
+function zhImportDrive_(b) {
+  zhTeacher_(b);
+  const raw = String(b.folder || '').trim();
+  const m = raw.match(/folders\/([A-Za-z0-9_-]{10,})/) || raw.match(/[?&]id=([A-Za-z0-9_-]{10,})/) || raw.match(/^([A-Za-z0-9_-]{10,})$/);
+  if (!m) throw new Error('Link thư mục Google Drive chưa đúng. Hãy dán link dạng https://drive.google.com/drive/folders/...');
+  let folder;
+  try { folder = DriveApp.getFolderById(m[1]); } catch (e) { throw new Error('Không mở được thư mục này. Thư mục phải nằm trong Google Drive của tài khoản chạy web.'); }
+  const dest = zhFolder_(), out = [], skipped = [];
+  const it = folder.getFiles();
+  while (it.hasNext() && out.length < 40) {
+    const f = it.next(), mime = String(f.getMimeType() || ''), name = f.getName();
+    const ok = /^(audio\/[\w.+-]+|video\/(mp4|webm|quicktime|3gpp)|application\/pdf|image\/(jpeg|png|webp|heic|heif))$/.test(mime) || (mime === 'application/octet-stream' && /\.(m4a|mp3|aac|wav|ogg|amr|opus)$/i.test(name));
+    if (!ok || f.getSize() > 19 * 1024 * 1024) { skipped.push(name); continue; }
+    const c = f.makeCopy(name, dest);
+    out.push({ id: c.getId(), name: name, mime: mime, size: c.getSize() });
+  }
+  out.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+  return { ok: true, files: out, skipped: skipped, folderName: folder.getName() };
+}
+function zhFileGet_(b) {
+  zhTeacher_(b);
+  const f = zhOwnFile_(b.fileId), blob = f.getBlob();
+  return { ok: true, mimeType: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()), name: f.getName() };
+}
+
+function zhAi_(b) {
+  zhTeacher_(b);
+  const key = spgProps_().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Chưa cài khoá Gemini. Vào Apps Script -> Cài đặt dự án -> Thuộc tính tập lệnh -> thêm GEMINI_API_KEY (xem HUONG-DAN.md).');
+  const model = String(spgProps_().getProperty('GEMINI_MODEL') || SPG_DEFAULT_MODEL).trim();
+  if (!/^[a-zA-Z0-9._-]{3,60}$/.test(model)) throw new Error('GEMINI_MODEL không hợp lệ: ' + model);
+  const mode = String(b.mode || '');
+  const build = { extract: zhExtractReq_, align: zhAlignReq_, pron: zhPronReq_, exercises: zhExReq_, ask: zhAskReq_ }[mode];
+  if (!build) throw new Error('Chế độ không hợp lệ: ' + mode);
+  const req = build(b);   // { parts, schema, think, maxTokens }
+  const is3 = /gemini-3/.test(model);
+  const gen = { responseMimeType: 'application/json', maxOutputTokens: req.maxTokens || (is3 ? 16384 : 8192) };
+  if (!is3) gen.temperature = req.temperature == null ? 0.3 : req.temperature;
+  if (is3) gen.thinkingConfig = { thinkingLevel: req.think || 'low' };
+  else if (/2\.5-flash/.test(model) && !/lite/.test(model)) gen.thinkingConfig = { thinkingBudget: req.think === 'medium' ? 2048 : 512 };
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  const payload = function (withSchema, withThink) {
+    const g = JSON.parse(JSON.stringify(gen));
+    if (withThink === false) delete g.thinkingConfig;
+    if (withSchema && req.schema) g.responseSchema = req.schema;
+    return JSON.stringify({ contents: [{ role: 'user', parts: req.parts }], generationConfig: g });
+  };
+  let res = spgFetch_(url, key, payload(true));
+  if (res.code === 400 && /thinking/i.test(res.text)) res = spgFetch_(url, key, payload(true, false));
+  if (res.code === 400 && /schema|response_schema|responseSchema/i.test(res.text)) res = spgFetch_(url, key, payload(false, false));
+  if (res.code !== 200) throw new Error(spgHttpError_(res, model));
+  let data;
+  try { data = JSON.parse(res.text); } catch (e) { throw new Error('Gemini trả về dữ liệu lạ, hãy thử lại.'); }
+  if (data.promptFeedback && data.promptFeedback.blockReason) throw new Error('Gemini từ chối xử lý (' + data.promptFeedback.blockReason + ').');
+  const cand = data.candidates && data.candidates[0];
+  const rp = cand && cand.content && cand.content.parts || [];
+  const text = rp.map(function (p) { return p.thought ? '' : (p.text || ''); }).join('').trim();
+  if (!text) throw new Error('Gemini không trả về nội dung' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '. Hãy thử lại.');
+  const parsed = spgParseJson_(text);
+  if (!parsed) throw new Error('Không đọc được kết quả của Gemini' + (cand && cand.finishReason === 'MAX_TOKENS' ? ' (bị cắt giữa chừng, hãy chọn ít câu hơn)' : '') + '. Hãy thử lại.');
+  return { ok: true, raw: parsed, model: model };
+}
+
+/* ---- phần dùng chung cho các lời nhắc ---- */
+function zhText_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]+/g, ' ').slice(0, max); }
+function zhWords_(list, max) {
+  return (Array.isArray(list) ? list : []).slice(0, max || 120).map(function (w, i) {
+    return { i: w && w.i != null ? +w.i : i, hz: zhText_(w && w.hz, 40).trim(), py: zhText_(w && w.py, 80).trim(), vi: zhText_(w && w.vi, 80).trim() };
+  }).filter(function (w) { return w.hz || w.py; });
+}
+function zhAudio_(a, label) {
+  const data = String(a && a.data || '');
+  if (data.length < 1000) throw new Error('Không nhận được âm thanh' + (label ? ' (' + label + ')' : '') + '.');
+  if (data.length > ZH_MAX_AUDIO_B64) throw new Error('Đoạn âm thanh quá dài, hãy cắt ngắn hơn.');
+  const mime = /^audio\/(wav|mp3|mpeg|aac|ogg|flac|aiff)$/.test(String(a.mimeType || '')) ? a.mimeType : 'audio/wav';
+  return { inlineData: { mimeType: mime, data: data } };
+}
+const ZH_S = { type: 'STRING' }, ZH_N = { type: 'NUMBER' }, ZH_B = { type: 'BOOLEAN' };
+function zhObj_(props, req) { return { type: 'OBJECT', properties: props, required: req || Object.keys(props) }; }
+const ZH_LEARNER = 'The learner is an adult Vietnamese woman (an English teacher) studying conversational Mandarin Chinese online as a beginner. Write every explanation, meaning and tip in natural, friendly Vietnamese. Write pinyin with tone marks (nǐ hǎo), one space between syllables, and use simplified characters unless the material uses traditional ones.';
+
+/** 1. Đọc PDF / ảnh chụp slide, tin nhắn / văn bản bài học -> từ vựng + câu mẫu + lý thuyết */
+function zhExtractReq_(b) {
+  const ids = (Array.isArray(b.fileIds) ? b.fileIds : (b.fileId ? [b.fileId] : [])).slice(0, 16);
+  const text = zhText_(b.text, 60000);
+  if (!ids.length && text.trim().length < 10) throw new Error('Chưa có nội dung bài học.');
+  const media = []; let total = 0;
+  ids.forEach(function (id) {
+    const blob = zhOwnFile_(id).getBlob(), mime = String(blob.getContentType() || '');
+    if (!/^(application\/pdf|image\/(jpeg|png|webp|heic|heif))$/.test(mime)) return;
+    const d = Utilities.base64Encode(blob.getBytes()); total += d.length;
+    if (total > ZH_MAX_AUDIO_B64) throw new Error('Tài liệu quá nặng để Gemini đọc một lần (tối đa khoảng 11 MB). Hãy chọn ít ảnh hơn hoặc tách PDF.');
+    media.push({ inlineData: { mimeType: mime, data: d } });
+  });
+  const lines = [ZH_LEARNER,
+    'Below is one lesson from her Chinese teacher: ' + (media.length ? 'the attached PDF pages / screenshots (slides, chat messages from the teacher)' : '') + (media.length && text ? ' and ' : '') + (text ? 'the text pasted below' : '') + '. Ignore phone status bars, app buttons, chat names and anything that is not lesson content.',
+    'Extract, in the order they appear:',
+    '1) "words": EVERY vocabulary item the lesson teaches (words and short set phrases), plus, if the lesson teaches pronunciation (initials/finals/tones), each practice syllable with its example character (e.g. 玻 bō). For each: "hz" characters, "py" pinyin with tone marks (syllables separated by spaces, keep tone sandhi as the teacher wrote it; if the material gives no pinyin, write the standard one), "vi" short Vietnamese meaning (for a practice syllable: what sound it shows, e.g. "âm b (luyện phát âm)"), "pos" part of speech in Vietnamese (danh từ, động từ...) or "", "note" a very short note or "" (e.g. the teacher\'s pronunciation hint such as "cong lưỡi, bật hơi"). Do not skip items, do not add words that are not in the material.',
+    '2) "sentences": the example sentences and dialogue lines (max 40), each with "hz", "py", "vi".',
+    '3) "theory": the grammar and pronunciation points of the lesson (for example initials, aspirated vs unaspirated, retroflex vs flat tongue, tone sandhi), rewritten clearly in Vietnamese for self-study and keeping the teacher\'s own hints. Use short headings starting with "## ", bullet lines starting with "- ", and examples as "汉字 (pinyin): nghĩa". Stay faithful to the material; do not invent rules that are not there. Empty string if there is no theory.',
+    '4) "title": a short lesson title in Vietnamese (keep the lesson number if any).',
+    'Return JSON only.'];
+  const parts = [{ text: lines.join('\n') + (text ? '\n\nLESSON TEXT:\n' + text : '') }].concat(media);
+  const W = zhObj_({ hz: ZH_S, py: ZH_S, vi: ZH_S, pos: ZH_S, note: ZH_S });
+  const schema = zhObj_({ title: ZH_S, words: { type: 'ARRAY', items: W }, sentences: { type: 'ARRAY', items: zhObj_({ hz: ZH_S, py: ZH_S, vi: ZH_S }) }, theory: ZH_S });
+  return { parts: parts, schema: schema, think: 'medium', maxTokens: 32768, temperature: 0.1 };
+}
+
+/** 2. Nghe một đoạn giọng thầy -> mỗi từ nằm ở giây thứ mấy */
+function zhAlignReq_(b) {
+  const words = zhWords_(b.words, 150);
+  if (!words.length) throw new Error('Chưa có từ vựng để nối với giọng thầy.');
+  const dur = Math.max(0, +b.duration || 0);
+  const lines = ['You will hear a recording (' + (dur ? dur.toFixed(1) + ' seconds long' : 'short') + ') of a Chinese teacher reading vocabulary aloud, one item after another, possibly with Vietnamese explanations or repetitions in between.',
+    'Here is the vocabulary list of the lesson (JSON, "i" is the index): ' + JSON.stringify(words.map(function (w) { return { i: w.i, hz: w.hz, py: w.py }; })),
+    'For each list item you actually hear the teacher say in Chinese in this recording, return {"i": index, "s": start second, "e": end second} covering ONE clear reading of that item (the first clear one), measured from the start of this recording, with 0.1 s precision. Start a little before the first syllable and end right after the last syllable, without the following word.',
+    'Only include items you really hear. Do not guess items that are not in the recording. Return {"items": [...]} in the order heard.'];
+  const schema = zhObj_({ items: { type: 'ARRAY', items: zhObj_({ i: ZH_N, s: ZH_N, e: ZH_N }) } });
+  return { parts: [{ text: lines.join('\n') }, zhAudio_(b.audio, 'giọng thầy')], schema: schema, think: 'low', maxTokens: 8192, temperature: 0.1 };
+}
+
+/** 3. Chấm phát âm một từ / một câu (có thể kèm giọng thầy để so) */
+function zhPronReq_(b) {
+  const t = zhWords_([b.target], 1)[0];
+  if (!t) throw new Error('Thiếu từ cần chấm.');
+  const hasRef = !!(b.ref && b.ref.data);
+  const lines = [ZH_LEARNER,
+    'You are her patient Mandarin pronunciation tutor. She is practising this item: ' + JSON.stringify({ hz: t.hz, py: t.py, vi: t.vi }) + '.',
+    hasRef ? 'AUDIO 1 is her teacher reading it (the model). AUDIO 2 is HER attempt. Compare her attempt with the teacher and with standard Putonghua.' : 'The attached audio is HER attempt. Compare it with standard Putonghua.',
+    'Listen carefully, syllable by syllable. For each syllable judge: the initial (声母, e.g. zh/z, ch/c, sh/s, j/q/x, r, b/p, d/t, g/k, n/l, h/f), the final (韵母, e.g. ü vs u, -n vs -ng, e, -i after z/c/s and zh/ch/sh/r, ao/ou, ian/uan), and the tone (1 high level, 2 rising, 3 low dipping, 4 falling, 0 neutral), taking normal tone sandhi into account (3-3 -> 2-3, 不 and 一 changes, neutral tones).',
+    'Vietnamese speakers often: map tone 3 to Vietnamese dấu hỏi but stop too high, make tone 4 too short like dấu nặng, confuse z/c/s with zh/ch/sh, say ü like u, drop -ng or -n contrasts, and pronounce r like Vietnamese r/z. Watch for these.',
+    'Be honest: if she said a different word, mumbled or the audio is unclear/silent, say so and give a low score; do not praise a wrong tone. Do not be harsh about small accent differences that a native listener would still understand easily.',
+    'Return JSON: "heard" what you heard her say in pinyin with tone marks; "score" 0-100 overall (90+ native-like, 75-89 clear with small issues, 50-74 understandable but clear errors, below 50 hard to understand or wrong word); "tones" 0-100; "sounds" 0-100 (initials+finals); "verdict" one short Vietnamese sentence; "syllables": one object per syllable of the target with "hz", "py" (target), "heardPy" (what she said), "initialOk", "finalOk", "toneOk" (booleans), "tip" (very short Vietnamese tip, "" if all good); "tips": 1-3 concrete Vietnamese tips (mouth/tongue position, pitch movement compared with Vietnamese tones), most important first; "praise": one short warm Vietnamese line about what she did well.'];
+  const parts = [{ text: lines.join('\n') }];
+  if (hasRef) { parts.push({ text: 'AUDIO 1 (teacher):' }); parts.push(zhAudio_(b.ref, 'giọng thầy')); parts.push({ text: 'AUDIO 2 (learner):' }); }
+  parts.push(zhAudio_(b.audio, 'giọng của cô'));
+  const schema = zhObj_({ heard: ZH_S, score: ZH_N, tones: ZH_N, sounds: ZH_N, verdict: ZH_S, syllables: { type: 'ARRAY', items: zhObj_({ hz: ZH_S, py: ZH_S, heardPy: ZH_S, initialOk: ZH_B, finalOk: ZH_B, toneOk: ZH_B, tip: ZH_S }) }, tips: { type: 'ARRAY', items: ZH_S }, praise: ZH_S });
+  return { parts: parts, schema: schema, think: 'medium', maxTokens: 8192, temperature: 0.2 };
+}
+
+/** 4. Soạn bài tập từ lý thuyết + từ vựng của bài */
+function zhExReq_(b) {
+  const words = zhWords_(b.words, 120);
+  const theory = zhText_(b.theory, 20000), sents = (Array.isArray(b.sentences) ? b.sentences : []).slice(0, 40).map(function (s) { return { hz: zhText_(s && s.hz, 120), py: zhText_(s && s.py, 240), vi: zhText_(s && s.vi, 200) }; });
+  if (!words.length && theory.trim().length < 20) throw new Error('Bài này chưa có từ vựng hay lý thuyết để soạn bài tập.');
+  const n = Math.max(5, Math.min(30, +b.count || 12));
+  const focus = { vocab: 'Focus mostly on vocabulary: meanings, characters, pinyin and tones.', grammar: 'Focus mostly on the grammar points and sentence patterns in the theory.', listen: 'Focus mostly on listening: most items should have a "say" sentence that is read aloud to her.', speak: 'Include several speaking items.', mix: 'Mix vocabulary, tones, grammar, listening and speaking.' }[String(b.focus || 'mix')] || '';
+  const lines = [ZH_LEARNER,
+    'Create ' + n + ' self-study exercise items for her, based ONLY on this lesson (use its words, sentence patterns and grammar; you may combine known words into new short sentences, but do not use other new vocabulary). ' + focus,
+    'Item types (field "type"):',
+    '- "mcq": a question with 3-4 options and exactly one correct answer. Fields: "q" (question in Vietnamese, may contain Chinese), "options" (array of strings), "answer" (index of the correct option, starting at 0), "explain" (1-2 Vietnamese sentences why). Optional "say": a Chinese text (characters only) that is read aloud to her before she answers, for listening items. Good kinds: meaning of a word, which pinyin/tone is right, fill the blank in a sentence (write the blank as ＿＿), choose the correct word order or grammar, what did you hear.',
+    '- "order": put words in the right order. Fields: "q" (the Vietnamese meaning of the sentence), "tokens" (the Chinese sentence split into 3-8 chunks, IN THE CORRECT ORDER; the app shuffles them), "py" (pinyin of the full sentence), "explain".',
+    '- "speak": read a sentence aloud. Fields: "q" (Vietnamese instruction or meaning), "hz" (the Chinese sentence), "py" (pinyin), "explain" (what to pay attention to: tones, sandhi).',
+    'Start easy and get harder. Never repeat the same question. Make wrong options plausible (similar tones, similar characters, common mistakes of Vietnamese learners). Check every answer twice: exactly one option must be correct.',
+    'Return JSON: {"title": short Vietnamese title for this set, "items": [...]}.',
+    '',
+    'VOCABULARY: ' + JSON.stringify(words.map(function (w) { return { hz: w.hz, py: w.py, vi: w.vi }; })),
+    'EXAMPLE SENTENCES: ' + JSON.stringify(sents),
+    'THEORY:\n' + theory];
+  return { parts: [{ text: lines.join('\n') }], schema: null, think: 'medium', maxTokens: 32768, temperature: 0.6 };
+}
+
+/** 5. Hỏi gia sư về bài học */
+function zhAskReq_(b) {
+  const q = zhText_(b.question, 2000).trim();
+  if (!q) throw new Error('Cô chưa nhập câu hỏi.');
+  const words = zhWords_(b.words, 120), theory = zhText_(b.theory, 15000);
+  const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map(function (m) { return (m && m.who === 'me' ? 'HỌC VIÊN: ' : 'GIA SƯ: ') + zhText_(m && m.text, 1500); }).join('\n');
+  const lines = [ZH_LEARNER,
+    'You are her friendly, encouraging Mandarin tutor (a cute panda named Gấu Trúc). Answer her question clearly and briefly (at most about 150 words), with examples in characters + pinyin + Vietnamese meaning. If useful, end with one tiny practice question for her. If you are not sure about something, say so honestly.',
+    'Context, the lesson she is studying:', 'VOCABULARY: ' + JSON.stringify(words.map(function (w) { return { hz: w.hz, py: w.py, vi: w.vi }; })), 'THEORY:\n' + theory,
+    hist ? 'RECENT CHAT:\n' + hist : '',
+    'HER QUESTION: ' + q,
+    'Return JSON {"answer": "..."} where the answer uses plain text with line breaks (you may use "- " bullets).'];
+  return { parts: [{ text: lines.join('\n') }], schema: zhObj_({ answer: ZH_S }), think: 'low', maxTokens: 4096, temperature: 0.5 };
+}
+
+/** 6. Tạo sẵn giọng đọc chuẩn (Gemini TTS) cho một từ / một câu -> file WAV trong thư mục tiếng Trung.
+   Model đặt ở GEMINI_TTS_MODEL (không bắt buộc, mặc định gemini-2.5-flash-preview-tts). */
+const ZH_TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+function zhSpeak_(b) {
+  zhTeacher_(b);
+  const key = spgProps_().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Chưa cài khoá Gemini (GEMINI_API_KEY).');
+  const model = String(spgProps_().getProperty('GEMINI_TTS_MODEL') || ZH_TTS_MODEL).trim();
+  if (!/^[a-zA-Z0-9._-]{3,60}$/.test(model)) throw new Error('GEMINI_TTS_MODEL không hợp lệ: ' + model);
+  const hz = zhText_(b.hz, 200).trim(), py = zhText_(b.py, 400).trim();
+  if (!hz && !py) throw new Error('Thiếu chữ cần đọc.');
+  const slow = b.slow !== false;
+  const say = 'Read the following Mandarin Chinese ' + (hz.length > 6 ? 'sentence' : 'word') + ' in standard Putonghua like a friendly Chinese teacher reading to a beginner: ' + (slow ? 'slowly and very clearly, with each tone fully pronounced' : 'clearly at a natural pace') + '. Say only the Chinese, nothing else.\n' + (hz || py) + (hz && py ? '\n(pinyin: ' + py + ')' : '');
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  const body = JSON.stringify({ contents: [{ parts: [{ text: say }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: String(b.voice || 'Kore').replace(/[^A-Za-z]/g, '') || 'Kore' } } } } });
+  const res = spgFetch_(url, key, body);
+  if (res.code !== 200) throw new Error(spgHttpError_(res, model));
+  let data; try { data = JSON.parse(res.text); } catch (e) { throw new Error('Gemini trả về dữ liệu lạ, hãy thử lại.'); }
+  const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+  let au = null; parts.forEach(function (p) { const d = p.inlineData || p.inline_data; if (d && d.data && !au) au = d; });
+  if (!au) throw new Error('Gemini không trả về âm thanh cho “' + (hz || py) + '”. Thử lại sau.');
+  const mime = String(au.mimeType || au.mime_type || ''), pcm = Utilities.base64Decode(au.data);
+  let bytes = pcm, outMime = mime;
+  const m = mime.match(/rate=(\d+)/);
+  if (/L16|pcm/i.test(mime)) { bytes = zhWav_(pcm, m ? +m[1] : 24000); outMime = 'audio/wav'; }
+  const f = zhFolder_().createFile(Utilities.newBlob(bytes, outMime, 'gemini_' + cut_(hz || py, 30).replace(/[\\/:*?"<>|\s]+/g, '_') + '.wav'));
+  return { ok: true, fileId: f.getId(), mimeType: outMime, data: Utilities.base64Encode(bytes) };
+}
+/** bọc PCM 16-bit mono thành file WAV */
+function zhWav_(pcm, rate) {
+  const n = pcm.length, h = [];
+  const s4 = function (s) { for (let i = 0; i < 4; i++) h.push(s.charCodeAt(i)); };
+  const u32 = function (v) { h.push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); };
+  const u16 = function (v) { h.push(v & 255, (v >> 8) & 255); };
+  s4('RIFF'); u32(36 + n); s4('WAVE'); s4('fmt '); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16); s4('data'); u32(n);
+  return h.map(function (x) { return x > 127 ? x - 256 : x; }).concat(Array.prototype.slice.call(pcm));
 }

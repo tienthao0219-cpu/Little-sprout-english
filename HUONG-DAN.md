@@ -398,3 +398,27 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 - **Kaleidoscope – Kính Vạn Hoa**, **Safe Cracker – Phá Két Sắt**, **Secret Fireworks – Pháo Hoa Bí Mật**: từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại. ⚙️ Options chỉ còn phần cài đặt game.
 - Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix). Câu định nghĩa: màn hình chỉ hiện định nghĩa (từ được che thành ___), học sinh nói, cô bấm **👀 Answer** hoặc **✅ Correct!** thì từ + hình hiện ra. Chế độ chơi theo đội vẫn hỏi đội nào đúng như bình thường.
 - **Safe Cracker**: nếu bài có câu ngữ pháp/trắc nghiệm thì các câu này tự thành "câu thử thách" của két (trộn với nghe số, chính tả, chữ cái thiếu, tìm hình). Bài không có câu trắc nghiệm thì ô nhập câu thử thách riêng vẫn hiện trong ⚙️ Options.
+
+## Tự học tiếng Trung (mới) — tab 🀄 Tự học tiếng Trung trong Khu của cô
+
+**Làm gì:** góc ôn tiếng Trung riêng cho cô. Mỗi bài có: 📇 thẻ từ (tự hẹn ngày ôn lại), 🎤 luyện phát âm (cô thu âm, Gemini chấm từng âm đầu, vần, thanh điệu, kèm đường lên xuống của giọng cô so với giọng thầy), ⚡ ôn nhanh, 📝 bài tập Gemini soạn từ lý thuyết, 📖 bài học giải thích lại, 🐼 hỏi gia sư Gấu Trúc. Chỉ cô (mật khẩu giáo viên) mở được.
+
+### A. Cài đặt (làm 1 lần, khoảng 5 phút)
+1. **Cập nhật Apps Script:** copy toàn bộ `apps-script/Code.gs` mới, dán đè vào Apps Script. **Giữ nguyên 2 mật khẩu** `STUDENT_PASSWORD` và `TEACHER_PASSWORD` như cô đang dùng.
+2. **Triển khai → Quản lý triển khai → ✏️ Sửa → Phiên bản: Phiên bản mới → Triển khai.** Địa chỉ `/exec` giữ nguyên.
+3. Khoá Gemini dùng chung với Chấm Speaking (`GEMINI_API_KEY` trong Thuộc tính tập lệnh), không cần cài thêm.
+4. Lần đầu dùng, Google có thể hỏi lại quyền truy cập Drive: cô bấm cho phép bằng chính tài khoản của cô.
+5. (Không bắt buộc) Giọng đọc chuẩn dùng model `gemini-2.5-flash-preview-tts`. Nếu Google đổi tên model, thêm thuộc tính `GEMINI_TTS_MODEL` với tên mới.
+
+### B. Thêm một bài
+1. Bấm **➕ Thêm bài mới** (hoặc **Tạo bài này** ở thẻ “Bài 1 dựng sẵn”).
+2. **📁 Lấy file từ thư mục Google Drive:** dán link thư mục có PDF, ảnh slide và file giọng thầy. Web chép file sang thư mục `LittleSprout_TiengTrung` trong Drive của cô, bản gốc giữ nguyên. Hoặc chọn file từ máy ở bước 1 và 2.
+3. **✨ Gemini đọc bài:** lấy từ vựng, câu mẫu và lý thuyết từ PDF, ảnh chụp hoặc chữ cô dán vào. Cô xem lại, sửa chỗ sai.
+4. **Giọng thầy:** tên file giống từ (ví dụ `B,P,M, F.aac`, `你好.m4a`, `nihao.mp3`) thì web tự nối. Một file dài đọc nhiều từ: bấm **🔗 Gemini tự nối giọng thầy**, rồi chỉnh số giây nếu lệch. Tin nhắn thoại Zalo không tải được: mở tin trên điện thoại, để gần máy tính, bấm 🎙 ở dòng từ đó để thu lại.
+5. **🔈 Tạo giọng đọc chuẩn** cho từ, câu chưa có giọng thầy. Thứ tự ưu tiên khi nghe: 🔊 giọng thầy → 🔈 giọng chuẩn Gemini → 🤖 máy đọc của trình duyệt.
+6. Bấm **💾 Lưu bài**.
+
+### C. Nói thật về giới hạn
+- Gemini chấm phát âm khá tốt phần âm đầu và vần; chấm thanh điệu chỉ ở mức tham khảo. Cô xem thêm đường thanh điệu (so hình dáng lên xuống với giọng thầy) và tin tai thầy hơn.
+- Mỗi lần đọc bài, chấm, soạn bài tập, tạo giọng là một lượt gọi Gemini (dùng chung hạn mức với Chấm Speaking).
+- Tiến độ thẻ từ và điểm phát âm lưu cùng bài trong Drive, nên mở trên máy khác vẫn còn.

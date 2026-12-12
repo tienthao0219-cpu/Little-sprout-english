@@ -1,0 +1,215 @@
+/* 🀄 Tự học tiếng Trung — giao diện pastel, gấu trúc, đèn lồng */
+.zh { --zr: #E8546B; --zr2: #FFE3E8; --zgold: #F6C453; --zt1: #E0475E; --zt2: #E99A1A; --zt3: #2E9E6B; --zt4: #3C7BE0; --zt0: #9A93A8; }
+
+/* màu thanh điệu: 1 đỏ, 2 cam, 3 xanh lá, 4 xanh dương, nhẹ xám */
+.zt1 { color: var(--zt1, #E0475E); } .zt2 { color: var(--zt2, #E99A1A); } .zt3 { color: var(--zt3, #2E9E6B); } .zt4 { color: var(--zt4, #3C7BE0); } .zt0 { color: var(--zt0, #9A93A8); }
+.zh-hz { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif; font-weight: 700; letter-spacing: .04em; }
+.zh-hz.big { font-size: clamp(56px, 14vw, 96px); line-height: 1.1; }
+.zh-hz.mid { font-size: clamp(30px, 7vw, 44px); line-height: 1.25; }
+.zh-py { font-weight: 800; font-size: 20px; letter-spacing: .02em; }
+.zh-vi { font-size: 18px; font-weight: 700; color: var(--ink); margin-top: 6px; }
+.zh-vi-big { font-size: clamp(24px, 6vw, 34px); font-weight: 800; color: var(--ink); line-height: 1.3; }
+
+/* banner */
+.zh-banner { position: relative; overflow: hidden; border-radius: 26px; padding: 26px 22px 22px; margin-bottom: 14px;
+  background: radial-gradient(circle at 90% 10%, #FFF4C9 0 18%, transparent 19%), linear-gradient(135deg, #FFD6DE 0%, #FFE9CF 50%, #D9F3E6 100%); box-shadow: var(--shadow); }
+.zh-banner::after { content: "福"; position: absolute; right: -10px; bottom: -34px; font-size: 140px; font-weight: 900; color: rgba(232, 84, 107, .08); transform: rotate(-12deg); pointer-events: none; }
+.zh-banner-in { position: relative; display: flex; align-items: center; gap: 16px; z-index: 1; }
+.zh-banner h2 { font-family: var(--hfont); font-size: clamp(24px, 5vw, 32px); margin: 2px 0; color: #A02D45; }
+.zh-hello { font-weight: 800; color: var(--zr); font-size: 17px; }
+.zh-hello span { color: var(--soft); font-weight: 700; font-size: 14px; }
+.zh-sub { color: var(--soft); font-weight: 700; font-size: 14px; }
+.zh-bigpanda { font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,.06)); }
+.zh-streak { background: #fff; border-radius: 18px; padding: 8px 14px; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.06); }
+.zh-streak b { display: block; font-size: 22px; } .zh-streak span { font-size: 12px; color: var(--soft); font-weight: 700; }
+.zh-lanterns { position: absolute; top: -6px; right: 110px; display: flex; gap: 22px; z-index: 0; }
+.zh-lanterns i { position: relative; display: block; width: 26px; height: 32px; margin-top: 18px; border-radius: 12px; background: linear-gradient(90deg, #E8546B, #FF7A8E 50%, #E8546B); box-shadow: 0 0 14px rgba(255, 120, 140, .55); animation: zhSway 3.2s ease-in-out infinite; transform-origin: 50% -18px; }
+.zh-lanterns i:nth-child(2) { animation-delay: -1.1s; margin-top: 8px; } .zh-lanterns i:nth-child(3) { animation-delay: -2s; }
+.zh-lanterns i::before { content: ""; position: absolute; left: 12px; top: -18px; width: 2px; height: 18px; background: #C9A24A; }
+.zh-lanterns i::after { content: ""; position: absolute; left: 10px; bottom: -9px; width: 6px; height: 9px; background: var(--zgold, #F6C453); border-radius: 0 0 3px 3px; }
+@keyframes zhSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.bob { display: inline-block; animation: zhBob 1.6s ease-in-out infinite; }
+@keyframes zhBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+
+/* danh sách bài */
+.zh-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.zh-lcard { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: var(--r); text-decoration: none; color: var(--ink); box-shadow: var(--shadow); border: 2px solid transparent; transition: transform .15s, border-color .15s; background: #fff; }
+.zh-lcard:hover { transform: translateY(-3px); border-color: var(--zr2, #FFE3E8); }
+.zh-lcard.t0 { background: #FFF0F3; } .zh-lcard.t1 { background: #EFFAF4; } .zh-lcard.t2 { background: #FFF6E3; } .zh-lcard.t3 { background: #F1EEFF; } .zh-lcard.t4 { background: #EAF5FF; } .zh-lcard.t5 { background: #FFF1E8; }
+.zh-lcard b { font-size: 17px; }
+.zh-ring { --p: 0; flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--zr, #E8546B) calc(var(--p) * 1%), #fff 0); }
+.zh-ring span { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 28px; }
+.zh-empty { text-align: center; padding: 30px 16px; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); grid-column: 1 / -1; }
+.zh-empty p { max-width: 520px; margin: 8px auto 14px; }
+.zh-starter { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, #EFFAF4, #FFF6E3); border: 2px dashed #9ED9BC; }
+.zh-starter-ico { font-size: 38px; }
+.zh-busy { display: flex; align-items: center; gap: 12px; padding: 14px; background: #FFF8EC; border-radius: var(--r-sm); margin: 10px 0; }
+.zh-panda { font-size: 34px; }
+
+/* trang sửa bài */
+.zh-sec { margin-bottom: 14px; }
+.zh-sec h3 { margin-bottom: 4px; }
+.zh-title-in { width: 100%; font-size: 20px; font-weight: 800; padding: 12px 14px; border-radius: var(--r-sm); border: 2px solid var(--line); font-family: inherit; color: var(--ink); background: #fff; }
+.zh-title-in:focus, .zh-ta:focus { outline: none; border-color: var(--zr, #E8546B); }
+.zh-emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+.zh-emojis button { font-size: 24px; width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+.zh-emojis button.on { border-color: var(--zr, #E8546B); background: #FFF0F3; transform: scale(1.08); }
+.zh-drop { display: flex; align-items: center; gap: 14px; padding: 18px; border: 2.5px dashed #F3A9B6; border-radius: var(--r); background: #FFF6F8; cursor: pointer; margin: 8px 0; transition: background .15s; }
+.zh-drop:hover { background: #FFEBEF; }
+.zh-drop.mint { border-color: #9ED9BC; background: #F2FBF6; } .zh-drop.mint:hover { background: #E4F7ED; }
+.zh-dropico { font-size: 36px; }
+.zh-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.zh-file { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 12px; background: #fff; border: 2px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 14px; }
+.zh-file button { border: 0; background: #F4F1F7; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: 12px; }
+.zh-ta { width: 100%; padding: 12px 14px; border-radius: var(--r-sm); border: 2px solid var(--line); font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical; color: var(--ink); background: #fff; margin-top: 8px; }
+.zh-tip { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-sm); background: #FFF8E1; font-size: 14px; font-weight: 600; }
+.zh-wtable { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.zh-wrow { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border-radius: var(--r-sm); background: #FBF9FD; border: 1.5px solid var(--line); flex-wrap: wrap; }
+.zh-wno { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FFE3E8; color: #A02D45; font-weight: 800; display: grid; place-items: center; font-size: 13px; margin-top: 6px; }
+.zh-wmain { flex: 1 1 340px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.zh-wline { display: flex; gap: 6px; flex-wrap: wrap; }
+.zh-wline input { padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); font-family: inherit; font-size: 15px; min-width: 0; background: #fff; color: var(--ink); }
+.zh-in-hz { flex: 1 1 90px; font-size: 20px !important; font-weight: 700; } .zh-in-py { flex: 1 1 120px; } .zh-in-vi { flex: 2 1 160px; } .zh-in-note { flex: 1 1 100%; font-size: 13px !important; }
+.zh-wclip { flex: 1 1 260px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.zh-fsel { max-width: 170px; padding: 7px 8px; border-radius: 10px; border: 1.5px solid var(--line); font-family: inherit; background: #fff; }
+.zh-secs { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--soft); }
+.zh-sec-in { width: 58px; padding: 6px 4px; border-radius: 8px; border: 1.5px solid var(--line); text-align: center; font-family: inherit; }
+.zh-nud { border: 0; background: #EFEAF7; border-radius: 8px; width: 22px; height: 30px; cursor: pointer; font-weight: 800; }
+.zh-del { border: 0; background: transparent; color: var(--soft); font-size: 16px; cursor: pointer; padding: 6px; margin-left: auto; }
+.zh-del:hover { color: var(--bad); }
+.zh-savebar { position: sticky; bottom: 10px; display: flex; gap: 8px; align-items: center; padding: 12px; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-radius: var(--r); box-shadow: var(--shadow); z-index: 5; }
+
+/* nút nghe */
+.zh-play { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; font-size: 17px; background: #FFE3E8; box-shadow: 0 3px 0 rgba(0,0,0,.08); transition: transform .1s; }
+.zh-play:active { transform: translateY(2px); box-shadow: none; }
+.zh-play.v-teacher { background: #D8F3E5; } .zh-play.v-ai { background: #E0EEFF; } .zh-play.v-tts { background: #F1EEF6; }
+.zh-play.rec { background: var(--zr, #E8546B); color: #fff; animation: zhPulse 1s infinite; }
+.zh-play.sm { width: 28px; height: 28px; font-size: 13px; vertical-align: middle; }
+
+/* đầu trang bài */
+.zh-lhead { background: #fff; border-radius: var(--r); padding: 12px 16px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.zh-back { font-weight: 800; color: var(--soft); text-decoration: none; font-size: 14px; }
+.zh-lh-in { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.zh-lh-in h2 { font-family: var(--hfont); font-size: clamp(20px, 4.5vw, 26px); margin: 0; }
+.zh-lh-emo { font-size: 40px; }
+.zh-bar, .zh-progress { height: 10px; border-radius: 99px; background: #F2EEF6; overflow: hidden; }
+.zh-bar i, .zh-progress i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #FF8FA3, #F6C453, #7DD3A8); transition: width .4s; }
+.zh-progress { height: 8px; margin-bottom: 6px; }
+.zh-subtabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.zh-subtabs button { white-space: nowrap; }
+
+/* thẻ từ */
+.zh-cardopts { margin-bottom: 10px; align-items: center; }
+.zh-switch { font-weight: 700; font-size: 14px; color: var(--soft); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.zh-card { position: relative; min-height: 290px; margin: 10px auto 14px; max-width: 520px; border-radius: 28px; background: #fff; box-shadow: 0 8px 0 #F3D7DD, var(--shadow); display: grid; place-items: center; cursor: pointer; padding: 26px 20px; text-align: center; user-select: none; animation: zhIn .25s ease; border: 3px solid #FFE3E8; }
+.zh-card.flip { background: linear-gradient(160deg, #FFFDF7, #FFF3F5); animation: zhFlip .35s ease; }
+@keyframes zhFlip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+@keyframes zhIn { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.zh-face { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.zh-card-corner { position: absolute; top: 12px; right: 12px; }
+.zh-box { position: absolute; top: 14px; left: 16px; font-size: 12px; font-weight: 800; color: var(--soft); background: #F6F2FA; padding: 3px 10px; border-radius: 99px; }
+.zh-cardbtns { justify-content: center; gap: 12px; }
+.zh-cardbtns .btn { min-width: 150px; font-size: 17px; }
+.zh-done { text-align: center; padding: 24px 10px; }
+.zh-done .zh-bigpanda { font-size: 80px; }
+
+/* luyện phát âm */
+.zh-chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
+.zh-chips.wrap { flex-wrap: wrap; overflow: visible; }
+.zh-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; border: 2px solid var(--line); background: #fff; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; color: var(--ink); }
+.zh-chip.on { border-color: var(--zr, #E8546B); background: #FFF0F3; }
+.zh-chip-hz { font-size: 17px; }
+.zh-chip-sc { font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 99px; color: #fff; background: var(--soft); }
+.zh-chip-sc.good { background: #39B37B; } .zh-chip-sc.mid { background: #E9A21A; } .zh-chip-sc.bad { background: #E8546B; }
+.zh-speak { text-align: center; }
+.zh-target { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }
+.zh-speakbox { margin-top: 16px; }
+.zh-mic { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font-family: inherit; color: var(--ink); }
+.zh-mic span { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; background: linear-gradient(145deg, #FF8FA3, #E8546B); box-shadow: 0 6px 0 #B83A52, 0 10px 24px rgba(232, 84, 107, .35); transition: transform .1s; }
+.zh-mic:active span { transform: translateY(3px); box-shadow: 0 3px 0 #B83A52; }
+.zh-mic.rec span { animation: zhPulse 1s infinite; background: linear-gradient(145deg, #FF6B85, #D63358); }
+.zh-mic[disabled] { opacity: .5; cursor: wait; }
+@keyframes zhPulse { 0% { box-shadow: 0 0 0 0 rgba(232, 84, 107, .55); } 70% { box-shadow: 0 0 0 18px rgba(232, 84, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(232, 84, 107, 0); } }
+.zh-result { text-align: left; margin-top: 14px; padding: 16px; border-radius: var(--r); background: #fff; border: 3px solid #E6F6EE; animation: zhIn .3s ease; }
+.zh-result.mid { border-color: #FCEBC4; } .zh-result.bad { border-color: #FFD9E0; }
+.zh-res-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.zh-res-top h3 { margin: 0 0 2px; }
+.zh-stamp { flex: none; width: 86px; height: 86px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background: #39B37B; transform: rotate(-8deg); box-shadow: inset 0 0 0 4px rgba(255,255,255,.5); }
+.zh-result.mid .zh-stamp { background: #E9A21A; } .zh-result.bad .zh-stamp { background: #E8546B; }
+.zh-stamp b { font-size: 32px; line-height: 1; } .zh-stamp span { font-size: 12px; font-weight: 800; opacity: .85; }
+.zh-minis { display: flex; flex-direction: column; gap: 4px; }
+.zh-syls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.zh-syl { flex: 1 1 110px; max-width: 200px; padding: 10px; border-radius: 16px; text-align: center; background: #EFFAF4; border: 2px solid #BFE9D3; }
+.zh-syl.no { background: #FFF2F4; border-color: #FFC9D3; }
+.zh-syl-hz { font-size: 28px; font-weight: 700; } .zh-syl-py { font-weight: 800; }
+.zh-syl-heard { font-size: 13px; color: var(--bad); font-weight: 700; }
+.zh-syl-marks { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+.zh-syl-marks span { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: #D8F3E5; color: #23794F; }
+.zh-syl-marks span.x { background: #FFD9E0; color: #B02A44; }
+.zh-syl-tip { font-size: 13px; margin-top: 4px; color: var(--soft); font-weight: 600; }
+.zh-tips { margin: 8px 0 0 18px; font-weight: 600; } .zh-tips li { margin: 3px 0; }
+.zh-praise { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #FFF8E1; font-weight: 700; }
+.zh-pitchbox { margin-top: 12px; padding: 12px; background: #FBF9FD; border-radius: 16px; }
+.zh-pitch { display: block; width: 100%; height: 130px; margin: 6px 0; background: #fff; border-radius: 12px; }
+.zh-leg { font-weight: 800; padding-left: 16px; position: relative; }
+.zh-leg::before { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 4px; border-radius: 4px; margin-top: -2px; }
+.zh-leg.t::before { background: #7A64D4; } .zh-leg.m::before { background: #DE5481; }
+
+/* ôn nhanh + bài tập */
+.zh-quiz { max-width: 640px; margin: 0 auto; }
+.zh-qbig { text-align: center; margin: 14px 0; }
+.zh-bigplay { width: 96px; height: 96px; border-radius: 50%; border: 0; font-size: 40px; cursor: pointer; background: linear-gradient(145deg, #A7E3C6, #5CC495); box-shadow: 0 6px 0 #3E9C72; }
+.zh-bigplay:active { transform: translateY(3px); box-shadow: 0 3px 0 #3E9C72; }
+.zh-q { font-size: 18px; font-weight: 800; margin: 12px 0; }
+.zh-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zh-opt { padding: 14px 10px; border-radius: 18px; border: 2.5px solid var(--line); background: #fff; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; color: var(--ink); box-shadow: 0 4px 0 #EEE8F3; transition: transform .1s; }
+.zh-opts.zh .zh-opt { font-size: 22px; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--bfont), sans-serif; }
+.zh-opt:hover { transform: translateY(-2px); }
+.zh-opt.ok { background: #DDF5E8; border-color: #5CC495; } .zh-opt.no { background: #FFE1E6; border-color: #E8546B; animation: zhShake .35s; }
+@keyframes zhShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.zh-qfoot { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.zh-reveal { padding: 10px 14px; border-radius: 14px; background: #FFF8E1; font-weight: 700; font-size: 17px; }
+.zh-reveal .zh-hz { font-size: 24px; }
+.zh-explain { padding: 10px 14px; border-radius: 14px; background: #EEF5FF; font-weight: 600; }
+.zh-gen select { padding: 9px 10px; border-radius: 12px; border: 2px solid var(--line); font-family: inherit; font-weight: 700; background: #fff; }
+.zh-line { min-height: 58px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px; border-radius: 16px; border: 2.5px dashed #E4DCEE; background: #FBF9FD; margin: 10px 0; }
+.zh-line.ok { border-color: #5CC495; background: #EFFAF4; } .zh-line.no { border-color: #E8546B; background: #FFF2F4; }
+.zh-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.zh-tok { padding: 8px 14px; border-radius: 14px; border: 2px solid #F3C9D2; background: #fff; font-size: 22px; font-weight: 700; cursor: pointer; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; box-shadow: 0 3px 0 #F3D7DD; }
+.zh-tok.in { background: #FFF0F3; }
+
+/* bài học */
+.zh-theory h3.zh-th { margin: 18px 0 6px; padding: 6px 12px; border-left: 6px solid var(--zr, #E8546B); background: #FFF6F8; border-radius: 0 12px 12px 0; font-size: 18px; }
+.zh-theory h3.zh-th:first-child { margin-top: 0; }
+.zh-theory p, .zh-ul li { line-height: 1.7; font-weight: 600; }
+.zh-ul { margin: 4px 0 4px 20px; }
+.zh-sent { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1.5px dashed var(--line); }
+.zh-sent:last-child { border-bottom: 0; }
+.zh-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.zh-vcell { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 16px; background: #FBF9FD; }
+.zh-vcell .zh-hz { font-size: 26px; }
+
+/* hỏi gia sư */
+.zh-askcard { display: flex; flex-direction: column; }
+.zh-chat { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; min-height: 220px; overflow-y: auto; padding: 4px 2px 10px; }
+.zh-msg { display: flex; gap: 8px; align-items: flex-end; }
+.zh-msg.me { justify-content: flex-end; }
+.zh-ava { font-size: 28px; flex: none; }
+.zh-bub { max-width: 82%; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #F4F0FA; white-space: pre-wrap; line-height: 1.6; font-weight: 600; }
+.zh-msg.me .zh-bub { background: #FFE3E8; border-radius: 18px 18px 6px 18px; }
+.zh-askrow { display: flex; gap: 8px; align-items: stretch; }
+.zh-askrow .zh-ta, .zh-askrow input { flex: 1; margin-top: 0; }
+
+@media (max-width: 640px) {
+  .zh-banner { padding: 20px 16px 16px; }
+  .zh-bigpanda { font-size: 46px; }
+  .zh-lanterns { right: 16px; gap: 14px; }
+  .zh-lanterns i { width: 18px; height: 24px; }
+  .zh-lanterns i::before { left: 8px; } .zh-lanterns i::after { left: 6px; }
+  .zh-streak { padding: 6px 10px; } .zh-streak b { font-size: 18px; }
+  .zh-opts { grid-template-columns: 1fr; }
+  .zh-cardbtns .btn { min-width: 0; flex: 1; }
+  .zh-card { min-height: 240px; }
+  .zh-starter { flex-wrap: wrap; }
+  .zh-savebar { bottom: 6px; }
+}
