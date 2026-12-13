@@ -15,14 +15,24 @@
   const spinner = () => h("div.empty", h("span.spinner"), " Đang tải…");
 
   /* ---------- dữ liệu ---------- */
+  const MK = "lse_manifest_override_v1";
+  /** dấu nhận biết một bản danh mục (đổi khi web thêm/sửa app hay unit) */
+  function manifestSig(m) { const t = JSON.stringify(m || {}); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return t.length + "-" + (x >>> 0).toString(36); }
   async function loadManifest(force) {
     if (state.manifest && !force) return state.manifest;
     let m = null;
     if (isTeacher() && L.gh && L.gh.configured()) { try { m = await L.gh.readManifest(); } catch (e) { console.warn("gh manifest", e); } }
-    else if (isTeacher()) { try { m = JSON.parse(localStorage.getItem("lse_manifest_override_v1") || "null"); } catch (e) { m = null; } }
     if (!m) {
       try { const r = await fetch("data/manifest.json?v=" + Date.now(), { cache: "no-store" }); m = await r.json(); }
       catch (e) { m = { version: 1, curricula: [], apps: [] }; }
+      /* cô chưa nối GitHub trên máy này: bản sửa thử lưu trên máy chỉ dùng khi danh mục trên web chưa đổi kể từ lúc sửa.
+         Web đã có app/unit mới (hoặc bản cũ không ghi mốc) → bỏ bản trên máy, xem đúng danh mục học viên đang thấy. */
+      if (isTeacher() && !(L.gh && L.gh.configured())) {
+        const sig = manifestSig(m); state.liveSig = sig;
+        let ov = null; try { ov = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { ov = null; }
+        if (ov && localStorage.getItem(MK + "_sig") === sig) m = ov;
+        else if (ov) { localStorage.removeItem(MK); localStorage.removeItem(MK + "_sig"); }
+      }
     }
     /* học viên: ẩn các app không giao cho mình (cô giao app riêng cho từng em) */
     if (!isTeacher() && L.auth.role) {

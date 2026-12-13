@@ -77,7 +77,7 @@
     if (!gh.configured()) {
       m = JSON.parse(JSON.stringify(await L.loadManifest()));
       fn(m); L.normalizeUnits(m);
-      localStorage.setItem(MK, JSON.stringify(m));
+      localStorage.setItem(MK, JSON.stringify(m)); if (L.state.liveSig) localStorage.setItem(MK + "_sig", L.state.liveSig);
     } else {
       /* đọc bản mới nhất + mã sha → áp dụng thay đổi → ghi đúng bản đó. Nếu trong lúc ấy file bị sửa (lần lưu liền trước, hoặc máy/hồ sơ khác) thì đọc lại và áp dụng lại, tối đa 4 lần */
       for (let attempt = 0; ; attempt++) {
@@ -218,7 +218,7 @@
           const c = m2.curricula.find(x => x.id === f.cur), unitId = makeUnit(m2, c), id = slug(f.title) + "-" + uid("").slice(-4);
           let title = f.title.trim(); if (apps.some(a => flatT(a.title) === flatT(title))) { let n = 2; while (apps.some(a => flatT(a.title) === flatT(title + " (bản " + n + ")"))) n++; title += " (bản " + n + ")"; }
           apps.push({ id, title, cur: f.cur, unit: unitId || "", url: link, kind: /youtu/i.test(link) ? "video" : "doc", desc: f.desc.trim(), added: nowIso });
-          if (gh.configured()) await gh.writeManifest(m2, "Thêm link: " + title); else localStorage.setItem(MK, JSON.stringify(m2));
+          if (gh.configured()) await gh.writeManifest(m2, "Thêm link: " + title); else { localStorage.setItem(MK, JSON.stringify(m2)); if (L.state.liveSig) localStorage.setItem(MK + "_sig", L.state.liveSig); }
           L.state.manifest = m2; okBox("Đã thêm \"" + title + "\" ✓. Học sinh xem được ngay.", id); reset(); btn.disabled = false; return;
         }
         /* ---- đăng file ---- */
