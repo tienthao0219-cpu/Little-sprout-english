@@ -938,7 +938,7 @@ const save=()=>ls.set(KEY(E.id),st);
 function touch(){if(!st.start)st.start=Date.now();count();save()}
 ex.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-rm]');if(!t)return;
- if(t.dataset.play){playId(t.dataset.play,t);return}
+ if(t.dataset.play){if(!st.done&&!st.start){st.start=Date.now();save()}/* bấm nghe là bắt đầu tính giờ làm bài */playId(t.dataset.play,t);return}
  if(t.id==='redo'){redo();return}
  if(t.id==='review'){ex.querySelector('.it.bad')?.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(st.done)return;
