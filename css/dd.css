@@ -243,3 +243,6 @@ button.dd-dot{cursor:pointer}
 .dd-legend .sw.on.end{background:var(--dd-butter)}
 .dd-legend .sw.on.pay{background:var(--dd-pink)}
 .dd-legend .sw.plan.today{border-style:solid;border-color:var(--dd-lav-d);background:var(--dd-lav)}
+
+/* bản 10: báo dữ liệu trùng */
+.dd-fix{display:block;width:100%;text-align:left;margin:6px 0 2px;padding:8px 10px;border:1.5px dashed #F2B8CB;border-radius:14px;background:#FFF5F8;color:var(--dd-pink-d);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
