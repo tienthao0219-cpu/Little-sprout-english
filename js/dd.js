@@ -435,13 +435,37 @@
         } }, "✓ Lưu buổi học"))));
   }
 
+  /* Sửa ngày 1 buổi đã học: các buổi đã học phía sau chạy lại theo lịch học (bỏ qua ngày đã dời).
+     Buổi nào rơi sau hôm nay thì chuyển thành ngày dự kiến, vì chưa học tới. */
+  function reflowAfter(l, c, i) {
+    const days = new Set((l.sched || []).map(x => +x.d));
+    if (!days.size) return { moved: 0, future: [] };
+    const skip = new Set((c.mv || []).filter(x => !x.to).map(x => x.d));
+    const t = today();
+    let d = c.s[i].d, moved = 0, cut = -1;
+    for (let j = i + 1; j < c.s.length; j++) {
+      let k = 0;
+      do { d = addDays(d, 1); k++; } while (k < 400 && (!days.has(dowOf(d)) || skip.has(d)));
+      if (d > t) { cut = j; break; }
+      if (c.s[j].d !== d) { c.s[j].d = d; moved++; }
+    }
+    const future = cut >= 0 ? c.s.splice(cut) : [];
+    return { moved, future };
+  }
+
   function editSession(l, c, i) {
     const s = c.s[i]; let date = s.d, note = s.note || "";
+    const hasSched = (l.sched || []).length > 0, later = i < c.s.length - 1;
+    let flow = hasSched && later;
     ddModal(close => h("div",
       h("h3", avImg(l.avatar, "sm"), "Buổi " + (i + 1) + " · khoá " + c.n),
       h("div.dd-form",
         field("Ngày học", h("input", { type: "date", value: date, onchange: e => { date = e.target.value; } })),
-        field("Ghi chú", h("input", { type: "text", value: note, oninput: e => { note = e.target.value; } }))),
+        field("Ghi chú", h("input", { type: "text", value: note, oninput: e => { note = e.target.value; } })),
+        hasSched && later ? h("label.dd-check",
+          h("input", { type: "checkbox", checked: true, onchange: e => { flow = e.target.checked; } }),
+          h("span", "Các buổi sau tự chạy theo lịch " + l.sched.map(x => DAY_SHORT[x.d]).join(", "))) : null,
+        hasSched && later ? h("div.dd-help", { style: "margin-top:-6px" }, "Ngày đã dời được bỏ qua. Buổi nào rơi sau hôm nay sẽ thành ngày dự kiến.") : null),
       h("div.dd-foot",
         h("button.dd-btn.soft.left", { onclick: async () => {
           if (!(await confirmBox("Xoá buổi ngày " + dmy(s.d) + " của " + l.name + "? (Dùng khi bấm nhầm.)", "Xoá buổi"))) return;
@@ -450,7 +474,28 @@
           saveL(l); close(); draw(); toast("Đã xoá buổi học");
         } }, "🗑 Xoá buổi"),
         h("button.dd-btn.soft", { onclick: close }, "Đóng"),
-        h("button.dd-btn.mint", { onclick: () => { if (!date) return; s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note; if (c.start && c.start > firstD(c)) c.start = firstD(c); saveL(l); close(); draw(); toast("Đã sửa ✓"); } }, "Lưu"))));
+        h("button.dd-btn.mint", { onclick: async () => {
+          if (!date) return;
+          const prev = i > 0 ? c.s[i - 1].d : "";
+          if (prev && date < prev && !(await confirmBox("Ngày " + dmy(date) + " đang trước buổi " + i + " (" + dmy(prev) + "). Vẫn lưu ngày này?", "Vẫn lưu"))) return;
+          const next = later ? c.s[i + 1].d : "";
+          if (!flow && next && date > next && !(await confirmBox("Ngày " + dmy(date) + " đang sau buổi " + (i + 2) + " (" + dmy(next) + "). Vẫn lưu ngày này?", "Vẫn lưu"))) return;
+          const snap = { s: JSON.parse(JSON.stringify(c.s)), ps: c.ps, start: c.start };
+          s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note;
+          if (i === 0 && c.ps) c.ps = date;
+          let r = { moved: 0, future: [] };
+          if (flow) r = reflowAfter(l, c, i);
+          if (c.s.length) c.start = firstD(c);
+          saveL(l); close(); draw();
+          if (!flow || (!r.moved && !r.future.length)) { toast("Đã sửa ✓"); return; }
+          let msg = "Đã cập nhật các buổi sau theo lịch ✓";
+          if (r.future.length) msg += " " + r.future.length + " buổi chưa tới nên thành ngày dự kiến.";
+          const undo = () => {
+            c.s = snap.s; if (snap.ps === undefined) delete c.ps; else c.ps = snap.ps; c.start = snap.start;
+            saveL(l); draw(); toast("Đã hoàn tác");
+          };
+          toast(h("span", msg, " ", h("button.dd-undo", { onclick: e => { e.target.closest(".toast")?.remove(); undo(); } }, "Hoàn tác")), 7000);
+        } }, "Lưu"))));
   }
 
   /* ---------- Bấm vào ngày dự kiến ---------- */

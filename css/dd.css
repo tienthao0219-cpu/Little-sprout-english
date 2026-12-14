@@ -216,3 +216,7 @@ button.dd-dot{cursor:pointer}
 .dd-setup ol{padding-left:20px;margin:8px 0}
 .dd-setup li{margin:4px 0}
 .dd-copybox{white-space:pre-wrap;background:#FAF8FD;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14.5px;border:1.5px dashed #E1DAEE}
+.dd-check{display:flex;align-items:flex-start;gap:8px;font-weight:700;font-size:14px;line-height:1.35;cursor:pointer}
+.dd-check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#9c8ad9}
+.dd-undo{margin-left:6px;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer}
+.toast:has(.dd-undo){pointer-events:auto}
