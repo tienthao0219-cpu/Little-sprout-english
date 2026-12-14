@@ -429,9 +429,10 @@ Chỉ cô thấy và sửa được: dữ liệu học viên, học phí và thu
 
 ### A. Cập nhật Apps Script (làm 1 lần)
 1. Mở Google Sheet → Tiện ích → Apps Script.
-2. Xoá hết nội dung `Code.gs` cũ, dán toàn bộ file `apps-script/Code.gs` mới vào, bấm 💾 Lưu.
-3. Triển khai → Quản lý bản triển khai → bấm ✏️ → Phiên bản: **Phiên bản mới** → Triển khai.
-4. Mở lại web, vào Khu của cô → 🌸 Điểm danh & thu chi.
+2. Trước khi xoá, chép lại 2 dòng mật khẩu của cô ở đầu `Code.gs` cũ (`STUDENT_PASSWORD` và `TEACHER_PASSWORD`).
+3. Xoá hết nội dung `Code.gs` cũ, dán toàn bộ file `apps-script/Code.gs` mới vào, rồi thay 2 dòng mật khẩu mẫu bằng 2 dòng cô vừa chép. Bấm 💾 Lưu.
+4. Triển khai → Quản lý bản triển khai → bấm ✏️ → Phiên bản: **Phiên bản mới** → Triển khai.
+5. Mở lại web, vào Khu của cô → 🌸 Điểm danh & thu chi.
 
 Nếu chưa làm bước này, tab sẽ hiện lời nhắc cập nhật thay vì sổ học viên.
 
