@@ -403,7 +403,10 @@
       a.paid && st !== "due" ? h("span.paid", "· Đã đóng trước ✓") : null);
 
     const moves = a.mv || [];
-    const mvBox = h("div.dd-moves" + (S.open[l.id] ? "" : ".hidden"), moves.map(m => h("div", "↻ ", h("b", dmy(m.d)), " · ", m.r || "Không ghi lý do")));
+    const mvBox = h("div.dd-moves" + (S.open[l.id] ? "" : ".hidden"),
+      moves.map(m => h("div.dd-mvrow", h("span", "↻ ", h("b", dmy(m.d)), " · ", m.r || "Không ghi lý do"),
+        h("button.dd-mvx", { title: "Xoá ngày dời này", onclick: () => delMove(l, a, m) }, "🗑"))),
+      moves.length ? h("button.dd-link", { style: "margin-top:6px", onclick: () => editMoves(l, a) }, "✏️ Sửa ngày hoặc lý do") : null);
     const acts = h("div.dd-acts",
       st === "due" ? [
         h("button.dd-btn.pink.grow", { onclick: () => payModal(l) }, "💰 Đã đóng"),
@@ -788,21 +791,41 @@
         h("button.dd-btn.lav", { onclick: () => { close(); editLearner(l); } }, "✏️ Sửa thông tin"))), { wide: true });
   }
 
+  /* Xoá một ngày dời lỡ thêm dư: buổi đó tính lại theo lịch, các buổi đã học phía sau lùi về lấp chỗ */
+  async function delMove(l, c, m) {
+    if (!(await confirmBox("Xoá ngày dời " + dmy(m.d) + (m.r ? " (" + m.r + ")" : "") + "? Buổi đó sẽ tính lại theo lịch học.", "Xoá ngày dời"))) return;
+    const snap = snapC(c);
+    const d = m.d;
+    c.mv = (c.mv || []).filter(x => x !== m);
+    let r = { moved: 0, future: [] };
+    if (!m.to && (l.sched || []).length) {
+      const j = c.s.findIndex(x => x.d > d);
+      if (j >= 0) r = reflowFrom(l, c, j, j > 0 ? c.s[j - 1].d : addDays(d, -1));
+    }
+    if (c.s.length) c.start = firstD(c);
+    S.open[l.id] = true;
+    saveL(l); draw();
+    let msg = "Đã xoá ngày dời " + dm(d) + " ✓";
+    if (r.moved) msg += " Các buổi sau đã lùi về theo lịch.";
+    if (r.future.length) msg += " " + r.future.length + " buổi chưa tới nên thành ngày dự kiến.";
+    undoToast(l, c, snap, msg);
+  }
+
   function editMoves(l, c) {
-    ddModal(close => {
-      const list = h("div");
-      const drawM = () => {
-        list.innerHTML = "";
-        c.mv.forEach((m, i) => list.append(h("div.dd-schedrow", { style: "grid-template-columns:1fr 1.4fr auto" },
-          h("input", { type: "date", value: m.d, onchange: e => { m.d = e.target.value; } }),
-          h("input", { type: "text", value: m.r || "", placeholder: "Lý do", oninput: e => { m.r = e.target.value.slice(0, 120); } }),
-          h("button.dd-x", { onclick: () => { c.mv.splice(i, 1); drawM(); } }, "✕"))));
-        if (!c.mv.length) list.append(h("div.dd-help", "Không còn ngày dời nào."));
-      };
-      drawM();
-      return h("div", h("h3", "Ngày dời · khoá " + c.n), list,
-        h("div.dd-foot", h("button.dd-btn.lav", { onclick: () => { c.mv = c.mv.filter(m => m.d); saveL(l); close(); draw(); toast("Đã lưu ✓"); } }, "Lưu")));
-    }, { sticky: true });
+    const rows = (c.mv || []).map(m => ({ m, d: m.d, r: m.r || "" }));
+    ddModal(close => h("div", h("h3", "Ngày dời · khoá " + c.n),
+      h("div.dd-help", { style: "margin:-6px 0 10px" }, "Sửa ngày hoặc lý do. Muốn bỏ hẳn một ngày dời thì bấm 🗑."),
+      rows.length ? rows.map(x => h("div.dd-schedrow", { style: "grid-template-columns:1fr 1.4fr auto" },
+        h("input", { type: "date", value: x.d, onchange: e => { x.d = e.target.value; } }),
+        h("input", { type: "text", value: x.r, placeholder: "Lý do", oninput: e => { x.r = e.target.value.slice(0, 120); } }),
+        h("button.dd-x", { title: "Xoá ngày dời này", onclick: () => { close(); delMove(l, c, x.m); } }, "🗑"))) : h("div.dd-help", "Không còn ngày dời nào."),
+      h("div.dd-foot",
+        h("button.dd-btn.soft", { onclick: close }, "Đóng"),
+        h("button.dd-btn.lav", { onclick: () => {
+          rows.forEach(x => { if (x.d) x.m.d = x.d; x.m.r = x.r.trim(); });
+          c.mv.sort((x, y) => String(x.d).localeCompare(String(y.d)));
+          S.open[l.id] = true; saveL(l); close(); draw(); toast("Đã lưu ✓");
+        } }, "Lưu"))), { sticky: true });
   }
 
   /* ============================================================
