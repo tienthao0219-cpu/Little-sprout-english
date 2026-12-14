@@ -964,8 +964,11 @@
 
     /* bảng cả tuần: mỗi buổi là một khối đặt đúng giờ bắt đầu, cao đúng độ dài buổi */
     const p2 = h("div.dd-panel");
-    const K = 0.8, wkEnd = Math.max(...DAYS.map(endLimit)), px = m => Math.round((m - start) * K) + "px";
-    const hourMarks = []; for (let m = start; m <= wkEnd; m += 60) hourMarks.push(m);
+    const allB = DAYS.flatMap(d => blocks(d));
+    const g0 = Math.min(start, ...allB.map(b => Math.floor(b.s / 60) * 60));
+    const wkEnd = Math.max(...DAYS.map(endLimit), ...allB.map(b => Math.ceil(b.e / 60) * 60));
+    const K = 0.8, px = m => Math.round((m - g0) * K) + "px";
+    const hourMarks = []; for (let m = g0; m <= wkEnd; m += 60) hourMarks.push(m);
     const lanes = bs => {               /* buổi trùng giờ thì đứng cạnh nhau */
       let grp = [], gEnd = -1;
       const flush = () => { const n = Math.max(...grp.map(x => x.lane)) + 1; grp.forEach(x => { x.n = n; }); grp = []; };
@@ -995,7 +998,7 @@
       });
       return c;
     };
-    const H = Math.round((wkEnd - start) * K) + "px";
+    const H = Math.round((wkEnd - g0) * K) + "px";
     p2.append(h("div.dd-sec", h("h3", "Cả tuần"), h("span.dd-help", "Mỗi khối là một buổi, đặt đúng giờ học")),
       h("div.dd-week2",
         h("div.dd-wkhead", h("span"), DAYS.map(d => h("span", DAY_SHORT[d]))),
