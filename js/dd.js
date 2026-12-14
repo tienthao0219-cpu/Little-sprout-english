@@ -437,13 +437,13 @@
 
   /* Sửa ngày 1 buổi đã học: các buổi đã học phía sau chạy lại theo lịch học (bỏ qua ngày đã dời).
      Buổi nào rơi sau hôm nay thì chuyển thành ngày dự kiến, vì chưa học tới. */
-  function reflowAfter(l, c, i) {
+  function reflowFrom(l, c, from, prev) {
     const days = new Set((l.sched || []).map(x => +x.d));
     if (!days.size) return { moved: 0, future: [] };
     const skip = new Set((c.mv || []).filter(x => !x.to).map(x => x.d));
     const t = today();
-    let d = c.s[i].d, moved = 0, cut = -1;
-    for (let j = i + 1; j < c.s.length; j++) {
+    let d = prev, moved = 0, cut = -1;
+    for (let j = from; j < c.s.length; j++) {
       let k = 0;
       do { d = addDays(d, 1); k++; } while (k < 400 && (!days.has(dowOf(d)) || skip.has(d)));
       if (d > t) { cut = j; break; }
@@ -452,6 +452,46 @@
     const future = cut >= 0 ? c.s.splice(cut) : [];
     return { moved, future };
   }
+  const reflowAfter = (l, c, i) => reflowFrom(l, c, i + 1, c.s[i].d);
+  const snapC = c => ({ s: JSON.parse(JSON.stringify(c.s)), mv: JSON.parse(JSON.stringify(c.mv || [])), ps: c.ps, start: c.start });
+  function undoToast(l, c, snap, msg) {
+    const undo = () => {
+      c.s = snap.s; c.mv = snap.mv; if (snap.ps === undefined) delete c.ps; else c.ps = snap.ps; c.start = snap.start;
+      saveL(l); draw(); toast("Đã hoàn tác");
+    };
+    toast(h("span", msg, " ", h("button.dd-undo", { onclick: e => { e.target.closest(".toast")?.remove(); undo(); } }, "Hoàn tác")), 7000);
+  }
+
+  /* Dời một buổi đã đánh dấu học: bỏ đánh dấu, ngày đó vào mục ngày dời, các buổi sau lùi lên theo lịch */
+  function moveTaught(l, c, i) {
+    const d0 = c.s[i].d; let reason = "";
+    const hasSched = (l.sched || []).length > 0;
+    const inp = h("input", { type: "text", placeholder: "Lý do ngắn gọn (không bắt buộc)", oninput: e => { reason = e.target.value; } });
+    ddModal(close => h("div",
+      h("h3", avImg(l.avatar, "sm"), "Dời buổi " + (i + 1) + " · " + DAY_LONG[dowOf(d0)] + " " + dmy(d0)),
+      h("div.dd-form",
+        h("div.dd-help", { style: "margin-top:-6px" }, "Buổi này sẽ bỏ đánh dấu đã học, ngày " + dm(d0) + " vào mục ngày dời. " + (hasSched ? "Các buổi sau lùi lên theo lịch, khoá vẫn đủ 8 buổi." : "Buổi dời không tính vào 8 buổi.")),
+        h("div", h("span.dd-lab", "Lý do"),
+          h("div.dd-chips", S.cfg.reasons.map(r => h("button.dd-chip", { type: "button", onclick: e => { reason = r; inp.value = r; e.currentTarget.parentNode.querySelectorAll(".dd-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, r))),
+          h("div", { style: "margin-top:8px" }, inp))),
+      h("div.dd-foot",
+        h("button.dd-btn.soft", { onclick: close }, "Huỷ"),
+        h("button.dd-btn.lav", { onclick: () => {
+          const snap = snapC(c);
+          c.s.splice(i, 1);
+          c.mv = (c.mv || []).filter(x => x.d !== d0);
+          c.mv.push({ d: d0, r: reason.trim().slice(0, 120) });
+          c.mv.sort((x, y) => String(x.d).localeCompare(String(y.d)));
+          const r = hasSched ? reflowFrom(l, c, i, i > 0 ? c.s[i - 1].d : d0) : { moved: 0, future: [] };
+          if (i === 0) c.ps = c.s.length ? c.s[0].d : d0;
+          if (c.s.length) c.start = firstD(c);
+          saveL(l); close(); draw();
+          let msg = "Đã dời buổi " + dm(d0) + " ✓";
+          if (r.moved) msg += " Các buổi sau đã lùi theo lịch.";
+          if (r.future.length) msg += " " + r.future.length + " buổi chưa tới nên thành ngày dự kiến.";
+          undoToast(l, c, snap, msg);
+        } }, "↻ Lưu dời buổi"))));
+  }
 
   function editSession(l, c, i) {
     const s = c.s[i]; let date = s.d, note = s.note || "";
@@ -459,6 +499,8 @@
     let flow = hasSched && later;
     ddModal(close => h("div",
       h("h3", avImg(l.avatar, "sm"), "Buổi " + (i + 1) + " · khoá " + c.n),
+      h("div.dd-acts.one", { style: "margin:4px 0 14px" },
+        h("button.dd-btn.lav", { onclick: () => { close(); moveTaught(l, c, i); } }, "↻ Dời buổi này")),
       h("div.dd-form",
         field("Ngày học", h("input", { type: "date", value: date, onchange: e => { date = e.target.value; } })),
         field("Ghi chú", h("input", { type: "text", value: note, oninput: e => { note = e.target.value; } })),
@@ -480,7 +522,7 @@
           if (prev && date < prev && !(await confirmBox("Ngày " + dmy(date) + " đang trước buổi " + i + " (" + dmy(prev) + "). Vẫn lưu ngày này?", "Vẫn lưu"))) return;
           const next = later ? c.s[i + 1].d : "";
           if (!flow && next && date > next && !(await confirmBox("Ngày " + dmy(date) + " đang sau buổi " + (i + 2) + " (" + dmy(next) + "). Vẫn lưu ngày này?", "Vẫn lưu"))) return;
-          const snap = { s: JSON.parse(JSON.stringify(c.s)), ps: c.ps, start: c.start };
+          const snap = snapC(c);
           s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note;
           if (i === 0 && c.ps) c.ps = date;
           let r = { moved: 0, future: [] };
@@ -490,11 +532,7 @@
           if (!flow || (!r.moved && !r.future.length)) { toast("Đã sửa ✓"); return; }
           let msg = "Đã cập nhật các buổi sau theo lịch ✓";
           if (r.future.length) msg += " " + r.future.length + " buổi chưa tới nên thành ngày dự kiến.";
-          const undo = () => {
-            c.s = snap.s; if (snap.ps === undefined) delete c.ps; else c.ps = snap.ps; c.start = snap.start;
-            saveL(l); draw(); toast("Đã hoàn tác");
-          };
-          toast(h("span", msg, " ", h("button.dd-undo", { onclick: e => { e.target.closest(".toast")?.remove(); undo(); } }, "Hoàn tác")), 7000);
+          undoToast(l, c, snap, msg);
         } }, "Lưu"))));
   }
 
