@@ -439,7 +439,7 @@ Nếu chưa làm bước này, tab sẽ hiện lời nhắc cập nhật thay v�
 Vào ⚙️ Cài đặt → **Nhập từ file** → chọn file `thu-chi-ban-dau.json` (Claude gửi riêng cho cô, không đưa lên GitHub). Nhập lại lần nữa cũng không bị trùng. Sau đó cô sửa, xoá, thêm khoản nào cũng được ngay trong 💰 Thu chi.
 
 ### C. Cách dùng
-- **👩‍🎓 Học viên**: cô tự tạo từng bạn (tên, avatar, khối/giáo trình, Online/Offline, học phí, 60 hay 90 phút, lịch học quen). Mỗi khoá 8 buổi: bấm **✓ Đã học** (ghi ngày hôm nay, sửa được), **↻ Dời lịch** (không tính buổi, ghi lý do). Đủ 8/8 thì thẻ báo **Đến kỳ đóng tiền**, có nút 💌 soạn sẵn tin nhắn Zalo và nút 💰 Đã đóng để mở khoá mới.
+- **👩‍🎓 Học viên**: cô tự tạo từng bạn (tên, avatar, khối/lớp, giáo trình (hiện dưới tên), Online/Offline, học phí, 60 hay 90 phút, lịch học quen). Mỗi khoá 8 buổi: bấm **✓ Đã học** (ghi ngày hôm nay, sửa được), **↻ Dời lịch** (không tính buổi, ghi lý do). Đủ 8/8 thì thẻ báo **Đến kỳ đóng tiền**, có nút 💌 soạn sẵn tin nhắn Zalo và nút 💰 Đã đóng để mở khoá mới.
 - **🗓️ Giờ trống**: xem giờ trống từng ngày, có ô ghi chú cho từng khung giờ. Lịch kết thúc sau 21:00 (T2–T7) hoặc 20:00 (CN) sẽ được nhắc.
 - **💰 Thu chi**: thu = học phí đã đóng trong tháng + khoản thu khác; trừ các khoản chi → tháng này còn dư bao nhiêu, kèm biểu đồ 6 tháng.
-- **⚙️ Cài đặt**: sửa danh sách khối/giáo trình, lý do dời lịch, giờ dạy muộn nhất, mẫu tin nhắn; **Tải bản sao lưu** về máy để giữ phòng khi cần.
+- **⚙️ Cài đặt**: sửa danh sách khối/lớp, lý do dời lịch, giờ dạy muộn nhất, mẫu tin nhắn; **Tải bản sao lưu** về máy để giữ phòng khi cần.

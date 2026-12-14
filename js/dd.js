@@ -75,7 +75,7 @@
   function defaultCfg() {
     return {
       v: 1,
-      groups: ["Lớp 5", "Lớp 7 · Global Success", "Lớp 8 · Global Success", "Flyers", "Người lớn · Giao tiếp"],
+      groups: ["Lớp 5", "Lớp 7", "Lớp 8", "Flyers", "Người lớn"],
       reasons: ["Cô bận", "Học viên bận", "Học viên ốm", "Nghỉ lễ", "Mất mạng / mất điện"],
       dayStart: "08:00", endWeek: "21:00", endSun: "20:00",
       slotNotes: {},
@@ -90,7 +90,7 @@
     return c;
   }
   function fixLearner(l) {
-    l = Object.assign({ name: "", avatar: AVATARS[0], group: "", mode: "online", fee: 0, len: 60, sched: [], note: "", off: false, courses: [] }, l || {});
+    l = Object.assign({ name: "", avatar: AVATARS[0], group: "", book: "", mode: "online", fee: 0, len: 60, sched: [], note: "", off: false, courses: [] }, l || {});
     if (!Array.isArray(l.sched)) l.sched = [];
     if (!Array.isArray(l.courses) || !l.courses.length) l.courses = [{ n: 1, start: today(), s: [], mv: [], paid: null }];
     l.courses.forEach(c => { if (!Array.isArray(c.s)) c.s = []; if (!Array.isArray(c.mv)) c.mv = []; });
@@ -198,7 +198,10 @@
       return a.name.localeCompare(b.name, "vi");
     });
   }
-  const sortSessions = c => c.s.sort((x, y) => String(x.d).localeCompare(String(y.d)));
+  // Buổi giữ đúng thứ tự cô ghi (b1 luôn là b1), sửa ngày không làm buổi đổi chỗ
+  const sDates = c => c.s.map(x => x.d).filter(Boolean).sort();
+  const firstD = c => sDates(c)[0] || "";
+  const lastD = c => { const d = sDates(c); return d[d.length - 1] || ""; };
   const coursePayable = l => dueCourses(l)[0] || (() => { const a = active(l); return a.paid ? null : a; })();
 
   /* lịch cố định: các khung [bắt đầu, kết thúc] (phút) của mỗi thứ */
@@ -283,7 +286,7 @@
         h("img.dd-mascot", { src: avSrc(nDue ? "s3-15" : "s2-05"), alt: "" }),
         h("div", h("h2", "Sổ học viên của cô"), h("div.sub", S.learners.filter(l => !l.off).length + " học viên đang học" + (nDue ? " · " + nDue + " bạn đến kỳ đóng tiền" : ""))),
         Q.pill),
-      h("div.dd-tabs", TABS.map(([id, t]) => h("button" + (S.tab === id ? ".on" : ""), { onclick: () => { S.tab = id; draw(); } }, t))));
+      h("div.dd-tabs", TABS.map(([id, t]) => h("button" + (S.tab === id ? ".on" : ""), { onclick: () => { S.tab = id; draw(); } }, h("i", t.split(" ")[0]), h("span", t.slice(t.indexOf(" ") + 1))))));
     const box = h("div"); ROOT.append(box);
     ({ list: viewList, slots: viewSlots, money: viewMoney, set: viewSettings }[S.tab] || viewList)(box);
   }
@@ -305,7 +308,7 @@
     const listBox = h("div.dd-list");
     const filt = h("div.dd-filter",
       [["all", "Tất cả"], ["online", "💻 Online"], ["offline", "🏡 Offline"]].map(([v, t]) => h("button.dd-chip" + (S.mode === v ? ".on" : ""), { onclick: () => { S.mode = v; draw(); } }, t)),
-      groups.length > 1 ? h("select", { onchange: e => { S.group = e.target.value; drawList(); } }, h("option", { value: "" }, "Mọi khối / giáo trình"), groups.map(g => h("option", { value: g, selected: g === S.group }, g))) : null,
+      groups.length > 1 ? h("select", { onchange: e => { S.group = e.target.value; drawList(); } }, h("option", { value: "" }, "Mọi khối / lớp"), groups.map(g => h("option", { value: g, selected: g === S.group }, g))) : null,
       ls.length > 6 ? h("input", { type: "search", placeholder: "Tìm tên…", value: S.q, oninput: e => { S.q = e.target.value; drawList(); } }) : null,
       h("button.dd-btn.pink.sm", { onclick: () => editLearner(null) }, "＋ Thêm học viên"));
     box.append(filt, listBox);
@@ -360,10 +363,10 @@
       h("div.dd-top", avImg(l.avatar),
         h("div.grow",
           h("div.dd-name", { onclick: () => detail(l) }, l.name || "(chưa đặt tên)"),
+          bookLine(l),
           h("div.dd-meta",
             h("span.dd-tag" + (l.mode === "offline" ? ".off" : ""), l.mode === "offline" ? "Offline" : "Online"),
             h("span.dd-tag.len", (l.len || 60) + "p"),
-            l.group ? h("span.dd-tag.grp", l.group) : null,
             (l.sched || []).length ? h("span.dd-tag.grp", l.sched.map(x => DAY_SHORT[x.d] + " " + x.t).join(" · ")) : null)),
         h("button.dd-more", { title: "Xem chi tiết, sửa", onclick: () => detail(l) }, "⋯")),
       dots, stLine,
@@ -391,8 +394,7 @@
           if (!date) { toast("Chọn ngày học nhé"); return; }
           const c = activeReal(l);
           c.s.push(note.trim() ? { d: date, note: note.trim().slice(0, 120) } : { d: date });
-          sortSessions(c);
-          if (!c.start || c.start > c.s[0].d) c.start = c.s[0].d;
+          if (!c.start || c.start > firstD(c)) c.start = firstD(c);
           saveL(l); close(); draw();
           if (c.s.length >= COURSE && !c.paid) toast("🎉 " + l.name + " đã học đủ 8 buổi. Đến kỳ đóng tiền rồi!", 3600);
           else toast("Đã ghi buổi " + c.s.length + "/8 ✓");
@@ -414,7 +416,7 @@
           saveL(l); close(); draw(); toast("Đã xoá buổi học");
         } }, "🗑 Xoá buổi"),
         h("button.dd-btn.soft", { onclick: close }, "Đóng"),
-        h("button.dd-btn.mint", { onclick: () => { if (!date) return; s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note; sortSessions(c); saveL(l); close(); draw(); toast("Đã sửa ✓"); } }, "Lưu"))));
+        h("button.dd-btn.mint", { onclick: () => { if (!date) return; s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note; if (c.start && c.start > firstD(c)) c.start = firstD(c); saveL(l); close(); draw(); toast("Đã sửa ✓"); } }, "Lưu"))));
   }
 
   /* ---------- Dời lịch ---------- */
@@ -449,7 +451,7 @@
     ddModal(close => h("div",
       h("h3", avImg(l.avatar, "sm"), "Đóng tiền · " + l.name),
       h("div.dd-form",
-        h("div.dd-help", { style: "margin-top:-6px" }, early ? "Ghi đóng trước cho khoá " + c.n + " (đang học " + c.s.length + "/8). Đủ 8 buổi sẽ tự sang khoá mới." : "Khoá " + c.n + " đã đủ 8 buổi (" + dmy(c.s[0] && c.s[0].d) + " → " + dmy(c.s[COURSE - 1] && c.s[COURSE - 1].d) + "). Lưu xong sẽ sang khoá mới."),
+        h("div.dd-help", { style: "margin-top:-6px" }, early ? "Ghi đóng trước cho khoá " + c.n + " (đang học " + c.s.length + "/8). Đủ 8 buổi sẽ tự sang khoá mới." : "Khoá " + c.n + " đã đủ 8 buổi (" + dmy(firstD(c)) + " → " + dmy(lastD(c)) + "). Lưu xong sẽ sang khoá mới."),
         field("Số tiền", moneyInput(amt, v => { amt = v; })),
         field("Ngày nhận tiền", h("input", { type: "date", value: date, onchange: e => { date = e.target.value; } })),
         h("div.dd-help", "Số tiền này được cộng vào thu nhập của tháng nhận tiền.")),
@@ -469,7 +471,7 @@
   function fillTpl(tpl, l) {
     const c = dueCourses(l)[0] || active(l);
     return String(tpl || "").replace(/\{ten\}/g, l.name).replace(/\{hocphi\}/g, money(l.fee))
-      .replace(/\{tungay\}/g, dmy(c.s[0] && c.s[0].d)).replace(/\{denngay\}/g, dmy(c.s[c.s.length - 1] && c.s[c.s.length - 1].d)).replace(/\{khoa\}/g, c.n);
+      .replace(/\{tungay\}/g, dmy(firstD(c))).replace(/\{denngay\}/g, dmy(lastD(c))).replace(/\{khoa\}/g, c.n);
   }
   function remindModal(l) {
     let text = fillTpl(S.cfg.reminder, l);
@@ -483,6 +485,13 @@
         h("button.dd-btn.pink", { onclick: () => { copyText(text); } }, "📋 Sao chép"))), { wide: true });
   }
 
+  function bookLine(l) {
+    const g = String(l.group || "").trim(), b = String(l.book || "").trim();
+    const parts = [g, b && !g.toLowerCase().includes(b.toLowerCase()) ? b : ""].filter(Boolean);
+    return parts.length ? h("div.dd-book", (l.book ? "📘 " : "🏷️ ") + parts.join(" · ")) : null;
+  }
+  const BOOKS = ["Global Success", "Get Ready for Flyers", "Family and Friends", "Giao tiếp"];
+
   /* ---------- Thêm / sửa học viên ---------- */
   function editLearner(src) {
     const isNew = !src;
@@ -495,10 +504,10 @@
     function fillGroups() {
       grpSel.innerHTML = "";
       const gs = [...new Set(S.cfg.groups.concat(l.group ? [l.group] : []))];
-      grpSel.append(h("option", { value: "" }, "— Chưa chọn —"), gs.map(g => h("option", { value: g, selected: g === l.group }, g)), h("option", { value: "__new" }, "＋ Thêm khối / giáo trình mới…"));
+      grpSel.append(h("option", { value: "" }, "— Chưa chọn —"), gs.map(g => h("option", { value: g, selected: g === l.group }, g)), h("option", { value: "__new" }, "＋ Thêm khối / lớp mới…"));
     }
     const addGrp = () => { const inp = grpNew.querySelector("input"), g = inp.value.trim().slice(0, 60); if (!g) return; if (!S.cfg.groups.includes(g)) { S.cfg.groups.push(g); saveC(); } l.group = g; inp.value = ""; grpNew.classList.add("hidden"); fillGroups(); };
-    grpNew.append(h("input", { type: "text", maxlength: 60, placeholder: "Tên khối / giáo trình mới", onkeydown: e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addGrp(); } } }), h("button.dd-btn.soft.sm", { type: "button", onclick: addGrp }, "＋ Thêm"));
+    grpNew.append(h("input", { type: "text", maxlength: 60, placeholder: "Tên khối / lớp mới", onkeydown: e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addGrp(); } } }), h("button.dd-btn.soft.sm", { type: "button", onclick: addGrp }, "＋ Thêm"));
     fillGroups();
     const avBox = h("div.dd-avpick");
     const avPrev = avImg(l.avatar);
@@ -532,7 +541,10 @@
       h("div.dd-form",
         h("div.row", { style: "gap:12px;flex-wrap:nowrap" }, avPrev, h("div.grow", field("Tên học viên", h("input", { type: "text", value: l.name, maxlength: 60, placeholder: "vd: Bé Na, chị Hoa…", oninput: e => { l.name = e.target.value; } })))),
         h("div", h("span.dd-lab", "Chọn hình đại diện"), avBox),
-        field("Khối / giáo trình", grpSel), grpNew,
+        field("Khối / lớp", grpSel), grpNew,
+        field("Giáo trình", h("input", { type: "text", value: l.book || "", maxlength: 60, list: "ddBooks", placeholder: "vd: Global Success, Get Ready for Flyers…", oninput: e => { l.book = e.target.value; } }),
+          h("datalist", { id: "ddBooks" }, [...new Set(BOOKS.concat(S.learners.map(x => x.book).filter(Boolean)))].map(b => h("option", { value: b })))),
+        h("div.dd-help", { style: "margin-top:-6px" }, "Hiện ngay dưới tên học viên."),
         h("div.dd-two",
           h("div", h("span.dd-lab", "Hình thức"), seg([["online", "💻 Online"], ["offline", "🏡 Offline"]], l.mode, v => { l.mode = v; })),
           h("div", h("span.dd-lab", "Mỗi buổi"), seg([[60, "60 phút"], [90, "90 phút"]], +l.len || 60, v => { l.len = v; checkSched(); }))),
@@ -543,6 +555,7 @@
         h("button.dd-btn.soft", { onclick: close }, "Huỷ"),
         h("button.dd-btn.pink", { onclick: () => {
           l.name = String(l.name || "").trim().slice(0, 60);
+          l.book = String(l.book || "").trim().slice(0, 60);
           if (!l.name) { toast("Nhập tên học viên nhé"); return; }
           if (fee == null) { toast("Kiểm tra lại học phí nhé"); return; }
           l.fee = fee; l.note = String(l.note || "").slice(0, 500);
@@ -560,9 +573,9 @@
     const courses = l.courses.slice().reverse();
     ddModal(close => h("div",
       h("div.dd-top", { style: "margin-bottom:12px" }, avImg(l.avatar),
-        h("div.grow", h("div.dd-name", l.name), h("div.dd-meta",
+        h("div.grow", h("div.dd-name", l.name), bookLine(l), h("div.dd-meta",
           h("span.dd-tag" + (l.mode === "offline" ? ".off" : ""), l.mode === "offline" ? "Offline" : "Online"),
-          h("span.dd-tag.len", (l.len || 60) + " phút"), l.group ? h("span.dd-tag.grp", l.group) : null,
+          h("span.dd-tag.len", (l.len || 60) + " phút"),
           h("span.dd-tag.grp", money(l.fee) + " / 8 buổi")))),
       (l.sched || []).length ? h("div.dd-help", "Lịch: " + l.sched.map(x => DAY_LONG[x.d] + " " + x.t).join(" · ")) : null,
       l.note ? h("div.dd-help", { style: "white-space:pre-wrap" }, "Ghi chú: " + l.note) : null,
@@ -789,7 +802,7 @@
     const timeIn = (key) => h("input", { type: "time", value: c[key], step: 900, onchange: e => { if (e.target.value) { c[key] = e.target.value; saveC(); } } });
     let tpl = c.reminder;
     box.append(
-      h("div.dd-panel", h("div.dd-sec", h("h3", "Khối / giáo trình")), tagEditor("groups", "vd: Lớp 6 · Friends Plus")),
+      h("div.dd-panel", h("div.dd-sec", h("h3", "Khối / lớp")), tagEditor("groups", "vd: Lớp 6")),
       h("div.dd-panel", h("div.dd-sec", h("h3", "Lý do dời lịch hay dùng")), tagEditor("reasons", "vd: Học viên đi du lịch")),
       h("div.dd-panel", h("div.dd-sec", h("h3", "Khung giờ dạy")),
         h("div.dd-form", h("div.dd-two", field("Bắt đầu nhận lịch từ", timeIn("dayStart")), h("div")),
