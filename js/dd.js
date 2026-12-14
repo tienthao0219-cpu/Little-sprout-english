@@ -16,7 +16,7 @@
      ============================================================ */
   const AV_BASE = () => L.DD_ASSET_BASE || "assets/diem-danh/avatars/";
   const AVATARS = [];
-  [1, 2, 3].forEach(s => { for (let i = 1; i <= 16; i++) AVATARS.push("s" + s + "-" + String(i).padStart(2, "0")); });
+  [1, 2, 3, 4].forEach(s => { for (let i = 1; i <= 16; i++) AVATARS.push("s" + s + "-" + String(i).padStart(2, "0")); });
   const avSrc = id => AV_BASE() + (AVATARS.includes(id) ? id : AVATARS[0]) + ".webp";
   const avImg = (id, cls) => h("img.dd-av" + (cls ? "." + cls : ""), { src: avSrc(id), alt: "", loading: "lazy" });
 
