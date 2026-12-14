@@ -24,7 +24,10 @@ const SHEETS = {
   spgLessons: ['id', 'title', 'data', 'updated'],
   spgResults: ['id', 'time', 'student', 'lessonId', 'lessonTitle', 'total', 'band', 'durationSec', 'data', 'status'],
   // Tự học tiếng Trung của cô: mỗi bài là 1 file JSON trong Drive (thư mục LittleSprout_TiengTrung), sheet này chỉ là mục lục
-  zhLessons: ['id', 'title', 'updated', 'fileId', 'meta']
+  zhLessons: ['id', 'title', 'updated', 'fileId', 'meta'],
+  // Sổ học viên (điểm danh 8 buổi + thu chi) của cô: mỗi học viên 1 dòng JSON, cài đặt + thu chi ở ddMeta (key = cfg)
+  ddLearners: ['id', 'data', 'updated'],
+  ddMeta: ['key', 'data', 'updated']
 };
 const MAX_REPORT_ANSWERS = 8000;
 const DETAIL_COLS = ['sec', 'no', 'ans', 'key'];   // cột nặng: không gửi trong 'report' tổng hợp, chỉ gửi khi xem chi tiết 1 bài nộp (hwDetail)
@@ -32,7 +35,7 @@ const DETAIL_COLS = ['sec', 'no', 'ans', 'key'];   // cột nặng: không gửi
 const READ_ONLY = {
   login: 1, myPlays: 1, report: 1, hwDetail: 1, studentList: 1, profileGet: 1, profileList: 1, appAccess: 1, appAssignList: 1,
   hwList: 1, hwGet: 1, hwMine: 1, hwResults: 1, spgInfo: 1, spgLessonList: 1, spgResultList: 1, spgResultGet: 1,
-  zhList: 1, zhGet: 1
+  zhList: 1, zhGet: 1, ddLoad: 1
 };
 
 function doGet() {
@@ -137,6 +140,10 @@ function route_(b) {
     case 'zhGet': needT(); return zhGet_(cut_(b.id, 60));
     case 'zhSave': needT(); return zhSave_(b.lesson);
     case 'zhDelete': needT(); return zhDelete_(cut_(b.id, 60));
+    // Sổ học viên: điểm danh + thu chi (chỉ cô)
+    case 'ddLoad': needT(); return ddLoad_();
+    case 'ddSave': needT(); return ddSave_(b);
+    case 'ddDelete': needT(); deleteRow_('ddLearners', 'id', cut_(b.id, 60)); return { ok: true };
   }
   throw new Error('Hành động không hợp lệ: ' + b.action);
 }
@@ -1423,4 +1430,24 @@ function zhWav_(pcm, rate) {
   const u16 = function (v) { h.push(v & 255, (v >> 8) & 255); };
   s4('RIFF'); u32(36 + n); s4('WAVE'); s4('fmt '); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16); s4('data'); u32(n);
   return h.map(function (x) { return x > 127 ? x - 256 : x; }).concat(Array.prototype.slice.call(pcm));
+}
+
+/* ---------- Sổ học viên: điểm danh 8 buổi + thu chi (chỉ cô) ---------- */
+const DD_MAX_CELL = 48000;   // 1 ô Google Sheets chứa tối đa 50.000 ký tự
+function ddLoad_() {
+  const learners = rows_('ddLearners').filter(function (r) { return String(r.id); }).map(function (r) { return { id: String(r.id), data: parseObj_(r.data), updated: r.updated }; });
+  const meta = rows_('ddMeta').filter(function (r) { return String(r.key) === 'cfg'; })[0];
+  return { ok: true, learners: learners, cfg: meta ? parseObj_(meta.data) : null };
+}
+function ddSave_(b) {
+  const data = b.data && typeof b.data === 'object' && !Array.isArray(b.data) ? b.data : null;
+  if (!data) throw new Error('Thiếu dữ liệu cần lưu');
+  const s = JSON.stringify(data);
+  if (s.length > DD_MAX_CELL) throw new Error('Dữ liệu quá dài để lưu trong 1 ô (' + s.length + ' ký tự). Cô tải bản sao lưu rồi xoá bớt các khoá cũ nhé.');
+  const now = new Date().toISOString();
+  if (b.kind === 'cfg') { upsertRow_('ddMeta', 'key', 'cfg', { key: 'cfg', data: s, updated: now }); return { ok: true, updated: now }; }
+  const id = cut_(b.id, 60);
+  if (!/^[\w-]+$/.test(id)) throw new Error('Mã học viên không hợp lệ');
+  upsertRow_('ddLearners', 'id', id, { id: id, data: s, updated: now });
+  return { ok: true, updated: now };
 }
