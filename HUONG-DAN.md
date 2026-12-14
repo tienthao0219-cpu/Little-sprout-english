@@ -446,6 +446,6 @@ Vào ⚙️ Cài đặt → **Nhập từ file** → chọn file `thu-chi-ban-da
 - **Xoá ngày dời lỡ thêm dư**: bấm "Xem ngày dời" trên thẻ, bấm 🗑 cạnh ngày đó. Buổi đó tính lại theo lịch, các buổi sau lùi về lấp chỗ, có nút "Hoàn tác". Muốn sửa ngày hoặc lý do thì bấm "✏️ Sửa ngày hoặc lý do".
 - **Sửa ngày một buổi đã học**: bấm vào vòng tròn đã học, đổi ngày rồi Lưu. Các buổi đã học phía sau tự chạy lại theo lịch học (bỏ qua ngày đã dời); buổi nào rơi vào hôm nay hoặc sau đó thì thành ngày dự kiến. Muốn giữ nguyên các buổi sau thì bỏ tick "Các buổi sau tự chạy theo lịch". Lỡ tay thì bấm "Hoàn tác" ngay trên thông báo.
 - **Dời một buổi đã đánh dấu học**: bấm vào vòng tròn đó, chọn **↻ Dời buổi này** ở trên cùng, chọn lý do. Buổi đó bỏ đánh dấu, ngày vào mục "Xem ngày dời", các buổi sau lùi lên theo lịch. Có nút "Hoàn tác".
-- **🗓️ Giờ trống**: xem giờ trống từng ngày, có ô ghi chú cho từng khung giờ. Lịch kết thúc sau 21:00 (T2–T7) hoặc 20:00 (CN) sẽ được nhắc.
+- **🗓️ Giờ trống**: xem giờ trống từng ngày, có ô ghi chú cho từng khung giờ. Bảng "Cả tuần" vẽ mỗi buổi là một khối đặt đúng giờ bắt đầu và cao đúng độ dài buổi (ví dụ 17:30–18:30), xanh là online, cam là offline, nên nhìn ra ngay khoảng trống thật. Lịch kết thúc sau 21:00 (T2–T7) hoặc 20:00 (CN) sẽ được nhắc.
 - **💰 Thu chi**: thu = học phí đã đóng trong tháng + khoản thu khác; trừ các khoản chi → tháng này còn dư bao nhiêu, kèm biểu đồ 6 tháng.
 - **⚙️ Cài đặt**: sửa danh sách khối/lớp, lý do dời lịch, giờ dạy muộn nhất, mẫu tin nhắn; **Tải bản sao lưu** về máy để giữ phòng khi cần.

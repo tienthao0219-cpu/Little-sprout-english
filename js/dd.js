@@ -962,20 +962,47 @@
     });
     p1.append(h("div", { style: "font-weight:800;margin:4px 0 2px" }, DAY_LONG[day]), list);
 
-    /* bảng cả tuần */
+    /* bảng cả tuần: mỗi buổi là một khối đặt đúng giờ bắt đầu, cao đúng độ dài buổi */
     const p2 = h("div.dd-panel");
-    const allHours = []; for (let m = start; m + 60 <= Math.max(endLimit(1), endLimit(0)); m += 60) allHours.push(m);
-    p2.append(h("div.dd-sec", h("h3", "Cả tuần")),
-      h("div.dd-week", h("table",
-        h("thead", h("tr", h("th", ""), DAYS.map(d => h("th", DAY_SHORT[d])))),
-        h("tbody", allHours.map(m => h("tr", h("td.h", fromMin(m)), DAYS.map(d => {
-          if (m + 60 > endLimit(d)) return h("td.x");
-          const bs = busyAt(d, m), note = S.cfg.slotNotes[noteKey(d, m)];
-          const go = () => { S.day = d; draw(); };
-          if (bs.length) return h("td.b", { title: bs.map(b => b.l.name).join(", "), onclick: go }, bs.map(b => b.l.name.split(" ").pop()).join(", "));
-          return h("td" + (note ? ".n" : ""), { title: note || "Trống", onclick: go }, note ? "✎" : "");
-        })))))),
-      h("div.dd-legend", h("span", h("i", { style: "background:var(--dd-sky)" }), "Có lịch học"), h("span", h("i", { style: "background:#F7F5FB" }), "Trống"), h("span", h("i", { style: "background:var(--dd-butter)" }), "Trống, có ghi chú")));
+    const K = 0.8, wkEnd = Math.max(...DAYS.map(endLimit)), px = m => Math.round((m - start) * K) + "px";
+    const hourMarks = []; for (let m = start; m <= wkEnd; m += 60) hourMarks.push(m);
+    const lanes = bs => {               /* buổi trùng giờ thì đứng cạnh nhau */
+      let grp = [], gEnd = -1;
+      const flush = () => { const n = Math.max(...grp.map(x => x.lane)) + 1; grp.forEach(x => { x.n = n; }); grp = []; };
+      bs.forEach(b => {
+        if (b.s >= gEnd && grp.length) flush();
+        const used = new Set(grp.filter(x => x.e > b.s).map(x => x.lane));
+        let k = 0; while (used.has(k)) k++;
+        b.lane = k; grp.push(b); gEnd = Math.max(gEnd, b.e);
+      });
+      if (grp.length) flush();
+      return bs;
+    };
+    const col = d => {
+      const go = () => { S.day = d; draw(); };
+      const c = h("div.dd-wkcol", { title: "Xem " + DAY_LONG[d], onclick: go });
+      if (endLimit(d) < wkEnd) c.append(h("div.dd-wkoff", { style: "top:" + px(endLimit(d)) + ";height:" + Math.round((wkEnd - endLimit(d)) * K) + "px" }));
+      hourMarks.forEach(m => {
+        const note = S.cfg.slotNotes[noteKey(d, m)];
+        if (note && m + 60 <= endLimit(d) && !busyAt(d, m).length) c.append(h("div.dd-wknote", { style: "top:" + px(m), title: note }, "✎ " + note));
+      });
+      lanes(blocks(d).map(b => Object.assign({}, b))).forEach(b => {
+        const w = 100 / b.n;
+        c.append(h("div.dd-wkb" + (b.l.mode === "offline" ? ".off" : "") + (b.n > 1 ? ".clash" : ""), {
+          style: "top:" + px(b.s) + ";height:" + Math.max(18, Math.round((b.e - b.s) * K) - 2) + "px;left:calc(" + (b.lane * w) + "% + 2px);width:calc(" + w + "% - 4px)",
+          title: b.l.name + " · " + fromMin(b.s) + "–" + fromMin(b.e)
+        }, h("b", tidy(b.l.name).split(" ").pop()), h("small", fromMin(b.s) + "–" + fromMin(b.e))));
+      });
+      return c;
+    };
+    const H = Math.round((wkEnd - start) * K) + "px";
+    p2.append(h("div.dd-sec", h("h3", "Cả tuần"), h("span.dd-help", "Mỗi khối là một buổi, đặt đúng giờ học")),
+      h("div.dd-week2",
+        h("div.dd-wkhead", h("span"), DAYS.map(d => h("span", DAY_SHORT[d]))),
+        h("div.dd-wkbody", { style: "height:" + H + ";--hr:" + (60 * K) + "px" },
+          h("div.dd-wktimes", hourMarks.map(m => h("span", { style: "top:" + px(m) }, fromMin(m)))),
+          DAYS.map(col))),
+      h("div.dd-legend", h("span", h("i", { style: "background:var(--dd-sky)" }), "Buổi online"), h("span", h("i", { style: "background:var(--dd-peach)" }), "Buổi offline"), h("span", h("i", { style: "background:#F7F5FB;border:1px solid #ECE8F4" }), "Trống"), h("span", h("i", { style: "background:var(--dd-butter)" }), "Ghi chú")));
     box.append(p1, p2);
   }
 

@@ -246,3 +246,20 @@ button.dd-dot{cursor:pointer}
 
 /* bản 10: báo dữ liệu trùng */
 .dd-fix{display:block;width:100%;text-align:left;margin:6px 0 2px;padding:8px 10px;border:1.5px dashed #F2B8CB;border-radius:14px;background:#FFF5F8;color:var(--dd-pink-d);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+
+/* v11: cả tuần theo đúng giờ học */
+.dd-week2{overflow-x:auto;margin-top:4px;padding-bottom:4px}
+.dd-wkhead,.dd-wkbody{display:grid;grid-template-columns:44px repeat(7,minmax(64px,1fr));gap:4px;min-width:520px}
+.dd-wkhead span{font-size:12px;font-weight:800;color:var(--soft);text-align:center;padding:2px 0 4px}
+.dd-wkbody{position:relative;margin-top:6px}
+.dd-wktimes{position:relative}
+.dd-wktimes span{position:absolute;right:4px;transform:translateY(-50%);font-size:10.5px;font-weight:800;color:var(--soft)}
+.dd-wkcol{position:relative;border-radius:8px;cursor:pointer;background-color:#F7F5FB;
+  background-image:linear-gradient(to bottom,#E9E4F3 1px,transparent 1px),linear-gradient(to bottom,#F0ECF7 1px,transparent 1px);
+  background-size:100% var(--hr),100% calc(var(--hr) / 2);background-position:0 0,0 0}
+.dd-wkoff{position:absolute;left:0;right:0;border-radius:0 0 8px 8px;background:repeating-linear-gradient(45deg,#fff 0 5px,#F3F0F8 5px 10px);opacity:.9}
+.dd-wkb{position:absolute;border-radius:8px;background:var(--dd-sky);color:var(--dd-sky-d);padding:2px 4px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.15;box-shadow:0 1px 0 rgba(59,136,208,.15)}
+.dd-wkb.off{background:var(--dd-peach);color:var(--dd-peach-d)}
+.dd-wkb b{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dd-wkb small{font-size:9.5px;font-weight:700;white-space:nowrap;opacity:.9}
+.dd-wknote{position:absolute;left:2px;right:2px;height:16px;margin-top:2px;border-radius:6px;background:var(--dd-butter);color:var(--dd-butter-d);font-size:9.5px;font-weight:800;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
