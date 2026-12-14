@@ -1,6 +1,6 @@
 /* Khu của cô › 🌸 Điểm danh & thu chi (chỉ cô thấy)
    - Mỗi học viên một thẻ riêng: 1 khoá = 8 buổi. "Đã học" ghi ngày, "Dời lịch" ghi lý do (không tính buổi).
-   - Học phí đi theo 8 buổi, không theo lịch tháng: đủ 8/8 thì báo "Đến kỳ đóng tiền", bấm "Đã đóng" là sang khoá mới.
+   - Học phí đi theo 8 buổi, không theo lịch tháng: đủ 8/8 thì báo "Hết 8 buổi · thu học phí khoá mới", bấm "Đã đóng" là sang khoá mới.
    - Giờ trống trong tuần (từ lịch học cố định của từng em) + ô ghi chú cho giờ trống.
    - Thu chi theo tháng: học phí đã thu + khoản thu khác, trừ các khoản chi cô tự thêm/sửa/xoá.
    - Lưu trữ: Google Sheet của cô qua Apps Script (trang tính ddLearners, ddMeta), chỉ mật khẩu cô đọc/ghi được.
@@ -332,7 +332,7 @@
     ROOT.append(
       h("div.dd-head",
         h("img.dd-mascot", { src: avSrc(nDue ? "s3-15" : "s2-05"), alt: "" }),
-        h("div", h("h2", "Sổ học viên của cô"), h("div.sub", S.learners.filter(l => !l.off).length + " học viên đang học" + (nDue ? " · " + nDue + " bạn đến kỳ đóng tiền" : ""))),
+        h("div", h("h2", "Sổ học viên của cô"), h("div.sub", S.learners.filter(l => !l.off).length + " học viên đang học" + (nDue ? " · " + nDue + " bạn cần thu học phí khoá mới" : ""))),
         Q.pill),
       h("div.dd-tabs", TABS.map(([id, t]) => h("button" + (S.tab === id ? ".on" : ""), { onclick: () => { S.tab = id; draw(); } }, h("i", t.split(" ")[0]), h("span", t.slice(t.indexOf(" ") + 1))))));
     const box = h("div"); ROOT.append(box);
@@ -348,23 +348,28 @@
     const dueSum = due.reduce((s, l) => s + (+l.fee || 0) * dueCourses(l).length, 0);
     const got = monthTotals(thisMonth()).tu;
     box.append(h("div.dd-sum",
-      h("div.pink", h("b", due.length), h("span", "đến kỳ đóng" + (dueSum ? " · " + moneyShort(dueSum) : ""))),
+      h("div.pink", h("b", due.length), h("span", "cần thu học phí" + (dueSum ? " · " + moneyShort(dueSum) : ""))),
       h("div.butter", h("b", soon.length), h("span", "sắp xong khoá (còn 1-2 buổi)")),
       h("div.mint", h("b", moneyShort(got)), h("span", "đã thu " + monthLabel(thisMonth()).toLowerCase()))));
 
-    const groups = [...new Set(ls.map(l => l.group).filter(Boolean))];
+    const gMap = new Map();
+    ls.forEach(l => { const k = keyOf(l.group); if (k && !gMap.has(k)) gMap.set(k, tidy(l.group)); });
+    const groups = [...gMap.entries()].sort((a, b) => a[1].localeCompare(b[1], "vi", { numeric: true }));
     const listBox = h("div.dd-list");
     const filt = h("div.dd-filter",
       [["all", "Tất cả"], ["online", "💻 Online"], ["offline", "🏡 Offline"]].map(([v, t]) => h("button.dd-chip" + (S.mode === v ? ".on" : ""), { onclick: () => { S.mode = v; draw(); } }, t)),
-      groups.length > 1 ? h("select", { onchange: e => { S.group = e.target.value; drawList(); } }, h("option", { value: "" }, "Mọi khối / lớp"), groups.map(g => h("option", { value: g, selected: g === S.group }, g))) : null,
+      groups.length > 1 ? h("select", { onchange: e => { S.group = e.target.value; drawList(); } }, h("option", { value: "" }, "Mọi khối / lớp"), groups.map(([k, g]) => h("option", { value: k, selected: k === S.group }, g))) : null,
       ls.length > 6 ? h("input", { type: "search", placeholder: "Tìm tên…", value: S.q, oninput: e => { S.q = e.target.value; drawList(); } }) : null,
       h("button.dd-btn.pink.sm", { onclick: () => editLearner(null) }, "＋ Thêm học viên"));
-    box.append(filt, listBox);
+    const legend = h("div.dd-legend",
+      [["on", "đã học"], ["on.end", "buổi 7, 8"], ["on.pay", "hết 8 buổi, thu học phí khoá mới"], ["plan", "ngày dự kiến"], ["plan.today", "hôm nay"]]
+        .map(([c, t]) => h("span", h("i.sw." + c), t)));
+    box.append(filt, ls.length ? legend : null, listBox);
 
     function drawList() {
       listBox.innerHTML = "";
       const q = L.plain ? L.plain(S.q) : S.q.toLowerCase();
-      const shown = sorted(ls).filter(l => (S.mode === "all" || l.mode === S.mode) && (!S.group || l.group === S.group) && (!q || (L.plain ? L.plain(l.name) : l.name.toLowerCase()).includes(q)));
+      const shown = sorted(ls).filter(l => (S.mode === "all" || l.mode === S.mode) && (!S.group || keyOf(l.group) === S.group) && (!q || (L.plain ? L.plain(l.name) : l.name.toLowerCase()).includes(q)));
       if (!ls.length) {
         listBox.style.display = "block";
         listBox.append(h("div.dd-panel.dd-empty", h("img", { src: avSrc("s3-02"), alt: "" }), h("div", "Chưa có học viên nào."), h("div.small", "Bấm “＋ Thêm học viên” để tạo thẻ đầu tiên nhé."), h("div", { style: "margin-top:12px" }, h("button.dd-btn.pink", { onclick: () => editLearner(null) }, "＋ Thêm học viên"))));
@@ -372,7 +377,20 @@
       }
       listBox.style.display = "";
       if (!shown.length) { listBox.append(h("div.dd-empty", "Không có học viên nào khớp bộ lọc.")); return; }
-      shown.forEach(l => listBox.append(card(l)));
+      // Gom theo giáo trình: mỗi giáo trình một hàng, có tiêu đề; trong hàng giữ thứ tự cũ (đến kỳ đóng, sắp xong, đang học)
+      const rows = new Map();
+      shown.forEach(l => {
+        const raw = String(l.book || "").trim() || String(l.group || "").trim(), k = keyOf(raw);
+        if (!rows.has(k)) rows.set(k, { k, names: {}, list: [] });
+        const r = rows.get(k); r.list.push(l); if (raw) { const t = tidy(raw); r.names[t] = (r.names[t] || 0) + 1; }
+      });
+      const label = r => Object.entries(r.names).sort((a, b) => b[1] - a[1])[0]?.[0] || "Chưa ghi giáo trình";
+      [...rows.values()].sort((a, b) => (a.k === "") - (b.k === "") || label(a).localeCompare(label(b), "vi", { numeric: true })).forEach(r => {
+        const nDue = r.list.filter(l => status(l) === "due").length;
+        listBox.append(h("section.dd-row",
+          h("div.dd-rowhead", h("h3", "📘 " + label(r)), h("span", r.list.length + " bạn"), nDue ? h("span.due", "💌 " + nDue + " bạn cần thu học phí") : null),
+          h("div.dd-rowcards", r.list.map(card))));
+      });
     }
     drawList();
   }
@@ -394,13 +412,12 @@
       dueC[0].s.slice(0, COURSE).forEach((s, i) => dots.append(h("button.dd-dot.on", { title: dmy(s.d), onclick: () => editSession(l, dueC[0], i) }, h("span", dm(s.d)), h("small", "b" + (i + 1)))));
     }
     const left = COURSE - done;
+    const nextTxt = st !== "off" && st !== "due" && pl[0] ? " · tới " + DAY_SHORT[dowOf(pl[0])] + " " + dm(pl[0]) : "";
     const stLine = h("div.dd-status",
       st === "off" ? h("span", "⏸ Đang tạm nghỉ") :
-        st === "due" ? h("span.due", "💌 Đến kỳ đóng tiền · " + money(l.fee) + (dueC.length > 1 ? " × " + dueC.length + " khoá" : "") + (dueC[0] !== a ? " · khoá mới đã học " + done + " buổi" : "")) :
-          h("span" + (st === "soon" ? ".soon" : ""), "Khoá " + a.n + " · đã học " + done + "/8 · còn " + left + " buổi"),
-      st !== "off" && st !== "due" && pl[0] ? h("span.next", "· buổi tới " + DAY_SHORT[dowOf(pl[0])] + " " + dm(pl[0])) : null,
-      st !== "off" && st !== "due" && !pl[0] && !done && !(l.sched || []).length ? h("button.dd-link", { onclick: () => startModal(l) }, "📅 Nhập ngày buổi 1") : null,
-      a.paid && st !== "due" ? h("span.paid", "· Đã đóng trước ✓") : null);
+        st === "due" ? h("span.due", "💌 Hết 8 buổi · thu học phí khoá mới · " + money(l.fee) + (dueC.length > 1 ? " × " + dueC.length + " khoá" : "") + (dueC[0] !== a ? " · khoá mới đã học " + done + " buổi" : "")) :
+          h("span" + (st === "soon" ? ".soon" : ""), "Khoá " + a.n + " · đã học " + done + "/8 · còn " + left + " buổi", nextTxt ? h("span.next", nextTxt) : null, a.paid ? h("span.paid", " · đã đóng trước ✓") : null),
+      st !== "off" && st !== "due" && !pl[0] && !done && !(l.sched || []).length ? h("button.dd-link", { onclick: () => startModal(l) }, "📅 Nhập ngày buổi 1") : null);
 
     const moves = a.mv || [];
     const mvBox = h("div.dd-moves" + (S.open[l.id] ? "" : ".hidden"),
@@ -452,7 +469,7 @@
           c.s.push(note.trim() ? { d: date, note: note.trim().slice(0, 120) } : { d: date });
           if (!c.start || c.start > firstD(c)) c.start = firstD(c);
           saveL(l); close(); draw();
-          if (c.s.length >= COURSE && !c.paid) toast("🎉 " + l.name + " đã học đủ 8 buổi. Đến kỳ đóng tiền rồi!", 3600);
+          if (c.s.length >= COURSE && !c.paid) toast("🎉 " + l.name + " đã học hết 8 buổi. Cô thu học phí khoá mới nhé!", 3600);
           else toast("Đã ghi buổi " + c.s.length + "/8 ✓");
         } }, "✓ Lưu buổi học"))));
   }
@@ -678,8 +695,14 @@
         h("button.dd-btn.pink", { onclick: () => { copyText(text); } }, "📋 Sao chép"))), { wide: true });
   }
 
+  /* Viết hoa thường thống nhất khi hiển thị (không đổi dữ liệu đã lưu): "LỚP 4" -> "Lớp 4", "GLOBAL 7" -> "Global 7" */
+  const KEEP_CAPS = new Set(["IELTS", "TOEIC", "TOEFL", "KET", "PET", "FCE", "CAE", "YLE", "SAT", "GCSE", "ESL", "EFL", "HSK", "IT", "AI", "TA"]);
+  const tidy = v => String(v || "").replace(/\s+/g, " ").trim().split(" ").map(w =>
+    /\p{L}/u.test(w) && w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() && !KEEP_CAPS.has(w)
+      ? w.charAt(0) + w.slice(1).toLowerCase() : w).join(" ");
+  const keyOf = v => (L.plain ? L.plain(v) : String(v || "").toLowerCase().replace(/\s+/g, " ").trim());
   function bookLine(l) {
-    const g = String(l.group || "").trim(), b = String(l.book || "").trim();
+    const g = tidy(l.group), b = tidy(l.book);
     const parts = [g, b && !g.toLowerCase().includes(b.toLowerCase()) ? b : ""].filter(Boolean);
     return parts.length ? h("div.dd-book", (l.book ? "📘 " : "🏷️ ") + parts.join(" · ")) : null;
   }
