@@ -202,6 +202,35 @@
   const sDates = c => c.s.map(x => x.d).filter(Boolean).sort();
   const firstD = c => sDates(c)[0] || "";
   const lastD = c => { const d = sDates(c); return d[d.length - 1] || ""; };
+  const addDays = (s, k) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + k); return ymd(d); };
+
+  /* Ngày dự kiến: từ ngày buổi 1 (c.ps) và lịch học thường ngày, tính tiếp các buổi còn lại.
+     Ngày đã dời (c.mv) bị bỏ ra, buổi sau tự lùi lên; buổi cô đổi riêng (mv có "to") được thay bằng ngày mới. */
+  function prevCourse(l, c) {
+    if (c.virtual) return lastC(l);
+    const i = l.courses.indexOf(c);
+    return i > 0 ? l.courses[i - 1] : null;
+  }
+  function plan(l, c) {
+    const need = COURSE - c.s.length;
+    if (need <= 0) return [];
+    const days = new Set((l.sched || []).map(x => +x.d));
+    const taken = new Set(c.s.map(x => x.d)), moved = new Set((c.mv || []).map(x => x.d));
+    const swap = {}; (c.mv || []).forEach(x => { if (x.to) swap[x.d] = x.to; });   // buổi cô đổi riêng sang ngày khác
+    const after = lastD(c);
+    const ok = d => !taken.has(d) && !moved.has(d) && (!after || d > after);
+    let start = c.ps || firstD(c), fromPrev = false;
+    if (!start) { const p = prevCourse(l, c), pl = p && lastD(p); if (!pl) return []; start = addDays(pl, 1); fromPrev = true; }
+    const out = new Set();
+    const take = d => { if (swap[d]) { if (ok(swap[d])) out.add(swap[d]); } else if (ok(d)) out.add(d); };
+    if (c.ps) take(c.ps);
+    if (days.size) {
+      let d = start;
+      for (let k = 0; k < 500 && out.size < need; k++, d = addDays(d, 1)) if (d !== c.ps && days.has(dowOf(d))) take(d);
+    } else if (fromPrev) return [];
+    return [...out].sort().slice(0, need);
+  }
+
   const coursePayable = l => dueCourses(l)[0] || (() => { const a = active(l); return a.paid ? null : a; })();
 
   /* lịch cố định: các khung [bắt đầu, kết thúc] (phút) của mỗi thứ */
@@ -333,10 +362,12 @@
     const st = status(l), a = active(l), done = a.s.length;
     const dueC = dueCourses(l);
     const dots = h("div.dd-dots");
+    const pl = st === "off" ? [] : plan(l, a), td = today();
     for (let i = 0; i < COURSE; i++) {
-      const s = a.s[i];
+      const s = a.s[i], pd = pl[i - done];
       if (s) dots.append(h("button.dd-dot.on", { title: "Buổi " + (i + 1) + ": " + dmy(s.d) + (s.note ? " · " + s.note : ""), onclick: () => editSession(l, a, i) }, h("span", dm(s.d)), h("small", "b" + (i + 1))));
-      else dots.append(h("span.dd-dot" + (i === done && st !== "due" ? ".next" : ""), String(i + 1)));
+      else if (pd) dots.append(h("button.dd-dot.plan" + (pd < td ? ".late" : pd === td ? ".today" : ""), { title: "Dự kiến buổi " + (i + 1) + ": " + dmy(pd), onclick: () => planModal(l, pd, i) }, h("span", dm(pd)), h("small", "b" + (i + 1))));
+      else dots.append(h("button.dd-dot" + (i === done && st !== "due" ? ".next" : ""), { title: "Nhập ngày học", onclick: () => l.off ? null : startModal(l) }, String(i + 1)));
     }
     if (st === "due" && dueC[0] !== a) {
       // khoá đủ 8 chưa đóng là khoá cũ, khoá hiện tại đã sang mới: hiện 8 buổi của khoá chờ đóng
@@ -348,6 +379,8 @@
       st === "off" ? h("span", "⏸ Đang tạm nghỉ") :
         st === "due" ? h("span.due", "💌 Đến kỳ đóng tiền · " + money(l.fee) + (dueC.length > 1 ? " × " + dueC.length + " khoá" : "") + (dueC[0] !== a ? " · khoá mới đã học " + done + " buổi" : "")) :
           h("span" + (st === "soon" ? ".soon" : ""), "Khoá " + a.n + " · đã học " + done + "/8 · còn " + left + " buổi"),
+      st !== "off" && st !== "due" && pl[0] ? h("span.next", "· buổi tới " + DAY_SHORT[dowOf(pl[0])] + " " + dm(pl[0])) : null,
+      st !== "off" && st !== "due" && !pl[0] && !done && !(l.sched || []).length ? h("button.dd-link", { onclick: () => startModal(l) }, "📅 Nhập ngày buổi 1") : null,
       a.paid && st !== "due" ? h("span.paid", "· Đã đóng trước ✓") : null);
 
     const moves = a.mv || [];
@@ -356,8 +389,8 @@
       st === "due" ? [
         h("button.dd-btn.pink.grow", { onclick: () => payModal(l) }, "💰 Đã đóng"),
         h("button.dd-btn.soft.pinkish", { onclick: () => remindModal(l) }, "💌 Nhắc đóng")] : null,
-      h("button.dd-btn.mint" + (st === "due" ? "" : ".grow"), { disabled: l.off, onclick: () => markDone(l) }, "✓ Đã học"),
-      h("button.dd-btn.soft", { disabled: l.off, onclick: () => moveModal(l) }, "↻ Dời lịch"));
+      h("button.dd-btn.mint" + (st === "due" ? "" : ".grow"), { disabled: l.off, onclick: () => markDone(l, pl[0] && pl[0] <= td ? pl[0] : "") }, "✓ Đã học"),
+      h("button.dd-btn.soft", { disabled: l.off, onclick: () => moveModal(l, pl[0] || "") }, "↻ Dời lịch"));
 
     return h("div.dd-card." + st,
       h("div.dd-top", avImg(l.avatar),
@@ -375,8 +408,8 @@
   }
 
   /* ---------- Đã học / sửa buổi ---------- */
-  function markDone(l) {
-    let date = today(), note = "";
+  function markDone(l, preset) {
+    let date = preset || today(), note = "";
     const a = active(l);
     const dup = a.s.some(s => s.d === date);
     const dueNow = !a.virtual && a.s.length >= COURSE && !a.paid;
@@ -393,6 +426,7 @@
         h("button.dd-btn.mint", { onclick: () => {
           if (!date) { toast("Chọn ngày học nhé"); return; }
           const c = activeReal(l);
+          if (!c.s.length && !c.ps) c.ps = date;
           c.s.push(note.trim() ? { d: date, note: note.trim().slice(0, 120) } : { d: date });
           if (!c.start || c.start > firstD(c)) c.start = firstD(c);
           saveL(l); close(); draw();
@@ -419,14 +453,62 @@
         h("button.dd-btn.mint", { onclick: () => { if (!date) return; s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note; if (c.start && c.start > firstD(c)) c.start = firstD(c); saveL(l); close(); draw(); toast("Đã sửa ✓"); } }, "Lưu"))));
   }
 
+  /* ---------- Bấm vào ngày dự kiến ---------- */
+  function planModal(l, d, i) {
+    const a = active(l);
+    let nd = d;
+    ddModal(close => h("div",
+      h("h3", avImg(l.avatar, "sm"), "Buổi " + (i + 1) + " dự kiến · " + DAY_LONG[dowOf(d)] + " " + dmy(d)),
+      h("div.dd-acts", { style: "margin:4px 0 14px" },
+        h("button.dd-btn.mint", { onclick: () => { close(); markDone(l, d); } }, "✓ Đã học"),
+        h("button.dd-btn.lav", { onclick: () => { close(); moveModal(l, d); } }, "↻ Dời buổi này")),
+      h("div.dd-form",
+        field(i === 0 || !a.s.length ? "Đổi ngày buổi 1" : "Đổi riêng buổi này sang ngày khác", h("input", { type: "date", value: d, onchange: e => { nd = e.target.value; } })),
+        h("div.dd-help", { style: "margin-top:-6px" }, !a.s.length ? "Các buổi sau sẽ tính lại theo lịch học từ ngày mới." : "Chỉ đổi buổi này. Ngày cũ được ghi vào mục ngày dời.")),
+      h("div.dd-foot",
+        h("button.dd-btn.soft", { onclick: close }, "Đóng"),
+        h("button.dd-btn.pink", { onclick: () => {
+          if (!nd || nd === d) { close(); return; }
+          const c = activeReal(l);
+          if (!c.s.length) { c.ps = nd; c.mv = c.mv.filter(x => x.d >= nd && !x.to); }
+          else {
+            const orig = (c.mv.find(x => x.to === d) || {}).d || d;   // đổi lần nữa: giữ ngày gốc theo lịch
+            c.mv = c.mv.filter(x => x.d !== orig && x.d !== nd); c.mv.push({ d: orig, r: "Đổi sang " + dm(nd), to: nd });
+            c.mv.sort((x, y) => String(x.d).localeCompare(String(y.d)));
+          }
+          saveL(l); close(); draw(); toast("Đã đổi ngày ✓");
+        } }, "Lưu ngày mới"))));
+  }
+
+  /* ---------- Nhập ngày buổi 1 của khoá ---------- */
+  function startModal(l) {
+    let d = today();
+    const noSched = !(l.sched || []).length;
+    ddModal(close => h("div",
+      h("h3", avImg(l.avatar, "sm"), "Ngày buổi 1 · " + l.name),
+      h("div.dd-form",
+        field("Buổi 1 học ngày", h("input", { type: "date", value: d, onchange: e => { d = e.target.value; } })),
+        h("div.dd-help", { style: "margin-top:-6px" }, noSched ? "Bạn này chưa có lịch học thường ngày nên mình chưa tự tính được các buổi sau. Thêm lịch trong ⋯ → Sửa thông tin để các ngày tự hiện." : "Các buổi sau tự hiện theo lịch " + l.sched.map(x => DAY_SHORT[x.d]).join(", ") + ".")),
+      h("div.dd-foot",
+        h("button.dd-btn.soft", { onclick: close }, "Huỷ"),
+        h("button.dd-btn.mint", { onclick: () => {
+          if (!d) return;
+          const c = activeReal(l);
+          if (c.s.length) { toast("Khoá này đã có buổi học rồi"); close(); return; }
+          c.ps = d;
+          saveL(l); close(); draw(); toast("Đã đặt ngày buổi 1 ✓");
+        } }, "Lưu"))));
+  }
+
   /* ---------- Dời lịch ---------- */
-  function moveModal(l) {
-    let date = today(), reason = "";
+  function moveModal(l, preset) {
+    let date = preset || today(), reason = "";
+    const pl = plan(l, active(l));
     const inp = h("input", { type: "text", placeholder: "Lý do ngắn gọn (không bắt buộc)", oninput: e => { reason = e.target.value; } });
     ddModal(close => h("div",
       h("h3", avImg(l.avatar, "sm"), "Dời lịch · " + l.name),
       h("div.dd-form",
-        h("div.dd-help", { style: "margin-top:-6px" }, "Buổi dời không tính vào 8 buổi, ngày đóng tiền sẽ lùi theo."),
+        h("div.dd-help", { style: "margin-top:-6px" }, pl.length ? "Ngày này sẽ ẩn khỏi vòng tròn, các buổi sau tự lùi lại và thêm 1 buổi theo lịch ở cuối, khoá vẫn đủ 8 buổi." : "Buổi dời không tính vào 8 buổi, ngày đóng tiền sẽ lùi theo."),
         field("Ngày bị dời", h("input", { type: "date", value: date, onchange: e => { date = e.target.value; } })),
         h("div", h("span.dd-lab", "Lý do"),
           h("div.dd-chips", S.cfg.reasons.map(r => h("button.dd-chip", { type: "button", onclick: e => { reason = r; inp.value = r; e.currentTarget.parentNode.querySelectorAll(".dd-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, r))),
@@ -436,6 +518,7 @@
         h("button.dd-btn.lav", { onclick: () => {
           if (!date) { toast("Chọn ngày nhé"); return; }
           const c = activeReal(l);
+          c.mv = c.mv.filter(x => x.d !== date);
           c.mv.push({ d: date, r: reason.trim().slice(0, 120) });
           c.mv.sort((x, y) => String(x.d).localeCompare(String(y.d)));
           saveL(l); close(); draw(); toast("Đã ghi dời lịch ✓");
@@ -549,7 +632,8 @@
           h("div", h("span.dd-lab", "Hình thức"), seg([["online", "💻 Online"], ["offline", "🏡 Offline"]], l.mode, v => { l.mode = v; })),
           h("div", h("span.dd-lab", "Mỗi buổi"), seg([[60, "60 phút"], [90, "90 phút"]], +l.len || 60, v => { l.len = v; checkSched(); }))),
         field("Học phí mỗi khoá 8 buổi", moneyInput(fee, v => { fee = v; })),
-        h("div", h("span.dd-lab", "Lịch học thường ngày"), schedBox, warnBox, h("div.dd-help", "Không bắt buộc. Lịch này dùng để tính giờ trống trong tuần.")),
+        h("div", h("span.dd-lab", "Lịch học thường ngày"), schedBox, warnBox, h("div.dd-help", "Lịch này dùng để tự hiện ngày các buổi tiếp theo và tính giờ trống trong tuần.")),
+        isNew || (!lastC(l).s.length && !lastC(l).ps) ? field("Ngày học buổi 1 (không bắt buộc)", h("input", { type: "date", value: lastC(l).ps || "", onchange: e => { const c = lastC(l); if (e.target.value) c.ps = e.target.value; else delete c.ps; } })) : null,
         field("Ghi chú", h("textarea", { rows: 2, placeholder: "vd: số Zalo phụ huynh, mục tiêu học…", oninput: e => { l.note = e.target.value; } }, l.note || ""))),
       h("div.dd-foot",
         h("button.dd-btn.soft", { onclick: close }, "Huỷ"),

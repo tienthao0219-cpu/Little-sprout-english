@@ -88,6 +88,11 @@
 .dd-card.due .dd-dot.on{background:var(--dd-pink);color:var(--dd-pink-d);box-shadow:inset 0 -2px 0 rgba(217,89,138,.16)}
 .dd-dot.next{border-color:#C9BDF5;color:var(--dd-lav-d)}
 .dd-dot small{display:block;font-size:9px;opacity:.8;font-weight:700}
+button.dd-dot{cursor:pointer}
+.dd-dot.plan{border:2px dashed #CFC4F2;background:#FBF9FF;color:#8A7CC8}
+.dd-dot.plan.today{border-style:solid;border-color:var(--dd-lav-d);background:var(--dd-lav);color:var(--dd-lav-d)}
+.dd-dot.plan.late{border-color:#EBCB7A;background:#FFFBEC;color:var(--dd-butter-d)}
+.dd-status .next{color:var(--dd-lav-d)}
 
 .dd-status{font-size:13.5px;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:20px}
 .dd-status .due{color:var(--dd-pink-d)}

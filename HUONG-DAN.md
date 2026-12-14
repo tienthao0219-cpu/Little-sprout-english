@@ -440,6 +440,7 @@ Vào ⚙️ Cài đặt → **Nhập từ file** → chọn file `thu-chi-ban-da
 
 ### C. Cách dùng
 - **👩‍🎓 Học viên**: cô tự tạo từng bạn (tên, avatar, khối/lớp, giáo trình (hiện dưới tên), Online/Offline, học phí, 60 hay 90 phút, lịch học quen). Mỗi khoá 8 buổi: bấm **✓ Đã học** (ghi ngày hôm nay, sửa được), **↻ Dời lịch** (không tính buổi, ghi lý do). Đủ 8/8 thì thẻ báo **Đến kỳ đóng tiền**, có nút 💌 soạn sẵn tin nhắn Zalo và nút 💰 Đã đóng để mở khoá mới.
+- **Ngày dự kiến**: nhập ngày buổi 1 (khi thêm học viên, hoặc bấm vào vòng tròn trống), các buổi sau tự hiện theo lịch học thường ngày (vòng tròn nét đứt). Bấm vào một ngày dự kiến để ghi Đã học, Dời buổi này (ngày đó ẩn đi, các buổi sau lùi lại, khoá vẫn đủ 8 buổi) hoặc đổi riêng buổi đó sang ngày khác.
 - **🗓️ Giờ trống**: xem giờ trống từng ngày, có ô ghi chú cho từng khung giờ. Lịch kết thúc sau 21:00 (T2–T7) hoặc 20:00 (CN) sẽ được nhắc.
 - **💰 Thu chi**: thu = học phí đã đóng trong tháng + khoản thu khác; trừ các khoản chi → tháng này còn dư bao nhiêu, kèm biểu đồ 6 tháng.
 - **⚙️ Cài đặt**: sửa danh sách khối/lớp, lý do dời lịch, giờ dạy muộn nhất, mẫu tin nhắn; **Tải bản sao lưu** về máy để giữ phòng khi cần.
