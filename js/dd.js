@@ -231,6 +231,24 @@
     return [...out].sort().slice(0, need);
   }
 
+  /* Ngày theo lịch đã qua mà cô không dời thì tự tính là đã học (cô chỉ cần bấm khi dời).
+     Hôm nay chưa tính, qua hết ngày mới tính. Khoá đủ 8 buổi chưa đóng tiền thì dừng ở đó. */
+  function autoFill(l) {
+    if (l.off || !(l.sched || []).length) return false;
+    const t = today(); let changed = false;
+    for (let g = 0; g < 24; g++) {
+      const a = active(l);
+      if (a.s.length >= COURSE) break;
+      const past = plan(l, a).filter(d => d < t);
+      if (!past.length) break;
+      const c = activeReal(l);
+      past.slice(0, COURSE - c.s.length).forEach(d => c.s.push({ d, auto: 1 }));
+      c.start = firstD(c); changed = true;
+    }
+    return changed;
+  }
+  const isAutoDay = (l, c, d) => d < today() && (l.sched || []).some(x => +x.d === dowOf(d)) && !(c.mv || []).some(x => x.d === d);
+
   const coursePayable = l => dueCourses(l)[0] || (() => { const a = active(l); return a.paid ? null : a; })();
 
   /* lịch cố định: các khung [bắt đầu, kết thúc] (phút) của mỗi thứ */
@@ -306,6 +324,7 @@
 
   function draw() {
     if (!ROOT) return;
+    S.learners.forEach(l => { if (autoFill(l)) saveL(l); });
     ROOT.innerHTML = "";
     Q.pill = h("span.dd-save", isDemo() ? "Chế độ thử: lưu trên máy này" : "Đã đồng bộ ✓");
     if (Q.failed) setPill("bad", "Chưa lưu được · bấm để thử lại");
@@ -446,7 +465,7 @@
     for (let j = from; j < c.s.length; j++) {
       let k = 0;
       do { d = addDays(d, 1); k++; } while (k < 400 && (!days.has(dowOf(d)) || skip.has(d)));
-      if (d > t) { cut = j; break; }
+      if (d >= t) { cut = j; break; }   // hôm nay chưa tính, như ngày tự tính đã học
       if (c.s[j].d !== d) { c.s[j].d = d; moved++; }
     }
     const future = cut >= 0 ? c.s.splice(cut) : [];
@@ -501,15 +520,20 @@
       h("h3", avImg(l.avatar, "sm"), "Buổi " + (i + 1) + " · khoá " + c.n),
       h("div.dd-acts.one", { style: "margin:4px 0 14px" },
         h("button.dd-btn.lav", { onclick: () => { close(); moveTaught(l, c, i); } }, "↻ Dời buổi này")),
+      s.auto ? h("div.dd-help", { style: "margin:-6px 0 12px" }, "Ngày này đã qua mà không dời nên web tự tính là đã học.") : null,
       h("div.dd-form",
         field("Ngày học", h("input", { type: "date", value: date, onchange: e => { date = e.target.value; } })),
         field("Ghi chú", h("input", { type: "text", value: note, oninput: e => { note = e.target.value; } })),
         hasSched && later ? h("label.dd-check",
           h("input", { type: "checkbox", checked: true, onchange: e => { flow = e.target.checked; } }),
           h("span", "Các buổi sau tự chạy theo lịch " + l.sched.map(x => DAY_SHORT[x.d]).join(", "))) : null,
-        hasSched && later ? h("div.dd-help", { style: "margin-top:-6px" }, "Ngày đã dời được bỏ qua. Buổi nào rơi sau hôm nay sẽ thành ngày dự kiến.") : null),
+        hasSched && later ? h("div.dd-help", { style: "margin-top:-6px" }, "Ngày đã dời được bỏ qua. Buổi nào rơi vào hôm nay hoặc sau đó sẽ thành ngày dự kiến.") : null),
       h("div.dd-foot",
         h("button.dd-btn.soft.left", { onclick: async () => {
+          if (isAutoDay(l, c, s.d)) {
+            if (await confirmBox("Ngày " + dmy(s.d) + " đã qua và đúng lịch học nên web tự tính là đã học. Nếu hôm đó không học, mình ghi là dời buổi nhé?", "↻ Dời buổi này")) { close(); moveTaught(l, c, i); }
+            return;
+          }
           if (!(await confirmBox("Xoá buổi ngày " + dmy(s.d) + " của " + l.name + "? (Dùng khi bấm nhầm.)", "Xoá buổi"))) return;
           c.s.splice(i, 1);
           if (!c.s.length && !c.mv.length && !c.paid && l.courses.length > 1 && c === lastC(l)) l.courses.pop();
@@ -523,7 +547,7 @@
           const next = later ? c.s[i + 1].d : "";
           if (!flow && next && date > next && !(await confirmBox("Ngày " + dmy(date) + " đang sau buổi " + (i + 2) + " (" + dmy(next) + "). Vẫn lưu ngày này?", "Vẫn lưu"))) return;
           const snap = snapC(c);
-          s.d = date; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note;
+          s.d = date; s.auto = 0; if (note.trim()) s.note = note.trim().slice(0, 120); else delete s.note;
           if (i === 0 && c.ps) c.ps = date;
           let r = { moved: 0, future: [] };
           if (flow) r = reflowAfter(l, c, i);
