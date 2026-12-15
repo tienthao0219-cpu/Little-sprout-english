@@ -670,3 +670,4 @@ button.b1-sel.on .b1-sel-box::after { content: ""; position: absolute; left: 4px
 .b1-sel-sc.good { background: #E3F6EC; color: #1E7F55; } .b1-sel-sc.mid { background: #FFF3D6; color: #9A6B00; } .b1-sel-sc.bad { background: #FDE6EA; color: #B3324A; }
 
 .b1-dtip{margin-top:8px;font-size:14px;color:var(--muted,#6b7280);font-weight:700}
+.b1-dtime{margin-top:6px;font-size:12px;color:var(--muted,#6b7280)}

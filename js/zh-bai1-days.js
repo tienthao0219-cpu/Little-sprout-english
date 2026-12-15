@@ -356,7 +356,7 @@
       card.innerHTML = "";
       const pool = drillPool(l, kinds), picked = pool.filter(x => sel.has(x.id));
       const rows = [
-        h("div.b1-step", h("span.b1-num", "🎙"), h("div", h("h3", "Đọc xáo trộn"), h("p.b1-sub", "Cô tự đọc và thu âm từng phiên âm, Gemini chấm điểm, chấm xong mới được nghe mẫu. Âm nào chưa đạt sẽ quay lại sau vài âm khác, cho đến khi đọc đạt."))),
+        h("div.b1-step", h("span.b1-num", "🎙"), h("div", h("h3", "Đọc xáo trộn"), h("p.b1-sub", "Cô tự đọc và thu âm từng phiên âm, Gemini chấm điểm. Cần thì bấm 🔊 Nghe mẫu trước khi thu. Âm nào chưa đạt sẽ quay lại sau vài âm khác, cho đến khi đọc đạt."))),
         h("div.b1-drill-opt", h("span.b1-lab", "Luyện phần"), h("div.b1-chips", POOLS.map(([k, t, d]) => h("button.b1-pick" + (kinds.includes(k) ? ".on" : ""), { onclick: () => { kinds = kinds.includes(k) ? kinds.filter(x => x !== k) : kinds.concat(k); if (!kinds.length) kinds = [k]; save(); draw(); } }, h("b", t), h("small", d))))),
         h("div.b1-drill-opt", h("span.b1-lab", "Cách chọn âm"), h("div.b1-chips",
           h("button.b1-pick" + (mode === "rand" ? ".on" : ""), { onclick: () => { mode = "rand"; save(); draw(); } }, h("b", "🔀 Ngẫu nhiên"), h("small", "web chọn giúp, ưu tiên âm còn yếu")),
@@ -423,7 +423,7 @@
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * ok / total) + "%" })),
         h("div.b1-qcount", "Đã đạt " + ok + "/" + total + (queue.length ? " · còn " + (queue.length + 1) + " lượt đọc" : "")));
       const res = h("div.b1-res"), recB = h("button.b1-btn.rec.big", { onclick: toggle }, "🎙 Thu âm");
-      const acts = h("div.b1-acts.center", recB);
+      const acts = h("div.b1-acts.center", h("button.b1-btn.teach.big", { onclick: () => { Z.stopAudio(); it.play(); } }, "🔊 Nghe mẫu"), recB);
       const card = h("div.b1-dcard",
         again ? h("div.b1-dagain", "Đọc lại lần " + (again + 1)) : it.review ? h("div.b1-dagain.rev", "Ôn lại") : null,
         h("div.b1-dbig", it.word ? Z.tonePy(it.big) : h("span", it.big)),
@@ -458,27 +458,48 @@
         if (url) { try { const a = new Audio(url); a.setAttribute("playsinline", ""); await a.play(); return; } catch (e) { } }
         try { await B.playF32(mine); } catch (e) { toast("Chưa phát lại được bản thu: " + e.message); }
       }
+      let left = false;   // cô bấm "Không chờ" thì điểm về sau vẫn lưu nhưng không vẽ lại thẻ
+      function showModel(extra) {
+        acts.innerHTML = "";
+        if (it.tip && !card.querySelector(".b1-dtip")) card.append(h("div.b1-dtip", it.tip));
+        acts.append(h("button.b1-btn.teach", { onclick: () => it.play() }, "🔊 Nghe mẫu"), h("button.b1-btn.me", { onclick: playMine }, "▶ Giọng mình"),
+          h("button.b1-submit", { onclick: () => { Z.stopAudio(); draw(); } }, queue.length ? "Âm tiếp →" : "Xem kết quả"));
+        if (extra) res.append(extra);
+      }
+      function noWait() {
+        left = true; if (lg) lg.skipped = true; requeue(it);
+        res.innerHTML = ""; showModel(h("div.b1-msg", "Không chờ chấm: cô nghe mẫu rồi tự so. Âm này sẽ quay lại sau, điểm về sau vẫn được lưu."));
+      }
       async function grade() {
         if (!mine) return;
-        recB.disabled = true; res.innerHTML = ""; res.append(h("div.b1-msg", h("span.spinner"), " Gemini đang nghe…"));
+        left = false; recB.disabled = true; res.innerHTML = "";
+        const t0 = performance.now(), sec = h("span", "0"), phase = h("span", "Đang chuẩn bị giọng mẫu");
+        const tick = setInterval(() => { sec.textContent = Math.round((performance.now() - t0) / 1000); }, 500);
+        res.append(h("div.b1-msg", h("span.spinner"), " ", phase, "… ", sec, " giây"),
+          h("div.b1-acts", h("button.b1-link", { onclick: noWait }, "⏭ Không chờ, nghe mẫu luôn")));
+        let tPrep = 0, tAi = 0;
         try {
           const ref = await refReady();
-          const r = await Z.ai("pron", { target: it.t, audio: { mimeType: "audio/wav", data: Z.wavB64(mine, 16000) }, ref: ref ? { mimeType: "audio/wav", data: Z.wavB64(ref, 16000) } : null });
+          const body = { target: it.t, audio: { mimeType: "audio/wav", data: Z.wavB64(mine, 16000) }, ref: ref ? { mimeType: "audio/wav", data: Z.wavB64(ref, 16000) } : null };
+          tPrep = performance.now() - t0; phase.textContent = "Gemini đang nghe";
+          const r = await Z.ai("pron", body);
+          tAi = performance.now() - t0 - tPrep;
           const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
           const pr = l.prog[it.id] || (l.prog[it.id] = { b: 0, d: 0, ok: 0, bad: 0 }); pr.pl = s; pr.ps = Math.max(pr.ps || 0, s); Z.dirty(l);
+          if (left) return;
           if (lg) lg.tries.push(s);
           const good = s >= PASS;
           if (good) passed.add(it.id); else requeue(it);
           res.innerHTML = "";
-          acts.innerHTML = "";
-          if (it.tip && !card.querySelector(".b1-dtip")) card.append(h("div.b1-dtip", it.tip));
-          acts.append(h("button.b1-btn.teach", { onclick: () => it.play() }, "🔊 Nghe mẫu"), h("button.b1-btn.me", { onclick: playMine }, "▶ Giọng mình"),
-            h("button.b1-submit", { onclick: () => { Z.stopAudio(); draw(); } }, queue.length ? "Âm tiếp →" : "Xem kết quả"));
-          res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", good ? "Đạt rồi!" : "Chưa đạt, âm này sẽ quay lại sau vài âm khác.")), B.feedback(r, s));
+          showModel();
+          res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", good ? "Đạt rồi!" : "Chưa đạt, âm này sẽ quay lại sau vài âm khác.")), B.feedback(r, s),
+            h("div.b1-dtime", "⏱ chuẩn bị " + (tPrep / 1000).toFixed(1) + " giây · Gemini trả lời " + (tAi / 1000).toFixed(1) + " giây"));
           if (good && s >= 90 && L.confetti) L.confetti(30);
         } catch (e) {
-          res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message), h("div.b1-acts", h("button.b1-btn.send", { onclick: grade }, "📤 Nộp lại"), h("button.b1-link", { onclick: skip }, "Bỏ qua âm này")));
-        } finally { recB.disabled = false; }
+          if (left) return;
+          const at = Math.round((performance.now() - t0) / 1000);
+          res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message + " (sau " + at + " giây, lúc " + phase.textContent.toLowerCase() + ")"), h("div.b1-acts", h("button.b1-btn.send", { onclick: grade }, "📤 Nộp lại"), h("button.b1-link", { onclick: noWait }, "⏭ Nghe mẫu luôn")));
+        } finally { clearInterval(tick); recB.disabled = false; }
       }
       function skip() { if (lg) lg.skipped = true; Z.stopAudio(); draw(); }
       stage.append(h("div.b1-dskip", h("button.b1-link.mut", { onclick: skip }, "Bỏ qua âm này")));
