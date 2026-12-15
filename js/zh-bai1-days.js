@@ -325,7 +325,7 @@
   const POOLS = [["ini", "Thanh mẫu", "Ngày 1"], ["fin", "Vận mẫu", "Ngày 2"], ["ton", "Thanh điệu", "Ngày 3"], ["word", "Từ vựng", "cả 3 ngày"]];
   function drillPool(l, kinds) {
     const out = [];
-    if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.py, small: "thanh mẫu " + s.i, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
+    if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.i, small: "thanh mẫu", tip: "Thầy đọc là " + s.py, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
     if (kinds.includes("fin")) FINALS.forEach(x => out.push({ k: "fin", id: "fin_" + x.f, big: x.f, small: "vận mẫu", tip: "Đứng một mình đọc là " + x.solo, t: finT(x), ref: () => finalClip(l, x), play: () => playFinal(l, x) }));
     if (kinds.includes("ton")) TONE4.forEach(t => out.push({ k: "ton", id: "ton_" + t.n, big: t.m, small: t.name.toLowerCase(), t: tonT(t), ref: () => cut(l, t.clip), play: () => playTone(l, t) }));
     if (kinds.includes("word")) l.words.filter(w => !w.key && w.py).concat(l.sentences.filter(s => s.py)).forEach(w => out.push({ k: "word", id: w.id, word: w, big: w.py, small: w.vi, t: { hz: w.hz, py: w.py, vi: w.vi }, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) }));
