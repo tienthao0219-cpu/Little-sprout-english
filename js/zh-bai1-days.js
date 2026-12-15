@@ -326,7 +326,7 @@
   function drillPool(l, kinds) {
     const out = [];
     if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.py, small: "thanh mẫu " + s.i, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
-    if (kinds.includes("fin")) FINALS.forEach(x => out.push({ k: "fin", id: "fin_" + x.f, big: x.f, small: "vận mẫu · đọc " + x.solo, t: finT(x), ref: () => finalClip(l, x), play: () => playFinal(l, x) }));
+    if (kinds.includes("fin")) FINALS.forEach(x => out.push({ k: "fin", id: "fin_" + x.f, big: x.f, small: "vận mẫu", tip: "Đứng một mình đọc là " + x.solo, t: finT(x), ref: () => finalClip(l, x), play: () => playFinal(l, x) }));
     if (kinds.includes("ton")) TONE4.forEach(t => out.push({ k: "ton", id: "ton_" + t.n, big: t.m, small: t.name.toLowerCase(), t: tonT(t), ref: () => cut(l, t.clip), play: () => playTone(l, t) }));
     if (kinds.includes("word")) l.words.filter(w => !w.key && w.py).concat(l.sentences.filter(s => s.py)).forEach(w => out.push({ k: "word", id: w.id, word: w, big: w.py, small: w.vi, t: { hz: w.hz, py: w.py, vi: w.vi }, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) }));
     return out;
@@ -424,10 +424,11 @@
         h("div.b1-qcount", "Đã đạt " + ok + "/" + total + (queue.length ? " · còn " + (queue.length + 1) + " lượt đọc" : "")));
       const res = h("div.b1-res"), recB = h("button.b1-btn.rec.big", { onclick: toggle }, "🎙 Thu âm");
       const acts = h("div.b1-acts.center", recB);
-      stage.append(h("div.b1-dcard",
+      const card = h("div.b1-dcard",
         again ? h("div.b1-dagain", "Đọc lại lần " + (again + 1)) : it.review ? h("div.b1-dagain.rev", "Ôn lại") : null,
         h("div.b1-dbig", it.word ? Z.tonePy(it.big) : h("span", it.big)),
-        h("div.b1-dsmall", it.small)), acts, res);
+        h("div.b1-dsmall", it.small));
+      stage.append(card, acts, res);
       let mine = null, url = null, refP = null;
       // chuẩn bị sẵn giọng mẫu trong lúc cô thu âm, bấm Nộp chấm là gửi ngay
       const refReady = () => refP || (refP = Promise.resolve().then(() => it.ref()).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => null));
@@ -471,6 +472,7 @@
           if (good) passed.add(it.id); else requeue(it);
           res.innerHTML = "";
           acts.innerHTML = "";
+          if (it.tip && !card.querySelector(".b1-dtip")) card.append(h("div.b1-dtip", it.tip));
           acts.append(h("button.b1-btn.teach", { onclick: () => it.play() }, "🔊 Nghe mẫu"), h("button.b1-btn.me", { onclick: playMine }, "▶ Giọng mình"),
             h("button.b1-submit", { onclick: () => { Z.stopAudio(); draw(); } }, queue.length ? "Âm tiếp →" : "Xem kết quả"));
           res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", good ? "Đạt rồi!" : "Chưa đạt, âm này sẽ quay lại sau vài âm khác.")), B.feedback(r, s));
@@ -490,7 +492,7 @@
       stage.append(h("div.b1-done",
         h("div.b1-done-n", passed.size + "/" + rows.length), h("p", "âm đã đạt · " + first + " âm đạt ngay lần đầu"),
         h("div.b1-dsum", rows.map(r => h("div.b1-dsum-row" + (r.skipped && !passed.has(r.x.id) ? ".skip" : ""),
-          h("button.b1-play.sm", { onclick: () => r.x.play() }, "🔊"), h("b", r.x.big), h("span.b1-sub", r.x.small),
+          h("button.b1-play.sm", { onclick: () => r.x.play() }, "🔊"), h("b", r.x.big), h("span.b1-sub", r.x.small + (r.x.tip ? " · đọc " + r.x.tip.split(" ").pop() : "")),
           h("span.b1-dtries", r.tries.length ? r.tries.map(s => h("i.b1-score." + B.scoreTone(s), String(s))) : h("i.b1-sub", "bỏ qua"))))),
         h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { box.innerHTML = ""; drill(box, l, kinds, n, back, only); } }, "🔀 Lượt mới, thứ tự khác"), h("button.b1-btn", { onclick: back }, "Chọn dạng khác"))));
     }
