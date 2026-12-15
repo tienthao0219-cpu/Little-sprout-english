@@ -540,3 +540,32 @@
   .b1-dbig { font-size: 44px; }
   .b1-drill .b1-acts .b1-btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Trang chính: thẻ Bài 1 (3 ngày) */
+.zh-b1card { background: #fff; border-radius: 22px; padding: 18px; box-shadow: var(--shadow); border: 1px solid #F6C9D1; margin-bottom: 16px; }
+.zh-b1card-top { display: flex; align-items: center; gap: 14px; }
+.zh-b1card-top small { display: block; font-size: 11.5px; font-weight: 800; color: #B3324A; text-transform: uppercase; letter-spacing: .05em; }
+.zh-b1card-top b { display: block; font-size: 19px; line-height: 1.25; }
+.zh-b1card-top .btn { white-space: nowrap; }
+.zh-b1card-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.zh-b1day { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1.5px solid #E7E9F0; border-radius: 14px; text-decoration: none; color: var(--ink); background: #F7F8FB; transition: border-color .15s, background .15s; }
+.zh-b1day:hover { border-color: #F1A9B6; }
+.zh-b1day.on { border-color: #D9465F; background: #FDECEF; }
+.zh-b1day > span { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #fff; font-weight: 800; color: #6B7489; }
+.zh-b1day.on > span { background: #D9465F; color: #fff; }
+.zh-b1day div { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.zh-b1day small { font-size: 11px; font-weight: 800; color: #6B7489; text-transform: uppercase; letter-spacing: .04em; }
+.zh-b1day b { font-size: 15px; }
+.zh-b1day i { font-style: normal; font-size: 12.5px; color: #6B7489; }
+.zh-b1card-more { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #E7E9F0; }
+.zh-b1card-more a { font-weight: 800; font-size: 14px; color: #6B7489; text-decoration: none; }
+.zh-b1card-more a:hover { color: #D9465F; }
+.zh-olds { margin-top: 22px; }
+.zh-olds summary { cursor: pointer; font-weight: 800; color: #6B7489; font-size: 14.5px; padding: 6px 0; }
+.zh-olds p { margin: 4px 0 10px; }
+.zh-olds .zh-lcard { opacity: .75; }
+@media (max-width: 680px) {
+  .zh-b1card-top { flex-wrap: wrap; }
+  .zh-b1card-top .btn { flex-basis: 100%; justify-content: center; text-align: center; }
+  .zh-b1card-days { grid-template-columns: 1fr; gap: 6px; }
+}

@@ -389,16 +389,64 @@
       grid.append(h("div.zh-empty", h("div.zh-bigpanda.bob", "🐼"), h("h3", "Chưa có bài nào"), h("p.muted", "Cô bấm “Thêm bài mới”, gửi file PDF bài của thầy và file giọng thầy đọc. Gấu Trúc sẽ đọc PDF, lấy ra từ vựng và nối từng từ với giọng thầy."), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài đầu tiên")));
       return;
     }
+    /* Bài 1 dựng sẵn: gộp các bài "Bài 1" cô tự tạo trước đó (chuyển tiến độ sang, cất bài cũ xuống dưới) */
+    const OLD = " (bản cũ)", isOld = x => String(x.title || "").endsWith(OLD);
+    let st = list.find(x => x.meta && x.meta.starter === "bai1-phien-am");
+    const dups = st ? list.filter(x => x !== st && !isOld(x) && /^\s*bài\s*1(\D|$)/i.test(x.title || "")) : [];
+    if (dups.length) {
+      grid.append(h("div.empty", h("span.spinner"), " Đang gộp các bài “Bài 1” thành một…"));
+      try { await mergeIntoStarter(st.id, dups.map(x => x.id)); list = await store.list(); st = list.find(x => x.meta && x.meta.starter === "bai1-phien-am"); }
+      catch (e) { console.warn("zh merge", e); }
+      grid.innerHTML = "";
+    }
     list.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-    list.forEach((x, i) => {
+    const card = (x, i) => {
       const m = x.meta || {}, pct = m.words ? Math.round(100 * (m.known || 0) / m.words) : 0;
-      grid.append(h("a.zh-lcard.t" + (i % 6), { href: "#/teacher/zh/l/" + encodeURIComponent(x.id) },
+      return (h("a.zh-lcard.t" + (i % 6), { href: "#/teacher/zh/l/" + encodeURIComponent(x.id) },
         h("div.zh-ring", { style: "--p:" + pct }, h("span", m.emoji || EMOJI[i % EMOJI.length])),
         h("div.grow", h("b", x.title || "Bài chưa đặt tên"),
           h("div.row", { style: "gap:6px;margin-top:6px" }, h("span.pill.rose", (m.words || 0) + " từ"), m.clips ? h("span.pill.mint", "🔊 " + m.clips + " giọng thầy") : null, m.sets ? h("span.pill.butter", "📝 " + m.sets + " bộ bài tập") : null),
           h("div.small.muted", { style: "margin-top:6px" }, "Đã thuộc " + pct + "% · " + fmtDate(x.updated)))));
-    });
+    };
+    if (st) grid.before(starterCard(st));
+    const rest = list.filter(x => x !== st && !isOld(x)), olds = list.filter(x => x !== st && isOld(x));
+    rest.forEach((x, i) => grid.append(card(x, i + 1)));
+    if (!rest.length) grid.remove();
+    if (olds.length) body.append(h("details.zh-olds", h("summary", "📦 Bài cũ đã gộp vào Bài 1 (" + olds.length + ")"),
+      h("p.small.muted", "Tiến độ của các bài này đã chuyển sang Bài 1. Cô vẫn mở lại được nếu cần."),
+      h("div.zh-lessons", olds.map((x, i) => card(x, i + 2)))));
   }
+  function starterCard(x) {
+    const m = x.meta || {}, pct = m.words ? Math.round(100 * (m.known || 0) / m.words) : 0, base = "#/teacher/zh/l/" + encodeURIComponent(x.id) + "/";
+    let last = 2; try { last = +localStorage.getItem("lse_zh_b1day") || 2; } catch (e) { }
+    const days = (L.zh.B1 && L.zh.B1.DAYS) || [{ d: 1, name: "Thanh mẫu", demo: "b p m f…" }, { d: 2, name: "Vận mẫu", demo: "a o e ai…" }, { d: 3, name: "Thanh điệu", demo: "ā á ǎ à" }];
+    return h("section.zh-b1card",
+      h("div.zh-b1card-top",
+        h("div.zh-ring", { style: "--p:" + pct }, h("span", m.emoji || "🐼")),
+        h("div.grow", h("small", "Bài đang học"), h("b", x.title || "Bài 1"), h("div.small.muted", "Học trong 3 ngày · đã thuộc " + pct + "% · " + fmtDate(x.updated))),
+        h("a.btn.rose", { href: base + "hoc" + last }, "Học tiếp Ngày " + last + " →")),
+      h("div.zh-b1card-days", days.map(d => h("a.zh-b1day" + (d.d === last ? ".on" : ""), { href: base + "hoc" + d.d },
+        h("span", d.d), h("div", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo))))),
+      h("div.zh-b1card-more", h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
+  }
+  async function mergeIntoStarter(stId, ids) {
+    const st = await store.get(stId); st.prog = st.prog || {};
+    const pool = (st.words || []).filter(w => !w.key && w.hz).concat(st.sentences || []);
+    for (const id of ids) {
+      const o = await store.get(id), op = o.prog || {};
+      (o.words || []).concat(o.sentences || []).forEach(w => {
+        const p = op[w.id]; if (!p || !w.hz) return;
+        const t = pool.find(x => x.hz === w.hz || x.hz.replace(/[！!。.？?，,\s]/g, "") === String(w.hz).replace(/[！!。.？?，,\s]/g, "")); if (!t) return;
+        const q = st.prog[t.id];
+        if (!q) st.prog[t.id] = Object.assign({}, p);
+        else { q.b = Math.max(q.b || 0, p.b || 0); q.d = Math.max(q.d || 0, p.d || 0); q.ok = (q.ok || 0) + (p.ok || 0); q.bad = (q.bad || 0) + (p.bad || 0); if (p.ps != null) q.ps = Math.max(q.ps || 0, p.ps); if (p.pl != null && q.pl == null) q.pl = p.pl; }
+      });
+      o.title = String(o.title || "Bài 1") + OLD_TITLE;
+      await store.save(o);
+    }
+    await store.save(st);
+  }
+  const OLD_TITLE = " (bản cũ)";
 
   L.zhTab = async function (body, rest) {
     rest = rest || [];
