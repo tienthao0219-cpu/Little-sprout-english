@@ -415,6 +415,15 @@
       const gap = Math.min(queue.length, 2 + Math.floor(Math.random() * 3));
       queue.splice(Math.max(1, gap), 0, it);
     }
+    /** "Chưa nhớ": đẩy xa hơn, cách ít nhất 6 âm; lượt ngắn thì xuống cuối hàng */
+    function requeueFar(it) {
+      if (queue.length < 3) {
+        const fill = shuffle(round.filter(x => passed.has(x.id) && x !== it && !queue.includes(x))).slice(0, 3 - queue.length);
+        fill.forEach(x => queue.push(Object.assign(Object.create(x), { review: true })));
+      }
+      const pos = queue.length <= 6 ? queue.length : 6 + Math.floor(Math.random() * Math.min(4, queue.length - 5));
+      queue.splice(pos, 0, it);
+    }
     function draw(back) {
       stage.innerHTML = "";
       const total = round.length, ok = passed.size;
@@ -512,7 +521,8 @@
       function notYet() {   // "Chưa nhớ": cho âm này quay lại sau vài âm khác, không cần thu
         leave(); passed.delete(it.id); pulled.delete(it);
         if (lg) lg.later = (lg.later || 0) + 1;
-        if (!queue.includes(it)) requeue(it);
+        const at = queue.indexOf(it); if (at >= 0) queue.splice(at, 1);   // đã nằm trong hàng (vừa chấm chưa đạt) thì dời ra xa
+        requeueFar(it);
         draw();
       }
       function prevOne() {
