@@ -430,10 +430,9 @@
         h("div.b1-dsmall", it.small));
       stage.append(card, acts, res);
       let mine = null, url = null, refP = null;
-      // chuẩn bị sẵn giọng mẫu trong lúc cô thu âm, bấm Nộp chấm là gửi ngay
-      const refReady = () => refP || (refP = Promise.resolve().then(() => it.ref()).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => null));
+      // chuẩn bị giọng mẫu ngay sau khi thu xong (không làm lúc micro đang bật: iPad có thể treo); lỗi thì lần sau làm lại
+      const refReady = () => refP || (refP = Promise.resolve().then(() => Promise.race([it.ref(), new Promise(r => setTimeout(() => r(null), 15000))])).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => { refP = null; return null; }));
       async function toggle() {
-        refReady();
         if (Z.recording()) { if (stage._stop) stage._stop(); return; }
         try {
           await Z.recStart(it.t.py.length > 12 ? 10 : 5, () => stage._stop && stage._stop());
@@ -446,7 +445,7 @@
               if (pk < 0.006 || x.length < 16000 * 0.15) { res.append(h("div.b1-msg.bad", "Chưa nghe thấy tiếng. Cô nói to và gần micro hơn rồi bấm 🎙 Thu lại nhé.")); return; }
               if (pk < 0.3) { const g = Math.min(8, 0.6 / pk); for (let i = 0; i < x.length; i++) x[i] *= g; }
               if (url) try { URL.revokeObjectURL(url); } catch (e) { }
-              mine = x; url = null; try { url = URL.createObjectURL(blob); } catch (e) { }
+              mine = x; url = null; try { url = URL.createObjectURL(blob); } catch (e) { } refReady();
               res.append(h("div.b1-take", h("span.b1-take-ok", pk < 0.03 ? "Đã thu, nhưng tiếng hơi nhỏ" : "✓ Đã thu xong"),
                 h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"),
                 h("button.b1-btn.send", { onclick: grade }, "📤 Nộp chấm")));

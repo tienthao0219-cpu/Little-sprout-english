@@ -94,8 +94,10 @@
   }
   async function ai(mode, payload) {
     if (isDemo()) throw new Error("Chế độ DEMO chưa nối Gemini. Cô cần dán địa chỉ Apps Script vào js/config.js.");
-    const r = await L.api.call("zhAi", Object.assign({ mode }, payload));
-    return r.raw || {};
+    const lim = mode === "pron" ? 75000 : 240000;
+    let tm; const late = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error("Gemini chưa trả lời sau " + Math.round(lim / 1000) + " giây. Bấm nộp chấm lại nhé.")), lim); });
+    try { const r = await Promise.race([L.api.call("zhAi", Object.assign({ mode }, payload)), late]); return r.raw || {}; }
+    finally { clearTimeout(tm); }
   }
 
   /* ============================================================
@@ -213,7 +215,8 @@
     const sr = 16000, len = Math.max(1, Math.ceil((e - s) * sr));
     const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new O(1, len, sr);
     const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0, s, e - s);
-    const r = await new Promise((res, rej) => { off.oncomplete = ev => res(ev.renderedBuffer); const p = off.startRendering(); if (p && p.then) p.then(res, rej); });
+    // iPad đôi khi không bao giờ báo xong khi đang bận micro: chờ tối đa 8 giây rồi báo lỗi để chỗ gọi xử lý tiếp
+    const r = await new Promise((res, rej) => { const tm = setTimeout(() => rej(new Error("Chưa xử lý được âm thanh, thử lại nhé.")), 8000); off.oncomplete = ev => { clearTimeout(tm); res(ev.renderedBuffer); }; const p = off.startRendering(); if (p && p.then) p.then(b => { clearTimeout(tm); res(b); }, e => { clearTimeout(tm); rej(e); }); });
     return r.getChannelData(0).slice(0);
   }
   function wavB64(x, sr) {

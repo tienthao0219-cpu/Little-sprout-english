@@ -151,7 +151,7 @@
   /** một dòng luyện: nghe thầy, thu âm, nghe lại, kết quả. t = {id, hz, py, vi, ref:()=>Promise<{buf,s,e}|null>, play:()=>void} */
   function practiceRow(l, t, head) {
     const st = { blob: null, url: null, mine: null, graded: false, busy: false, refP: null };
-    const refReady = () => st.refP || (st.refP = Promise.resolve().then(() => t.ref()).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => null));
+    const refReady = () => st.refP || (st.refP = Promise.resolve().then(() => Promise.race([t.ref(), new Promise(r => setTimeout(() => r(null), 15000))])).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => { st.refP = null; return null; }));
     const res = h("div.b1-res"), recB = h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu âm"), meB = h("button.b1-btn.me", { disabled: true, onclick: playMine }, "▶ Nghe lại");
     const p = l.prog[t.id];
     const badge = h("span.b1-score" + (p && p.ps != null ? "." + scoreTone(p.pl) : ""), p && p.pl != null ? String(p.pl) : "");
@@ -183,7 +183,6 @@
     async function toggle() {
       if (st.busy) return;
       if (Z.recording()) { if (row._stop) row._stop(); return; }
-      refReady();
       try {
         await Z.recStart(t.hz.length > 4 ? 10 : 5, () => row._stop && row._stop());
         recB.classList.add("on"); recB.textContent = "■ Dừng"; res.innerHTML = "";
@@ -196,7 +195,7 @@
             if (pk < 0.3) { const g = Math.min(8, 0.6 / pk); for (let i = 0; i < x.length; i++) x[i] *= g; }   // tiếng nhỏ: tăng âm lượng để Gemini nghe rõ
             if (st.url) try { URL.revokeObjectURL(st.url); } catch (e) { }
             st.blob = blob; st.url = null; try { st.url = URL.createObjectURL(blob); } catch (e) { }
-            st.mine = x; st.graded = false; meB.disabled = false; row.classList.add("ready");
+            st.mine = x; refReady(); st.graded = false; meB.disabled = false; row.classList.add("ready");
             res.append(takeBox(pk < 0.03));
             row.dispatchEvent(new CustomEvent("b1rec", { bubbles: true }));
           } catch (e) { res.append(h("div.b1-msg.bad", e.message)); }
