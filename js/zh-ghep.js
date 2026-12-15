@@ -104,12 +104,12 @@
       const cols = grp === "all" ? groups.flatMap(g => g.ff) : groups[+grp].ff;
       const tbl = h("table.gh-table" + (grp === "all" ? ".wide" : ""));
       tbl.append(h("thead", h("tr", h("th.gh-corner", h("small", "thanh mẫu ↓"), h("small", "vận mẫu →")),
-        cols.map(f => h("th.gh-fh", { "data-f": f }, h("button", { title: "Nghe thầy đọc vần " + f, onclick: () => B.playFinal(l, B.FBY[f]) }, f))))));
+        cols.map(f => h("th.gh-fh", { "data-f": f }, h("button", { title: "Nghe thầy đọc vần " + f, onclick: () => { hl("f", f); B.playFinal(l, B.FBY[f]); } }, h("i.gh-spk", "🔊"), f))))));
       const tb = h("tbody");
       rowsDef.forEach(r => r.ii.forEach((i, k) => {
         const tr = h("tr" + (k === 0 ? ".gstart" : ""));
         const lab = i === "-" ? "∅" : i;
-        tr.append(h("th.gh-ih", { "data-i": i, title: r.name }, h("button", { onclick: () => { if (B.BY[i]) B.playSound(l, B.BY[i]); } }, lab), k === 0 ? h("small", r.name) : null));
+        tr.append(h("th.gh-ih", { "data-i": i, title: r.name }, B.BY[i] ? h("button", { title: "Nghe thầy đọc " + i, onclick: () => { hl("i", i); B.playSound(l, B.BY[i]); } }, h("i.gh-spk", "🔊"), lab) : h("span.gh-none", lab), k === 0 ? h("small", r.name) : null));
         cols.forEach(f => {
           const s = CELL[i + "|" + f];
           if (!s) { tr.append(h("td.gh-x")); return; }
@@ -121,6 +121,12 @@
       tbl.append(tb);
       wrap.innerHTML = ""; wrap.append(tbl);
       if (cur) mark();
+    }
+    /** tô sáng hàng / cột tiêu đề vừa bấm nghe */
+    function hl(kind, v) {
+      wrap.querySelectorAll(".gh-ih,.gh-fh").forEach(b => b.classList.remove("hear"));
+      const el = wrap.querySelector(kind === "i" ? '.gh-ih[data-i="' + v + '"]' : '.gh-fh[data-f="' + v + '"]');
+      if (el) { el.classList.add("hear"); setTimeout(() => el.classList.remove("hear"), 1400); }
     }
     function mark() {
       const [i, f] = split(cur);
@@ -178,7 +184,7 @@
     }
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "🧩"), h("div", h("h3", "Bảng ghép âm"), h("p.b1-sub", "Mỗi hàng là một thanh mẫu (Ngày 1), mỗi cột là một vận mẫu (Ngày 2). Bấm vào ô để nghe âm tiết ghép với 4 thanh (Ngày 3). Ô trống là tiếng Trung không có âm đó."))),
-      h("div.gh-legend", h("span", h("i.gh-k"), " ô bình thường: ghép thẳng"), h("span", h("i.gh-k.sp"), " ô viền cam: viết khác khi ghép, bấm để xem cách viết"), h("span", "∅ = không có thanh mẫu")),
+      h("div.gh-legend", h("span", h("i.gh-k"), " ô bình thường: ghép thẳng"), h("span", h("i.gh-k.sp"), " ô viền cam: viết khác khi ghép, bấm để xem cách viết"), h("span", "🔊 bấm thanh mẫu (cột trái) hoặc vận mẫu (hàng trên) để nghe thầy đọc riêng"), h("span", "∅ = không có thanh mẫu")),
       chips, wrap, panel,
       h("div.b1-hint", "💡 Âm thầy đã đọc trong bài (như bō, ā, yī) dùng giọng thầy. Các âm còn lại Gemini đọc kèm chữ Hán để đúng thanh, lần đầu cần vài giây, sau đó web lưu lại.")));
     drawChips(); drawTable(); open("ba", false);

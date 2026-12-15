@@ -166,9 +166,16 @@
   function stopAudio() { if (playing) { try { playing.stop(); } catch (e) { } playing = null; } try { speechSynthesis.cancel(); } catch (e) { } }
   function playBuf(buf, s, e) {
     stopAudio();
-    const c = AC(), src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
-    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration;
-    src.start(0, s, Math.max(0.05, end - s)); playing = src;
+    const c = AC(), src = c.createBufferSource(); src.buffer = buf;
+    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s);
+    // vào và ra nhẹ vài chục mili giây để đoạn cắt không bị "bụp" hay rung ở cuối
+    try {
+      const g = c.createGain(), t0 = c.currentTime || 0, fi = Math.min(0.015, len / 4), fo = Math.min(0.06, len / 3);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + fi);
+      g.gain.setValueAtTime(1, t0 + len - fo); g.gain.linearRampToValueAtTime(0, t0 + len);
+      src.connect(g); g.connect(c.destination);
+    } catch (er) { src.connect(c.destination); }
+    src.start(0, s, len); playing = src;
     return new Promise(r => { src.onended = r; });
   }
   const clipRange = (clip, dur) => ({ s: Math.max(0, (+clip.s || 0) - 0.08), e: clip.e ? Math.min(dur, +clip.e + 0.12) : dur });

@@ -590,9 +590,13 @@
 .gh-table thead th.gh-corner { left: 0; z-index: 3; text-align: left; padding: 6px 8px; line-height: 1.2; }
 .gh-corner small { display: block; font-size: 10.5px; color: var(--mut); font-weight: 700; white-space: nowrap; }
 .gh-table tr.gstart > * { border-top: 2px solid var(--bd); }
-.gh-fh button, .gh-ih button { border: 0; background: none; font: inherit; font-weight: 800; color: var(--ink); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
-.gh-fh button { color: #1E7F55; }
-.gh-ih button { color: var(--ac); font-size: 16px; }
+.gh-fh button, .gh-ih button { border: 1.5px solid transparent; font: inherit; font-weight: 800; color: var(--ink); cursor: pointer; padding: 3px 7px; border-radius: 9px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; transition: transform .12s, background .12s; }
+.gh-fh button { color: #1E7F55; background: #EAF7F0; border-color: #BFE6D2; }
+.gh-ih button { color: var(--ac); font-size: 16px; background: var(--ac-s); border-color: #F6C9D1; }
+.gh-fh button:hover, .gh-ih button:hover { transform: translateY(-1px); }
+.gh-spk { font-style: normal; font-size: 10px; opacity: .65; }
+.gh-none { font-weight: 800; color: var(--mut); padding: 3px 7px; }
+.gh-fh.hear button, .gh-ih.hear button { background: #FFE08A; border-color: #F2C14E; }
 .gh-ih small { display: block; font-size: 10px; color: var(--mut); font-weight: 600; white-space: nowrap; }
 .gh-fh.on button, .gh-ih.on button { background: #FFF1C9; }
 .gh-c { min-width: 54px; padding: 8px 6px; border: 1.5px solid transparent; border-radius: 10px; background: var(--bg2); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }

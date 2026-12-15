@@ -51,7 +51,7 @@
   const FINALS = [
     F("a", "ā", [FA, 5.70, 6.44], "giống “a” tiếng Việt", "Miệng mở to, lưỡi nằm thấp và thả lỏng.", ["e"]),
     F("o", "ō", [FA, 9.81, 10.55], "gần “ô”, môi tròn hơn", "Môi tròn, hơi chu ra, giữ nguyên khẩu hình.", ["uo", "ou"]),
-    F("e", "ē", [FE, 0.42, 1.55], "gần “ưa” trượt nhẹ sang “ơ”", "Miệng mở vừa, môi không tròn, lưỡi lùi về sau.", ["o", "er"]),
+    F("e", "ē", [FE, 0.42, 0.96], "gần “ưa” trượt nhẹ sang “ơ”", "Miệng mở vừa, môi không tròn, lưỡi lùi về sau.", ["o", "er"]),
     F("i", "yī", [FA, 0.67, 1.37], "giống “i” tiếng Việt", "Môi dẹt, kéo nhẹ sang hai bên như đang cười.", ["ü"], "Đứng một mình viết yi."),
     F("u", "wū", [FA, 1.97, 2.63], "giống “u” tiếng Việt", "Môi tròn, chu ra phía trước.", ["ü", "o"], "Đứng một mình viết wu."),
     F("ü", "yū", [FA, 3.21, 4.02], "gần “uy” nhưng giữ môi tròn suốt", "Đặt lưỡi như khi đọc i, rồi tròn môi như u. Không trượt từ u sang i.", ["u", "i"], "Đứng một mình viết yu. Sau j, q, x, y bỏ hai chấm: ju, qu, xu, yu."),
