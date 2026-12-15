@@ -344,7 +344,7 @@
   }
   /* lưu tiến độ chậm (gộp nhiều lần bấm thành 1 lần lưu) */
   let saveT = null, saveL = null;
-  function dirty(l) { saveL = l; clearTimeout(saveT); saveT = setTimeout(flush, 5000); }
+  function dirty(l) { if (saveL && saveL !== l) { const p = saveL; store.save(p).catch(e => console.warn("zh save", e)); } saveL = l; clearTimeout(saveT); saveT = setTimeout(flush, 5000); }
   async function flush() { clearTimeout(saveT); saveT = null; const l = saveL; saveL = null; if (!l) return; try { await store.save(l); } catch (e) { console.warn("zh save", e); toast("Chưa lưu được tiến độ: " + e.message, 4000); } }
   window.addEventListener("hashchange", () => { stopAudio(); if (recording()) recStop(); flush(); });
   window.addEventListener("pagehide", () => { flush(); });
@@ -377,12 +377,12 @@
     body.append(banner());
     const hintBox = h("div"); body.append(hintBox); noKeyHint(hintBox);
     const grid = h("div.zh-lessons", h("div.empty", h("span.spinner"), " Đang tải các bài…"));
-    body.append(h("div.row.space", { style: "margin:18px 0 10px" }, h("h3", "📚 Bài học của mình"), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài mới")), grid);
+    body.append(h("div.row.space", { style: "margin:18px 0 10px" }, h("h3", "📚 Bài học của mình"), h("div.row", { style: "gap:8px" }, h("a.btn.mint", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài mới"))), grid);
     let list = [];
     try { list = await store.list(); } catch (e) { grid.innerHTML = ""; grid.append(h("div.err", e.message + (/Hành động không hợp lệ/.test(e.message) ? " (Apps Script chưa có phần tiếng Trung: cô dán Code.gs mới và triển khai phiên bản mới, xem HUONG-DAN.md)" : ""))); return; }
     grid.innerHTML = "";
     if (L.zh.STARTER && !list.some(x => x.meta && x.meta.starter === L.zh.STARTER.meta.starter)) {
-      body.insertBefore(h("div.card.zh-starter", h("span.zh-starter-ico", "🎁"), h("div.grow", h("b", "Bài 1 · Phiên âm và phát âm (dựng sẵn)"), h("div.small.muted", "Bảng thanh mẫu có giọng thầy, luyện từng âm, từ mở rộng và bài luyện tập. Bấm Mở bài, web tự lấy giọng thầy từ Drive.")),
+      body.insertBefore(h("div.card.zh-starter", h("span.zh-starter-ico", "🎁"), h("div.grow", h("b", "Bài 1 · Ngữ âm (dựng sẵn)"), h("div.small.muted", "Bảng thanh mẫu có giọng thầy, luyện từng âm, từ mở rộng và bài luyện tập. Bấm Mở bài, web tự lấy giọng thầy từ Drive.")),
         h("button.btn.mint", { onclick: async e => { e.currentTarget.disabled = true; try { const l = await L.zh.makeStarter(); go("l/" + encodeURIComponent(l.id)); } catch (err) { toast(err.message, 4000); e.currentTarget.disabled = false; } } }, "Mở bài")), grid.previousSibling);
     }
     if (!list.length) {
@@ -423,11 +423,11 @@
     return h("section.zh-b1card",
       h("div.zh-b1card-top",
         h("div.zh-ring", { style: "--p:" + pct }, h("span", m.emoji || "🐼")),
-        h("div.grow", h("small", "Bài đang học"), h("b", x.title || "Bài 1"), h("div.small.muted", "Học trong 3 ngày · đã thuộc " + pct + "% · " + fmtDate(x.updated))),
+        h("div.grow", h("small", "Bài đang học"), h("b", x.title === "Bài 1 · Phiên âm và phát âm" ? "Bài 1 · Ngữ âm" : x.title || "Bài 1"), h("div.small.muted", "Học trong 3 ngày · đã thuộc " + pct + "% · " + fmtDate(x.updated))),
         h("a.btn.rose", { href: base + "hoc" + last }, "Học tiếp Ngày " + last + " →")),
       h("div.zh-b1card-days", days.map(d => h("a.zh-b1day" + (d.d === last ? ".on" : ""), { href: base + "hoc" + d.d },
         h("span", d.d), h("div", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo))))),
-      h("div.zh-b1card-more", h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
+      h("div.zh-b1card-more", h("a", { href: base + "ghep" }, "🧩 Bảng ghép âm"), h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
   }
   async function mergeIntoStarter(stId, ids) {
     const st = await store.get(stId); st.prog = st.prog || {};
@@ -444,6 +444,7 @@
       o.title = String(o.title || "Bài 1") + OLD_TITLE;
       await store.save(o);
     }
+    if (st.title === "Bài 1 · Phiên âm và phát âm") st.title = "Bài 1 · Ngữ âm";
     await store.save(st);
   }
   const OLD_TITLE = " (bản cũ)";
@@ -452,6 +453,7 @@
     rest = rest || [];
     body.classList.add("zh");
     if (rest[0] === "edit") return editView(body, rest[1] ? decodeURIComponent(rest[1]) : "new");
+    if (rest[0] === "tonghop" && L.zh.mixView) return L.zh.mixView(body);
     if (rest[0] === "l" && rest[1]) return lessonView(body, decodeURIComponent(rest[1]), rest[2] || "cards");
     return homeView(body);
   };

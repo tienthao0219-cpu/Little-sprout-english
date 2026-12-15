@@ -50,7 +50,7 @@
   /* Bài 1 dựng sẵn (từ slide và tin nhắn của thầy). Giọng thầy gắn sau bằng thư mục Drive: tên file khớp "key". */
   const G = (key, hz, py, vi, note) => ({ key, hz, py, vi, pos: "thanh mẫu", note });
   Z.STARTER = {
-    title: "Bài 1 · Phiên âm và phát âm", meta: { emoji: "🐼", starter: "bai1-phien-am", drive: "1Op3r7qJIyyJhX4ee--_ki3MXnH-3G5xB" },
+    title: "Bài 1 · Ngữ âm", meta: { emoji: "🐼", starter: "bai1-phien-am", drive: "1Op3r7qJIyyJhX4ee--_ki3MXnH-3G5xB" },
     words: [
       G("bpmf", "玻坡摸佛", "bō pō mō fó", "Nhóm âm môi b, p, m, f (đọc kèm o)", "p bật hơi, b không bật hơi"),
       G("dtnl", "得特讷勒", "dé tè nè lè", "Nhóm đầu lưỡi d, t, n, l (đọc kèm e)", "e đọc như “ưa” trượt sang “ơ”. t bật hơi"),
@@ -128,7 +128,7 @@
     const hintBox = h("div"); body.append(hintBox); Z.noKeyHint(hintBox);
 
     /* --- tên bài --- */
-    const title = h("input.zh-title-in", { value: l.title, placeholder: "Ví dụ: Bài 1 · Phiên âm và phát âm", oninput: e => { l.title = e.target.value; } });
+    const title = h("input.zh-title-in", { value: l.title, placeholder: "Ví dụ: Bài 2 · Chào hỏi", oninput: e => { l.title = e.target.value; } });
     const emo = h("div.zh-emojis", Z.EMOJI.map(e => h("button" + ((l.meta.emoji || "🐼") === e ? ".on" : ""), { onclick: ev => { l.meta.emoji = e; emo.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === ev.currentTarget)); } }, e)));
     body.append(h("div.card.zh-sec", h("label.field", h("span", "Tên bài"), title), h("div.small.muted", { style: "margin:10px 0 4px" }, "Biểu tượng của bài"), emo));
 

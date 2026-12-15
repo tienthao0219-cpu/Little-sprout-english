@@ -9,8 +9,9 @@
 
   /* ---------- file giọng thầy theo ngày ---------- */
   const FA = "1K9RQ9EFS_83FUT9.aac", FB = "1K9RQ9KV2_83FUT9.aac", FT = "1K9RQ9RSI_83FUT9.aac";
+  const FE = "van-mau-e.m4a";   // vần e đọc riêng: file cô gửi ngày 15/12, cất trong thư mục DAY 2
   const DRIVE = {
-    2: { folder: "1wdjLvnRUOR9tn6NEVTj8zs7SfEMA0wEA", files: [FA, FB] },
+    2: { folder: "1wdjLvnRUOR9tn6NEVTj8zs7SfEMA0wEA", files: [FA, FB, FE] },
     3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT] }
   };
   const fileOf = (l, n) => (l.files || []).find(f => f.name === n && f.kind !== "doc");
@@ -50,7 +51,7 @@
   const FINALS = [
     F("a", "ā", [FA, 5.70, 6.44], "giống “a” tiếng Việt", "Miệng mở to, lưỡi nằm thấp và thả lỏng.", ["e"]),
     F("o", "ō", [FA, 9.81, 10.55], "gần “ô”, môi tròn hơn", "Môi tròn, hơi chu ra, giữ nguyên khẩu hình.", ["uo", "ou"]),
-    F("e", "ē", null, "gần “ưa” trượt nhẹ sang “ơ”", "Miệng mở vừa, môi không tròn, lưỡi lùi về sau. Thầy đọc âm này ở Ngày 1 trong gē, dé.", ["o", "er"]),
+    F("e", "ē", [FE, 0.42, 1.55], "gần “ưa” trượt nhẹ sang “ơ”", "Miệng mở vừa, môi không tròn, lưỡi lùi về sau.", ["o", "er"]),
     F("i", "yī", [FA, 0.67, 1.37], "giống “i” tiếng Việt", "Môi dẹt, kéo nhẹ sang hai bên như đang cười.", ["ü"], "Đứng một mình viết yi."),
     F("u", "wū", [FA, 1.97, 2.63], "giống “u” tiếng Việt", "Môi tròn, chu ra phía trước.", ["ü", "o"], "Đứng một mình viết wu."),
     F("ü", "yū", [FA, 3.21, 4.02], "gần “uy” nhưng giữ môi tròn suốt", "Đặt lưỡi như khi đọc i, rồi tròn môi như u. Không trượt từ u sang i.", ["u", "i"], "Đứng một mình viết yu. Sau j, q, x, y bỏ hai chấm: ju, qu, xu, yu."),
@@ -99,9 +100,9 @@
   async function finalClip(l, x) { return x.clip ? cut(l, x.clip) : null; }
   async function playFinal(l, x) {
     try {
-      if (!x.clip) return await B.playSound(l, B.BY.g);   // e: thầy đọc trong gē ở Ngày 1
       const c = await finalClip(l, x);
       if (c) return await Z.playBuf(c.buf, c.s, c.e);
+      if (x.f === "e") return await B.playSound(l, B.BY.g);   // chưa lấy được file vần e: tạm dùng gē của Ngày 1
       toast("Chưa có giọng thầy cho vần " + x.f + ". Mở Ngày 2 khi có mạng để web lấy file từ Drive nhé.", 4000);
     } catch (e) { toast("Chưa phát được giọng thầy: " + e.message, 4000); }
   }
@@ -175,6 +176,7 @@
     const add = (list, arr, d, pre) => list.forEach(x => { if (!arr.some(y => y.hz === x.hz)) { arr.push(Object.assign({ id: uid(pre), pos: "", note: "", clip: null, day: d }, x)); changed = true; } });
     if (!l.meta.d2) { add(W2, l.words, 2, "w"); add(S2, l.sentences, 2, "s"); l.meta.d2 = 1; changed = true; }
     if (!l.meta.d3) { add(W3, l.words, 3, "w"); add(S3, l.sentences, 3, "s"); l.meta.d3 = 1; changed = true; }
+    if (l.title === "Bài 1 · Phiên âm và phát âm") { l.title = "Bài 1 · Ngữ âm"; changed = true; }   // tên mới (15/12)
     return changed;
   }
   if (Z.STARTER && !Z.STARTER.meta.d2) {   // bài tạo mới cũng có đủ 3 ngày
@@ -453,5 +455,5 @@
     { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" }
   ];
 
-  Object.assign(B, { FINALS, FBY, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);

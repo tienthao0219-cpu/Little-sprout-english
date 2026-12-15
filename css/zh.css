@@ -569,3 +569,78 @@
   .zh-b1card-top .btn { flex-basis: 100%; justify-content: center; text-align: center; }
   .zh-b1card-days { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* ===== Bài 1 · Tổng hợp: bảng ghép âm (zh-ghep.js) ===== */
+.b1-days { grid-template-columns: repeat(4, 1fr); }
+.b1-day.ghep .b1-day-n { background: #FFF4D6; font-size: 16px; }
+.b1-day.ghep.on .b1-day-n { background: var(--ac); }
+.gh-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mut); margin: 4px 0 10px; }
+.gh-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gh-k { display: inline-block; width: 18px; height: 14px; border-radius: 4px; border: 1.5px solid var(--bd); background: #fff; }
+.gh-k.sp { border-color: #F0A23B; background: #FFF6E8; }
+.gh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.gh-chip { border: 1.5px solid var(--bd); background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.gh-chip.on { border-color: var(--ac); background: var(--ac); color: #fff; }
+.gh-wrap { overflow: auto; max-height: 62vh; border: 1.5px solid var(--bd); border-radius: 14px; background: #fff; -webkit-overflow-scrolling: touch; }
+.gh-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; }
+.gh-table.wide { width: max-content; }
+.gh-table th, .gh-table td { padding: 3px; text-align: center; border-bottom: 1px solid #F0F1F5; }
+.gh-table thead th { position: sticky; top: 0; z-index: 2; background: #FAFBFD; border-bottom: 1.5px solid var(--bd); }
+.gh-table th.gh-ih { position: sticky; left: 0; z-index: 1; background: #FAFBFD; border-right: 1.5px solid var(--bd); min-width: 62px; text-align: left; padding-left: 8px; }
+.gh-table thead th.gh-corner { left: 0; z-index: 3; text-align: left; padding: 6px 8px; line-height: 1.2; }
+.gh-corner small { display: block; font-size: 10.5px; color: var(--mut); font-weight: 700; white-space: nowrap; }
+.gh-table tr.gstart > * { border-top: 2px solid var(--bd); }
+.gh-fh button, .gh-ih button { border: 0; background: none; font: inherit; font-weight: 800; color: var(--ink); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.gh-fh button { color: #1E7F55; }
+.gh-ih button { color: var(--ac); font-size: 16px; }
+.gh-ih small { display: block; font-size: 10px; color: var(--mut); font-weight: 600; white-space: nowrap; }
+.gh-fh.on button, .gh-ih.on button { background: #FFF1C9; }
+.gh-c { min-width: 54px; padding: 8px 6px; border: 1.5px solid transparent; border-radius: 10px; background: var(--bg2); font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.gh-c:hover { border-color: #C9CEDB; }
+.gh-c.sp { background: #FFF6E8; border-color: #F6C98A; }
+.gh-c.on { background: var(--ac); border-color: var(--ac); color: #fff; }
+.gh-x { background: repeating-linear-gradient(135deg, #fff 0 6px, #F6F7FA 6px 8px); }
+.gh-panel { margin-top: 14px; }
+.gh-panel:empty { display: none; }
+.gh-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.gh-big b { font-family: var(--hfont); font-size: 40px; line-height: 1; }
+.gh-formula { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gh-formula > i { font-style: normal; color: var(--mut); font-weight: 800; }
+.gh-part { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--bd); background: #fff; font: inherit; cursor: pointer; }
+.gh-part b { font-size: 18px; }
+.gh-part small { font-size: 11px; color: var(--mut); font-weight: 700; }
+.gh-part.f-i { background: var(--ac-s); border-color: #F6C9D1; } .gh-part.f-i b { color: var(--ac); }
+.gh-part.f-f { background: #EAF7F0; border-color: #BFE6D2; } .gh-part.f-f b { color: #1E7F55; }
+.gh-part.f-t { background: #EEF3FD; border-color: #C9D8F6; cursor: default; } .gh-part.f-t b { color: #3C7BE0; }
+.gh-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFF6E8; color: #7A4A0B; font-size: 14px; }
+.gh-tones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 10px; }
+.gh-t { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1.5px solid var(--bd); border-radius: 14px; background: #fff; font: inherit; cursor: pointer; }
+.gh-t b { font-size: 22px; }
+.gh-t.zt1 b { color: var(--zt1); } .gh-t.zt2 b { color: var(--zt2); } .gh-t.zt3 b { color: var(--zt3); } .gh-t.zt4 b { color: var(--zt4); }
+.gh-t .zh-hz { font-size: 15px; color: var(--mut); }
+.gh-t small, .gh-noch { font-size: 11px; color: var(--mut); font-weight: 700; }
+.gh-t.on { border-color: var(--ink); background: #F7F8FB; box-shadow: 0 0 0 2px rgba(0,0,0,.04); }
+.gh-t.off { opacity: .45; cursor: default; background: var(--bg2); }
+.gh-status { font-size: 13px; color: var(--mut); margin: 6px 0; min-height: 1em; }
+.gh-status:empty { display: none; }
+.gh-prac { margin-top: 10px; }
+.gh-pick { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; margin: 10px 0; }
+.gh-pick-o { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gh-pick-o .b1-opt { text-align: center; font-size: 17px; min-height: 46px; padding: 8px 6px; }
+.gh-pick-o .zt1 { color: var(--zt1); } .gh-pick-o .zt2 { color: var(--zt2); } .gh-pick-o .zt3 { color: var(--zt3); } .gh-pick-o .zt4 { color: var(--zt4); }
+/* Luyện tổng hợp */
+.mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.mx-tick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--bd); border-radius: 12px; background: #fff; cursor: pointer; }
+.mx-tick.on { border-color: var(--ac); background: var(--ac-s); }
+.mx-tick input { width: 18px; height: 18px; accent-color: var(--ac); flex: none; }
+.mx-tick span { display: flex; flex-direction: column; min-width: 0; }
+.mx-tick small { font-size: 12px; color: var(--mut); }
+.mx-tick.dim { opacity: .5; }
+@media (max-width: 900px) { .b1-days { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 680px) {
+  .b1-days { grid-template-columns: 1fr 1fr; }
+  .gh-pick { grid-template-columns: 1fr; gap: 4px; }
+  .gh-pick-o { grid-template-columns: repeat(2, 1fr); }
+  .gh-c { min-width: 46px; padding: 7px 4px; font-size: 14px; }
+  .gh-tones { grid-template-columns: repeat(2, 1fr); }
+}
