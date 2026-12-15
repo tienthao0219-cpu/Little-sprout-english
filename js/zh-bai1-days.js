@@ -509,6 +509,12 @@
         if (!handled && !passed.has(it.id)) { if (pulled.delete(it)) requeue(it); else if (lg && !lg.tries.length) lg.skipped = true; }   // âm chưa đạt mà mình lùi lại xem thì vẫn xếp lại vào hàng
         leave(); draw();
       }
+      function notYet() {   // "Chưa nhớ": cho âm này quay lại sau vài âm khác, không cần thu
+        leave(); passed.delete(it.id); pulled.delete(it);
+        if (lg) lg.later = (lg.later || 0) + 1;
+        if (!queue.includes(it)) requeue(it);
+        draw();
+      }
       function prevOne() {
         if (seen.length < 2) return;
         leave(); seen.pop();
@@ -519,6 +525,7 @@
       }
       stage.append(h("div.b1-dnav",
         h("button.b1-btn.ghost", { onclick: prevOne, disabled: seen.length < 2 }, "◀ Âm trước"),
+        h("button.b1-btn.later", { onclick: notYet }, "🔁 Chưa nhớ"),
         h("button.b1-btn.ghost", { onclick: nextOne }, queue.length ? "Âm sau ▶" : "Xem kết quả ▶")));
     }
     function done() {
@@ -530,7 +537,7 @@
         h("div.b1-done-n", passed.size + "/" + rows.length), h("p", "âm đã đạt · " + first + " âm đạt ngay lần đầu"),
         h("div.b1-dsum", rows.map(r => h("div.b1-dsum-row" + (r.skipped && !passed.has(r.x.id) ? ".skip" : ""),
           h("button.b1-play.sm", { onclick: () => r.x.play() }, "🔊"), h("b", r.x.big), h("span.b1-sub", r.x.small + (r.x.tip ? " · đọc " + r.x.tip.split(" ").pop() : "")),
-          h("span.b1-dtries", r.tries.length ? r.tries.map(s => h("i.b1-score." + B.scoreTone(s), String(s))) : h("i.b1-sub", "bỏ qua"))))),
+          h("span.b1-dtries", r.tries.length ? r.tries.map(s => h("i.b1-score." + B.scoreTone(s), String(s))) : r.later ? null : h("i.b1-sub", "bỏ qua"), r.later ? h("i.b1-dlater", "🔁 chưa nhớ" + (r.later > 1 ? " ×" + r.later : "")) : null)))),
         h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { box.innerHTML = ""; drill(box, l, kinds, n, back, only); } }, "🔀 Lượt mới, thứ tự khác"), h("button.b1-btn", { onclick: back }, "Chọn dạng khác"))));
     }
     draw();

@@ -520,6 +520,8 @@
 .b1-dskip { text-align: center; margin-top: 12px; }
 .b1-dnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line, #e7dfe3); }
 .b1-dnav .b1-btn[disabled] { opacity: .35; pointer-events: none; }
+.b1-dnav .b1-btn.later { background: #FFF6E5; color: #9A5B00; border: 1px solid #F3D9A6; }
+.b1-dlater { font-style: normal; font-size: 12px; font-weight: 700; color: #9A5B00; background: #FFF6E5; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
 .b1-link.mut { color: var(--mut); font-weight: 700; font-size: 13px; }
 .b1-link.mut:hover { color: var(--ink); }
 .b1-play.sm { padding: 3px 10px; font-size: 13px; }
