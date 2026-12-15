@@ -250,34 +250,53 @@
 
   /* ---------- trang bài ---------- */
   const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["hoi", "💬 Hỏi gia sư"]];
+  const DAYKEY = "lse_zh_b1day";
   Z.bai1View = async function (body, l, sub) {
+    const B = Z.B1, m = /^hoc([123])$/.exec(sub || "");
+    let day = m ? +m[1] : 0;
     sub = sub === "luyen" || sub === "hoi" ? sub : "hoc";
+    if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
+    if (B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { });
     body.classList.add("b1");
-    const done = SOUNDS.filter(s => (l.prog["snd_" + s.i] || {}).ps >= 75).length;
+    const prog = B.DAYS ? B.DAYS.map(d => B.dayProgress(l, d.d)) : [];
+    const got = prog.reduce((a, p) => a + p.got, 0), all = prog.reduce((a, p) => a + p.all, 0);
     const vocab = l.words.filter(w => !w.key);
+    const tabHref = k => "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + (k === "hoc" ? "hoc" + (day || 1) : k);
     body.append(h("div.b1-head",
       h("a.b1-back", { href: "#/teacher/zh" }, "← Các bài"),
-      h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Bài 1"), h("h2", "Phiên âm và phát âm"), h("div.b1-sub", "23 thanh mẫu · " + vocab.length + " từ · " + l.sentences.length + " câu")),
-        h("div.b1-meter", h("b", done + "/23"), h("span", "âm đã đạt"))),
-      h("div.b1-tabs", TABS.map(([k, t]) => h("a" + (k === sub ? ".on" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + k }, t)))));
+      h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Bài 1 · học trong 3 ngày"), h("h2", "Phiên âm và phát âm"), h("div.b1-sub", "23 thanh mẫu · 36 vận mẫu · 4 thanh điệu · " + vocab.length + " từ · " + l.sentences.length + " câu")),
+        h("div.b1-meter", h("b", got + "/" + all), h("span", "âm đã đạt"))),
+      h("div.b1-tabs", TABS.map(([k, t]) => h("a" + (k === sub ? ".on" : ""), { href: tabHref(k) }, t)))));
     const note = h("div"); body.append(note);
     const box = h("div"); body.append(box);
     if (sub === "hoi") { Z.askView(box, l); return; }
-    if (sub === "luyen") { practiceTab(box, l); ensureTeacher(l, note); return; }
-    learnTab(box, l);
-    ensureTeacher(l, note).then(ok => { if (ok) { box.innerHTML = ""; learnTab(box, l); } });
+    if (sub === "luyen") { practiceTab(box, l); ensureTeacher(l, note); B.ensureDay(l, 2); B.ensureDay(l, 3); return; }
+    body.insertBefore(dayNav(l, day, prog), note);
+    const draw = () => { box.innerHTML = ""; box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
+    draw();
+    if (day === 1) ensureTeacher(l, note).then(ok => { if (ok) draw(); });
+    else B.ensureDay(l, day, note).then(ok => { if (ok) draw(); });
   };
+  /** thanh chọn ngày: 3 ngày nối nhau thành một bài */
+  function dayNav(l, day, prog) {
+    return h("nav.b1-days", Z.B1.DAYS.map((d, k) => h("a.b1-day" + (d.d === day ? ".on" : "") + (prog[k].got === prog[k].all ? ".done" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/hoc" + d.d },
+      h("span.b1-day-n", d.d), h("span.b1-day-t", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo)),
+      h("span.b1-day-p", h("i", { style: "width:" + Math.round(100 * prog[k].got / prog[k].all) + "%" }), h("small", prog[k].got + "/" + prog[k].all)))));
+  }
+  /** mở đầu chung của cả bài: một âm tiết = thanh mẫu + vận mẫu + thanh điệu; ngày nào học phần nào thì phần đó sáng lên */
+  function intro(day) {
+    const part = (cls, d, big, lab) => h("span." + cls + (d === day ? ".now" : ""), h("b", big), h("small", lab), h("em", "Ngày " + d));
+    const say = { 1: ["Ngày 1 học phần đầu: ", "thanh mẫu", " (phụ âm đầu)."], 2: ["Ngày 2 học phần giữa: ", "vận mẫu", " (phần vần), nối tiếp thanh mẫu của Ngày 1."], 3: ["Ngày 3 học phần cuối: ", "thanh điệu", ", ghép với thanh mẫu và vận mẫu là đọc được trọn một âm tiết."] }[day];
+    return h("section.b1-card.b1-intro",
+      h("div.b1-intro-l",
+        h("h3", "Một chữ = một âm tiết"),
+        h("p", "Mỗi chữ Hán đọc thành một âm tiết, ghép từ 3 phần. Bài 1 học mỗi ngày một phần. ", say[0], h("b", say[1]), say[2]),
+        h("div.b1-formula", part("f-i", 1, "sh", "thanh mẫu"), h("i", "+"), part("f-f", 2, "uai", "vận mẫu"), h("i", "+"), part("f-t", 3, "ˋ", "thanh 4"), h("i", "="), h("span.f-r", h("b", "shuài"), h("small", "帅 đẹp trai")))),
+      h("div.b1-tones", h("div.b1-tones-h", "4 thanh điệu và thanh nhẹ"), TONES.map(([n, m, d]) => h("div.b1-tone.zt" + n, h("b", m), h("span", d)))));
+  }
 
   /* ===== Tab Học bài ===== */
   function learnTab(box, l) {
-    /* mở đầu: âm tiết = thanh mẫu + vận mẫu + thanh điệu */
-    box.append(h("section.b1-card.b1-intro",
-      h("div.b1-intro-l",
-        h("h3", "Một chữ = một âm tiết"),
-        h("p", "Mỗi chữ Hán đọc thành một âm tiết, ghép từ 3 phần. Bài này học phần đầu tiên: ", h("b", "thanh mẫu"), " (phụ âm đầu)."),
-        h("div.b1-formula", h("span.f-i", h("b", "b"), h("small", "thanh mẫu")), h("i", "+"), h("span.f-f", h("b", "o"), h("small", "vận mẫu")), h("i", "+"), h("span.f-t", h("b", "ˉ"), h("small", "thanh điệu")), h("i", "="), h("span.f-r", h("b", "bō"), h("small", "玻")))),
-      h("div.b1-tones", h("div.b1-tones-h", "4 thanh điệu và thanh nhẹ"), TONES.map(([n, m, d]) => h("div.b1-tone.zt" + n, h("b", m), h("span", d))))));
-
     /* ① bảng thanh mẫu */
     const panel = h("div.b1-detail"); let openI = null;
     const grid = h("div.b1-chart");
@@ -321,16 +340,16 @@
       h("div.b1-groups", groups)));
 
     /* ③ từ mở rộng và câu */
-    const wRows = l.words.filter(w => !w.key).map(w => practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => refOf(l, w), play: () => sayItem(l, w) },
+    const wRows = l.words.filter(w => !w.key && (w.day || 1) === 1).map(w => practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => refOf(l, w), play: () => sayItem(l, w) },
       h("div.b1-item.word", Z.toneHz(w.hz, w.py), h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi), w.note ? h("span.b1-wnote", w.note) : null), hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm từ này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy"))));
-    const sRows = l.sentences.map(s => practiceRow(l, { id: s.id, hz: s.hz, py: s.py, vi: s.vi, ref: () => refOf(l, s), play: () => sayItem(l, s) },
+    const sRows = l.sentences.filter(s => (s.day || 1) === 1).map(s => practiceRow(l, { id: s.id, hz: s.hz, py: s.py, vi: s.vi, ref: () => refOf(l, s), play: () => sayItem(l, s) },
       h("div.b1-item.word", Z.toneHz(s.hz, s.py, "sent"), h("div.b1-wtxt", Z.tonePy(s.py), h("span.b1-vi", s.vi)), s.clip ? null : h("em.b1-src", { title: "Thầy chưa ghi âm câu này", "data-src": s.id }, s.ai ? "giọng Gemini" : "giọng máy"))));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Từ mở rộng và câu mẫu"), h("p.b1-sub", "Màu chữ cho biết thanh điệu: ", TONES.slice(0, 4).map(([n, m]) => h("span.b1-tdot.zt" + n, "● thanh " + n + " ")), h("span.b1-tdot.zt0", "● thanh nhẹ")))),
       wRows.length ? practiceGroup("Từ vựng", "Thầy mở rộng thêm các từ này", wRows) : null,
       sRows.length ? practiceGroup("Câu mẫu", "Thêm 了 le cuối câu để nói việc đã xảy ra", sRows) : null,
       h("div.b1-hint", "💡 Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: 你好 viết nǐ hǎo nhưng đọc ní hǎo. Từ nào thầy chưa ghi âm thì có nhãn nhỏ bên cạnh, web tạm dùng giọng Gemini đọc.")));
-    box.append(h("div.b1-foot", h("a.b1-btn.ghost", { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/luyen" }, "Học xong? Sang 🎯 Luyện tập →"), h("a.b1-link", { href: "#/teacher/zh/edit/" + encodeURIComponent(l.id) }, "⚙️ Sửa bài")));
+    box.append(Z.B1.dayFoot(l, 1));
   }
   /** giọng chuẩn để Gemini so: thầy > giọng Gemini > không có */
   async function refOf(l, w) {
@@ -349,10 +368,12 @@
     ["py", "🎵", "Chọn đúng thanh", "Nghe và chọn dấu thanh đúng"],
     ["type", "⌨️", "Gõ pinyin", "Nhìn nghĩa, gõ cách đọc"],
     ["ini", "👂", "Nghe đoán thanh mẫu", "Nghe thầy, chọn âm đầu"],
+    ["fin", "🎵", "Nghe đoán vận mẫu", "Nghe thầy, chọn phần vần"],
     ["match", "🧩", "Ghép cặp", "Nối chữ với nghĩa"]
   ];
   function practiceTab(box, l) {
     const items = l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi));
+    box.append(Z.B1.drillSetup(box, l, () => { box.innerHTML = ""; practiceTab(box, l); }));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu, chỉ dùng phiên âm, không cần đọc chữ Hán. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
       h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
@@ -368,11 +389,12 @@
       case "py": { const w = shuffle(items.filter(x => Z.sylls(x.py).length <= 4))[0] || one, v = Z.toneVariants(w.py, 3); return { k: mode, w, opts: shuffle(v.map(p => ({ py: p, ok: p === v[0] }))), show: o => o.py }; }
       case "type": { const w = shuffle(items.filter(x => Z.sylls(x.py).length <= 3))[0] || one; return { k: mode, w }; }
       case "ini": { const s = shuffle(SOUNDS)[0], d = shuffle(s.mix.length ? s.mix : SOUNDS.filter(x => x !== s).map(x => x.i)).slice(0, 3); while (d.length < 3) { const x = shuffle(SOUNDS)[0].i; if (x !== s.i && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.i, ...d]) }; }
+      case "fin": { const F = Z.B1.FINALS.filter(x => x.clip), s = shuffle(F)[0], d = shuffle(s.mix.filter(m => m !== s.f)).slice(0, 3); while (d.length < 3) { const x = shuffle(F)[0].f; if (x !== s.f && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.f, ...d]) }; }
       case "match": { const seen = new Set(); return { k: mode, ws: shuffle(items.filter(x => x.hz.length <= 4)).filter(x => !seen.has(x.py) && seen.add(x.py)).slice(0, 4) }; }
     }
   }
   function quiz(box, l, items, mode, back) {
-    const N = 10, kinds = ["hz2vi", "vi2hz", "listen", "py", "type", "ini"];
+    const N = 10, kinds = ["hz2vi", "vi2hz", "listen", "py", "type", "ini", "fin"];
     const qs = []; for (let i = 0; i < N; i++) qs.push(makeQ(l, items, mode === "mix" ? kinds[i % kinds.length] : mode));
     if (mode === "mix") { qs.sort(() => Math.random() - .5); qs.push(makeQ(l, items, "match")); }
     if (mode === "match") qs.splice(5);
@@ -435,6 +457,11 @@
           choose(q.opts, o => o, o => o === q.s.i, ok => { const p = l.prog["ini_" + q.s.i] || (l.prog["ini_" + q.s.i] = { ok: 0, bad: 0 }); ok ? p.ok++ : p.bad++; Z.dirty(l);
             foot.append(h("div.b1-reveal", h("b.b1-ini", q.s.i), h("span", q.s.py), h("small", q.s.like)), next()); }, "ini"), foot);
         setTimeout(() => playSound(l, q.s), 300);
+      } else if (q.k === "fin") {
+        stage.append(h("div.b1-qq", "Thầy đọc vần nào?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => Z.B1.playFinal(l, q.s) }, "🔊"), h("small", "Bấm để nghe lại")),
+          choose(q.opts, o => o, o => o === q.s.f, ok => { const p = l.prog["fq_" + q.s.f] || (l.prog["fq_" + q.s.f] = { ok: 0, bad: 0 }); ok ? p.ok++ : p.bad++; Z.dirty(l);
+            foot.append(h("div.b1-reveal", h("b.b1-ini", q.s.f), h("span", q.s.solo), h("small", q.s.like)), next()); }, "ini"), foot);
+        setTimeout(() => Z.B1.playFinal(l, q.s), 300);
       } else if (q.k === "match") {
         const left = shuffle(q.ws.slice()), rightC = shuffle(q.ws.slice()); let selL = null, selR = null, got = 0, miss = 0;
         const colL = h("div.b1-mcol"), colR = h("div.b1-mcol");
@@ -452,5 +479,5 @@
     }
     draw();
   }
-  Z.B1 = { SOUNDS, ROWS, splitVoiced };
+  Z.B1 = { SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32 };
 })(window.LSE);
