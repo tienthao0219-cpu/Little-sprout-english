@@ -1262,11 +1262,12 @@ function zhAi_(b) {
   const payload = function (withSchema, withThink) {
     const g = JSON.parse(JSON.stringify(gen));
     if (withThink === false) delete g.thinkingConfig;
+    else if (withThink) g.thinkingConfig = { thinkingLevel: withThink };
     if (withSchema && req.schema) g.responseSchema = req.schema;
     return JSON.stringify({ contents: [{ role: 'user', parts: req.parts }], generationConfig: g });
   };
   let res = spgFetch_(url, key, payload(true));
-  if (res.code === 400 && /thinking/i.test(res.text)) res = spgFetch_(url, key, payload(true, false));
+  if (res.code === 400 && /thinking/i.test(res.text)) res = spgFetch_(url, key, payload(true, req.think === 'minimal' ? 'low' : false));
   if (res.code === 400 && /schema|response_schema|responseSchema/i.test(res.text)) res = spgFetch_(url, key, payload(false, false));
   if (res.code !== 200) throw new Error(spgHttpError_(res, model));
   let data;
@@ -1349,6 +1350,7 @@ function zhPronReq_(b) {
     hasRef ? 'AUDIO 1 is her teacher reading it (the model). AUDIO 2 is HER attempt. Compare her attempt with the teacher and with standard Putonghua.' : 'The attached audio is HER attempt. Compare it with standard Putonghua.',
     'Listen carefully, syllable by syllable. For each syllable judge: the initial (声母, e.g. zh/z, ch/c, sh/s, j/q/x, r, b/p, d/t, g/k, n/l, h/f), the final (韵母, e.g. ü vs u, -n vs -ng, e, -i after z/c/s and zh/ch/sh/r, ao/ou, ian/uan), and the tone (1 high level, 2 rising, 3 low dipping, 4 falling, 0 neutral), taking normal tone sandhi into account (3-3 -> 2-3, 不 and 一 changes, neutral tones).',
     'Vietnamese speakers often: map tone 3 to Vietnamese dấu hỏi but stop too high, make tone 4 too short like dấu nặng, confuse z/c/s with zh/ch/sh, say ü like u, drop -ng or -n contrasts, and pronounce r like Vietnamese r/z. Watch for these.',
+    'Be quick and brief: keep verdict, praise and each tip to one short sentence (syllable tips at most 12 words).',
     'Be honest: if she said a different word, mumbled or the audio is unclear/silent, say so and give a low score; do not praise a wrong tone. Do not be harsh about small accent differences that a native listener would still understand easily.',
     'Return JSON: "heard" what you heard her say in pinyin with tone marks; "score" 0-100 overall (90+ native-like, 75-89 clear with small issues, 50-74 understandable but clear errors, below 50 hard to understand or wrong word); "tones" 0-100; "sounds" 0-100 (initials+finals); "verdict" one short Vietnamese sentence; "syllables": one object per syllable of the target with "hz", "py" (target), "heardPy" (what she said), "initialOk", "finalOk", "toneOk" (booleans), "tip" (very short Vietnamese tip, "" if all good); "tips": 1-3 concrete Vietnamese tips (mouth/tongue position, pitch movement compared with Vietnamese tones), most important first; "praise": one short warm Vietnamese line about what she did well.'];
   const parts = [{ text: lines.join('\n') }];
@@ -1356,7 +1358,7 @@ function zhPronReq_(b) {
   parts.push(zhAudio_(b.audio, 'giọng của cô'));
   const schema = zhObj_({ heard: ZH_S, score: ZH_N, tones: ZH_N, sounds: ZH_N, verdict: ZH_S, syllables: { type: 'ARRAY', items: zhObj_({ hz: ZH_S, py: ZH_S, heardPy: ZH_S, initialOk: ZH_B, finalOk: ZH_B, toneOk: ZH_B, tip: ZH_S }) }, tips: { type: 'ARRAY', items: ZH_S }, praise: ZH_S });
   // suy luận mức thấp: chấm nhanh hơn rõ rệt (vài giây), vẫn đủ để nghe từng âm và thanh điệu
-  return { parts: parts, schema: schema, think: 'low', maxTokens: 8192, temperature: 0.2 };
+  return { parts: parts, schema: schema, think: 'minimal', maxTokens: 3072, temperature: 0.2 };   // chấm nhanh: suy luận tối thiểu
 }
 
 /** 4. Soạn bài tập từ lý thuyết + từ vựng của bài */
