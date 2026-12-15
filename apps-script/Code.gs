@@ -846,6 +846,7 @@ function spgFetch_(url, key, body) {
     if (c !== 503 && c !== 500 && c !== 502) break;
     Utilities.sleep(2500);
   }
+  if (r.getResponseCode() >= 500 && /flash-lite:/.test(url)) for (const m of ['gemini-3.1-flash-lite', 'gemini-3.6-flash']) { r = UrlFetchApp.fetch(url.replace(/models\/[^:]+:/, 'models/' + m + ':'), { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, payload: body, muteHttpExceptions: true }); if (r.getResponseCode() < 500) break; }   // model nhẹ bận (503) thì chấm bằng model khác
   return { code: r.getResponseCode(), text: r.getContentText() };
 }
 

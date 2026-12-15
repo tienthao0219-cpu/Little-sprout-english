@@ -401,7 +401,7 @@
     const pool = drillPool(l, kinds);
     const round = only && only.size ? shuffle(pool.filter(x => only.has(x.id))) : pickRound(l, pool, Math.min(n, pool.length));
     const queue = round.slice(), log = new Map(); round.forEach(x => log.set(x.id, { x, tries: [], skipped: false }));
-    const passed = new Set();
+    const passed = new Set(), seen = [], pulled = new Set();   // seen: các âm đã hiện, để bấm ◀ quay lại
     const stage = h("div.b1-drill"), top = h("div.b1-qtop",
       h("button.b1-link", { onclick: back }, "← Các dạng bài"), h("b", "🎙 Đọc xáo trộn"),
       h("button.b1-btn.ghost.sm", { onclick: () => { Z.stopAudio(); if (Z.recording()) Z.recStop(); box.innerHTML = ""; drill(box, l, kinds, n, back, only); } }, "🔀 Xáo lại"));
@@ -415,11 +415,13 @@
       const gap = Math.min(queue.length, 2 + Math.floor(Math.random() * 3));
       queue.splice(Math.max(1, gap), 0, it);
     }
-    function draw() {
+    function draw(back) {
       stage.innerHTML = "";
       const total = round.length, ok = passed.size;
-      if (!queue.length) return done();
-      const it = queue.shift(), lg = log.get(it.id), again = lg && lg.tries.length;
+      if (!back && !queue.length) return done();
+      const it = back || queue.shift(), lg = log.get(it.id), again = lg && lg.tries.length;
+      if (!back) seen.push(it);
+      let handled = false;   // đã chấm hoặc đã bấm "Không chờ" thì âm này đã được xếp lại (nếu cần)
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * ok / total) + "%" })),
         h("div.b1-qcount", "Đã đạt " + ok + "/" + total + (queue.length ? " · còn " + (queue.length + 1) + " lượt đọc" : "")));
       const res = h("div.b1-res"), recB = h("button.b1-btn.rec.big", { onclick: toggle }, "🎙 Thu âm");
@@ -467,7 +469,7 @@
         if (extra) res.append(extra);
       }
       function noWait() {
-        left = true; if (lg) lg.skipped = true; requeue(it);
+        left = true; handled = true; if (lg) lg.skipped = true; requeue(it);
         res.innerHTML = ""; showModel(h("div.b1-msg", "Không chờ chấm: cô nghe mẫu rồi tự so. Âm này sẽ quay lại sau, điểm về sau vẫn được lưu."));
       }
       async function grade() {
@@ -487,6 +489,7 @@
           const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
           const pr = l.prog[it.id] || (l.prog[it.id] = { b: 0, d: 0, ok: 0, bad: 0 }); pr.pl = s; pr.ps = Math.max(pr.ps || 0, s); Z.dirty(l);
           if (left) return;
+          handled = true;
           if (lg) lg.tries.push(s);
           const good = s >= PASS;
           if (good) passed.add(it.id); else requeue(it);
@@ -501,8 +504,22 @@
           res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message + " (sau " + at + " giây, lúc " + phase.textContent.toLowerCase() + ")"), h("div.b1-acts", h("button.b1-btn.send", { onclick: grade }, "📤 Nộp lại"), h("button.b1-link", { onclick: noWait }, "⏭ Nghe mẫu luôn")));
         } finally { clearInterval(tick); recB.disabled = false; }
       }
-      function skip() { if (lg) lg.skipped = true; Z.stopAudio(); draw(); }
-      stage.append(h("div.b1-dskip", h("button.b1-link.mut", { onclick: skip }, "Bỏ qua âm này")));
+      function leave() { left = true; stage._stop = null; Z.stopAudio(); if (Z.recording()) Z.recStop(); }
+      function nextOne() {
+        if (!handled && !passed.has(it.id)) { if (pulled.delete(it)) requeue(it); else if (lg && !lg.tries.length) lg.skipped = true; }   // âm chưa đạt mà mình lùi lại xem thì vẫn xếp lại vào hàng
+        leave(); draw();
+      }
+      function prevOne() {
+        if (seen.length < 2) return;
+        leave(); seen.pop();
+        if (!handled && !passed.has(it.id) && !queue.includes(it)) queue.unshift(it);   // âm đang xem chưa làm: giữ lại để bấm ▶ quay về
+        const p = seen[seen.length - 1], i = queue.indexOf(p);
+        if (i >= 0) { queue.splice(i, 1); pulled.add(p); }
+        draw(p);
+      }
+      stage.append(h("div.b1-dnav",
+        h("button.b1-btn.ghost", { onclick: prevOne, disabled: seen.length < 2 }, "◀ Âm trước"),
+        h("button.b1-btn.ghost", { onclick: nextOne }, queue.length ? "Âm sau ▶" : "Xem kết quả ▶")));
     }
     function done() {
       Z.flush();
