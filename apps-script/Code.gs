@@ -1246,7 +1246,7 @@ function zhAi_(b) {
   zhTeacher_(b);
   const key = spgProps_().getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('Chưa cài khoá Gemini. Vào Apps Script -> Cài đặt dự án -> Thuộc tính tập lệnh -> thêm GEMINI_API_KEY (xem HUONG-DAN.md).');
-  const model = String(spgProps_().getProperty('GEMINI_MODEL') || SPG_DEFAULT_MODEL).trim();
+  const model = String((b.mode === 'pron' && (spgProps_().getProperty('GEMINI_PRON_MODEL') || 'gemini-3.5-flash-lite')) || spgProps_().getProperty('GEMINI_MODEL') || SPG_DEFAULT_MODEL).trim();   // chấm phát âm dùng model nhẹ cho nhanh
   if (!/^[a-zA-Z0-9._-]{3,60}$/.test(model)) throw new Error('GEMINI_MODEL không hợp lệ: ' + model);
   const mode = String(b.mode || '');
   const build = { extract: zhExtractReq_, align: zhAlignReq_, pron: zhPronReq_, exercises: zhExReq_, ask: zhAskReq_ }[mode];
