@@ -224,12 +224,10 @@
     const sy = Array.isArray(r.syllables) ? r.syllables : [];
     const bad = k => sy.some(x => x[k] === false);
     const mark = (k, label) => h("span.b1-mk" + (bad(k) ? ".no" : ".ok"), (bad(k) ? "✗ " : "✓ ") + label);
-    const tips = sy.filter(x => x.tip).map(x => (sy.length > 1 ? (x.hz || x.py) + ": " : "") + x.tip).concat(Array.isArray(r.tips) ? r.tips : []).slice(0, 3);
     return h("div.b1-fb." + scoreTone(s),
       h("div.b1-fb-head", h("b", scoreWord(s)), sy.length ? h("span.b1-mks", mark("initialOk", "phụ âm đầu"), mark("finalOk", "vần"), mark("toneOk", "thanh điệu")) : null),
       r.verdict ? h("div.b1-fb-line", r.verdict) : null,
-      r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null,
-      tips.length ? h("ul.b1-fb-tips", tips.map(x => h("li", x))) : null);
+      r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null);
   }
   /** phát mảng âm 16 kHz qua AudioContext chung của trang (iPad không thích tạo AudioContext mới mỗi lần) */
   function playF32(x) { const c = Z.AC ? Z.AC() : new (window.AudioContext || window.webkitAudioContext)(), b = c.createBuffer(1, x.length, 16000); b.getChannelData(0).set(x); return Z.playBuf(b); }
