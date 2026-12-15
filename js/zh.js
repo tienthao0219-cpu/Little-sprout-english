@@ -151,6 +151,11 @@
   let ctx = null;
   const AC = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) throw new Error("Trình duyệt chưa hỗ trợ âm thanh. Cô dùng Chrome hoặc Safari bản mới nhé."); ctx = new C(); } if (ctx.state !== "running" && ctx.state !== "closed") { try { ctx.resume(); } catch (e) { } } return ctx; };
   const bufCache = new Map();
+  /* nút vừa bấm mà âm thanh cần tải: nhấp nháy viền để biết web đang lấy giọng, không phải bấm hụt */
+  let lastBtn = null, lastAt = 0, waitT = null;
+  document.addEventListener("pointerdown", e => { const b = e.target && e.target.closest && e.target.closest("button"); if (b) { lastBtn = b; lastAt = Date.now(); } }, true);
+  function waitOn() { if (lastBtn && lastBtn.isConnected && Date.now() - lastAt < 1500) { lastBtn.classList.add("zh-wait"); clearTimeout(waitT); waitT = setTimeout(waitOff, 15000); } }
+  function waitOff() { clearTimeout(waitT); document.querySelectorAll(".zh-wait").forEach(b => b.classList.remove("zh-wait")); }
   async function decodeBlob(blob) {
     const ab = await blob.arrayBuffer(), c = AC();
     try { return await new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
@@ -158,14 +163,15 @@
   }
   async function fileBuf(id) {
     if (bufCache.has(id)) return bufCache.get(id);
+    waitOn();
     const p = store.fileBlob(id).then(decodeBlob);
-    bufCache.set(id, p); p.catch(() => bufCache.delete(id));
+    bufCache.set(id, p); p.catch(() => { bufCache.delete(id); waitOff(); });
     return p;
   }
   let playing = null;
   function stopAudio() { if (playing) { try { playing.stop(); } catch (e) { } playing = null; } try { speechSynthesis.cancel(); } catch (e) { } }
   function playBuf(buf, s, e) {
-    stopAudio();
+    stopAudio(); waitOff();
     const c = AC(), src = c.createBufferSource(); src.buffer = buf;
     s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s);
     // vào và ra nhẹ vài chục mili giây để đoạn cắt không bị "bụp" hay rung ở cuối
@@ -186,7 +192,7 @@
   function tts(text, rate) {
     return new Promise(res => {
       try {
-        stopAudio(); if (!zhVoice) pickVoice();
+        stopAudio(); waitOff(); if (!zhVoice) pickVoice();
         const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;
         u.onend = res; u.onerror = res; speechSynthesis.speak(u);
         if (!zhVoice) toast("Máy này chưa có giọng đọc tiếng Trung, có thể sẽ không nghe được 🙏", 3500);
@@ -465,7 +471,7 @@
     return homeView(body);
   };
   /* phần còn lại (sửa bài, học, bài tập) nằm ở js/zh-study.js */
-  L.zh = { AC, store, ai, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
+  L.zh = { AC, store, ai, waitOn, waitOff, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
   function editView(b, id) { return L.zh.editView(b, id); }
   function lessonView(b, id, sub) { return L.zh.lessonView(b, id, sub); }
 })(window.LSE);

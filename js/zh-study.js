@@ -37,6 +37,7 @@
   }
   /** Gemini đọc sẵn một từ/câu -> gắn w.ai (file WAV trong Drive) */
   async function makeAiVoice(w) {
+    if (Z.waitOn) Z.waitOn();
     let r, err;
     for (let k = 0; k < 3 && !r; k++) {   // Gemini đọc từ ngắn đôi khi trả về chữ thay vì tiếng: thử lại
       try { r = await L.api.call("zhSpeak", { hz: w.hz, py: w.py }); } catch (e) { err = e; if (/hết lượt|429|quota/i.test(e.message)) break; await wait(800); }

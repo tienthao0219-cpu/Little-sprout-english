@@ -150,7 +150,8 @@
   const scoreWord = s => s >= 90 ? "Rất chuẩn" : s >= 75 ? "Tốt" : s >= 60 ? "Gần đúng" : "Cần luyện thêm";
   /** một dòng luyện: nghe thầy, thu âm, nghe lại, kết quả. t = {id, hz, py, vi, ref:()=>Promise<{buf,s,e}|null>, play:()=>void} */
   function practiceRow(l, t, head) {
-    const st = { blob: null, url: null, mine: null, graded: false, busy: false };
+    const st = { blob: null, url: null, mine: null, graded: false, busy: false, refP: null };
+    const refReady = () => st.refP || (st.refP = Promise.resolve().then(() => t.ref()).then(async c => c ? Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)) : null).catch(() => null));
     const res = h("div.b1-res"), recB = h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu âm"), meB = h("button.b1-btn.me", { disabled: true, onclick: playMine }, "▶ Nghe lại");
     const p = l.prog[t.id];
     const badge = h("span.b1-score" + (p && p.ps != null ? "." + scoreTone(p.pl) : ""), p && p.pl != null ? String(p.pl) : "");
@@ -182,6 +183,7 @@
     async function toggle() {
       if (st.busy) return;
       if (Z.recording()) { if (row._stop) row._stop(); return; }
+      refReady();
       try {
         await Z.recStart(t.hz.length > 4 ? 10 : 5, () => row._stop && row._stop());
         recB.classList.add("on"); recB.textContent = "■ Dừng"; res.innerHTML = "";
@@ -206,7 +208,7 @@
       async grade() {
         st.busy = true; recB.disabled = true; res.innerHTML = ""; res.append(h("div.b1-msg", h("span.spinner"), " Gemini đang nghe…"));
         try {
-          let ref = null; try { const c = await t.ref(); if (c) ref = Z.trimSilence(await Z.toMono16k(c.buf, c.s, c.e)); } catch (e) { ref = null; }
+          const ref = await refReady();
           const r = await Z.ai("pron", { target: { hz: t.hz, py: t.py, vi: t.vi }, audio: { mimeType: "audio/wav", data: Z.wavB64(st.mine, 16000) }, ref: ref ? { mimeType: "audio/wav", data: Z.wavB64(ref, 16000) } : null });
           const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
           const pr = l.prog[t.id] || (l.prog[t.id] = { b: 0, d: 0, ok: 0, bad: 0 }); pr.pl = s; pr.ps = Math.max(pr.ps || 0, s); Z.dirty(l);
@@ -270,19 +272,20 @@
     const note = h("div"); body.append(note);
     const box = h("div"); body.append(box);
     if (sub === "hoi") { Z.askView(box, l); return; }
-    if (sub === "luyen") { practiceTab(box, l); ensureTeacher(l, note); B.ensureDay(l, 2); B.ensureDay(l, 3); return; }
+    const warmAll = () => { if (B.warm) B.warm(l); };
+    if (sub === "luyen") { practiceTab(box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3)]).then(warmAll); return; }
     if (sub === "ghep") {
       body.insertBefore(dayNav(l, 0, prog, true), note);
       const drawG = () => { box.innerHTML = ""; B.ghepView(box, l); };
       drawG();
-      Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2, note), B.ensureDay(l, 3, note)]).then(r => { if (r.some(Boolean)) drawG(); });
+      Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2, note), B.ensureDay(l, 3, note)]).then(r => { if (r.some(Boolean)) drawG(); warmAll(); });
       return;
     }
     body.insertBefore(dayNav(l, day, prog), note);
     const draw = () => { box.innerHTML = ""; box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
     draw();
-    if (day === 1) ensureTeacher(l, note).then(ok => { if (ok) draw(); });
-    else B.ensureDay(l, day, note).then(ok => { if (ok) draw(); });
+    if (day === 1) ensureTeacher(l, note).then(ok => { if (ok) draw(); warmAll(); });
+    else B.ensureDay(l, day, note).then(ok => { if (ok) draw(); warmAll(); });
   };
   /** thanh chọn ngày: 3 ngày nối nhau thành một bài */
   function dayNav(l, day, prog, ghep) {

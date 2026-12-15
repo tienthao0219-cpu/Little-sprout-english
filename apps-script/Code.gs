@@ -1354,7 +1354,8 @@ function zhPronReq_(b) {
   if (hasRef) { parts.push({ text: 'AUDIO 1 (teacher):' }); parts.push(zhAudio_(b.ref, 'giọng thầy')); parts.push({ text: 'AUDIO 2 (learner):' }); }
   parts.push(zhAudio_(b.audio, 'giọng của cô'));
   const schema = zhObj_({ heard: ZH_S, score: ZH_N, tones: ZH_N, sounds: ZH_N, verdict: ZH_S, syllables: { type: 'ARRAY', items: zhObj_({ hz: ZH_S, py: ZH_S, heardPy: ZH_S, initialOk: ZH_B, finalOk: ZH_B, toneOk: ZH_B, tip: ZH_S }) }, tips: { type: 'ARRAY', items: ZH_S }, praise: ZH_S });
-  return { parts: parts, schema: schema, think: 'medium', maxTokens: 8192, temperature: 0.2 };
+  // suy luận mức thấp: chấm nhanh hơn rõ rệt (vài giây), vẫn đủ để nghe từng âm và thanh điệu
+  return { parts: parts, schema: schema, think: 'low', maxTokens: 8192, temperature: 0.2 };
 }
 
 /** 4. Soạn bài tập từ lý thuyết + từ vựng của bài */

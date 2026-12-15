@@ -104,12 +104,12 @@
       const cols = grp === "all" ? groups.flatMap(g => g.ff) : groups[+grp].ff;
       const tbl = h("table.gh-table" + (grp === "all" ? ".wide" : ""));
       tbl.append(h("thead", h("tr", h("th.gh-corner", h("small", "thanh mẫu ↓"), h("small", "vận mẫu →")),
-        cols.map(f => h("th.gh-fh", { "data-f": f }, h("button", { title: "Nghe thầy đọc vần " + f, onclick: () => { hl("f", f); B.playFinal(l, B.FBY[f]); } }, h("i.gh-spk", "🔊"), f))))));
+        cols.map(f => h("th.gh-fh", { "data-f": f }, h("button", { title: "Nghe thầy đọc vần " + f, onclick: () => { hlHead("f", f); B.playFinal(l, B.FBY[f]); } }, h("i.gh-spk", "🔊"), f))))));
       const tb = h("tbody");
       rowsDef.forEach(r => r.ii.forEach((i, k) => {
         const tr = h("tr" + (k === 0 ? ".gstart" : ""));
         const lab = i === "-" ? "∅" : i;
-        tr.append(h("th.gh-ih", { "data-i": i, title: r.name }, B.BY[i] ? h("button", { title: "Nghe thầy đọc " + i, onclick: () => { hl("i", i); B.playSound(l, B.BY[i]); } }, h("i.gh-spk", "🔊"), lab) : h("span.gh-none", lab), k === 0 ? h("small", r.name) : null));
+        tr.append(h("th.gh-ih", { "data-i": i, title: r.name }, B.BY[i] ? h("button", { title: "Nghe thầy đọc " + i, onclick: () => { hlHead("i", i); B.playSound(l, B.BY[i]); } }, h("i.gh-spk", "🔊"), lab) : h("span.gh-none", lab), k === 0 ? h("small", r.name) : null));
         cols.forEach(f => {
           const s = CELL[i + "|" + f];
           if (!s) { tr.append(h("td.gh-x")); return; }
@@ -123,7 +123,7 @@
       if (cur) mark();
     }
     /** tô sáng hàng / cột tiêu đề vừa bấm nghe */
-    function hl(kind, v) {
+    function hlHead(kind, v) {
       wrap.querySelectorAll(".gh-ih,.gh-fh").forEach(b => b.classList.remove("hear"));
       const el = wrap.querySelector(kind === "i" ? '.gh-ih[data-i="' + v + '"]' : '.gh-fh[data-f="' + v + '"]');
       if (el) { el.classList.add("hear"); setTimeout(() => el.classList.remove("hear"), 1400); }
@@ -136,14 +136,14 @@
     }
     async function playAll(s) {
       const ts = [1, 2, 3, 4].filter(t => hasTone(s, t));
-      const need = ts.filter(t => !known(l, s, t));
+      const need = ts.filter(t => !known(l, s, t)), ps = {};
       if (need.length && !L.api.isDemo()) {
+        // nhờ Gemini đọc các thanh còn thiếu cùng lúc, thanh nào xong trước phát trước (không đợi đủ cả 4)
         status.textContent = "Đang nhờ Gemini đọc " + need.map(t => markT(s, t)).join(", ") + "… lần sau bấm là nghe ngay.";
-        await Promise.all(need.map(t => sylClip(l, s, t).catch(e => { toast(e.message, 4000); })));
-        status.textContent = "";
-        if (cur === s) drawPanel();
+        need.forEach(t => { ps[t] = sylClip(l, s, t).catch(e => { toast(e.message, 4000); }); });
+        Promise.all(Object.values(ps)).then(() => { status.textContent = ""; if (cur === s) { drawPanel(); hl(); } });
       }
-      for (const t of ts) { if (cur !== s) return; curT = t; hl(); await playSyl(l, s, t); await wait(350); }
+      for (const t of ts) { if (cur !== s) return; if (ps[t]) await ps[t]; if (cur !== s) return; curT = t; hl(); await playSyl(l, s, t); await wait(350); }
     }
     const status = h("div.gh-status");
     function hl() { panel.querySelectorAll(".gh-t").forEach(b => b.classList.toggle("on", +b.dataset.t === curT)); }
