@@ -1350,6 +1350,16 @@
       "kind": "app",
       "desc": "Đề ôn thi (Nghe – Đọc – Viết + Luyện nói), tự chấm điểm",
       "added": "2026-12-10T01:59:38.000Z"
+    },
+    {
+      "id": "on-thi-hk1-unit-4-6-g8x1",
+      "title": "Ôn thi cuối kì I – Unit 4–6 (10 đề)",
+      "cur": "gs8",
+      "unit": "review-q3jo",
+      "file": "apps/gs8/review-q3jo/on-thi-hk1-unit-4-6.html",
+      "kind": "app",
+      "desc": "10 đề × 65 câu: phát âm, nhấn âm, trắc nghiệm, word form, giao tiếp, đọc điền từ, True/False, sắp xếp câu, viết lại câu. Tự chấm điểm, có nút tải PDF kèm đáp án",
+      "added": "2026-12-16T13:10:00.000Z"
     }
   ]
 }
