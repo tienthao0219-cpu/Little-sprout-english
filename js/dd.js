@@ -1,6 +1,7 @@
 /* Khu của cô › 🌸 Điểm danh & thu chi (chỉ cô thấy)
    - Mỗi học viên một thẻ riêng: 1 khoá = 8 buổi. "Đã học" ghi ngày, "Dời lịch" ghi lý do (không tính buổi).
    - Học phí đi theo 8 buổi, không theo lịch tháng: đủ 8/8 là tự sang khoá mới; mỗi khoá có ô "Đã đóng" để tick nhanh (học phí tính theo khoá).
+   - Nút 📥 trên mỗi thẻ: tải phiếu nhỏ (ảnh PNG) gửi phụ huynh, có ngày đã học, ngày dời, học phí.
    - Giờ trống trong tuần (từ lịch học cố định của từng em) + ô ghi chú cho giờ trống.
    - Thu chi theo tháng: học phí đã thu + khoản thu khác, trừ các khoản chi cô tự thêm/sửa/xoá.
    - Lưu trữ: Google Sheet của cô qua Apps Script (trang tính ddLearners, ddMeta), chỉ mật khẩu cô đọc/ghi được.
@@ -80,13 +81,15 @@
       dayStart: "08:00", endWeek: "21:00", endSun: "20:00",
       slotNotes: {},
       reminder: "Cô chào {ten} ạ 🌷 {ten} đã học đủ 8 buổi (từ {tungay} đến {denngay}). Học phí khoá tiếp theo là {hocphi}. Cô cảm ơn nhiều ạ!",
-      incomes: [], expenses: []
+      incomes: [], expenses: [],
+      slip: { why: true, fee: true, sign: "" }
     };
   }
   function fixCfg(c) {
     const d = defaultCfg(); c = Object.assign({}, d, c || {});
     ["groups", "reasons", "incomes", "expenses"].forEach(k => { if (!Array.isArray(c[k])) c[k] = d[k]; });
     if (!c.slotNotes || typeof c.slotNotes !== "object") c.slotNotes = {};
+    if (!c.slip || typeof c.slip !== "object") c.slip = Object.assign({}, d.slip);
     return c;
   }
   function fixLearner(l) {
@@ -458,6 +461,7 @@
             h("span.dd-tag" + (l.mode === "offline" ? ".off" : ""), l.mode === "offline" ? "Offline" : "Online"),
             h("span.dd-tag.len", (l.len || 60) + "p"),
             (l.sched || []).length ? h("span.dd-tag.grp", l.sched.map(x => DAY_SHORT[x.d] + " " + x.t).join(" · ")) : null)),
+        h("button.dd-slipbtn", { title: "Tải phiếu gửi phụ huynh", onclick: () => slipModal(l) }, "📥"),
         h("button.dd-more", { title: "Xem chi tiết, sửa", onclick: () => detail(l) }, "⋯")),
       dots, stLine, l.off ? null : payBox(l, a),
       (() => { const is = issues(l); return is.length ? h("button.dd-fix", { onclick: () => fixModal(l) }, "⚠️ " + issueText(is[0]) + (is.length > 1 ? " (+" + (is.length - 1) + ")" : "") + " · bấm để sửa") : null; })(),
@@ -747,6 +751,211 @@
         h("button.dd-btn.pink", { onclick: () => { copyText(text); } }, "📋 Sao chép"))), { wide: true });
   }
 
+  /* ---------- 📥 Phiếu nhỏ gửi phụ huynh: ảnh PNG có ngày đã học, ngày dời, học phí ---------- */
+  /* khoá nên in mặc định: khoá đang học nếu đã có buổi, không thì khoá vừa xong */
+  function slipCourses(l) {
+    return l.courses.filter(c => c.s.length || (c.mv || []).length || c === lastC(l));
+  }
+  function slipDefault(l) {
+    const a = active(l), list = slipCourses(l);
+    if (!a.virtual && (a.s.length || (a.mv || []).length)) return a;
+    const done = list.filter(c => c.s.length);
+    return done[done.length - 1] || list[list.length - 1];
+  }
+  const loadImg = src => new Promise(res => { const im = new Image(); const t = setTimeout(() => res(null), 3000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
+  function rrect(ctx, X, Y, W, H, r) {
+    ctx.beginPath(); ctx.moveTo(X + r, Y); ctx.arcTo(X + W, Y, X + W, Y + H, r); ctx.arcTo(X + W, Y + H, X, Y + H, r);
+    ctx.arcTo(X, Y + H, X, Y, r); ctx.arcTo(X, Y, X + W, Y, r); ctx.closePath();
+  }
+  function wrapText(ctx, text, maxW) {
+    const out = []; let line = "";
+    String(text).split(" ").forEach(w => {
+      const t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  /* vẽ phiếu, trả về canvas (null nếu máy không vẽ được) */
+  async function drawSlip(l, c, o) {
+    const W = 340, P = 16, SC = 3;
+    const cv = document.createElement("canvas");
+    let ctx = null; try { ctx = cv.getContext("2d"); } catch (e) {}
+    if (!ctx || !ctx.measureText) return null;
+    const hf = '"Baloo 2","Nunito",system-ui,sans-serif', bf = '"Nunito",system-ui,sans-serif';
+    try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('700 16px "Baloo 2"'), document.fonts.load('700 12px "Nunito"')]); } catch (e) {}
+    const av = await loadImg(avSrc(l.avatar));
+    const pl = l.off ? [] : plan(l, c), td = today();
+    const sess = []; for (let i = 0; i < COURSE; i++) { const s = c.s[i]; sess.push(s ? { d: s.d, k: "on" } : pl[i - c.s.length] ? { d: pl[i - c.s.length], k: "plan" } : { d: "", k: "" }); }
+    const moves = (c.mv || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d)));
+    const idx = l.courses.indexOf(c), next = idx >= 0 ? l.courses[idx + 1] || (c === lastC(l) && c.s.length >= COURSE ? active(l) : null) : null;
+    const msg = String(o.msg || "").trim(), sign = String(o.sign || "").trim();
+
+    // đo trước chiều cao
+    ctx.font = "600 12px " + bf;
+    const mvLines = moves.map(m => {
+      const base = "↻ " + DAY_SHORT[dowOf(m.d)] + " " + dm(m.d) + (m.to ? " → " + DAY_SHORT[dowOf(m.to)] + " " + dm(m.to) : "");
+      return o.why && m.r ? wrapText(ctx, base + " · " + m.r, W - 2 * P - 24) : [base];
+    });
+    ctx.font = "italic 600 12.5px " + bf;
+    const msgLines = msg ? wrapText(ctx, "“" + msg + "”", W - 2 * P - 20) : [];
+    const feeLines = [];
+    if (o.fee) {
+      feeLines.push(c.paid ? "✓ Học phí khoá " + c.n + ": đã đóng" + (c.paid.d ? " " + dm(c.paid.d) : "") : (c.n >= 2 || c.s.length ? "💌 Học phí khoá " + c.n + ": " + money(l.fee) : ""));
+      if (next && !next.paid && c.s.length >= COURSE) feeLines.push("💌 Học phí khoá " + next.n + ": " + money(l.fee));
+    }
+    const fees = feeLines.filter(Boolean);
+    let H = 16 + 64 + 14 + 20 + 2 * 50 + 12 + 18;
+    if (moves.length) H += 24 + mvLines.reduce((n, x) => n + x.length, 0) * 17 + 6;
+    else H += 22;
+    if (fees.length) H += 10 + fees.length * 20;
+    if (msgLines.length) H += 12 + msgLines.length * 17;
+    H += 34;
+    cv.width = W * SC; cv.height = H * SC; ctx.scale(SC, SC);
+
+    // nền chấm bi pastel
+    rrect(ctx, 0, 0, W, H, 22); ctx.save(); ctx.clip();
+    ctx.fillStyle = "#FFFBF8"; ctx.fillRect(0, 0, W, H);
+    for (let y = 0; y < H + 20; y += 20) for (let x = 0; x < W + 20; x += 20) {
+      ctx.fillStyle = ((x + y) / 20) % 2 ? "#D2E7F8" : "#F6CFDD";
+      ctx.beginPath(); ctx.arc(x + ((y / 20) % 2 ? 10 : 0), y, 1.6, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    // khung trắng bên trong
+    ctx.fillStyle = "rgba(255,255,255,.86)"; rrect(ctx, 8, 8, W - 16, H - 16, 18); ctx.fill();
+    ctx.strokeStyle = "#F3D7E2"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // đầu phiếu: avatar + tên + giáo trình
+    let y = 20;
+    const ax = P + 6, ay = y, as = 56;
+    ctx.fillStyle = "#FFE3EC"; ctx.beginPath(); ctx.arc(ax + as / 2, ay + as / 2, as / 2 + 3, 0, 7); ctx.fill();
+    if (av) { ctx.save(); ctx.beginPath(); ctx.arc(ax + as / 2, ay + as / 2, as / 2, 0, 7); ctx.clip(); ctx.drawImage(av, ax, ay, as, as); ctx.restore(); }
+    const tx = ax + as + 12;
+    ctx.fillStyle = "#D9598A"; ctx.font = "800 10.5px " + bf; ctx.textBaseline = "alphabetic";
+    ctx.fillText("PHIẾU HỌC TẬP · KHOÁ " + c.n, tx, ay + 13);
+    ctx.fillStyle = "#2B3550"; ctx.font = "700 20px " + hf;
+    let nm = tidy(l.name) || "Học viên"; while (ctx.measureText(nm).width > W - tx - P - 6 && nm.length > 4) nm = nm.slice(0, -2) + "…";
+    ctx.fillText(nm, tx, ay + 35);
+    const bk = [tidy(l.group), tidy(l.book)].filter(Boolean).filter((v, i, a) => i === 0 || !a[0].toLowerCase().includes(v.toLowerCase())).join(" · ");
+    ctx.fillStyle = "#67728D"; ctx.font = "700 11.5px " + bf;
+    let bl = bk ? "📘 " + bk : ""; while (bl && ctx.measureText(bl).width > W - tx - P - 6 && bl.length > 4) bl = bl.slice(0, -2) + "…";
+    if (bl) ctx.fillText(bl, tx, ay + 53);
+    y += 64 + 14;
+
+    // dòng tóm tắt
+    const fd = firstD(c), ld = lastD(c);
+    ctx.fillStyle = "#7A64D4"; ctx.font = "800 12.5px " + bf;
+    ctx.fillText("Đã học " + c.s.length + "/" + COURSE + " buổi" + (fd ? " · " + dm(fd) + (ld && ld !== fd ? " – " + dm(ld) : "") : ""), P + 6, y + 6);
+    y += 20;
+
+    // 8 buổi: 4 cột × 2 hàng
+    const gx = P + 4, gw = (W - 2 * P - 8 - 3 * 8) / 4, gh = 42;
+    sess.forEach((s, i) => {
+      const x = gx + (i % 4) * (gw + 8), yy = y + Math.floor(i / 4) * (gh + 8);
+      rrect(ctx, x, yy, gw, gh, 14);
+      if (s.k === "on") { ctx.fillStyle = "#DDF4EA"; ctx.fill(); }
+      else { ctx.fillStyle = "#fff"; ctx.fill(); ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "#E3DDEF"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+      ctx.textAlign = "center";
+      ctx.font = "800 9.5px " + bf; ctx.fillStyle = s.k === "on" ? "#2E9C7C" : "#B6AECB";
+      ctx.fillText("Buổi " + (i + 1) + (s.k === "on" ? " ✓" : ""), x + gw / 2, yy + 15);
+      ctx.font = "700 15px " + hf; ctx.fillStyle = s.k === "on" ? "#24745D" : "#A9A1C0";
+      ctx.fillText(s.d ? dm(s.d) : "—", x + gw / 2, yy + 34);
+      ctx.textAlign = "left";
+    });
+    y += 2 * gh + 8 + 10;
+    ctx.font = "700 10px " + bf; ctx.fillStyle = "#9AA1B5";
+    ctx.fillText("Ô xanh: đã học · Ô viền chấm: ngày dự kiến", P + 6, y + 4);
+    y += 14;
+
+    // ngày dời
+    if (moves.length) {
+      y += 8;
+      ctx.fillStyle = "#D9714A"; ctx.font = "800 12px " + bf; ctx.fillText("Đã dời lịch (" + moves.length + " buổi)", P + 6, y + 6);
+      y += 16;
+      const boxH = mvLines.reduce((n, x) => n + x.length, 0) * 17 + 8;
+      ctx.fillStyle = "#FFF1EA"; rrect(ctx, P + 2, y - 2, W - 2 * P - 4, boxH, 12); ctx.fill();
+      ctx.fillStyle = "#8A4A30"; ctx.font = "600 12px " + bf;
+      mvLines.forEach(ls => ls.forEach((t, j) => { ctx.fillText((j ? "   " : "") + t, P + 12, y + 12); y += 17; }));
+      y += 6;
+    } else {
+      y += 8; ctx.fillStyle = "#9AA1B5"; ctx.font = "700 12px " + bf; ctx.fillText("Khoá này chưa dời buổi nào 🌷", P + 6, y + 6); y += 14;
+    }
+
+    // học phí
+    if (fees.length) {
+      y += 10;
+      fees.forEach(t => {
+        const paid = t.startsWith("✓");
+        ctx.font = "800 12px " + bf; const tw = ctx.measureText(t).width + 20;
+        ctx.fillStyle = paid ? "#DDF4EA" : "#FFE3EC"; rrect(ctx, P + 4, y - 2, Math.min(tw, W - 2 * P - 8), 18, 9); ctx.fill();
+        ctx.fillStyle = paid ? "#24745D" : "#B9406F"; ctx.fillText(t, P + 14, y + 11);
+        y += 20;
+      });
+    }
+
+    // lời nhắn
+    if (msgLines.length) {
+      y += 12;
+      ctx.fillStyle = "#5B6480"; ctx.font = "italic 600 12.5px " + bf;
+      msgLines.forEach(t => { ctx.fillText(t, P + 10, y + 4); y += 17; });
+    }
+
+    // chân phiếu
+    y = H - 22;
+    ctx.font = "800 11px " + hf; ctx.fillStyle = "#D9598A"; ctx.fillText("🌱 Little Sprout English", P + 6, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#9AA1B5"; ctx.font = "700 10.5px " + bf;
+    ctx.fillText((sign ? sign + " · " : "") + dmy(td), W - P - 6, y);
+    ctx.textAlign = "left";
+    return cv;
+  }
+  function slipModal(l0) {
+    const l = byId(l0.id) || l0;
+    const o = S.cfg.slip; let c = slipDefault(l), msg = "";
+    const list = slipCourses(l);
+    const img = h("img.dd-slipimg", { alt: "Phiếu của " + l.name });
+    const note = h("div.dd-help", { style: "text-align:center" }, "Đang vẽ phiếu…");
+    let blob = null, seq = 0;
+    const render = async () => {
+      const my = ++seq;
+      const cv = await drawSlip(l, c, { why: o.why, fee: o.fee, sign: o.sign, msg });
+      if (my !== seq) return;
+      if (!cv) { note.textContent = "Máy này chưa vẽ được phiếu, cô thử trình duyệt Chrome nhé."; return; }
+      img.src = cv.toDataURL("image/png"); note.textContent = "";
+      blob = await new Promise(r => cv.toBlob ? cv.toBlob(r, "image/png") : r(null));
+    };
+    const fname = () => "phieu-" + (keyOf(l.name) || "hoc-vien").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-khoa-" + c.n + ".png";
+    const download = () => {
+      const url = blob ? URL.createObjectURL(blob) : img.src;
+      if (!url) return;
+      const a = h("a", { href: url, download: fname() });
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { if (blob) URL.revokeObjectURL(url); a.remove(); }, 1500);
+      toast("Đã tải phiếu ✓");
+    };
+    const canShare = () => { try { return !!(blob && navigator.canShare && navigator.canShare({ files: [new File([blob], fname(), { type: "image/png" })] })); } catch (e) { return false; } };
+    const share = async () => {
+      if (!canShare()) { download(); return; }
+      try { await navigator.share({ files: [new File([blob], fname(), { type: "image/png" })], title: "Phiếu học tập · " + l.name }); }
+      catch (e) { if (e && e.name !== "AbortError") download(); }
+    };
+    const chk = (key, label) => h("label.dd-chk", h("input", { type: "checkbox", checked: !!o[key], onchange: e => { o[key] = e.target.checked; saveC(); render(); } }), h("span", label));
+    const pick = list.length > 1 ? seg(list.slice(-4).map(x => [x, "Khoá " + x.n]), c, v => { c = v; render(); }) : null;
+    let tmr = 0;
+    ddModal(close => h("div",
+      h("h3", "📥 Phiếu gửi phụ huynh · " + l.name),
+      pick,
+      h("div.dd-slipwrap", img, note),
+      h("div.dd-slipopts",
+        chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí"),
+        field("Lời nhắn ngắn (không bắt buộc)", h("input", { maxlength: 90, placeholder: "VD: Bé phát âm tiến bộ lắm ạ!", oninput: e => { msg = e.target.value; clearTimeout(tmr); tmr = setTimeout(render, 300); } })),
+        field("Ký tên (lưu cho lần sau)", h("input", { maxlength: 30, value: o.sign || "", placeholder: "VD: Cô Thảo", oninput: e => { o.sign = e.target.value; clearTimeout(tmr); tmr = setTimeout(() => { saveC(); render(); }, 400); } }))),
+      h("div.dd-foot",
+        h("button.dd-btn.soft", { onclick: close }, "Đóng"),
+        navigator.share ? h("button.dd-btn.lav", { onclick: share }, "📤 Gửi") : null,
+        h("button.dd-btn.pink", { onclick: download }, "📥 Tải về"))));
+    render();
+  }
+
   /* Viết hoa thường thống nhất khi hiển thị (không đổi dữ liệu đã lưu): "LỚP 4" -> "Lớp 4", "GLOBAL 7" -> "Global 7" */
   const KEEP_CAPS = new Set(["IELTS", "TOEIC", "TOEFL", "KET", "PET", "FCE", "CAE", "YLE", "SAT", "GCSE", "ESL", "EFL", "HSK", "IT", "AI", "TA"]);
   const tidy = v => String(v || "").replace(/\s+/g, " ").trim().split(" ").map(w =>
@@ -912,6 +1121,7 @@
           S.learners = S.learners.filter(x => x.id !== l.id); persist("D:" + l.id, () => store.delLearner(l.id)); persist("L:" + l.id, () => Promise.resolve()); close(); draw(); toast("Đã xoá");
         } }, "🗑 Xoá"),
         h("button.dd-btn.soft", { onclick: () => { l.off = !l.off; saveL(l); close(); draw(); toast(l.off ? "Đã chuyển sang tạm nghỉ" : "Đã cho học lại"); } }, l.off ? "▶ Học lại" : "⏸ Tạm nghỉ"),
+        h("button.dd-btn.soft", { onclick: () => { close(); slipModal(l); } }, "📥 Phiếu"),
         h("button.dd-btn.lav", { onclick: () => { close(); editLearner(l); } }, "✏️ Sửa thông tin"))), { wide: true });
   }
 
@@ -1216,5 +1426,5 @@
   }
 
   /* cho phép trang xem trước gọi trực tiếp */
-  L.dd = { draw, S, parseMoney, amountAt, monthTotals };
+  L.dd = { draw, S, parseMoney, amountAt, monthTotals, drawSlip, slipModal };
 })(window.LSE);
