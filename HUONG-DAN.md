@@ -449,3 +449,9 @@ Vào ⚙️ Cài đặt → **Nhập từ file** → chọn file `thu-chi-ban-da
 - **🗓️ Giờ trống**: xem giờ trống từng ngày, có ô ghi chú cho từng khung giờ. Bảng "Cả tuần" vẽ mỗi buổi là một khối đặt đúng giờ bắt đầu và cao đúng độ dài buổi (ví dụ 17:30–18:30), xanh là online, cam là offline, nên nhìn ra ngay khoảng trống thật. Lịch kết thúc sau 21:00 (T2–T7) hoặc 20:00 (CN) sẽ được nhắc.
 - **💰 Thu chi**: thu = học phí đã đóng trong tháng + khoản thu khác; trừ các khoản chi → tháng này còn dư bao nhiêu, kèm biểu đồ 6 tháng.
 - **⚙️ Cài đặt**: sửa danh sách khối/lớp, lý do dời lịch, giờ dạy muộn nhất, mẫu tin nhắn; **Tải bản sao lưu** về máy để giữ phòng khi cần.
+
+
+## 📥 Phiếu gửi phụ huynh
+- Bấm nút 📥 trên thẻ học viên (hoặc ⋯ → 📥 Phiếu) để xem phiếu nhỏ của khoá đang học: 8 buổi (ô xanh là đã học, ô viền chấm là ngày dự kiến), các ngày đã dời và học phí.
+- Có thể bỏ "Ghi lý do dời" hoặc "Ghi học phí", thêm lời nhắn ngắn và chữ ký (chữ ký được nhớ cho lần sau).
+- Bấm **📥 Tải về** để lưu ảnh PNG, hoặc **📤 Gửi** trên điện thoại để gửi thẳng qua Zalo.
