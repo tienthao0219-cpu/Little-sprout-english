@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ từ vựng Giao tiếp · EASYENG 1-1 HUB</title>
+<meta name="theme-color" content="#fff4ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Mali:wght@600;700&family=Noto+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#fffaf6;--card:#fff;--ink:#2d2a35;--mute:#7c7484;--line:#f1e7e2;--navy:#16335f;--word:#0b7f6a;--ipa:#3f6fb5;
+ --coral:#e8707e;--coralSoft:#ffe4ea;--teal:#0b8f75;--tealSoft:#dcf5ea;
+ --rose:#ffe4ea;--rose2:#e8707e;--peach:#ffe9d9;--peach2:#e98a4f;--mint:#dcf5ea;--mint2:#2ea37f;--sky:#e1efff;--sky2:#4a86d1;--butter:#fff3c9;--butter2:#c99a12;
+ --hfont:"Mali","Be Vietnam Pro",cursive;--ipaf:"Noto Sans","Segoe UI","Arial Unicode MS",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sky2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+
+/* ---------- header ---------- */
+header.band{background:linear-gradient(135deg,#ffe7ec 0%,#ffeede 45%,#e3f4ec 100%);border-radius:0 0 32px 32px;padding:22px 0 26px;margin-bottom:18px;position:relative;overflow:hidden}
+header.band::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:#ffffff55}
+.hd{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:18px;align-items:flex-end;position:relative;z-index:1}
+.hd .who{flex:1}
+.hd small{display:inline-block;font-weight:700;font-size:13px;color:var(--coral);background:#fff;border-radius:20px;padding:3px 12px;letter-spacing:.3px}
+.hd h1{font:700 clamp(26px,4.4vw,40px)/1.15 var(--hfont);color:var(--navy);margin:10px 0 4px}
+.hd p{margin:0;color:var(--mute);font-size:14.5px}
+.hd img{width:112px;height:auto;flex:none;filter:drop-shadow(0 6px 10px #e8707e30);margin-bottom:-26px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 2px 0 #00000008}
+.stat small{display:block;color:var(--mute);font-size:12.5px;font-weight:600;background:none;padding:0;letter-spacing:0}
+.stat b{font-size:22px;font-weight:800;color:var(--navy)}
+.stat b.c{color:var(--coral)}.stat b.t{color:var(--teal)}
+.bar{height:8px;border-radius:8px;background:#f3ebe6;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7ad3b4,#0b8f75);transition:width .4s}
+
+/* ---------- lesson chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;position:sticky;top:0;z-index:6;background:var(--bg)}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:22px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;min-height:40px}
+.chip .n{font-size:11.5px;color:var(--mute);font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.chip.on .n{color:#ffffffb0}
+.chip .ok{font-size:11px;background:var(--tealSoft);color:var(--teal);border-radius:10px;padding:0 6px}
+
+/* ---------- toolbar ---------- */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 16px}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 12px;min-height:44px}
+.search input{border:0;outline:0;flex:1;background:none;font-size:15px}
+select.f{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 12px;min-height:44px;font-size:14.5px}
+.tg{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:0 12px;min-height:44px;font-size:14px;font-weight:600}
+.tg.on{background:var(--coralSoft);border-color:#f5b8c1;color:#b8445a}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:16px;padding:0 16px;min-height:44px;font-weight:700;font-size:14.5px;background:var(--teal);color:#fff;text-decoration:none;box-shadow:0 3px 0 #08715d}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #08715d}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);box-shadow:none}
+
+/* ---------- legend ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px;font-size:12.5px;color:var(--mute);align-items:center}
+
+/* ---------- lesson card ---------- */
+.lesson{background:var(--card);border-radius:24px;border:1px solid var(--line);margin-bottom:22px;overflow:hidden;box-shadow:0 6px 20px #e8707e0d}
+.lh{display:flex;gap:14px;align-items:center;padding:16px 18px;flex-wrap:wrap}
+.lh .em{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:#fff;flex:none}
+.lh .tt{flex:1 1 240px}
+.lh .code{font-weight:800;font-size:12.5px;letter-spacing:.5px;color:#fff;border-radius:10px;padding:2px 9px;display:inline-block}
+.lh h2{font:700 21px/1.25 var(--hfont);color:var(--navy);margin:4px 0 0}
+.lh .vi{color:var(--mute);font-size:14px}
+.lh .draft{font-size:12px;font-weight:700;color:#9a6b00;background:#fff3c9;border-radius:8px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.lh .prog{flex:0 1 210px;font-size:13px;color:var(--mute);font-weight:600}
+.lh .prog b{color:var(--navy)}
+.lh .acts{display:flex;gap:8px}
+.lh .acts button{background:#fff;border-radius:14px;min-height:40px;padding:0 12px;font-weight:700;font-size:13.5px;color:var(--navy);box-shadow:0 2px 0 #0000000d}
+.lh .acts button.playing{background:var(--navy);color:#fff}
+.t-rose .lh{background:var(--rose)}.t-rose .code{background:var(--rose2)}
+.t-peach .lh{background:var(--peach)}.t-peach .code{background:var(--peach2)}
+.t-mint .lh{background:var(--mint)}.t-mint .code{background:var(--mint2)}
+.t-sky .lh{background:var(--sky)}.t-sky .code{background:var(--sky2)}
+.t-butter .lh{background:var(--butter)}.t-butter .code{background:var(--butter2)}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse}
+thead th{position:sticky;top:52px;z-index:2;background:#fbf6f3;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:nth-child(even) td{background:#fffcfa}
+tbody tr:hover td{background:#fff6f1}
+tbody tr.now td{background:#e9f7f1!important}
+tbody tr.learned .w{color:var(--teal)}
+.stt{width:46px;color:var(--mute);font-weight:700;text-align:center}
+.wcell{min-width:200px}
+.w{font-weight:800;font-size:17px;color:var(--word);display:block;line-height:1.25}
+.au{display:inline-flex;gap:6px;margin-top:6px}
+.au button{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--sky);color:#2c5f9e;min-height:30px}
+.au button.s{background:var(--peach);color:#b0602f}
+.au button.on{outline:2px solid currentColor}
+.ipa{font-family:var(--ipaf);color:var(--ipa);font-size:15.5px;white-space:nowrap}
+.mean{font-weight:600;font-size:15px}
+.type{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.ty-n{background:#e1efff;color:#2c5f9e}.ty-np{background:#d9ecfb;color:#1f6a99}
+.ty-v{background:#ffe4ea;color:#b8445a}.ty-vp{background:#ffe9d9;color:#b0602f}.ty-pv{background:#fde2f3;color:#a3407a}
+.ty-adj{background:#dcf5ea;color:#1d7d5e}.ty-ap{background:#e6f6d8;color:#4f7d22}
+.ty-adv{background:#fff3c9;color:#8f6a00}.ty-phr{background:#efeae4;color:#6b5f52}
+.ex{font-size:14px;line-height:1.45}
+.ex i{display:block;color:var(--ink)}
+.ex span{display:block;color:var(--mute);font-size:13px}
+.heart{width:40px;height:40px;border-radius:14px;font-size:20px;background:#f6f1ee;color:#c9bdb6;transition:transform .15s}
+.heart.on{background:var(--tealSoft);color:var(--teal)}
+.heart:active{transform:scale(.88)}
+.hide-vi .mean,.hide-vi .ex span{filter:blur(6px);cursor:pointer;user-select:none}
+.hide-en .w,.hide-en .ipa,.hide-en .ex i{filter:blur(7px);cursor:pointer;user-select:none}
+.peek{filter:none!important}
+
+/* ---------- phrases ---------- */
+.ph{padding:16px 18px 18px;background:#fffdfb;border-top:1px dashed #efd9d0}
+.ph h3{margin:0 0 10px;font:700 16px var(--hfont);color:var(--coral);display:flex;align-items:center;gap:8px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.pc .tx{flex:1}
+.pc b{display:block;font-weight:700;color:var(--navy);font-size:14.5px}
+.pc span{color:var(--mute);font-size:13px}
+.pc button{flex:none;width:34px;height:34px;border-radius:12px;background:var(--sky);font-size:15px}
+.hide-vi .pc span{filter:blur(5px)}
+.hide-en .pc b{filter:blur(6px)}
+
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:26px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+
+/* ---------- mobile: rows become cards ---------- */
+@media (max-width:760px){
+ .hd img{width:84px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tbody tr{position:relative;padding:12px 14px 12px 52px;border-bottom:1px solid var(--line)}
+ tbody td{border:0;padding:2px 0;background:none!important}
+ tbody tr:nth-child(even){background:#fffcfa}
+ .stt{position:absolute;left:12px;top:14px;width:28px}
+ td.hc{position:absolute;right:12px;top:10px;width:auto}
+ .wcell{padding-right:48px!important}
+ td.tc{margin:4px 0}
+ .ex{margin-top:4px}
+ .lh .prog{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.chips,.tools,.legend,.au,.acts,.heart,header img{display:none!important}.lesson{break-inside:avoid-page;box-shadow:none}thead th{position:static}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="hd">
+  <div class="who">
+   <small>EASYENG 1-1 HUB · Giao tiếp người lớn</small>
+   <h1>Sổ từ vựng theo bài</h1>
+   <p>Nghe, đọc IPA, tự kiểm tra rồi bấm ♥ khi đã thuộc. Máy sẽ nhớ tiến độ cho bạn.</p>
+   <div class="stats">
+    <div class="stat"><small>Tổng số từ</small><b id="sTotal">0</b></div>
+    <div class="stat"><small>Đã thuộc</small><b class="t" id="sDone">0</b><div class="bar"><i id="sBar" style="width:0"></i></div></div>
+    <div class="stat"><small>Cụm mở rộng</small><b class="c" id="sPh">0</b></div>
+    <div class="stat"><small>Số bài</small><b id="sLes">0</b></div>
+   </div>
+  </div>
+  <img src="../../../assets/chibi.png" alt="" onerror="this.remove()">
+ </div>
+</header>
+
+<div class="wrap">
+ <nav class="chips" id="chips" aria-label="Chọn bài"></nav>
+ <div class="tools">
+  <label class="search">🔎<input id="q" type="search" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt…" autocomplete="off"></label>
+  <select class="f" id="type" aria-label="Loại từ"><option value="">Tất cả loại từ</option></select>
+  <button class="tg" id="hideVi" aria-pressed="false">🙈 Che nghĩa</button>
+  <button class="tg" id="hideEn" aria-pressed="false">🙊 Che tiếng Anh</button>
+  <button class="tg" id="notYet" aria-pressed="false">💭 Chưa thuộc</button>
+  <a class="btn" id="xlsx" href="So-tu-vung-Giao-tiep.xlsx" download>⬇ Tải file Excel</a>
+ </div>
+ <div class="legend" id="legend"></div>
+ <main id="list"></main>
+ <p class="foot">Audio giọng Mỹ · 🔊 tốc độ bình thường · 🐢 đọc chậm. Tiến độ ♥ lưu trên trình duyệt của máy này.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LESSONS = __DATA__;
+const TYPES = {n:"Danh từ",np:"Cụm danh từ",v:"Động từ",vp:"Cụm động từ",pv:"Phrasal verb",adj:"Tính từ",ap:"Cụm tính từ",adv:"Trạng từ",phr:"Cụm từ"};
+const LS = "lse-adult-vocab-learned";
+let learned = new Set(); try { learned = new Set(JSON.parse(localStorage.getItem(LS) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify([...learned])); } catch (e) {} };
+const st = { les: "all", q: "", type: "", hideVi: false, hideEn: false, notYet: false };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+const wid = (L, w) => L.id + "|" + w.w;
+
+/* ---------- audio ---------- */
+const player = new Audio(); let curBtn = null, queue = null;
+function speakTTS(text, rate) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[…\/]/g, " ")); u.lang = "en-US"; u.rate = rate;
+  const v = speechSynthesis.getVoices().find(v => /en[-_]US/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u);
+}
+function play(key, slow, text, btn, done) {
+  player.pause(); if (curBtn) curBtn.classList.remove("on");
+  curBtn = btn || null; if (curBtn) curBtn.classList.add("on");
+  player.onended = () => { if (curBtn) curBtn.classList.remove("on"); done && done(); };
+  player.onerror = () => { speakTTS(text, slow ? .55 : .8); if (curBtn) curBtn.classList.remove("on"); done && setTimeout(done, 1500); };
+  player.src = "audio/" + key + (slow ? "_s" : "_n") + ".mp3"; player.play().catch(() => player.onerror());
+}
+function stopQueue() { if (queue) { queue.btn.classList.remove("playing"); queue.btn.textContent = "▶ Nghe cả bài"; document.querySelectorAll("tr.now").forEach(r => r.classList.remove("now")); queue = null; player.pause(); } }
+function playAll(L, btn) {
+  if (queue && queue.btn === btn) return stopQueue(); stopQueue();
+  const rows = [...btn.closest(".lesson").querySelectorAll("tbody tr")]; if (!rows.length) return;
+  queue = { btn, i: 0 }; btn.classList.add("playing"); btn.textContent = "■ Dừng";
+  const step = () => {
+    if (!queue || queue.btn !== btn) return;
+    document.querySelectorAll("tr.now").forEach(r => r.classList.remove("now"));
+    if (queue.i >= rows.length) return stopQueue();
+    const r = rows[queue.i++]; r.classList.add("now"); r.scrollIntoView({ block: "center", behavior: "smooth" });
+    play(r.dataset.k, false, r.dataset.w, null, () => setTimeout(step, 900));
+  };
+  step();
+}
+
+/* ---------- render ---------- */
+function stats() {
+  const all = LESSONS.flatMap(L => L.words.map(w => wid(L, w)));
+  const done = all.filter(k => learned.has(k)).length;
+  $("#sTotal").textContent = all.length; $("#sDone").textContent = done + " (" + Math.round(done * 100 / all.length) + "%)";
+  $("#sBar").style.width = (done * 100 / all.length) + "%";
+  $("#sPh").textContent = LESSONS.reduce((a, L) => a + L.phrases.length, 0); $("#sLes").textContent = LESSONS.length;
+}
+function chips() {
+  const c = $("#chips"); c.innerHTML = "";
+  const mk = (id, label, n, ok) => { const b = document.createElement("button"); b.className = "chip" + (st.les === id ? " on" : ""); b.innerHTML = label + (n != null ? ' <span class="n">' + n + "</span>" : "") + (ok ? ' <span class="ok">✓</span>' : ""); b.onclick = () => { st.les = id; chips(); render(); window.scrollTo({ top: $("#chips").offsetTop - 4, behavior: "smooth" }); }; c.append(b); return b; };
+  mk("all", "📚 Tất cả", LESSONS.reduce((a, L) => a + L.words.length, 0));
+  LESSONS.forEach(L => { const d = L.words.filter(w => learned.has(wid(L, w))).length; mk(L.id, L.emoji + " Bài " + L.code, d + "/" + L.words.length, d === L.words.length); });
+  const on = c.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function match(w) {
+  if (st.type && w.t !== st.type) return false;
+  if (st.q) { const q = fold(st.q); if (![w.w, w.vi, w.ex, w.exvi].some(x => fold(x).includes(q))) return false; }
+  return true;
+}
+function render() {
+  const list = $("#list"); list.innerHTML = ""; let shown = 0;
+  document.body.classList.toggle("hide-vi", st.hideVi); document.body.classList.toggle("hide-en", st.hideEn);
+  LESSONS.filter(L => st.les === "all" || L.id === st.les).forEach(L => {
+    const words = L.words.filter(w => match(w) && !(st.notYet && learned.has(wid(L, w))));
+    const phr = st.q || st.type || st.notYet ? [] : L.phrases;
+    if (!words.length && !phr.length) return; shown += words.length;
+    const done = L.words.filter(w => learned.has(wid(L, w))).length;
+    const sec = document.createElement("section"); sec.className = "lesson t-" + L.color;
+    sec.innerHTML = `<div class="lh"><div class="em">${L.emoji}</div><div class="tt"><span class="code">BÀI ${esc(L.code)}</span>${L.draft ? '<span class="draft">đang soạn</span>' : ""}<h2>${esc(L.title)}</h2><div class="vi">${esc(L.vi)}</div></div>
+      <div class="prog">Đã thuộc <b>${done}/${L.words.length}</b> từ<div class="bar"><i style="width:${done * 100 / L.words.length}%"></i></div></div>
+      <div class="acts"><button class="pa">▶ Nghe cả bài</button></div></div>
+      <table><thead><tr><th class="stt">STT</th><th>Từ vựng</th><th>IPA</th><th>Nghĩa tiếng Việt</th><th>Loại từ</th><th>Ví dụ</th><th>Thuộc</th></tr></thead><tbody></tbody></table>`;
+    const tb = sec.querySelector("tbody");
+    words.forEach(w => {
+      const k = wid(L, w), tr = document.createElement("tr"); tr.dataset.k = w.k; tr.dataset.w = w.w; if (learned.has(k)) tr.classList.add("learned");
+      tr.innerHTML = `<td class="stt">${L.words.indexOf(w) + 1}</td>
+        <td class="wcell"><span class="w">${esc(w.w)}</span><span class="au"><button class="n" title="Nghe tốc độ bình thường">🔊 Nghe</button><button class="s" title="Nghe chậm">🐢 Chậm</button></span></td>
+        <td><span class="ipa">${esc(w.ipa)}</span></td>
+        <td><span class="mean">${esc(w.vi)}</span></td>
+        <td class="tc"><span class="type ty-${w.t}">${TYPES[w.t] || w.t}</span></td>
+        <td><div class="ex"><i>${esc(w.ex)}</i><span>${esc(w.exvi)}</span></div></td>
+        <td class="hc"><button class="heart${learned.has(k) ? " on" : ""}" aria-label="Đánh dấu đã thuộc" title="Đã thuộc">${learned.has(k) ? "♥" : "♡"}</button></td>`;
+      tr.querySelector(".n").onclick = e => play(w.k, false, w.w, e.currentTarget);
+      tr.querySelector(".s").onclick = e => play(w.k, true, w.w, e.currentTarget);
+      tr.querySelector(".heart").onclick = () => {
+        if (learned.has(k)) learned.delete(k); else { learned.add(k); toast(["Giỏi quá! 🎉", "Thêm một từ nữa ✨", "Tuyệt vời! 💪", "Nhớ rồi nè 🌸"][Math.floor(Math.random() * 4)]); }
+        save(); stats(); chips(); render();
+      };
+      tb.append(tr);
+    });
+    if (!words.length) sec.querySelector("table").remove();
+    sec.querySelector(".pa").onclick = e => playAll(L, e.currentTarget);
+    if (phr.length) {
+      const ph = document.createElement("div"); ph.className = "ph";
+      ph.innerHTML = `<h3>💬 Cụm mở rộng · nói ngay trong đời thực</h3><div class="pg"></div>`;
+      phr.forEach(p => { const d = document.createElement("div"); d.className = "pc"; d.innerHTML = `<div class="tx"><b>${esc(p.en)}</b><span>${esc(p.vi)}</span></div><button title="Nghe">🔊</button>`; d.querySelector("button").onclick = e => play(p.k, false, p.en, e.currentTarget); ph.querySelector(".pg").append(d); });
+      sec.append(ph);
+    }
+    list.append(sec);
+  });
+  if (!list.children.length) list.innerHTML = '<div class="empty">Không có từ nào khớp. Thử bỏ bớt bộ lọc nhé 🌷</div>';
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1300); }
+
+/* ---------- toolbar ---------- */
+Object.entries(TYPES).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v; $("#type").append(o); $("#legend").insertAdjacentHTML("beforeend", `<span class="type ty-${k}">${v}</span>`); });
+$("#q").oninput = e => { st.q = e.target.value.trim(); render(); };
+$("#type").onchange = e => { st.type = e.target.value; render(); };
+[["hideVi", "hideVi"], ["hideEn", "hideEn"], ["notYet", "notYet"]].forEach(([id, key]) => { const b = $("#" + id); b.onclick = () => { st[key] = !st[key]; b.classList.toggle("on", st[key]); b.setAttribute("aria-pressed", st[key]); render(); }; });
+document.addEventListener("click", e => { const t = e.target.closest(".mean,.ex span,.ex i,.w,.ipa,.pc b,.pc span"); if (t && (st.hideVi || st.hideEn)) t.classList.toggle("peek"); });
+stats(); chips(); render();
+</script>
+</body>
+</html>
