@@ -675,3 +675,38 @@ button.b1-sel.on .b1-sel-box::after { content: ""; position: absolute; left: 4px
 
 .b1-dtip{margin-top:8px;font-size:14px;color:var(--muted,#6b7280);font-weight:700}
 .b1-dtime{margin-top:6px;font-size:12px;color:var(--muted,#6b7280)}
+
+/* Ngày 3: ví dụ thanh, đánh vần */
+.b1-detail-row.real span:last-child { font-weight: 700; }
+.b1-chip:disabled { opacity: .45; cursor: default; }
+.b1-chip.zt1, .b1-chip.zt2, .b1-chip.zt3, .b1-chip.zt4 { background: #fff; }
+.sp-how { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.sp-how > div { background: var(--bg2); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; font-size: 14px; line-height: 1.5; }
+.sp-how b { font-size: 14.5px; }
+.sp-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp-type { display: flex; gap: 6px; flex: 1 1 260px; }
+.sp-in { flex: 1; min-width: 0; border: 1px solid var(--bd); border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 15px; }
+.sp-in:focus { outline: none; border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-s); }
+.sp-box { margin-top: 12px; border: 1px solid var(--bd); border-radius: 14px; background: #fff; padding: 12px 14px; display: grid; gap: 10px; }
+.sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sp-word { font-size: 22px; margin-right: auto; }
+.sp-syl { border-top: 1px dashed var(--bd); padding-top: 10px; display: grid; gap: 8px; }
+.sp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sp-row > i { font-style: normal; font-weight: 800; color: var(--mut); }
+.sp-lab { width: 104px; font-size: 13px; font-weight: 800; color: var(--mut); }
+.sp-part { display: grid; justify-items: center; min-width: 64px; border: 1px solid var(--bd); background: var(--bg2); border-radius: 10px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.sp-part b { font-size: 19px; } .sp-part small { font-size: 11px; color: var(--mut); }
+.sp-part:disabled { cursor: default; opacity: .7; }
+.sp-bare { font-size: 19px; font-weight: 800; }
+.sp-lad { display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-t { display: grid; justify-items: center; min-width: 54px; border: 1px solid var(--bd); background: #fff; border-radius: 10px; padding: 3px 8px; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.sp-t small { font-size: 11px; color: var(--mut); font-weight: 700; }
+.sp-t.target { border-width: 2px; border-color: currentColor; }
+.sp-t.after { opacity: .45; }
+.sp-t:disabled { opacity: .25; cursor: default; }
+.sp-part.now, .sp-t.now { background: var(--ac-s); border-color: var(--ac); box-shadow: 0 0 0 3px var(--ac-s); }
+.sp-res { font-size: 22px; }
+.sp-nhe { font-size: 14px; color: var(--mut); }
+.b1-fb-spw { margin-top: 6px; }
+.b1-fb-sp .sp-box { margin-top: 8px; }
+@media (max-width: 640px) { .sp-how { grid-template-columns: 1fr; } .sp-lab { width: 100%; } }
