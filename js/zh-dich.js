@@ -236,7 +236,7 @@
       leave(); stage.innerHTML = "";
       if (i >= qs.length) {
         const pct = tries ? Math.round(100 * right / tries) : 0; if (pct >= 80 && L.confetti) L.confetti(70); Z.flush();
-        stage.append(h("div.b1-done", h("div.b1-done-n", right + "/" + tries), h("p", pct >= 80 ? "Giỏi quá! 加油 jiāyóu!" : pct >= 50 ? "Ổn rồi, làm thêm một lượt cho chắc nhé." : "Không sao, mở 📌 Công thức đã học rồi thử lại nhé."),
+        stage.append(h("div.b1-done", h("div.b1-done-n", right + "/" + tries), h("p", pct >= 80 ? "Giỏi quá! jiāyóu (cố lên)!" : pct >= 50 ? "Ổn rồi, làm thêm một lượt cho chắc nhé." : "Không sao, mở 📌 Công thức đã học rồi thử lại nhé."),
           h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { qs = qsOf(); i = 0; right = 0; tries = 0; hist.length = 0; draw(); } }, "🔁 Lượt mới (xáo câu khác)"), h("button.b1-btn", { onclick: back2 }, "Chọn dạng khác"))));
         return;
       }
