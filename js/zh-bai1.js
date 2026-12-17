@@ -155,7 +155,8 @@
     const res = h("div.b1-res"), recB = h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu âm"), meB = h("button.b1-btn.me", { disabled: true, onclick: playMine }, "▶ Nghe lại");
     const p = l.prog[t.id];
     const badge = h("span.b1-score" + (p && p.ps != null ? "." + scoreTone(p.pl) : ""), p && p.pl != null ? String(p.pl) : "");
-    const row = h("div.b1-row", h("div.b1-row-top", head, h("div.b1-acts", h("button.b1-btn.teach", { onclick: t.play }, "🔊 Nghe thầy"), recB, meB), badge), res);
+    const star = Z.B1.starBtn && t.hz && t.vi && (/^(tr|sv)_/.test(t.id) || l.words.concat(l.sentences).some(w => w.id === t.id && !w.key)) ? Z.B1.starBtn(l, t) : null;   // ⭐ lưu từ khó để ôn trong Từ điển
+    const row = h("div.b1-row", h("div.b1-row-top", head, h("div.b1-acts", h("button.b1-btn.teach", { onclick: t.play }, "🔊 Nghe thầy"), recB, meB), badge, star), res);
     /** nghe lại bản vừa thu: phát đúng file đã ghi (iPad phát ổn hơn), lỗi thì phát bằng Web Audio */
     async function playMine() {
       if (!st.mine) return;
@@ -255,12 +256,13 @@
   }
 
   /* ---------- trang bài ---------- */
-  const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["hoi", "💬 Hỏi gia sư"]];
+  const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
+  const NEWTABS = { dich: "dichView", nguphap: "nguphapView", tudien: "tudienView" };
   const DAYKEY = "lse_zh_b1day";
   Z.bai1View = async function (body, l, sub) {
     const B = Z.B1, m = /^hoc([123])$/.exec(sub || "");
     let day = m ? +m[1] : 0;
-    sub = sub === "luyen" || sub === "hoi" || sub === "ghep" ? sub : "hoc";
+    sub = sub === "luyen" || sub === "hoi" || sub === "ghep" || (NEWTABS[sub] && Z.B1[NEWTABS[sub]]) ? sub : "hoc";
     if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
     if (B.addDays && [B.addDays(l), B.link3 && B.link3(l)].some(Boolean)) Z.store.save(l).catch(() => { });
     body.classList.add("b1");
@@ -277,6 +279,7 @@
     const box = h("div"); body.append(box);
     if (sub === "hoi") { Z.askView(box, l); return; }
     const warmAll = () => { if (B.warm) B.warm(l); };
+    if (NEWTABS[sub]) { B[NEWTABS[sub]](box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3)]).then(warmAll).catch(() => { }); return; }
     if (sub === "luyen") { practiceTab(box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3)]).then(warmAll); return; }
     if (sub === "ghep") {
       body.insertBefore(dayNav(l, 0, prog, true), note);
@@ -436,7 +439,7 @@
       const q = qs[i], foot = h("div.b1-qfoot");
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * i / qs.length) + "%" })), h("div.b1-qcount", (i + 1) + " / " + qs.length));
       const next = () => h("button.b1-submit", { onclick: () => { i++; draw(); } }, i + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả");
-      const reveal = w => h("div.b1-reveal", Z.tonePy(w.py), h("span", w.vi), w.note ? h("small", "💡 " + w.note) : null);
+      const reveal = w => h("div.b1-reveal", h("div.tr-revrow", Z.tonePy(w.py), Z.B1.starBtn && !w.key ? Z.B1.starBtn(lo(w), w) : null), h("span", w.vi), w.note ? h("small", "💡 " + w.note) : null);
       const choose = (opts, show, isOk, onDone, cls) => {
         let picked = false;
         const wrap = h("div.b1-opts" + (cls ? "." + cls : ""), opts.map(o => h("button.b1-opt", { onclick: e => {
