@@ -262,7 +262,7 @@
     let day = m ? +m[1] : 0;
     sub = sub === "luyen" || sub === "hoi" || sub === "ghep" ? sub : "hoc";
     if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
-    if (B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { });
+    if (B.addDays && [B.addDays(l), B.link3 && B.link3(l)].some(Boolean)) Z.store.save(l).catch(() => { });
     body.classList.add("b1");
     const prog = B.DAYS ? B.DAYS.map(d => B.dayProgress(l, d.d)) : [];
     const got = prog.reduce((a, p) => a + p.got, 0), all = prog.reduce((a, p) => a + p.all, 0);
@@ -288,8 +288,8 @@
     body.insertBefore(dayNav(l, day, prog), note);
     const draw = () => { box.innerHTML = ""; box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
     draw();
-    if (day === 1) ensureTeacher(l, note).then(ok => { if (ok) draw(); warmAll(); });
-    else B.ensureDay(l, day, note).then(ok => { if (ok) draw(); warmAll(); });
+    /* giọng thầy Ngày 3 có cả từ của Ngày 1, Ngày 2 nên lấy về luôn (chạy ngầm) */
+    Promise.all([day === 1 ? ensureTeacher(l, note) : B.ensureDay(l, day, note), day === 3 ? false : B.ensureDay(l, 3)]).then(r => { if (r.some(Boolean)) draw(); warmAll(); });
   };
   /** thanh chọn ngày: 3 ngày nối nhau thành một bài */
   function dayNav(l, day, prog, ghep) {
