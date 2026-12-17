@@ -1,0 +1,426 @@
+/* Khu giáo viên › 🀄 Tự học tiếng Trung › Bài 1: ba tab mới (17/12)
+   - 🗣 Nói & dịch: nói chuyện phản xạ (nghe bạn hỏi, thu âm trả lời), xếp câu, nói câu, nghe hiểu.
+   - 📖 Ngữ pháp: từng mẫu câu đã học, giải thích ngắn, bảng so sánh, câu ví dụ, bài dịch theo mẫu.
+   - ⭐ Từ điển: mọi từ, câu đã học (tìm được), nút lưu ⭐ ở khắp nơi, ôn riêng phần đã lưu.
+   Chỉ dùng từ và mẫu câu đã học ở Bài 1. Bài tập chỉ hiện pinyin, không hiện chữ Hán.
+   Câu ghép từ từ đã học: có giọng thầy thì dùng giọng thầy, chưa có thì nhờ Gemini đọc một lần rồi lưu vào bài (l.aiv). */
+(function (L) {
+  "use strict";
+  const { h, toast, shuffle } = L;
+  const Z = L.zh, B = Z.B1;
+
+  /* ---------- kho câu: chỉ từ đã học ---------- */
+  const bareHz = t => String(t || "").replace(/[！!。.？?，,、\s]/g, "");
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  // danh từ: pinyin, chữ Hán, nghĩa
+  const N = [["yīfu", "衣服", "quần áo"], ["yú", "鱼", "cá"], ["gǒu", "狗", "chó"], ["māo", "猫", "mèo"], ["huār", "花儿", "hoa"], ["shū", "书", "sách"], ["qián", "钱", "tiền"], ["qīngcǎo", "青草", "cỏ xanh"]];
+  // người thân: pinyin, chữ Hán, "X bạn" (câu hỏi), "X tôi"
+  const P = [["māma", "妈妈", "mẹ"], ["bàba", "爸爸", "bố"], ["gēge", "哥哥", "anh trai"], ["yéye", "爷爷", "ông nội"], ["nǎinai", "奶奶", "bà nội"], ["lǎogōng", "老公", "chồng"]];
+  const HAVE = N.filter(n => ["qián", "gǒu", "māo", "shū"].includes(n[0]));
+  const S = (py, hz, vi, pat) => ({ id: "tr_" + bareHz(hz), py, hz, vi, pat });
+  function bank() {
+    const a = [];
+    N.forEach(([p, z, v]) => {
+      a.push(S("wǒ xǐhuan " + p + ".", "我喜欢" + z + "。", "Tôi thích " + v + ".", "ma"));
+      a.push(S("wǒ bù xǐhuan " + p + ".", "我不喜欢" + z + "。", "Tôi không thích " + v + ".", "bu"));
+      a.push(S("nǐ xǐhuan " + p + " ma?", "你喜欢" + z + "吗？", "Bạn thích " + v + " không?", "ma"));
+    });
+    a.push(S("wǒ xǐhuan chī yú.", "我喜欢吃鱼。", "Tôi thích ăn cá.", "xh"), S("wǒ bù xǐhuan chī yú.", "我不喜欢吃鱼。", "Tôi không thích ăn cá.", "bu"), S("nǐ xǐhuan chī yú ma?", "你喜欢吃鱼吗？", "Bạn thích ăn cá không?", "ma"));
+    HAVE.forEach(([p, z, v]) => {
+      a.push(S("wǒ yǒu " + p + ".", "我有" + z + "。", "Tôi có " + v + ".", "mei"));
+      a.push(S("wǒ méiyǒu " + p + ".", "我没有" + z + "。", "Tôi không có " + v + ".", "mei"));
+      a.push(S("nǐ yǒu " + p + " ma?", "你有" + z + "吗？", "Bạn có " + v + " không?", "mei"));
+    });
+    P.forEach(([p, z, v], i) => {
+      const n = N[(i * 3) % N.length], n2 = N[(i * 3 + 4) % N.length];
+      a.push(S(p + " xǐhuan " + n[0] + ".", z + "喜欢" + n[1] + "。", cap(v) + " thích " + n[2] + ".", "xh"));
+      a.push(S(p + " bù xǐhuan " + n2[0] + ".", z + "不喜欢" + n2[1] + "。", cap(v) + " không thích " + n2[2] + ".", "bu"));
+      a.push(S("wǒ de " + p, "我的" + z, cap(v) + " của tôi", "de"));
+    });
+    a.push(
+      S("wǒ chīfàn le!", "我吃饭了！", "Tôi ăn cơm rồi!", "le"), S("wǒ méi chīfàn.", "我没吃饭。", "Tôi chưa ăn cơm.", "mei"), S("nǐ chīfàn le ma?", "你吃饭了吗？", "Bạn ăn cơm chưa?", "le"),
+      S("wǒ dǒng le!", "我懂了！", "Tôi hiểu rồi!", "le"), S("wǒ tīng bu dǒng.", "我听不懂。", "Tôi nghe không hiểu.", "tbd"), S("nǐ dǒng ma?", "你懂吗？", "Bạn hiểu không?", "ma"), S("wǒ bù dǒng.", "我不懂。", "Tôi không hiểu.", "tbd"),
+      S("wǒ zhīdào le!", "我知道了！", "Tôi biết rồi!", "le"), S("wǒ bù zhīdào.", "我不知道。", "Tôi không biết.", "bu"), S("nǐ zhīdào ma?", "你知道吗？", "Bạn biết không?", "ma"),
+      S("nǐ máng ma?", "你忙吗？", "Bạn bận không?", "ma"), S("wǒ bù máng.", "我不忙。", "Tôi không bận.", "bu"),
+      S("wǒ xǐhuan nǐ.", "我喜欢你。", "Tôi thích bạn.", "xh"), S("nǐ xǐhuan wǒ ma?", "你喜欢我吗？", "Bạn thích tôi không?", "ma"),
+      S("nǐ hǎo!", "你好！", "Xin chào!", "tone"), S("wéi, nǐ hǎo!", "喂，你好！", "Alô, xin chào!", "tone"), S("lǎoshī hǎo!", "老师好！", "Chào thầy!", "tone"), S("xièxie lǎoshī!", "谢谢老师！", "Cảm ơn thầy!", "tone"),
+      S("bǎobèi, wǒ xǐhuan nǐ.", "宝贝，我喜欢你。", "Cục cưng, anh/em thích em/anh.", "xh"), S("nǐ fēng le!", "你疯了！", "Bạn điên rồi! (nói đùa)", "le"));
+    const seen = new Set(); return a.filter(x => !seen.has(x.id) && seen.add(x.id));
+  }
+  const BANK = bank();
+  const byHz = new Map(BANK.map(x => [bareHz(x.hz), x]));
+  const it = hz => byHz.get(bareHz(hz));
+
+  /* câu hỏi của người bạn (phản xạ): câu hỏi + các câu trả lời đúng ý + câu trả lời ngắn cũng được */
+  const Q = (q, ans, short) => ({ q: it(q), ans: ans.map(it), short: short || [] });
+  function questions() {
+    const a = [];
+    N.forEach(([, z]) => a.push(Q("你喜欢" + z + "吗", ["我喜欢" + z, "我不喜欢" + z], ["xǐhuan", "bù xǐhuan"])));
+    a.push(Q("你喜欢吃鱼吗", ["我喜欢吃鱼", "我不喜欢吃鱼"], ["xǐhuan", "bù xǐhuan"]));
+    HAVE.forEach(([, z]) => a.push(Q("你有" + z + "吗", ["我有" + z, "我没有" + z], ["méiyǒu", "yǒu", "wǒ yǒu", "wǒ méiyǒu"])));
+    a.push(Q("你吃饭了吗", ["我吃饭了", "我没吃饭"], ["chī le", "méi chī", "méi chīfàn"]));
+    a.push(Q("你懂吗", ["我懂了", "我听不懂", "我不懂"], ["dǒng le", "dǒng", "bù dǒng", "tīng bu dǒng"]));
+    a.push(Q("你知道吗", ["我知道了", "我不知道"], ["zhīdào", "bù zhīdào", "wǒ zhīdào"]));
+    a.push(Q("你忙吗", ["我不忙"], ["bù máng", "máng", "wǒ máng"]));
+    a.push(Q("你喜欢我吗", ["我喜欢你", "我不喜欢你"], ["xǐhuan", "bù xǐhuan"]));
+    a.push(Q("你好", ["你好"], []), Q("喂你好", ["喂你好", "你好"], []), Q("老师好", ["老师好"], ["nǐ hǎo"]));
+    return a.filter(x => x.q && x.ans.every(Boolean));
+  }
+  const QS = questions();
+
+  /* ---------- so khớp pinyin ---------- */
+  const syl = py => Z.sylls(String(py || "").replace(/[!?.,，。！？]/g, " ")).map(Z.parseSyl).filter(x => x && x.base);
+  const bases = py => syl(py).map(x => x.base.replace(/ü/g, "v"));
+  function lcs(a, b) { const d = Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { let prev = 0; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(d[j], d[j - 1]); prev = t; } } return d[b.length]; }
+  const sim = (a, b) => { const x = bases(a), y = bases(b); return x.length && y.length ? lcs(x, y) / Math.max(x.length, y.length) : 0; };
+  /** câu Gemini nghe được có đúng ý câu hỏi không: giống một câu trả lời mẫu (bỏ qua thanh điệu) */
+  function fits(q, heard) {
+    let best = null, sc = 0;
+    q.ans.forEach(a => { const s = sim(a.py, heard); if (s > sc) { sc = s; best = a; } });
+    q.short.forEach(p => { if (bases(p).join(" ") === bases(heard).join(" ") && 1 > sc) { sc = 1; best = { py: p, vi: "" }; } });
+    return { ok: sc >= 0.75, best, sc };
+  }
+  const toks = py => String(py || "").replace(/[!?.,，。！？]/g, " ").trim().split(/\s+/).filter(Boolean);
+  const normTok = t => String(t).normalize("NFC").toLowerCase();
+
+  /* ---------- giọng đọc ---------- */
+  const making = new Map();
+  /** câu có trong bài (giọng thầy hoặc Gemini đã lưu) thì dùng của bài; câu ghép thêm thì Gemini đọc một lần, lưu vào l.aiv */
+  function lessonItem(l, x) { const k = bareHz(x.hz); return l.words.concat(l.sentences).find(w => !w.key && bareHz(w.hz) === k); }
+  async function voice(l, x) {
+    const w = lessonItem(l, x);
+    if (w) return { w, own: true };
+    l.aiv = l.aiv || {};
+    const k = bareHz(x.hz), o = { hz: x.hz, py: x.py, ai: l.aiv[k] || null };
+    if (!o.ai && !L.api.isDemo() && Z.makeAiVoice) {
+      if (!making.has(k)) making.set(k, Z.makeAiVoice(o).then(() => { l.aiv[k] = o.ai; Z.dirty(l); }).catch(e => console.warn(e)).finally(() => making.delete(k)));
+      await making.get(k); o.ai = l.aiv[k] || null;
+    }
+    return { w: o, own: false };
+  }
+  async function say(l, x) {
+    try { const v = await voice(l, x); return v.own ? await B.sayItem(l, v.w) : await Z.sayWord(v.w); }
+    catch (e) { toast("Chưa phát được: " + e.message, 3500); }
+  }
+  /** tạo sẵn giọng cho vài câu sắp tới (chạy ngầm, từng câu một) */
+  async function prefetch(l, list) { for (const x of list.slice(0, 4)) { try { const v = await voice(l, x); if (v.w && (v.w.clip || v.w.ai)) { const f = v.w.clip ? v.w.clip.f : v.w.ai; if (!Z.bufCache.has(f)) await Z.fileBuf(f); } } catch (e) { } } }
+  /** đoạn giọng thầy của câu (để Gemini so), không có thì null */
+  async function refOf(l, x) { const w = lessonItem(l, x); return w && w.clip ? B.refOf(l, w) : null; }
+
+  /* ---------- ⭐ lưu từ khó (lưu trong bài nên iPad, iPhone, Mac đều thấy) ---------- */
+  const saved = l => (l.saved = l.saved || []);
+  const isSaved = (l, x) => saved(l).some(s => s.k === bareHz(x.hz));
+  function toggleSave(l, x) {
+    const k = bareHz(x.hz), a = saved(l), i = a.findIndex(s => s.k === k);
+    if (i >= 0) a.splice(i, 1); else a.unshift({ k, hz: x.hz, py: x.py, vi: x.vi, at: Date.now() });
+    Z.dirty(l);
+    return i < 0;
+  }
+  function starBtn(l, x) {
+    if (!x || !x.hz || !x.vi) return null;
+    const b = h("button.tr-star", { type: "button", title: "Lưu để ôn lại trong ⭐ Từ điển", onclick: e => { e.stopPropagation(); const on = toggleSave(l, x); paint(); toast(on ? "Đã lưu vào ⭐ Từ đã lưu" : "Đã bỏ lưu", 1800); } });
+    const paint = () => { const on = isSaved(l, x); b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? "Bỏ lưu" : "Lưu từ này"); };
+    paint();
+    return b;
+  }
+
+  /* ---------- thu âm + Gemini chấm (dùng chung cho Nói câu, Phản xạ, Ôn từ đã lưu) ---------- */
+  /** opt: { target: {hz,py,vi}, ref: () => Promise<{buf,s,e}|null>, maxSec, label, onResult(r, s), onSkip() } */
+  function speakBox(l, opt) {
+    let mine = null, url = null, busy = false, left = false;
+    const res = h("div.tr-res");
+    const recB = h("button.b1-btn.rec.tr-rec", { onclick: toggle }, opt.label || "🎙 Bấm để nói");
+    const box = h("div.tr-speak", recB, res);
+    async function toggle() {
+      if (busy) return;
+      if (Z.recording()) { if (box._stop) box._stop(); return; }
+      try {
+        await Z.recStart(opt.maxSec || 7, () => box._stop && box._stop());
+        recB.classList.add("on"); recB.textContent = "■ Nói xong"; res.innerHTML = "";
+        res.append(h("div.b1-msg.recing", h("span.b1-dot"), "Đang nghe bạn nói… xong bấm ■ Nói xong"));
+        box._stop = async () => {
+          box._stop = null; const blob = await Z.recStop(); recB.classList.remove("on"); recB.textContent = "🎙 Nói lại"; res.innerHTML = ""; if (!blob) return;
+          try {
+            const buf = await Z.decodeBlob(blob), x = Z.trimSilence(await Z.toMono16k(buf)), pk = Z.peak(x);
+            if (pk < 0.006 || x.length < 16000 * 0.15) { res.append(h("div.b1-msg.bad", "Chưa nghe thấy tiếng. Bạn nói to và gần micro hơn rồi bấm 🎙 Nói lại nhé.")); return; }
+            if (pk < 0.3) { const g = Math.min(8, 0.6 / pk); for (let i = 0; i < x.length; i++) x[i] *= g; }
+            if (url) try { URL.revokeObjectURL(url); } catch (e) { }
+            mine = x; url = null; try { url = URL.createObjectURL(blob); } catch (e) { }
+            grade();   // phản xạ: nói xong là gửi chấm luôn, không bắt bấm thêm
+          } catch (e) { res.append(h("div.b1-msg.bad", e.message)); }
+        };
+      } catch (e) { res.innerHTML = ""; res.append(h("div.b1-msg.bad.mic", "🎙 " + e.message)); }
+    }
+    async function playMine() {
+      if (!mine) return; Z.stopAudio();
+      if (url) { try { const a = new Audio(url); a.setAttribute("playsinline", ""); await a.play(); return; } catch (e) { } }
+      try { await B.playF32(mine); } catch (e) { toast("Chưa phát lại được: " + e.message); }
+    }
+    async function grade() {
+      if (!mine || busy) return;
+      busy = true; left = false; recB.disabled = true; res.innerHTML = "";
+      const t0 = performance.now(), sec = h("span", "0"), tick = setInterval(() => { sec.textContent = Math.round((performance.now() - t0) / 1000); }, 500);
+      res.append(h("div.b1-msg", h("span.spinner"), " Gemini đang nghe… ", sec, " giây"),
+        h("div.b1-acts", h("button.b1-link", { onclick: () => { left = true; clearInterval(tick); busy = false; recB.disabled = false; res.innerHTML = ""; opt.onSkip && opt.onSkip(); } }, "⏭ Không chờ, xem câu mẫu")));
+      try {
+        const ref = opt.ref ? await Promise.race([opt.ref(), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null) : null;
+        const rf = ref ? Z.trimSilence(await Z.toMono16k(ref.buf, ref.s, ref.e)) : null;
+        const r = await Z.ai("pron", { target: opt.target, audio: { mimeType: "audio/wav", data: Z.wavB64(mine, 16000) }, ref: rf ? { mimeType: "audio/wav", data: Z.wavB64(rf, 16000) } : null });
+        if (left) return;
+        const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
+        res.innerHTML = "";
+        opt.onResult(r, s, res);
+        res.append(h("div.b1-acts", h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình")));
+      } catch (e) {
+        if (left) return;
+        res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message), h("div.b1-acts", h("button.b1-btn.send", { onclick: grade }, "📤 Gửi chấm lại"), h("button.b1-link", { onclick: () => { res.innerHTML = ""; opt.onSkip && opt.onSkip(); } }, "⏭ Xem câu mẫu")));
+      } finally { clearInterval(tick); if (!left) { busy = false; recB.disabled = false; } }
+    }
+    box._leave = () => { left = true; box._stop = null; if (Z.recording()) Z.recStop(); };
+    return box;
+  }
+
+  /* ---------- công thức đã học (thẻ nhỏ, mở ra khi cần) ---------- */
+  function formulaCard(open) {
+    const d = h("details.tr-formula" + (open ? "" : ""), { open: !!open },
+      h("summary", "📌 Công thức đã học (bấm để mở)"),
+      h("div.tr-fgrid",
+        h("div", h("b", "Đánh vần 2 bước"), h("span", "1. Khẩu hình: thanh mẫu + vận mẫu (h + ao = hao)"), h("span", "2. Thanh điệu: đếm từ thanh 1 lên (hao1, hao2, hao3 → hǎo)")),
+        h("div", h("b", "Câu hỏi có/không"), h("span", "Câu kể + ma?"), h("span", "nǐ xǐhuan yú → nǐ xǐhuan yú ma?")),
+        h("div", h("b", "Trả lời"), h("span", "Lặp lại động từ: xǐhuan / bù xǐhuan"), h("span", "wǒ (bù) xǐhuan yú.")),
+        h("div", h("b", "bù và méi"), h("span", "bù: không (thích, biết, bận…)"), h("span", "méi: chưa, không (việc đã qua); méiyǒu: không có")),
+        h("div", h("b", "le cuối câu"), h("span", "Việc đã xảy ra: wǒ chīfàn le!"), h("span", "Phủ định thì bỏ le: wǒ méi chīfàn.")),
+        h("div", h("b", "Hai thanh 3 liền nhau"), h("span", "Chữ đầu đọc thành thanh 2"), h("span", "nǐ hǎo → ní hǎo, wǒ xǐhuan → wó xǐhuan"))));
+    return d;
+  }
+
+  /* ================= 🗣 Nói & dịch ================= */
+  const MODES = [
+    ["phanxa", "💬", "Nói chuyện phản xạ", "Nghe bạn hỏi, bấm nói câu trả lời"],
+    ["xep", "🧱", "Xếp câu", "Đọc tiếng Việt, xếp thẻ pinyin thành câu"],
+    ["noi", "🗣", "Nói câu", "Đọc tiếng Việt, nói bằng tiếng Trung"],
+    ["nghe", "👂", "Nghe hiểu", "Nghe câu, chọn nghĩa tiếng Việt"],
+    ["tron", "🎲", "Trộn tất cả", "Mỗi câu một dạng"]
+  ];
+  function dichView(box, l, opt) {
+    opt = opt || {};
+    box.innerHTML = "";
+    box.append(formulaCard(false));
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "🗣"), h("div", h("h3", "Nói & dịch"), h("p.b1-sub", "Chỉ dùng từ và mẫu câu đã học ở Bài 1. Mỗi lượt 10 câu, câu sai sẽ quay lại sau vài câu khác."))),
+      h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode" + (k === "phanxa" ? ".hot" : ""), { onclick: () => run(box, l, k, null, () => dichView(box, l)) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
+  }
+  /** chạy một lượt. pat: chỉ lấy câu của một mẫu (từ tab Ngữ pháp) */
+  function run(box, l, mode, pat, back, title) {
+    box.innerHTML = "";
+    const pool = pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py))) : BANK;
+    const weight = x => { const p = l.prog && l.prog[x.id]; return (p ? p.b : -1) + Math.random() * 2.5; };   // câu chưa làm / hay sai ra trước
+    const pickItems = n => pool.slice().sort((a, b) => weight(a) - weight(b)).slice(0, n);
+    const kinds = ["phanxa", "xep", "noi", "nghe"];
+    const qsOf = () => {
+      const list = [];
+      if (mode === "phanxa") shuffle(QS.slice()).slice(0, 10).forEach(q => list.push({ k: "phanxa", q }));
+      else pickItems(10).forEach((x, i) => list.push({ k: mode === "tron" ? (i % 4 === 0 ? "phanxa" : kinds[i % 4]) : mode, x }));
+      list.forEach(q => { if (q.k === "phanxa" && !q.q) q.q = shuffle(QS.filter(z => !pat || z.ans.some(a => a.pat === pat)).concat([]))[0] || shuffle(QS)[0]; });
+      return shuffle(list);
+    };
+    let qs = qsOf(), i = 0, right = 0, tries = 0;
+    const back2 = () => { leave(); back(); };
+    const head = h("div.b1-qtop", h("button.b1-link", { onclick: back2 }, "← Chọn dạng khác"), h("b", title || (MODES.find(m => m[0] === mode) || []).slice(1, 3).join(" ")));
+    const stage = h("div.b1-quiz");
+    box.append(head, h("section.b1-card", stage));
+    let cur = null;
+    function leave() { Z.stopAudio(); if (cur && cur._leave) cur._leave(); }
+    const hist = [];
+    function draw() {
+      leave(); stage.innerHTML = "";
+      if (i >= qs.length) {
+        const pct = tries ? Math.round(100 * right / tries) : 0; if (pct >= 80 && L.confetti) L.confetti(70); Z.flush();
+        stage.append(h("div.b1-done", h("div.b1-done-n", right + "/" + tries), h("p", pct >= 80 ? "Giỏi quá! 加油 jiāyóu!" : pct >= 50 ? "Ổn rồi, làm thêm một lượt cho chắc nhé." : "Không sao, mở 📌 Công thức đã học rồi thử lại nhé."),
+          h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { qs = qsOf(); i = 0; right = 0; tries = 0; hist.length = 0; draw(); } }, "🔁 Lượt mới (xáo câu khác)"), h("button.b1-btn", { onclick: back2 }, "Chọn dạng khác"))));
+        return;
+      }
+      const q = qs[i], foot = h("div.b1-qfoot");
+      hist.push(i);
+      stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * i / qs.length) + "%" })),
+        h("div.tr-nav", h("button.b1-link", { disabled: hist.length < 2, onclick: () => { hist.pop(); i = hist.pop(); draw(); } }, "◀ Câu trước"), h("span.b1-qcount", (i + 1) + " / " + qs.length), h("button.b1-link", { onclick: () => { i++; draw(); } }, "Bỏ qua ▶")));
+      const nextB = () => h("button.b1-submit", { onclick: () => { i++; draw(); } }, i + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả");
+      const again = (x) => { if ((x._again = (x._again || 0) + 1) <= 2) qs.splice(Math.min(qs.length, i + 4), 0, Object.assign({}, x)); };   // sai: quay lại sau 3 câu khác
+      const done = (ok, x, markItem) => { tries++; if (ok) right++; else again(x); if (markItem) Z.mark(l, markItem, ok); };
+      const reveal = (x, extra) => h("div.b1-reveal.tr-rev", h("div.tr-revrow", Z.tonePy(x.py), h("button.b1-play", { onclick: () => say(l, x) }, "🔊"), starBtn(l, x)), h("span", x.vi), extra || null);
+      prefetch(l, qs.slice(i, i + (q.k === "phanxa" || q.k === "nghe" ? 2 : 1)).map(z => z.k === "phanxa" ? z.q.q : z.x));   // tạo sẵn giọng câu này (và câu sau nếu là dạng nghe)
+
+      if (q.k === "phanxa") {
+        const Qx = q.q, qx = Qx.q;
+        const hidden = h("div.tr-hidden", h("button.b1-link", { onclick: e => { e.currentTarget.parentNode.replaceWith(h("div.tr-peek", Z.tonePy(qx.py), h("small", qx.vi))); } }, "👀 Không nghe ra? Xem câu hỏi"));
+        cur = speakBox(l, {
+          target: { hz: Qx.ans.map(a => bareHz(a.hz)).join(" / ").slice(0, 40), py: Qx.ans.map(a => a.py.replace(/[.!?]/g, "")).join(" / ").slice(0, 80), vi: ("Trả lời “" + qx.vi + "”: nói MỘT trong các câu này").slice(0, 80) },
+          maxSec: 6, label: "🎙 Bấm để trả lời",
+          onResult: (r, s, res) => {
+            const f = fits(Qx, r.heard || ""), good = f.ok;
+            done(good, q, qx);
+            res.append(h("div.tr-fit." + (good ? "ok" : "no"), good ? "✓ Trả lời đúng ý câu hỏi" : "✗ Câu trả lời chưa khớp câu hỏi"),
+              h("div.b1-fb-line", r.verdict || ""), r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null);
+            showModel();
+          },
+          onSkip: () => { done(false, q, qx); showModel(); }
+        });
+        function showModel() {
+          if (stage.querySelector(".tr-model")) return;
+          const hid = stage.querySelector(".tr-hidden"); if (hid) hid.replaceWith(h("div.tr-peek", Z.tonePy(qx.py), h("small", qx.vi)));
+          foot.append(h("div.tr-model", h("div.b1-qq", "Câu trả lời mẫu"), Qx.ans.map(a => reveal(a))), nextB());
+        }
+        stage.append(h("div.tr-friend", h("span.tr-ava", "🐼"), h("div", h("b", "Gấu Trúc hỏi bạn"), h("small", "Nghe rồi bấm 🎙 trả lời bằng tiếng Trung, nói tự nhiên như nói chuyện."))),
+          h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, qx) }, "🔊"), h("small", "Bấm để nghe lại")), hidden, cur, foot);
+        setTimeout(() => say(l, qx), 250);
+        return;
+      }
+      const x = q.x;
+      if (q.k === "xep") {
+        const want = toks(x.py), pool2 = want.slice();
+        const extra = ["bù", "méi", "ma", "le", "wǒ", "nǐ", "méiyǒu", "xǐhuan", "yǒu"].filter(t => !want.includes(t));
+        const pref = /\bbù\b/.test(x.py) ? ["méi"] : /méi/.test(x.py) ? ["bù"] : /\bma\b/.test(x.py) ? ["le"] : /\ble\b/.test(x.py) ? ["ma"] : [];
+        pool2.push(...(pref.length ? pref : []), ...shuffle(extra.filter(t => !pref.includes(t))).slice(0, pref.length ? 1 : 2));
+        const tiles = shuffle(pool2.map((t, k) => ({ t, k })));
+        const ans = h("div.tr-ans"), bank = h("div.tr-tiles");
+        let picked = [], checked = false;
+        const paint = () => {
+          ans.innerHTML = ""; bank.innerHTML = "";
+          if (!picked.length) ans.append(h("span.tr-ph", "Bấm các thẻ bên dưới theo đúng thứ tự"));
+          picked.forEach((p, n) => ans.append(h("button.tr-tile.in", { disabled: checked, onclick: () => { picked.splice(n, 1); paint(); } }, Z.tonePy(p.t))));
+          tiles.forEach(p => bank.append(h("button.tr-tile", { disabled: checked || picked.includes(p), onclick: () => { picked.push(p); paint(); } }, Z.tonePy(p.t))));
+          chk.disabled = checked || !picked.length;
+        };
+        const chk = h("button.b1-submit", { onclick: () => {
+          if (checked) return; checked = true;
+          const ok = picked.map(p => normTok(p.t)).join(" ") === want.map(normTok).join(" ");
+          done(ok, q, x); paint(); say(l, x);
+          foot.append(h("div.b1-msg" + (ok ? ".good" : ".bad"), ok ? "✓ Chính xác!" : "Chưa đúng. Câu đúng là:"), reveal(x), nextB());
+        } }, "Kiểm tra");
+        stage.append(h("div.b1-qq", "Xếp thẻ thành câu tiếng Trung"), h("div.b1-qbig", h("div.b1-qvi", x.vi)), ans, bank, h("div.b1-acts", chk, h("button.b1-link", { onclick: () => { picked = []; paint(); } }, "↺ Xếp lại")), foot);
+        paint();
+      } else if (q.k === "noi") {
+        cur = speakBox(l, {
+          target: { hz: x.hz, py: x.py, vi: x.vi }, ref: () => refOf(l, x), maxSec: 7,
+          onResult: (r, s, res) => { const ok = s >= 75; done(ok, q, x); res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", ok ? "Đạt rồi!" : "Chưa đạt, câu này sẽ quay lại sau.")), B.feedback(r, s, l, x.py)); showModel(); },
+          onSkip: () => { done(false, q, x); showModel(); }
+        });
+        function showModel() { if (!stage.querySelector(".tr-rev")) foot.append(reveal(x), nextB()); }
+        stage.append(h("div.b1-qq", "Nói câu này bằng tiếng Trung"), h("div.b1-qbig", h("div.b1-qvi", x.vi)),
+          h("div.tr-hidden", h("button.b1-link", { onclick: () => { showModel(); done(false, q, x); } }, "🤔 Chưa nghĩ ra? Xem đáp án")), cur, foot);
+      } else if (q.k === "nghe") {
+        const near = BANK.filter(y => y !== x && y.vi !== x.vi && (y.pat === x.pat || sim(y.py, x.py) >= 0.5));
+        const opts = shuffle([x].concat(shuffle(near).slice(0, 3)).concat(shuffle(BANK.filter(y => y !== x && !near.includes(y))).slice(0, Math.max(0, 3 - near.length))));
+        let picked = false;
+        const wrap = h("div.b1-opts", opts.map(o => h("button.b1-opt", { onclick: e => {
+          if (picked) return; picked = true; const ok = o === x; done(ok, q, x);
+          e.currentTarget.classList.add(ok ? "ok" : "no"); [...wrap.children].forEach((b, k) => { if (opts[k] === x) b.classList.add("ok"); b.disabled = true; });
+          foot.append(reveal(x), nextB());
+        } }, o.vi)));
+        stage.append(h("div.b1-qq", "Nghe câu này, nghĩa là gì?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, x) }, "🔊"), h("div.b1-qpy", Z.tonePy(x.py))), wrap, foot);
+        setTimeout(() => say(l, x), 250);
+      }
+    }
+    draw();
+  }
+
+  /* ================= 📖 Ngữ pháp ================= */
+  const G = [
+    { pat: "ma", t: "Câu hỏi có/không với ma", f: "Câu kể + ma?",
+      ex: ["你喜欢鱼吗", "你懂吗", "你忙吗", "你吃饭了吗"],
+      p: ["Muốn hỏi “có… không?”, chỉ cần thêm ma (thanh nhẹ) vào cuối câu kể. Không đổi thứ tự từ.", "Trả lời thì lặp lại động từ hoặc tính từ: xǐhuan (thích) / bù xǐhuan (không thích). Tiếng Trung không có một chữ “có” dùng chung như tiếng Việt."],
+      tb: [["Câu kể", "Câu hỏi", "Trả lời"], ["nǐ xǐhuan yú.", "nǐ xǐhuan yú ma?", "xǐhuan. / bù xǐhuan."], ["nǐ máng.", "nǐ máng ma?", "wǒ bù máng."]] },
+    { pat: "bu", t: "bù và méi (không / chưa)", f: "bù + động từ, tính từ · méi(yǒu) + việc đã qua",
+      ex: ["我不喜欢鱼", "我不知道", "我没吃饭", "我没有钱"],
+      p: ["Cả hai đều dịch là “không”, nhưng dùng khác nhau. Đây là chỗ người mới học hay nhầm nhất.", "Mẹo nhớ: hỏi “thích, biết, muốn, bận…” thì dùng bù. Nói “chưa làm, đã không làm” hoặc “không có” thì dùng méi."],
+      tb: [["", "bù 不", "méi 没"], ["Nghĩa", "không (thói quen, sở thích, hiện tại)", "chưa / đã không (việc đã qua)"], ["Ví dụ", "wǒ bù xǐhuan yú.", "wǒ méi chīfàn."], ["Với yǒu (có)", "không dùng", "méiyǒu: không có"], ["Thanh điệu", "đọc bù; trước thanh 4 đọc bú", "luôn đọc méi"]] },
+    { pat: "mei", t: "yǒu và méiyǒu (có / không có)", f: "wǒ yǒu… · wǒ méiyǒu…",
+      ex: ["我没有钱", "你有狗吗", "我没有书"],
+      p: ["yǒu là “có”, phủ định luôn là méiyǒu, không bao giờ nói bù yǒu.", "Hỏi: nǐ yǒu qián ma? (Bạn có tiền không?). Trả lời: yǒu. / méiyǒu."] },
+    { pat: "le", t: "le cuối câu: việc đã xảy ra", f: "Câu + le!",
+      ex: ["我吃饭了", "我懂了", "我知道了", "你疯了"],
+      p: ["le đặt cuối câu, đọc thanh nhẹ, báo việc đã xảy ra hoặc tình huống đã thay đổi, gần với “rồi” trong tiếng Việt.", "Phủ định thì dùng méi và bỏ le: wǒ chīfàn le → wǒ méi chīfàn. Hỏi: nǐ chīfàn le ma? (Bạn ăn cơm chưa?), câu chào hỏi rất thường dùng."],
+      tb: [["Khẳng định", "Phủ định", "Câu hỏi"], ["wǒ chīfàn le!", "wǒ méi chīfàn.", "nǐ chīfàn le ma?"]] },
+    { pat: "tbd", t: "tīng bu dǒng: nghe không hiểu", f: "tīng + bu + dǒng",
+      ex: ["我听不懂", "我不懂", "我懂了"],
+      p: ["tīng bu dǒng nghĩa là nghe mà không hiểu được (nghe không ra). bu ở giữa đọc nhẹ.", "Khác với wǒ bù dǒng: “tôi không hiểu” nói chung. Khi người Trung nói nhanh quá, câu cứu cánh là: wǒ tīng bu dǒng."],
+      tb: [["Câu", "Nghĩa", "Khi nào dùng"], ["wǒ tīng bu dǒng.", "Tôi nghe không hiểu.", "nghe không ra người ta nói gì"], ["wǒ bù dǒng.", "Tôi không hiểu.", "không hiểu việc, ý gì đó"], ["wǒ dǒng le!", "Tôi hiểu rồi!", "đã hiểu sau khi được giải thích"]] },
+    { pat: "xh", t: "xǐhuan: thích", f: "xǐhuan + danh từ · xǐhuan + động từ",
+      ex: ["我喜欢你", "我喜欢吃鱼", "妈妈喜欢花儿"],
+      p: ["Sau xǐhuan có thể là một vật (xǐhuan huār: thích hoa) hoặc một việc (xǐhuan chī yú: thích ăn cá).", "Chữ huan đọc thanh nhẹ: xǐhuan, không đọc xǐ huān."] },
+    { pat: "de", t: "de: của", f: "người + de + vật/người",
+      ex: ["我的妈妈", "我的爸爸"],
+      p: ["wǒ de māma: mẹ của tôi. Thứ tự ngược với tiếng Việt: người sở hữu đứng trước.", "Với người thân, nói chuyện thường bỏ de: wǒ māma (mẹ tôi)."] },
+    { pat: "tone", t: "Biến điệu và thanh nhẹ khi nói", f: "3 + 3 → 2 + 3",
+      ex: ["你好", "老师好", "谢谢老师"],
+      p: ["Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: nǐ hǎo đọc ní hǎo, wǒ xǐhuan đọc wó xǐhuan, lǎoshī hǎo vẫn giữ (vì shī là thanh 1). Pinyin vẫn viết dấu gốc.", "Thanh nhẹ: chữ sau của từ lặp (māma, bàba, gēge, xièxie) và các chữ ma, le, de đọc ngắn, nhẹ, không cần đếm thanh."],
+      tb: [["Viết", "Đọc"], ["nǐ hǎo", "ní hǎo"], ["wǒ xǐhuan", "wó xǐhuan"], ["wǒ hǎo", "wó hǎo"]] }
+  ];
+  function nguphapView(box, l) {
+    box.innerHTML = "";
+    const nav = h("div.tr-gnav", G.map((g, k) => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#tr-g" + k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, g.t.split(":")[0])));
+    box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "📖"), h("div", h("h3", "Ngữ pháp đã học"), h("p.b1-sub", "Mỗi mẫu: giải thích ngắn, bảng so sánh, câu ví dụ có giọng đọc, rồi bài dịch theo đúng mẫu đó."))), nav));
+    G.forEach((g, k) => {
+      const exs = g.ex.map(it).filter(Boolean);
+      box.append(h("section.b1-card.tr-g", { id: "tr-g" + k },
+        h("h3", g.t), h("div.tr-formula-line", g.f),
+        g.p.map(t => h("p.tr-gp", t)),
+        g.tb ? h("div.tr-tbw", h("table.tr-tb", h("thead", h("tr", g.tb[0].map(c => h("th", c)))), h("tbody", g.tb.slice(1).map(r => h("tr", r.map((c, j) => h(j ? "td" : "th", /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(c) && j ? Z.tonePy(c) : c))))))) : null,
+        h("div.tr-exs", h("div.b1-qq", "Câu ví dụ"), exs.map(x => h("div.tr-ex", h("button.b1-play", { onclick: () => say(l, x) }, "🔊"), h("div.grow", Z.tonePy(x.py), h("small", x.vi)), starBtn(l, x)))),
+        h("div.b1-acts", h("button.b1-btn.teach", { onclick: () => practise(g, "xep") }, "🧱 Dịch theo mẫu này"), h("button.b1-btn", { onclick: () => practise(g, "noi") }, "🗣 Nói theo mẫu này"))));
+    });
+    function practise(g, mode) { window.scrollTo(0, 0); run(box, l, mode, g.pat, () => nguphapView(box, l), "📖 " + g.t); }
+  }
+
+  /* ================= ⭐ Từ điển ================= */
+  const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9ü\u4e00-\u9fff]/g, "");
+  function tudienView(box, l) {
+    box.innerHTML = "";
+    const all = () => {
+      const seen = new Set(), out = [];
+      l.words.concat(l.sentences).filter(w => !w.key && w.hz && w.vi).forEach(w => { const k = bareHz(w.hz); if (seen.has(k)) return; seen.add(k); out.push({ x: w, d: w.day || 1, kind: bareHz(w.hz).length > 3 || /[!?.]/.test(w.py) ? "câu" : "từ" }); });
+      BANK.forEach(x => { const k = bareHz(x.hz); if (seen.has(k)) return; seen.add(k); out.push({ x, d: 0, kind: "câu" }); });
+      return out;
+    };
+    let filter = "saved", q = "";
+    const inp = h("input.sp-in.tr-search", { type: "search", placeholder: "Tìm: pinyin (ni hao), nghĩa (cảm ơn)…", autocomplete: "off", autocapitalize: "off", spellcheck: false, oninput: () => { q = inp.value; draw(); } });
+    const chips = h("div.tr-chips"), list = h("div.tr-list"), drill = h("div");
+    const F = [["saved", "⭐ Đã lưu"], ["all", "Tất cả"], ["1", "Ngày 1"], ["2", "Ngày 2"], ["3", "Ngày 3"], ["0", "Câu ghép thêm"]];
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "⭐"), h("div", h("h3", "Từ điển"), h("p.b1-sub", "Mọi từ và câu đã học. Gặp từ khó ở bất cứ đâu, bấm ☆ để lưu, rồi vào đây ôn riêng. Danh sách lưu theo bài nên iPad, iPhone và Mac đều thấy."))),
+      inp, chips, list), drill);
+    function draw() {
+      const sv = saved(l);
+      chips.innerHTML = "";
+      F.forEach(([k, t]) => chips.append(h("button.b1-chip" + (filter === k ? ".on" : ""), { onclick: () => { filter = k; draw(); } }, t + (k === "saved" ? " (" + sv.length + ")" : ""))));
+      const fq = fold(q);
+      let rows = filter === "saved" ? sv.map(s => ({ x: lessonItem(l, s) || byHz.get(s.k) || s, d: -1 })) : all().filter(r => filter === "all" || String(r.d) === filter);
+      if (fq) rows = rows.filter(r => [r.x.py, r.x.vi, r.x.hz].some(v => fold(v).includes(fq)));
+      list.innerHTML = "";
+      if (!rows.length) list.append(h("div.tr-empty", filter === "saved" && !q ? "Chưa lưu từ nào. Bấm ☆ cạnh một từ hoặc câu (trong bài học, bài luyện, ngữ pháp hay ở đây) để lưu." : "Không tìm thấy. Thử gõ pinyin không dấu, ví dụ: xie xie."));
+      rows.slice(0, 200).forEach(r => list.append(h("div.tr-row",
+        h("button.b1-play", { onclick: () => say(l, r.x) }, "🔊"),
+        h("div.grow", h("div.tr-rpy", Z.tonePy(r.x.py)), h("small", r.x.vi)),
+        r.x.clip ? h("em.tr-src", "giọng thầy") : null,
+        starBtn(l, r.x))));
+      drill.innerHTML = "";
+      if (sv.length) {
+        const items = sv.map(s => lessonItem(l, s) || byHz.get(s.k) || Object.assign({ id: "sv_" + s.k }, s));
+        drill.append(h("section.b1-card",
+          h("div.b1-step", h("span.b1-num", "🔁"), h("div", h("h3", "Ôn từ đã lưu (" + sv.length + ")"), h("p.b1-sub", "Nghe, bấm nói, Gemini chấm từng từ. Hoặc làm bài nhanh trộn nhiều dạng."))),
+          h("div.b1-acts", h("button.b1-submit", { onclick: () => quick(items) }, "🎲 Luyện nhanh từ đã lưu")),
+          B.practiceGroup("Đọc theo", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm và nộp chấm", items.slice(0, 30).map(w => B.practiceRow(l,
+            { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => refOf(l, w), play: () => say(l, w) },
+            h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi))))))));
+      }
+    }
+    function quick(items) {
+      window.scrollTo(0, 0); box.innerHTML = "";
+      const its = items.map(w => Object.assign({ id: w.id || "sv_" + bareHz(w.hz) }, w));
+      B.quiz(box, l, its, "mix", () => tudienView(box, l), { kinds: its.length >= 4 ? ["hz2vi", "vi2hz", "listen", "type"] : ["hz2vi", "listen", "type"], title: ["⭐", "Từ đã lưu"], n: Math.min(10, Math.max(4, its.length)) });
+    }
+    draw();
+  }
+
+  Object.assign(B, { dichView, nguphapView, tudienView, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
+})(window.LSE);
