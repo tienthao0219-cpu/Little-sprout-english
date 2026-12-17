@@ -212,7 +212,7 @@
           const s = Math.max(0, Math.min(100, Math.round(+r.score || 0)));
           const pr = l.prog[t.id] || (l.prog[t.id] = { b: 0, d: 0, ok: 0, bad: 0 }); pr.pl = s; pr.ps = Math.max(pr.ps || 0, s); Z.dirty(l);
           badge.className = "b1-score " + scoreTone(s); badge.textContent = s;
-          res.innerHTML = ""; res.append(feedback(r, s), h("div.b1-again", h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"), h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu lại để chấm lần nữa"))); st.graded = true; row.classList.remove("ready");
+          res.innerHTML = ""; res.append(feedback(r, s, l, t.py), h("div.b1-again", h("button.b1-btn.me", { onclick: playMine }, "▶ Nghe lại giọng mình"), h("button.b1-btn.rec", { onclick: toggle }, "🎙 Thu lại để chấm lần nữa"))); st.graded = true; row.classList.remove("ready");
           return s;
         } catch (e) { res.innerHTML = ""; res.append(h("div.b1-msg.bad", e.message), takeBox(false)); throw e; }
         finally { st.busy = false; recB.disabled = false; }
@@ -220,14 +220,21 @@
     };
     return row;
   }
-  function feedback(r, s) {
+  function feedback(r, s, l, py) {
     const sy = Array.isArray(r.syllables) ? r.syllables : [];
     const bad = k => sy.some(x => x[k] === false);
     const mark = (k, label) => h("span.b1-mk" + (bad(k) ? ".no" : ".ok"), (bad(k) ? "✗ " : "✓ ") + label);
     return h("div.b1-fb." + scoreTone(s),
       h("div.b1-fb-head", h("b", scoreWord(s)), sy.length ? h("span.b1-mks", mark("initialOk", "phụ âm đầu"), mark("finalOk", "vần"), mark("toneOk", "thanh điệu")) : null),
       r.verdict ? h("div.b1-fb-line", r.verdict) : null,
-      r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null);
+      r.heard ? h("div.b1-fb-line.muted", "Gemini nghe thành: ", h("b", r.heard)) : null,
+      l && py && Z.B1.spellBox && (s < 90 || sy.some(x => x.toneOk === false || x.initialOk === false || x.finalOk === false)) ? spellBtn(l, py) : null);
+  }
+  /** nút mở phần đánh vần ngay dưới nhận xét */
+  function spellBtn(l, py) {
+    const hold = h("div.b1-fb-sp");
+    const b = h("button.b1-link", { onclick: () => { if (hold.firstChild) { hold.firstChild._stop(); hold.innerHTML = ""; b.textContent = "🔤 Đánh vần từng bước"; return; } const w = l.words.concat(l.sentences).find(x => x.py === py); const bx = Z.B1.spellBox(l, py, w); hold.append(bx); b.textContent = "✕ Đóng phần đánh vần"; const go = bx.querySelector(".b1-btn.teach"); if (go) go.click(); } }, "🔤 Đánh vần từng bước");
+    return h("div.b1-fb-spw", b, hold);
   }
   /** phát mảng âm 16 kHz qua AudioContext chung của trang (iPad không thích tạo AudioContext mới mỗi lần) */
   function playF32(x) { const c = Z.AC ? Z.AC() : new (window.AudioContext || window.webkitAudioContext)(), b = c.createBuffer(1, x.length, 16000); b.getChannelData(0).set(x); return Z.playBuf(b); }

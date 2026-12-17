@@ -125,10 +125,10 @@
 
   /* ---------- Ngày 3: thanh điệu ---------- */
   const TONE4 = [
-    { n: 1, m: "ā", name: "Thanh 1", lv: "5 → 5", clip: { n: FT, s: 0.62, e: 1.45 }, pts: [[0, 5], [1, 5]], how: "Cao và đều, giữ ngang như hát một nốt cao.", vn: "Như thanh ngang tiếng Việt nhưng cao hơn hẳn giọng nói thường.", tip: "Bắt đầu ở mức cao nhất của giọng và giữ nguyên đến hết, không để rơi xuống." },
-    { n: 2, m: "á", name: "Thanh 2", lv: "3 → 5", clip: { n: FT, s: 1.83, e: 2.75 }, pts: [[0, 3], [1, 5]], how: "Đi lên từ giữa lên cao.", vn: "Gần dấu sắc, nhưng kéo dài và lên đều hơn, như khi hỏi lại “hả?”.", tip: "Đừng bắt đầu quá cao, phải có chỗ để giọng đi lên." },
-    { n: 3, m: "ǎ", name: "Thanh 3", lv: "2 → 1 → 4", clip: { n: FT, s: 3.18, e: 4.20 }, pts: [[0, 2], [.45, 1], [1, 4]], how: "Xuống thấp rồi lên lại. Dài nhất trong 4 thanh.", vn: "Gần dấu hỏi, nhưng xuống thấp hơn và dừng ở đáy một chút rồi mới lên.", tip: "Người Việt hay lên quá sớm. Hạ giọng xuống thật thấp trước đã." },
-    { n: 4, m: "à", name: "Thanh 4", lv: "5 → 1", clip: { n: FT, s: 4.97, e: 5.50 }, pts: [[0, 5], [1, 1]], how: "Rơi mạnh từ cao xuống thấp. Ngắn nhất trong 4 thanh.", vn: "Như khi ra lệnh dứt khoát. Không phải dấu nặng: giọng rơi một mạch, không bị tắc lại.", tip: "Bắt đầu thật cao rồi thả rơi xuống." }
+    { n: 1, dur: "khoảng 1 giây", m: "ā", name: "Thanh 1", lv: "5 → 5", clip: { n: FT, s: 0.62, e: 1.45 }, pts: [[0, 5], [1, 5]], how: "Cao và đều, giữ nguyên cao độ đến khi hết âm.", ex: [["哥", "gē"], ["听", "tīng"], ["吃", "chī"]], vn: "Như thanh ngang tiếng Việt nhưng cao hơn hẳn giọng nói thường.", tip: "Bắt đầu ở mức cao nhất của giọng và giữ nguyên đến hết, không để rơi xuống." },
+    { n: 2, dur: "khoảng 1,2 giây", m: "á", name: "Thanh 2", lv: "3 → 5", clip: { n: FT, s: 1.83, e: 2.75 }, pts: [[0, 3], [1, 5]], how: "Lên giọng: đi từ giữa lên cao.", ex: [["喂", "wéi"], ["鱼", "yú"], ["没", "méi"], ["人", "rén"]], vn: "Gần dấu sắc, nhưng kéo dài và lên đều hơn, như khi hỏi lại “hả?”.", tip: "Đừng bắt đầu quá cao, phải có chỗ để giọng đi lên." },
+    { n: 3, dur: "khoảng 1,5 giây, dài nhất", m: "ǎ", name: "Thanh 3", lv: "2 → 1 → 4", clip: { n: FT, s: 3.18, e: 4.20 }, pts: [[0, 2], [.45, 1], [1, 4]], how: "Lý thuyết: kéo dài, xuống thấp rồi lên lại. Dài nhất trong 4 thanh.", real: "Thường chỉ xuống giọng rồi dừng, không lên lại (nửa thanh 3). Chỉ đọc đủ xuống rồi lên khi đọc riêng một chữ.", ex: [["好", "hǎo"], ["你", "nǐ"], ["我", "wǒ"], ["懂", "dǒng"]], vn: "Gần dấu hỏi, nhưng xuống thấp hơn và dừng ở đáy một chút rồi mới lên.", tip: "Người Việt hay lên quá sớm. Hạ giọng xuống thật thấp trước đã." },
+    { n: 4, dur: "khoảng 0,5 giây, ngắn nhất", m: "à", name: "Thanh 4", lv: "5 → 1", clip: { n: FT, s: 4.97, e: 5.50 }, pts: [[0, 5], [1, 1]], how: "Ngắn và dốc, rơi mạnh từ cao xuống thấp. Ngắn nhất trong 4 thanh.", ex: [["帅", "shuài"], ["不", "bù"], ["问", "wèn"]], vn: "Như khi ra lệnh dứt khoát. Không phải dấu nặng: giọng rơi một mạch, không bị tắc lại.", tip: "Bắt đầu thật cao rồi thả rơi xuống." }
   ];
   async function playTone(l, t) {
     try { const c = await cut(l, t.clip); if (c) return await Z.playBuf(c.buf, c.s, c.e); toast("Chưa có giọng thầy cho thanh điệu. Mở Ngày 3 khi có mạng để web lấy file từ Drive nhé.", 4000); }
@@ -159,6 +159,86 @@
     return svg;
   }
 
+
+  /* ---------- Đánh vần (cách thầy dạy ngày 17/12): 1. khẩu hình: thanh mẫu + vận mẫu  2. thanh điệu: hao1 hao2 hao3 → hǎo ---------- */
+  const TONEMARK = { "\u0304": 1, "\u0301": 2, "\u030C": 3, "\u0300": 4 };
+  /** tách chuỗi pinyin (có dấu hoặc số 1-4) thành các âm tiết [{s: không dấu, t: 0-4, raw}] */
+  function sylls(py) {
+    const out = [];
+    String(py || "").toLowerCase().normalize("NFD").replace(/u\u0308|u:|v/g, "ü").split(/[^a-zü\u0300-\u0304\u030C0-5]+/).forEach(tok => {
+      if (!tok) return;
+      const d = tok.normalize("NFD");
+      const chars = [];   // [{c, t}] mỗi chữ cái kèm dấu thanh (nếu có)
+      for (const ch of d) {
+        if (TONEMARK[ch] && chars.length) chars[chars.length - 1].t = TONEMARK[ch];
+        else if (/[0-5]/.test(ch) && chars.length) chars[chars.length - 1].num = +ch % 5;
+        else if (/[a-zü]/.test(ch)) chars.push({ c: ch.normalize("NFC") });
+        else if (ch === "\u0308" && chars.length) chars[chars.length - 1].c = "ü";
+      }
+      const go = i => {
+        if (i >= chars.length) return [];
+        if (i > 0 && i === chars.length - 1 && chars[i].c === "r") return [{ s: "r", t: 0, raw: "r", er: true }];   // 儿化: huār
+        for (let n = Math.min(6, chars.length - i); n >= 1; n--) {
+          const part = chars.slice(i, i + n), str = part.map(x => x.c).join("");
+          if (!(B.SYL && B.SYL[str.replace(/^([jqxy])ü/, "$1u")] || B.SYL && B.SYL[str])) continue;
+          const rest = go(i + n);
+          if (rest) {
+            const key = B.SYL[str] ? str : str.replace(/^([jqxy])ü/, "$1u");
+            const t = part.reduce((a, x) => x.t || x.num || a, 0);
+            return [{ s: key, t, raw: B.markT(key, t) }].concat(rest);
+          }
+        }
+        return null;
+      };
+      const r = go(0);
+      if (r) out.push(...r); else out.push({ s: chars.map(x => x.c).join(""), t: 0, raw: tok, bad: true });
+    });
+    return out;
+  }
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  /** khung đánh vần cho một từ/câu pinyin. word: từ trong bài (nếu có) để nghe cả từ bằng giọng thầy/Gemini */
+  function spellBox(l, py, word) {
+    const box = h("div.sp-box");
+    const list = sylls(py).filter(x => !x.bad);
+    if (!list.length || !B.split) { box.append(h("div.b1-sub", "Chưa tách được “" + py + "” thành âm tiết. Thử gõ lại pinyin, ví dụ hao3 hoặc hǎo.")); return box; }
+    let run = 0;
+    const stop = () => { run++; Z.stopAudio(); box.querySelectorAll(".now").forEach(e => e.classList.remove("now")); };
+    const lit = el => { box.querySelectorAll(".now").forEach(e => e.classList.remove("now")); if (el) el.classList.add("now"); };
+    const sylEls = list.map(x => {
+      if (x.er) { const el = h("div.sp-syl", h("div.sp-row", h("span.sp-lab", "Âm r cuối"), h("span.sp-nhe", "儿化: đọc xong âm trước thì cuộn đầu lưỡi lên, như âm er. Không đọc thành một tiếng riêng."))); el._x = x; return el; }
+      const [i, f] = B.split(x.s);
+      const zero = i === "y" || i === "w" || i === "-";
+      const iniB = h("button.sp-part.f-i", { disabled: zero || !B.BY[i], onclick: () => { stop(); B.playSound(l, B.BY[i]); } }, h("b", zero ? (i === "-" ? "∅" : i) : i), h("small", zero ? (i === "-" ? "không có" : "chỉ để viết") : "thanh mẫu"));
+      const finB = h("button.sp-part.f-f", { disabled: !B.FBY[f], onclick: () => { stop(); B.playFinal(l, B.FBY[f]); } }, h("b", f), h("small", "vận mẫu"));
+      const ladder = [1, 2, 3, 4].map(k => h("button.sp-t.zt" + k + (k === x.t ? ".target" : "") + (k > x.t && x.t ? ".after" : ""), { disabled: !B.hasTone(x.s, k), onclick: () => { stop(); B.playSyl(l, x.s, k); } }, B.markT(x.s, k), h("small", k)));
+      const el = h("div.sp-syl",
+        h("div.sp-row", h("span.sp-lab", "1. Khẩu hình"), iniB, h("i", "+"), finB, h("i", "="), h("span.sp-bare", x.s)),
+        x.t ? h("div.sp-row", h("span.sp-lab", "2. Thanh điệu"), h("div.sp-lad", ladder), h("i", "→"), h("b.sp-res.zt" + x.t, x.raw))
+            : h("div.sp-row", h("span.sp-lab", "2. Thanh điệu"), h("span.sp-nhe", "Thanh nhẹ: đọc " + x.s + " thật ngắn và nhẹ, không cần đếm thanh.")));
+      el._x = x; el._ini = zero ? null : iniB; el._fin = finB; el._lad = ladder;
+      return el;
+    });
+    async function spellAll() {
+      const me = ++run;
+      for (const el of sylEls) {
+        const x = el._x; if (x.er) continue;
+        if (el._ini && !el._ini.disabled) { lit(el._ini); await B.playSound(l, B.BY[B.split(x.s)[0]]); if (me !== run) return; await pause(250); }
+        if (!el._fin.disabled) { lit(el._fin); await B.playFinal(l, B.FBY[B.split(x.s)[1]]); if (me !== run) return; await pause(250); }
+        for (let k = 1; k <= x.t; k++) { if (!B.hasTone(x.s, k)) continue; lit(el._lad[k - 1]); await B.playSyl(l, x.s, k); if (me !== run) return; await pause(300); }
+      }
+      lit(null);
+      if (me === run) await sayAll(me);
+    }
+    async function sayAll(me) {
+      me = me || ++run;
+      if (word) return B.sayItem(l, word);
+      for (const x of list) { if (me !== run) return; if (x.t && !x.er) await B.playSyl(l, x.s, x.t); await pause(120); }
+    }
+    box.append(h("div.sp-head", h("b.sp-word", list.map(x => x.raw).join(" ")), h("button.b1-btn.teach", { onclick: spellAll }, "▶ Đánh vần cho mình nghe"), h("button.b1-btn.ghost", { onclick: () => { stop(); sayAll(); } }, "🔊 Đọc cả từ")), sylEls);
+    box._stop = stop;
+    return box;
+  }
+
   /* ---------- từ vựng thêm vào bài theo ngày ---------- */
   const W2 = [
     { hz: "妈妈", py: "māma", vi: "mẹ", note: "Chữ sau đọc thanh nhẹ" },
@@ -185,19 +265,54 @@
     { hz: "奶奶", py: "nǎinai", vi: "bà nội", note: "Chữ sau đọc thanh nhẹ" }
   ];
   const S3 = [{ hz: "我的妈妈", py: "wǒ de māma", vi: "mẹ của tôi" }];
+  /* buổi học Ngày 3 (17/12): ví dụ thanh điệu, đánh vần, 吗 / 不 / 没 */
+  const W3B = [
+    { hz: "你", py: "nǐ", vi: "bạn (ngôi thứ hai)", note: "Ví dụ thanh 3" },
+    { hz: "帅", py: "shuài", vi: "đẹp trai (tính từ)", note: "Ví dụ thanh 4. sh + uai" },
+    { hz: "吃", py: "chī", vi: "ăn", note: "ch cong lưỡi, bật hơi" },
+    { hz: "衣服", py: "yīfu", vi: "quần áo", note: "Chữ sau đọc thanh nhẹ" },
+    { hz: "吗", py: "ma", vi: "không? (cuối câu hỏi có/không)", note: "Thanh nhẹ" },
+    { hz: "不", py: "bù", vi: "không (phủ định hiện tại, tương lai, sở thích)", note: "Đứng trước thanh 4 thì đọc bú" },
+    { hz: "没", py: "méi", vi: "không, chưa (việc đã qua)", note: "没有 méiyǒu: không có" },
+    { hz: "懂", py: "dǒng", vi: "hiểu", note: "Vần ong" },
+    { hz: "听", py: "tīng", vi: "nghe", note: "Vần ing" },
+    { hz: "书", py: "shū", vi: "sách", note: "sh + u" },
+    { hz: "狗", py: "gǒu", vi: "con chó", note: "g + ou" },
+    { hz: "猫", py: "māo", vi: "con mèo", note: "m + ao" },
+    { hz: "花儿", py: "huār", vi: "bông hoa", note: "r cuối: cuộn lưỡi (儿化)" },
+    { hz: "青草", py: "qīngcǎo", vi: "cỏ xanh", note: "q + ing = qing, c + ao = cao" },
+    { hz: "庄青草", py: "Zhuāng Qīngcǎo", vi: "Trang Thanh Thảo (tên riêng)", note: "zh + uang = zhuang" }
+  ];
+  const S3B = [
+    { hz: "你喜欢衣服吗？", py: "nǐ xǐhuan yīfu ma?", vi: "Bạn thích quần áo không?" },
+    { hz: "我喜欢衣服！", py: "wǒ xǐhuan yīfu!", vi: "Tôi thích quần áo!" },
+    { hz: "我不喜欢衣服！", py: "wǒ bù xǐhuan yīfu!", vi: "Tôi không thích quần áo!" },
+    { hz: "我不喜欢吃鱼。", py: "wǒ bù xǐhuan chī yú.", vi: "Tôi không thích ăn cá." },
+    { hz: "你懂吗？", py: "nǐ dǒng ma?", vi: "Bạn hiểu không?" },
+    { hz: "我懂了！", py: "wǒ dǒng le!", vi: "Tôi hiểu rồi!" },
+    { hz: "我听不懂。", py: "wǒ tīng bu dǒng.", vi: "Tôi nghe không hiểu." }
+  ];
   /** bài đã lưu từ trước: thêm từ của Ngày 2, Ngày 3 (một lần, không trùng) */
   function addDays(l) {
     let changed = false;
     const add = (list, arr, d, pre) => list.forEach(x => { if (!arr.some(y => y.hz === x.hz)) { arr.push(Object.assign({ id: uid(pre), pos: "", note: "", clip: null, day: d }, x)); changed = true; } });
     if (!l.meta.d2) { add(W2, l.words, 2, "w"); add(S2, l.sentences, 2, "s"); l.meta.d2 = 1; changed = true; }
     if (!l.meta.d3) { add(W3, l.words, 3, "w"); add(S3, l.sentences, 3, "s"); l.meta.d3 = 1; changed = true; }
+    if (!l.meta.d3b) { add(W3B, l.words, 3, "w"); add(S3B, l.sentences, 3, "s"); l.meta.d3b = 1; changed = true; }
     if (l.title === "Bài 1 · Phiên âm và phát âm") { l.title = "Bài 1 · Ngữ âm"; changed = true; }   // tên mới (15/12)
     return changed;
+  }
+  if (Z.STARTER && Z.STARTER.meta.d2 && !Z.STARTER.meta.d3b) {
+    Z.STARTER.words = Z.STARTER.words.concat(W3B.map(w => Object.assign({ day: 3 }, w)));
+    Z.STARTER.sentences = Z.STARTER.sentences.concat(S3B.map(s => Object.assign({ day: 3 }, s)));
+    Z.STARTER.meta.d3b = 1;
   }
   if (Z.STARTER && !Z.STARTER.meta.d2) {   // bài tạo mới cũng có đủ 3 ngày
     Z.STARTER.words = Z.STARTER.words.concat(W2.map(w => Object.assign({ day: 2 }, w)), W3.map(w => Object.assign({ day: 3 }, w)));
     Z.STARTER.sentences = Z.STARTER.sentences.concat(S2.map(s => Object.assign({ day: 2 }, s)), S3.map(s => Object.assign({ day: 3 }, s)));
-    Object.assign(Z.STARTER.meta, { d2: 1, d3: 1 });
+    Z.STARTER.words = Z.STARTER.words.concat(W3B.map(w => Object.assign({ day: 3 }, w)));
+    Z.STARTER.sentences = Z.STARTER.sentences.concat(S3B.map(s => Object.assign({ day: 3 }, s)));
+    Object.assign(Z.STARTER.meta, { d2: 1, d3: 1, d3b: 1 });
   }
   const dayOf = w => w.day || 1;
 
@@ -290,15 +405,18 @@
       detail.append(h("div.b1-tcard.zt" + t.n, h("div.b1-tbig", h("b", t.m), h("small", t.name)),
         h("div.grow",
           h("div.b1-detail-row", h("span.b1-lab", "Cao độ"), h("span", t.lv + ". " + t.how)),
+          h("div.b1-detail-row", h("span.b1-lab", "Độ dài"), h("span", t.dur)),
           h("div.b1-detail-row", h("span.b1-lab", "So với tiếng Việt"), h("span", t.vn)),
+          t.real ? h("div.b1-detail-row.real", h("span.b1-lab", "Khi nói thật"), h("span", t.real)) : null,
           h("div.b1-detail-row", h("span.b1-lab", "Mẹo"), h("span", t.tip)),
+          t.ex ? h("div.b1-detail-row", h("span.b1-lab", "Ví dụ"), h("span.b1-rule-w", t.ex.map(([hz, py]) => { const w = l.words.find(x => x.hz === hz); return h("button.b1-chip.zt" + t.n, { disabled: !w, onclick: () => w && B.sayItem(l, w) }, "🔊 " + py + (w ? " · " + w.vi.split(/[,(]/)[0].trim() : "")); }))) : null,
           h("div.b1-detail-acts", h("button.b1-btn.teach", { onclick: () => playTone(l, t) }, "🔊 Nghe thầy đọc"), h("button.b1-btn.ghost", { onclick: async () => { for (const x of TONE4) { await playTone(l, x); await new Promise(r => setTimeout(r, 300)); } } }, "▶ Nghe cả 4 thanh")))));
     }
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Bốn thanh điệu"), h("p.b1-sub", "Giọng chia làm 5 mức, 1 là thấp nhất, 5 là cao nhất. Bấm vào từng đường để nghe thầy đọc. Thanh điệu khác nhau ở hai điểm: cao độ và độ dài."))),
       h("div.b1-tones3", chart, h("div.b1-tlist", TONE4.map(t => h("button.b1-tbtn.zt" + t.n, { onclick: () => showTone(t) }, h("b", t.m), h("span", t.name), h("small", t.lv))))),
       detail,
-      h("div.b1-hint", "💡 Độ dài cũng là một phần của thanh: thanh 3 dài nhất, thanh 4 ngắn nhất. Nghe thầy đọc sẽ thấy ǎ kéo dài gần gấp đôi à.")));
+      h("div.b1-hint", "💡 Thầy nhấn 2 điểm: cao độ và độ dài. Thanh 1 khoảng 1 giây, thanh 2 khoảng 1,2 giây, thanh 3 dài nhất khoảng 1,5 giây, thanh 4 ngắn nhất chỉ khoảng 0,5 giây.")));
     showTone(TONE4[0]); Z.stopAudio();
 
     const rows = TONE4.map(t => B.practiceRow(l, Object.assign(tonT(t), { ref: () => cut(l, t.clip), play: () => playTone(l, t) }),
@@ -307,16 +425,43 @@
       h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Luyện 4 thanh theo giọng thầy"), h("p.b1-sub", "Đọc âm a với từng thanh. Gemini nghe đường đi của giọng cô và so với thầy."))),
       B.practiceGroup("Bốn thanh trên âm a", "Thanh 1 cao đều, thanh 2 đi lên, thanh 3 xuống rồi lên, thanh 4 rơi xuống", rows)));
 
+    /* đánh vần */
+    const spHold = h("div.sp-hold"), spIn = h("input.sp-in", { type: "text", placeholder: "Gõ pinyin, ví dụ: hao3 hoặc qīngcǎo", autocapitalize: "off", autocomplete: "off", spellcheck: false, onkeydown: e => { if (e.key === "Enter") showSp(spIn.value); } });
+    const SPX = [["好", "hǎo"], ["越", "yuè"], ["青草", "qīngcǎo"], ["庄", "zhuāng"], ["喜欢", "xǐhuan"], ["懂", "dǒng"], ["帅", "shuài"], ["鱼", "yú"], ["花儿", "huār"], ["狗", "gǒu"]];
+    function showSp(py, w) { if (spHold._box) spHold._box._stop(); spHold.innerHTML = ""; if (!String(py).trim()) return; spHold._box = spellBox(l, py, w); spHold.append(spHold._box); const go = spHold._box.querySelector(".b1-btn.teach"); if (go) go.click(); }
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Đánh vần"), h("p.b1-sub", "Gặp từ khó, không biết đọc, hoặc đọc chưa đúng thanh thì đánh vần theo 2 bước của thầy."))),
+      h("div.sp-how", h("div", h("b", "1. Khẩu hình"), h("span", "Ghép thanh mẫu với vận mẫu: h + ao = hao")), h("div", h("b", "2. Thanh điệu"), h("span", "Đếm thanh từ 1 lên đến thanh cần đọc: hao1, hao2, hao3 → hǎo"))),
+      h("div.sp-pick", SPX.map(([hz, py]) => h("button.b1-chip", { onclick: () => { spIn.value = py; showSp(py, l.words.find(x => x.hz === hz && x.py === py)); } }, py)), h("div.sp-type", spIn, h("button.b1-btn", { onclick: () => showSp(spIn.value) }, "Đánh vần"))),
+      spHold,
+      h("div.b1-hint", "💡 Thầy dạy cả: a1 a2 a3 a4, yue1 yue2 yue3 yue4. Đọc đủ 4 thanh của một âm tiết là cách luyện thanh nhanh nhất.")));
+
     /* thanh nhẹ: ví dụ trong slide của thầy */
     const nhe = ["妈妈", "爷爷", "奶奶", "爸爸"].map(hz => l.words.find(w => w.hz === hz)).filter(Boolean);
     const nrow = w => B.practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) },
       h("div.b1-item.word", Z.toneHz(w.hz, w.py, w.hz.length > 4 ? "sent" : ""), h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi)), B.hasTeacher(l, w) ? null : h("em.b1-src", { "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
-    const s3 = l.sentences.filter(s => dayOf(s) === 3);
+    const s3 = l.sentences.filter(s => dayOf(s) === 3 && S3.some(x => x.hz === s.hz));
     box.append(h("section.b1-card",
-      h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Thanh nhẹ"), h("p.b1-sub", "Thanh nhẹ không có dấu, đọc ngắn và nhẹ, cao hay thấp tùy chữ đứng trước. Hay gặp ở chữ thứ hai của từ lặp: māma, bàba."))),
+      h("div.b1-step", h("span.b1-num", "4"), h("div", h("h3", "Thanh nhẹ"), h("p.b1-sub", "Thanh nhẹ không có dấu, đọc ngắn và nhẹ, cao hay thấp tùy chữ đứng trước. Hay gặp ở chữ thứ hai của từ lặp: māma, bàba."))),
       B.practiceGroup("Từ có thanh nhẹ", "Chữ sau đọc nhẹ và ngắn", nhe.map(nrow)),
       s3.length ? B.practiceGroup("Cụm từ", "的 de đọc thanh nhẹ", s3.map(nrow)) : null,
       h("div.b1-hint", "💡 Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: 你好 nǐ hǎo đọc là ní hǎo. Còn thanh 3 đứng trước thanh khác thì thường chỉ đọc nửa đầu (xuống thấp, không lên): lǎogōng, nǎinai.")));
+
+    /* từ, câu và ngữ pháp của buổi Ngày 3 */
+    const newW = l.words.filter(w => !w.key && dayOf(w) === 3 && W3B.some(x => x.hz === w.hz)), newS = l.sentences.filter(s => dayOf(s) === 3 && S3B.some(x => x.hz === s.hz));
+    const wrow = w => B.practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) },
+      h("div.b1-item.word", Z.toneHz(w.hz, w.py, w.hz.length > 4 ? "sent" : ""), h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi), w.note ? h("span.b1-wnote", w.note) : null), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm từ này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
+    const g = (t, ex, d) => h("div.b1-rule", h("b", t), h("span", d), h("span.b1-rule-w", ex.map(([hz, py]) => { const w = l.sentences.concat(l.words).find(x => x.hz === hz); return h("button.b1-chip", { onclick: () => w && B.sayItem(l, w) }, "🔊 " + py); })));
+    if (newW.length || newS.length) box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "5"), h("div", h("h3", "Từ, câu và ngữ pháp"), h("p.b1-sub", "Ba chữ nhỏ mà dùng rất nhiều: 吗 để hỏi, 不 và 没 để nói “không”."))),
+      h("div.b1-rules",
+        g("吗 ma · câu hỏi có/không", [["你喜欢衣服吗？", "nǐ xǐhuan yīfu ma?"], ["你懂吗？", "nǐ dǒng ma?"]], "Thêm 吗 vào cuối câu kể là thành câu hỏi có/không."),
+        g("不 bù · không", [["我不喜欢衣服！", "wǒ bù xǐhuan yīfu!"], ["我听不懂。", "wǒ tīng bu dǒng."]], "Phủ định sở thích, sự thật hiển nhiên, việc ở hiện tại và tương lai. Đứng trước thanh 4 thì đọc thành bú; ở giữa 听不懂 thì đọc nhẹ."),
+        g("没 méi · không, chưa", [["没有", "méiyǒu"]], "Phủ định việc đã qua. 没有 méiyǒu: không có."),
+        g("了 le · rồi", [["我懂了！", "wǒ dǒng le!"]], "Cuối câu: việc đã xảy ra.")),
+      newW.length ? B.practiceGroup("Từ mới", "Thu âm từng từ cho Gemini chấm", newW.map(wrow)) : null,
+      newS.length ? B.practiceGroup("Câu", "Đọc cả câu, nhớ đổi thanh 3 + thanh 3", newS.map(wrow)) : null,
+      h("div.b1-hint", "💡 我 wǒ đứng trước 喜欢 xǐhuan hay 懂 dǒng (cũng thanh 3) thì đọc thành wó: wó xǐhuan, wó dǒng.")));
     box.append(dayFoot(l, 3));
   }
 
@@ -504,7 +649,7 @@
           if (good) passed.add(it.id); else requeue(it);
           res.innerHTML = "";
           showModel();
-          res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", good ? "Đạt rồi!" : "Chưa đạt, âm này sẽ quay lại sau vài âm khác.")), B.feedback(r, s),
+          res.append(h("div.b1-dscore." + B.scoreTone(s), h("b", s), h("span", good ? "Đạt rồi!" : "Chưa đạt, âm này sẽ quay lại sau vài âm khác.")), B.feedback(r, s, l, it.t && it.t.py),
             h("div.b1-dtime", "⏱ chuẩn bị " + (tPrep / 1000).toFixed(1) + " giây · Gemini trả lời " + (tAi / 1000).toFixed(1) + " giây"));
           if (good && s >= 90 && L.confetti) L.confetti(30);
         } catch (e) {
@@ -564,5 +709,5 @@
     { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" }
   ];
 
-  Object.assign(B, { warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);
