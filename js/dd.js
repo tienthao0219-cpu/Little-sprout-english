@@ -1,7 +1,7 @@
 /* Khu của cô › 🌸 Điểm danh & thu chi (chỉ cô thấy)
    - Mỗi học viên một thẻ riêng: 1 khoá = 8 buổi. "Đã học" ghi ngày, "Dời lịch" ghi lý do (không tính buổi).
    - Học phí đi theo 8 buổi, không theo lịch tháng: đủ 8/8 là tự sang khoá mới; mỗi khoá có ô "Đã đóng" để tick nhanh (học phí tính theo khoá).
-   - Nút 📥 trên mỗi thẻ: tải phiếu nhỏ (ảnh PNG) gửi phụ huynh, có ngày đã học, ngày dời, học phí.
+   - Nút 📥 trên mỗi thẻ: tải phiếu nhỏ (ảnh PNG) gửi phụ huynh, có ngày đã học, ngày dời, học phí khoá mới (không ghi ngày đã đóng).
    - Giờ trống trong tuần (từ lịch học cố định của từng em) + ô ghi chú cho giờ trống.
    - Thu chi theo tháng: học phí đã thu + khoản thu khác, trừ các khoản chi cô tự thêm/sửa/xoá.
    - Lưu trữ: Google Sheet của cô qua Apps Script (trang tính ddLearners, ddMeta), chỉ mật khẩu cô đọc/ghi được.
@@ -788,7 +788,6 @@
     const pl = l.off ? [] : plan(l, c), td = today();
     const sess = []; for (let i = 0; i < COURSE; i++) { const s = c.s[i]; sess.push(s ? { d: s.d, k: "on" } : pl[i - c.s.length] ? { d: pl[i - c.s.length], k: "plan" } : { d: "", k: "" }); }
     const moves = (c.mv || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d)));
-    const idx = l.courses.indexOf(c), next = idx >= 0 ? l.courses[idx + 1] || (c === lastC(l) && c.s.length >= COURSE ? active(l) : null) : null;
     const msg = String(o.msg || "").trim(), sign = String(o.sign || "").trim();
 
     // đo trước chiều cao
@@ -800,10 +799,8 @@
     ctx.font = "italic 600 12.5px " + bf;
     const msgLines = msg ? wrapText(ctx, "“" + msg + "”", W - 2 * P - 20) : [];
     const feeLines = [];
-    if (o.fee) {
-      feeLines.push(c.paid ? "✓ Học phí khoá " + c.n + ": đã đóng" + (c.paid.d ? " " + dm(c.paid.d) : "") : (c.n >= 2 || c.s.length ? "💌 Học phí khoá " + c.n + ": " + money(l.fee) : ""));
-      if (next && !next.paid && c.s.length >= COURSE) feeLines.push("💌 Học phí khoá " + next.n + ": " + money(l.fee));
-    }
+    // phụ huynh chỉ thấy mức học phí khoá mới, không thấy ngày cô đã nhận tiền
+    if (o.fee && +l.fee) feeLines.push("💌 Học phí khoá mới (khoá " + (c.n + 1) + "): " + money(l.fee));
     const fees = feeLines.filter(Boolean);
     let H = 16 + 64 + 14 + 20 + 2 * 50 + 12 + 18;
     if (moves.length) H += 24 + mvLines.reduce((n, x) => n + x.length, 0) * 17 + 6;
@@ -885,6 +882,8 @@
     if (fees.length) {
       y += 10;
       fees.forEach(t => {
+        ctx.font = "800 12px " + bf;
+        if (ctx.measureText(t).width > W - 2 * P - 30) t = t.replace(/ \(khoá \d+\)/, "");
         const paid = t.startsWith("✓");
         ctx.font = "800 12px " + bf; const tw = ctx.measureText(t).width + 20;
         ctx.fillStyle = paid ? "#DDF4EA" : "#FFE3EC"; rrect(ctx, P + 4, y - 2, Math.min(tw, W - 2 * P - 8), 18, 9); ctx.fill();
@@ -946,7 +945,7 @@
       pick,
       h("div.dd-slipwrap", img, note),
       h("div.dd-slipopts",
-        chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí"),
+        chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí khoá mới"),
         field("Lời nhắn ngắn (không bắt buộc)", h("input", { maxlength: 90, placeholder: "VD: Bé phát âm tiến bộ lắm ạ!", oninput: e => { msg = e.target.value; clearTimeout(tmr); tmr = setTimeout(render, 300); } })),
         field("Ký tên (lưu cho lần sau)", h("input", { maxlength: 30, value: o.sign || "", placeholder: "VD: Cô Thảo", oninput: e => { o.sign = e.target.value; clearTimeout(tmr); tmr = setTimeout(() => { saveC(); render(); }, 400); } }))),
       h("div.dd-foot",
