@@ -12,10 +12,42 @@
   const FE = "van-mau-e.m4a";   // vần e đọc riêng: file cô gửi ngày 15/12, cất trong thư mục DAY 2
   const DRIVE = {
     2: { folder: "1wdjLvnRUOR9tn6NEVTj8zs7SfEMA0wEA", files: [FA, FB, FE] },
-    3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT] }
+    3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT, "1KA0VE9F5_83FUT9.aac", "1KA0VETL4_83FUT9.aac", "1KA0VFK8Q_83FUT9.aac", "1KA0VGM4A_83FUT9.aac", "1KA0VK0PD_83FUT9.aac", "1KA0VKFBD_83FUT9.aac", "1KA0VLBML_83FUT9.aac"] }
   };
+  /* giọng thầy Ngày 3 cho từng từ, câu (cả từ của Ngày 1, Ngày 2): [file, chữ Hán, giây đầu, giây cuối].
+     Mốc giây đo bằng máy nhận giọng tiếng Trung, mỗi đoạn cắt ra đã nghe lại đúng chữ. */
+  const D3 = n => "1KA0V" + n + "_83FUT9.aac";
+  const CL3 = [
+    [D3("E9F5"), "哥哥", 0.72, 1.43], [D3("E9F5"), "哥", 2.19, 2.86], [D3("E9F5"), "你好", 3.29, 3.94], [D3("E9F5"), "喜欢", 5.40, 6.53], [D3("E9F5"), "我喜欢你", 7.43, 9.13],
+    [D3("E9F5"), "谢谢", 9.67, 10.50], [D3("E9F5"), "没有", 11.64, 12.63], [D3("E9F5"), "我", 13.36, 13.85], [D3("E9F5"), "越南", 14.43, 15.37], [D3("E9F5"), "人", 16.52, 17.33], [D3("E9F5"), "越南人", 17.77, 18.88],
+    [D3("ETL4"), "钱", 2.15, 3.00], [D3("ETL4"), "宝贝", 7.75, 8.45], [D3("ETL4"), "好", 9.07, 9.67], [D3("ETL4"), "知道", 12.53, 13.17], [D3("ETL4"), "我知道了", 14.07, 15.17],
+    [D3("ETL4"), "吃饭", 16.14, 16.98], [D3("ETL4"), "我吃饭了", 17.79, 19.00], [D3("ETL4"), "老师", 19.77, 20.93],
+    [D3("FK8Q"), "你喜欢衣服吗", 1.00, 3.25], [D3("FK8Q"), "庄青草", 4.38, 6.75], [D3("FK8Q"), "青草", 18.47, 19.76], [D3("FK8Q"), "我喜欢衣服", 20.49, 22.72], [D3("FK8Q"), "不", 23.86, 24.36],
+    [D3("FK8Q"), "我不喜欢衣服", 25.25, 27.17], [D3("FK8Q"), "你懂吗", 28.45, 29.45], [D3("FK8Q"), "我懂了", 30.20, 31.18], [D3("FK8Q"), "我听不懂", 31.80, 32.84],
+    [D3("GM4A"), "我不喜欢吃鱼", 0.32, 2.60], [D3("GM4A"), "喂", 4.12, 4.85], [D3("GM4A"), "鱼", 5.30, 6.13], [D3("GM4A"), "没", 6.37, 7.21],
+    [D3("KFBD"), "妈妈", 0.90, 1.85], [D3("KFBD"), "爷爷", 2.52, 3.59], [D3("KFBD"), "奶奶", 4.12, 5.07], [D3("KFBD"), "爸爸", 5.70, 6.39],
+    [D3("LBML"), "衣服", 0.52, 1.63], [D3("LBML"), "书", 3.46, 4.57], [D3("LBML"), "狗", 5.01, 5.55], [D3("LBML"), "花儿", 6.10, 7.03], [D3("LBML"), "猫", 7.41, 8.22]
+  ];
+  /* thầy đánh vần từng âm tiết của 庄青草 (khẩu hình rồi thanh điệu), và đọc a1 a2 a3 a4 liền nhau */
+  const SPELL3 = { zhuang1: { n: D3("FK8Q"), s: 7.52, e: 10.00 }, qing1: { n: D3("FK8Q"), s: 10.44, e: 13.35 }, cao3: { n: D3("FK8Q"), s: 13.62, e: 16.36 } };
+  const A1234 = { n: D3("K0PD"), s: 0.97, e: 4.50 };
+  const bareHz = t => String(t || "").replace(/[！!。.？?，,、\s]/g, "");
   const fileOf = (l, n) => (l.files || []).find(f => f.name === n && f.kind !== "doc");
   const hasDay = (l, d) => DRIVE[d].files.every(n => fileOf(l, n));
+  /** gắn giọng thầy Ngày 3 vào từ, câu chưa có giọng thầy (không đè lên đoạn thầy đã gắn trước đó). Trả về true nếu có thay đổi */
+  function link3(l) {
+    let changed = false;
+    const by = new Map();
+    CL3.forEach(([n, hz, s, e]) => { const f = fileOf(l, n); if (f) by.set(hz, { f: f.id, s, e, t3: 1 }); });
+    if (!by.size) return false;
+    [].concat(l.words || [], l.sentences || []).forEach(w => {
+      if (w.key || (w.clip && !w.clip.t3)) return;
+      const c = by.get(bareHz(w.hz)); if (!c) return;
+      if (w.clip && w.clip.f === c.f && w.clip.s === c.s && w.clip.e === c.e) return;
+      w.clip = Object.assign({}, c); changed = true;
+    });
+    return changed;
+  }
   const importing = new Map();
   /** chép file giọng thầy của ngày d từ Drive về bài (chỉ một lần) */
   async function ensureDay(l, d, note) {
@@ -25,9 +57,11 @@
       const have = new Set(l.files.map(f => f.name + "|" + f.size));
       (r.files || []).forEach(f => {
         if (have.has(f.name + "|" + f.size)) return;
+        have.add(f.name + "|" + f.size);   // thư mục Drive có thể có 2 bản giống hệt nhau
         const audio = /^(audio|video)\//.test(f.mime) || /\.(m4a|mp3|aac|wav|ogg|amr|opus)$/i.test(f.name);
         l.files.push({ id: f.id, name: f.name, mime: f.mime, size: f.size, kind: audio ? "audio" : "doc" });
       });
+      link3(l);
       await Z.store.save(l);
       if (!hasDay(l, d)) throw new Error("Thư mục Drive của Ngày " + d + " chưa có đủ file giọng thầy.");
       return true;
@@ -47,7 +81,7 @@
     const p = (async () => {
       const seen = new Set();
       for (const s of B.SOUNDS) { if (seen.has(s.clip)) continue; seen.add(s.clip); await idle(); try { await B.soundClip(l, s); } catch (e) { } }
-      for (const n of [FA, FB, FE, FT]) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
+      for (const n of DRIVE[2].files.concat(DRIVE[3].files)) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
       const ids = l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.syl || {})).filter(Boolean);
       for (const id of ids.slice(0, 120)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
     })().finally(() => warming.delete(l));
@@ -234,7 +268,14 @@
       if (word) return B.sayItem(l, word);
       for (const x of list) { if (me !== run) return; if (x.t && !x.er) await B.playSyl(l, x.s, x.t); await pause(120); }
     }
-    box.append(h("div.sp-head", h("b.sp-word", list.map(x => x.raw).join(" ")), h("button.b1-btn.teach", { onclick: spellAll }, "▶ Đánh vần cho mình nghe"), h("button.b1-btn.ghost", { onclick: () => { stop(); sayAll(); } }, "🔊 Đọc cả từ")), sylEls);
+    const tsp = list.filter(x => !x.er).map(x => SPELL3[x.s + x.t]).filter(c => c && fileOf(l, c.n));
+    async function teachSpell() {
+      const me = ++run; Z.stopAudio(); lit(null);
+      for (const c of tsp) { try { const k = await cut(l, c); if (!k) break; await Z.playBuf(k.buf, k.s, k.e); } catch (e) { toast("Chưa phát được giọng thầy: " + e.message, 4000); return; } if (me !== run) return; await pause(250); }
+    }
+    box.append(h("div.sp-head", h("b.sp-word", list.map(x => x.raw).join(" ")), h("button.b1-btn.teach", { onclick: spellAll }, "▶ Đánh vần cho mình nghe"),
+      tsp.length ? h("button.b1-btn.teach", { onclick: teachSpell }, "🎧 Nghe thầy đánh vần") : null,
+      h("button.b1-btn.ghost", { onclick: () => { stop(); sayAll(); } }, "🔊 Đọc cả từ")), sylEls);
     box._stop = stop;
     return box;
   }
@@ -423,6 +464,7 @@
       h("div.b1-item", h("b.b1-ini.zt" + t.n, t.m), h("span.b1-py", t.name), h("span.b1-vi", t.lv))));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Luyện 4 thanh theo giọng thầy"), h("p.b1-sub", "Đọc âm a với từng thanh. Gemini nghe đường đi của giọng cô và so với thầy."))),
+      fileOf(l, A1234.n) ? h("div.b1-detail-acts", h("button.b1-btn.teach", { onclick: async () => { try { const k = await cut(l, A1234); if (k) await Z.playBuf(k.buf, k.s, k.e); } catch (e) { toast("Chưa phát được giọng thầy: " + e.message, 4000); } } }, "🎧 Nghe thầy đọc liền a1 a2 a3 a4")) : null,
       B.practiceGroup("Bốn thanh trên âm a", "Thanh 1 cao đều, thanh 2 đi lên, thanh 3 xuống rồi lên, thanh 4 rơi xuống", rows)));
 
     /* đánh vần */
@@ -709,5 +751,5 @@
     { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" }
   ];
 
-  Object.assign(B, { sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);
