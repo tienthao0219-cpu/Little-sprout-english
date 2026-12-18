@@ -570,6 +570,17 @@
           ex: [C("我妈妈喜欢花儿", "wǒ māma xǐhuan huār.", "Mẹ tôi thích hoa."), C("我妹妹喜欢猫", "wǒ mèimei xǐhuan māo.", "Em gái tôi thích mèo.")] }
       ] }
   ];
+  /** từ + câu của một chủ đề (cho thu âm và cho tab Luyện tập) */
+  const readList = tp => tp.learned.concat(tp.added).map(([hz, py, vi]) => ({ id: "cd_" + bareHz(hz), hz, py, vi }))
+    .concat(...tp.pats.map(pt => pt.ex.map(x => Object.assign({}, x, { id: "cd_" + bareHz(x.hz) }))));
+  /** từ mới + câu mẫu của các chủ đề, đưa vào tab Luyện tập (giọng Gemini đã lưu thì dùng lại) */
+  function topicItems(l) {
+    const seen = new Set(l.words.concat(l.sentences).map(w => bareHz(w.hz)));
+    return [].concat(...TOPICS.map(readList)).filter(x => !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)))
+      .map(x => Object.assign({}, x, { ai: (l.aiv || {})[bareHz(x.hz)] || null }));
+  }
+  /** từng chủ đề với đủ từ + câu (từ đã có trong bài thì dùng bản của bài, giữ giọng thầy) */
+  const topicSets = l => TOPICS.map(tp => ({ ico: tp.ico, t: tp.t, items: readList(tp).map(x => lessonItem(l, x) || Object.assign({}, x, { ai: (l.aiv || {})[bareHz(x.hz)] || null })) }));
   function chudeView(box, l) {
     box.innerHTML = "";
     box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "👪"), h("div", h("h3", "Theo chủ đề"),
@@ -588,10 +599,13 @@
         h("div.gp-lab", "Từ đã học"), h("div.cd-ws", tp.learned.map(w => word(w, false))),
         h("div.gp-lab.top", "Từ mới thêm"), h("div.cd-ws", tp.added.map(w => word(w, true))),
         h("div.gp-lab.top", "Mẫu câu"), pats,
+        B.practiceGroup("🎙 Đọc theo: từ và câu của chủ đề", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm, nghe lại giọng mình và nộp cho Gemini chấm",
+          readList(tp).map(x => B.practiceRow(l, { id: x.id, hz: x.hz, py: x.py, vi: x.vi, ref: () => refOf(l, x), play: () => say(l, x) },
+            h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(x.py), h("span.b1-vi", x.vi)))))),
         h("div.b1-acts", h("button.b1-btn.teach", { onclick: () => practise("xep") }, "🧱 Xếp câu chủ đề này"), h("button.b1-btn", { onclick: () => practise("noi") }, "🗣 Nói câu chủ đề này"))));
     });
     setTimeout(() => warmList(l, all, box), 1200);
   }
 
-  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
+  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
 })(window.LSE);

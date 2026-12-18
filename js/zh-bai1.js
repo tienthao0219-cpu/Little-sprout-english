@@ -495,11 +495,16 @@
     ["match", "🧩", "Ghép cặp", "Nối chữ với nghĩa"]
   ];
   function practiceTab(box, l) {
-    const items = l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi));
+    const items = l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi), Z.B1.topicItems ? Z.B1.topicItems(l) : []);
     box.append(Z.B1.drillSetup(box, l, () => { box.innerHTML = ""; practiceTab(box, l); }));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu, chỉ dùng phiên âm, không cần đọc chữ Hán. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
       h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
+    const sets = Z.B1.topicSets ? Z.B1.topicSets(l) : [];
+    if (sets.length) box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "🧩"), h("div", h("h3", "Luyện theo chủ đề"), h("p.b1-sub", "Từ và mẫu câu của tab 👪 Theo chủ đề: nghe, chọn nghĩa, gõ pinyin."))),
+      h("div.b1-modes", sets.map(st => h("button.b1-mode", { onclick: () => { box.innerHTML = ""; quiz(box, l, st.items, "mix", () => { box.innerHTML = ""; practiceTab(box, l); }, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: [st.ico, st.t] }); } },
+        h("span.b1-mode-ico", st.ico), h("b", st.t), h("small", st.items.length + " từ và câu"))))));
     function run(mode) { box.innerHTML = ""; quiz(box, l, items, mode, () => { box.innerHTML = ""; practiceTab(box, l); }); }
   }
   function makeQ(l, items, mode) {
