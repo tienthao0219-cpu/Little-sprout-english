@@ -109,13 +109,33 @@
   /** từ trùng chữ ví dụ của thanh mẫu (哥 = g) thì dùng luôn giọng thầy */
   const soundOfWord = w => SOUNDS.find(s => s.hz === w.hz);
   const making = new Map();
+  const tagSrc = w => document.querySelectorAll('[data-src="' + w.id + '"]').forEach(e => e.textContent = "giọng Gemini");
+  /** nhờ Gemini đọc một lần rồi lưu vào bài (chạy ngầm, không bắt chờ) */
+  function makeVoice(l, w) {
+    if (w.clip || w.ai || L.api.isDemo() || !Z.makeAiVoice) return Promise.resolve();
+    if (!making.has(w)) making.set(w, Z.makeAiVoice(w).then(() => { Z.store.save(l).catch(() => {}); tagSrc(w); if (Z.fileBuf && w.ai) Z.fileBuf(w.ai).catch(() => {}); }).finally(() => making.delete(w)));
+    return making.get(w);
+  }
+  let quotaOut = false;
   async function sayItem(l, w) {
     if (!w.clip) { const s = soundOfWord(w); if (s && groupWord(l, s.clip)) return playSound(l, s); }
-    if (!w.clip && !w.ai && !L.api.isDemo() && Z.makeAiVoice) {   // thầy chưa ghi âm: nhờ Gemini đọc một lần rồi lưu lại
-      if (!making.has(w)) making.set(w, Z.makeAiVoice(w).then(() => { Z.store.save(l).catch(() => {}); document.querySelectorAll('[data-src="' + w.id + '"]').forEach(e => e.textContent = "giọng Gemini"); }).catch(e => console.warn(e)).finally(() => making.delete(w)));
-      await making.get(w);
+    if (!w.clip && !w.ai) {   // thầy chưa ghi âm, Gemini chưa đọc: máy đọc ngay, Gemini đọc ngầm cho lần sau
+      if (!quotaOut) makeVoice(l, w).catch(e => { if (/hết lượt|429|quota/i.test(e && e.message || "")) quotaOut = true; console.warn(e); });
+      return Z.tts(w.hz || w.py, 0.8);
     }
     return Z.sayWord(w);
+  }
+  /** tạo sẵn giọng Gemini cho các từ thầy chưa ghi âm trong bảng đang mở (từng từ một, dừng khi lỗi) */
+  const voicing = new WeakSet();
+  async function voiceMissing(l, list, anchor) {
+    if (L.api.isDemo() || !Z.makeAiVoice || quotaOut) return;
+    for (const w of list) {
+      if (anchor && !anchor.isConnected) return;
+      if (w.clip || w.ai || voicing.has(w) || hasTeacher(l, w)) continue;
+      voicing.add(w);
+      const wo = Z.waitOn; Z.waitOn = () => { }; let p; try { p = makeVoice(l, w); } finally { Z.waitOn = wo; }
+      try { await p; } catch (e) { if (/hết lượt|429|quota/i.test(e && e.message || "")) quotaOut = true; return; }
+    }
   }
   const hasTeacher = (l, w) => !!(w.clip || (soundOfWord(w) && groupWord(l, soundOfWord(w).clip)));
 
@@ -333,6 +353,7 @@
     document.addEventListener("b1pic", onPic);
     const g = practiceGroup(title, sub, rows, btn);
     g.classList.add("vt");
+    setTimeout(() => voiceMissing(l, list, g), 2500);
     g.querySelector(".b1-rows").prepend(h("div.b1-vhead", h("span", "STT"), h("span", "Hình"), h("span", "Pinyin"), h("span", "Nghĩa"), h("span", "Nghe · thu âm"), h("span", "Điểm"), h("span")));
     return g;
   }
@@ -588,5 +609,5 @@
     }
     draw();
   }
-  Z.B1 = { quiz, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic };
+  Z.B1 = { quiz, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic, voiceMissing };
 })(window.LSE);
