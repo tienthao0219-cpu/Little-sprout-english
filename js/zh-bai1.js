@@ -358,6 +358,14 @@
     return g;
   }
 
+  /** cùng một chữ có nhiều dòng (bài cũ gộp vào, từ thêm theo ngày): dòng nào chưa có giọng thầy thì dùng giọng thầy của dòng kia */
+  function shareClips(l) {
+    const key = t => String(t || "").replace(/[！!。.？?，,、\s]/g, ""), all = l.words.concat(l.sentences).filter(w => !w.key && w.hz), by = new Map();
+    all.forEach(w => { if (w.clip && w.clip.f && !by.has(key(w.hz))) by.set(key(w.hz), w.clip); });
+    let changed = false;
+    all.forEach(w => { if (w.clip && w.clip.f) return; const c = by.get(key(w.hz)); if (c) { w.clip = Object.assign({}, c); changed = true; } });
+    return changed;
+  }
   /* ---------- trang bài ---------- */
   const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["chude", "👪 Theo chủ đề"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
   const NEWTABS = { dich: "dichView", nguphap: "nguphapView", chude: "chudeView", tudien: "tudienView" };
@@ -367,7 +375,7 @@
     let day = m ? +m[1] : 0;
     sub = sub === "luyen" || sub === "hoi" || sub === "ghep" || (NEWTABS[sub] && Z.B1[NEWTABS[sub]]) ? sub : "hoc";
     if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
-    if (B.addDays && [B.addDays(l), B.link3 && B.link3(l)].some(Boolean)) Z.store.save(l).catch(() => { });
+    if ([B.addDays && B.addDays(l), B.link3 && B.link3(l), shareClips(l)].some(Boolean)) Z.store.save(l).catch(() => { });
     body.classList.add("b1");
     const prog = B.DAYS ? B.DAYS.map(d => B.dayProgress(l, d.d)) : [];
     const got = prog.reduce((a, p) => a + p.got, 0), all = prog.reduce((a, p) => a + p.all, 0);

@@ -86,7 +86,10 @@
   /* ---------- giọng đọc ---------- */
   const making = new Map();
   /** câu có trong bài (giọng thầy hoặc Gemini đã lưu) thì dùng của bài; câu ghép thêm thì Gemini đọc một lần, lưu vào l.aiv */
-  function lessonItem(l, x) { const k = bareHz(x.hz); return l.words.concat(l.sentences).find(w => !w.key && bareHz(w.hz) === k); }
+  function lessonItem(l, x) {   // trùng chữ thì ưu tiên bản có giọng thầy
+    const k = bareHz(x.hz), m = l.words.concat(l.sentences).filter(w => !w.key && bareHz(w.hz) === k);
+    return m.find(w => w.clip && w.clip.f) || m.find(w => B.hasTeacher(l, w)) || m.find(w => w.ai) || m[0];
+  }
   /** giọng đã sẵn sàng (giọng thầy, hoặc Gemini đã đọc và lưu) thì trả về, chưa có thì null */
   function ready(l, x) {
     const w = lessonItem(l, x);
@@ -375,7 +378,45 @@
   }
   const W = (py, vi) => ({ w: py, vi }), SL = t => ({ s: t }), OP = t => ({ o: t });
   /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa) */
-  const formula = parts => h("div.gp-f", parts.map(p => p.s ? h("span.gp-slot", p.s) : p.o ? h("span.gp-op", p.o) : h("span.gp-w", Z.tonePy(p.w), h("small", p.vi))));
+  /** chữ Hán của các từ cố định trong công thức (để đọc được từng ô) */
+  const PYHZ = { "zhè": "这", "shì": "是", "wǒ": "我", "tā": "他", "shéi": "谁", "nǐ": "你", "yǒu": "有", "ma": "吗", "xǐhuan": "喜欢", "bù": "不", "bu": "不",
+    "méi": "没", "méiyǒu": "没有", "le": "了", "tīng": "听", "dǒng": "懂", "de": "的" };
+  const fx = ws => ({ id: "fx_" + ws.map(p => PYHZ[p.w]).join(""), hz: ws.map(p => PYHZ[p.w]).join(""), py: ws.map(p => p.w).join(" "), vi: ws.map(p => p.vi).join(" ") });
+  /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa).
+      Có l thì bấm từng ô để nghe, và nút "Ghép" đọc dần: zhè → zhè shì → zhè shì wǒ → câu ví dụ đầy đủ */
+  function formula(parts, l, cands) {
+    if (!l) return h("div.gp-f", parts.map(p => p.s ? h("span.gp-slot", p.s) : p.o ? h("span.gp-op", p.o) : h("span.gp-w", Z.tonePy(p.w), h("small", p.vi))));
+    const chips = parts.map(p => p.s ? h("span.gp-slot", p.s) : p.o ? h("span.gp-op", p.o)
+      : PYHZ[p.w] ? h("button.gp-w.gp-wb", { title: "Bấm để nghe", onclick: e => { const b = e.currentTarget; b.classList.add("on"); Promise.resolve(say(l, fx([p]))).finally(() => b.classList.remove("on")); } }, Z.tonePy(p.w), h("small", p.vi))
+      : h("span.gp-w", Z.tonePy(p.w), h("small", p.vi)));
+    // nhóm từ cố định liền nhau (ngắt ở ô trống, dấu → hoặc ?) để ghép dần
+    const groups = []; let cur = [];
+    parts.forEach((p, i) => { if (p.w && PYHZ[p.w]) cur.push(i); else if ((p.s || (p.o && /[→?]/.test(p.o))) && cur.length) { groups.push(cur); cur = []; } });
+    if (cur.length) groups.push(cur);
+    const steps = [];
+    groups.forEach(g => g.forEach((_, k) => steps.push(g.slice(0, k + 1))));
+    if (!steps.length) return h("div.gp-f", chips);
+    // câu ví dụ đầy đủ đọc cuối cùng: câu có đủ các từ cố định; không có thì các câu khớp nhiều nhất (vd. câu hỏi + câu trả lời)
+    const need = [...new Set(parts.filter(p => p.w && PYHZ[p.w]).map(p => p.w))];
+    const scored = (cands || []).filter(x => x && x.py).map(x => { const t = toks(x.py).map(normTok); return { x, n: need.filter(w => t.includes(w)).length }; });
+    const top = Math.max(0, ...scored.map(z => z.n));
+    const full = top === need.length ? scored.filter(z => z.n === top).slice(0, 1).map(z => z.x) : top ? scored.filter(z => z.n === top).slice(0, 2).map(z => z.x) : [];
+    let busy = false;
+    const st = h("small.gp-fst");
+    const play = async b => {
+      if (busy) return; busy = true; b.disabled = true;
+      try {
+        for (const idx of steps) {
+          chips.forEach((c, i) => c.classList && c.classList.toggle("on", idx.includes(i)));
+          st.textContent = idx.map(i => parts[i].w).join(" ");
+          await say(l, fx(idx.map(i => parts[i]))); await new Promise(r => setTimeout(r, 350));
+        }
+        chips.forEach(c => c.classList && c.classList.remove("on"));
+        for (const x of full) { st.textContent = x.py; await say(l, x); await new Promise(r => setTimeout(r, 350)); }
+      } catch (e) { } finally { busy = false; b.disabled = false; setTimeout(() => { st.textContent = ""; chips.forEach(c => c.classList && c.classList.remove("on")); }, 1200); }
+    };
+    return h("div.gp-f", chips, h("button.b1-btn.gp-ghep", { onclick: e => play(e.currentTarget) }, "🔊 Ghép từng phần"), st);
+  }
   /** câu ví dụ: lấy trong kho câu (giữ khóa giọng đọc), hoặc câu riêng {hz, py, vi} */
   const X = (hz, extra) => { const b = it(hz); return Object.assign({}, b || { id: "gp_" + bareHz(hz), hz, py: "", vi: "" }, extra || {}); };
   const C = (hz, py, vi, extra) => Object.assign({ id: "gp_" + bareHz(hz), hz, py, vi }, extra || {});
@@ -437,7 +478,7 @@
     ["我不知道", "bù", "biết là việc bây giờ, nên dùng bù"], ["我不忙", "bù", "bận là trạng thái bây giờ, nên dùng bù"], ["我没有狗", "méi", "“không có” luôn là méiyǒu"]];
   function cmpBlock(l) {
     const cards = h("div.gp-cmp", BM.map(c => h("div.gp-side", h("div.gp-sideh", Z.tonePy(c.k), h("span", c.vi)), h("div.gp-lab", "Dùng cho"),
-      h("ul.gp-uses", c.use.map(u => h("li", u))), h("div.gp-lab", "Công thức"), formula(c.f), h("div.gp-lab", "Ví dụ"), c.ex.map(z => exRow(l, X(z))))));
+      h("ul.gp-uses", c.use.map(u => h("li", u))), h("div.gp-lab", "Công thức"), formula(c.f, l, c.ex.map(z => X(z))), h("div.gp-lab", "Ví dụ"), c.ex.map(z => exRow(l, X(z))))));
     const rule = h("div.gp-rule", h("b", "Tự hỏi: "), "việc này chưa xảy ra, hay mình đang nói “không có”? Đúng thì dùng ", Z.tonePy("méi"), ". Còn lại dùng ", Z.tonePy("bù"), ".");
     // bài chọn nhanh
     const qbox = h("div.gp-quiz"), qs = shuffle(BMQ.slice()); let n = 0, ok = 0;
@@ -472,7 +513,7 @@
       box.append(h("section.b1-card.gp", { id: "tr-g" + k },
         h("h3", g.t), h("p.gp-use", g.use),
         g.cmp ? cmpBlock(l) : [
-          h("div.gp-box", h("div.gp-lab", "Công thức"), g.f.map(formula)),
+          h("div.gp-box", h("div.gp-lab", "Công thức"), g.f.map(f => formula(f, l, (g.steps || []).flat().map(z => z[1]).concat(exs)))),
           h("div.gp-why", g.p.map(t => h("p", t))),
           stepsEl.length ? [h("div.gp-lab.top", "Từng bước"), stepsEl] : null,
           exs.length ? [h("div.gp-lab.top", "Thêm ví dụ"), h("div.gp-exs", exs.map(x => exRow(l, x)))] : null],
@@ -591,7 +632,7 @@
         return h("div.cd-w" + (neu ? ".new" : ""), h("button.cd-wb", { onclick: () => say(l, x) }, Z.tonePy(py), h("small", vi)), neu ? h("em.cd-tag", "mới") : null, starBtn(l, x)); };
       const sents = [];
       const pats = tp.pats.map(pt => { pt.ex.forEach(x => { sents.push(x); all.push(x); });
-        return h("div.cd-pat", h("div.cd-pt", pt.t), h("div.gp-box", formula(pt.f)), h("p.gp-use", pt.p), h("div.gp-exs", pt.ex.map(x => exRow(l, x)))); });
+        return h("div.cd-pat", h("div.cd-pt", pt.t), h("div.gp-box", formula(pt.f, l, pt.ex)), h("p.gp-use", pt.p), h("div.gp-exs", pt.ex.map(x => exRow(l, x)))); });
       const pool = sents.concat(BANK.filter(x => tp.learned.some(([hz]) => x.hz.includes(hz))));
       const practise = mode => { window.scrollTo(0, 0); run(box, l, mode, pool, () => chudeView(box, l), tp.ico + " " + tp.t); };
       box.append(h("section.b1-card.gp",

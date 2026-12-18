@@ -886,3 +886,9 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .cd-pat { margin-top: 6px; }
 .cd-pat .gp-use { margin: 6px 0; }
 .cd-pt { font-weight: 800; font-size: 16px; margin: 14px 0 6px; }
+/* công thức bấm nghe từng ô + ghép dần */
+.gp-wb { font: inherit; cursor: pointer; transition: transform .15s, background .15s; }
+.gp-wb:hover { transform: translateY(-2px); }
+.gp-w.on { background: var(--ac-s); transform: translateY(-2px) scale(1.06); box-shadow: 0 4px 10px rgba(217,70,95,.25); }
+.gp-ghep { margin-left: 6px; }
+.gp-fst { flex-basis: 100%; color: var(--mut); font-weight: 700; min-height: 1em; }
