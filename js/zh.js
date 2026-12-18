@@ -189,9 +189,10 @@
   function stopAudio() { if (playing) { try { playing.stop(); } catch (e) { } playing = null; } try { speechSynthesis.cancel(); } catch (e) { } }
   function playBuf(buf, s, e) {
     stopAudio(); waitOff();
+    const rate = +L.zh.rate || 1;   // L.zh.rate < 1: đọc chậm lại (vd. Gấu Trúc hỏi), giữ nguyên độ cao giọng
+    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s);
+    if (rate !== 1) { try { return slowPlay(buf, s, len, rate); } catch (er) { console.warn(er); } }
     const c = AC(), src = c.createBufferSource(); src.buffer = buf;
-    const rate = +L.zh.rate || 1; if (rate !== 1) src.playbackRate.value = rate;   // L.zh.rate: đọc chậm lại (vd. Gấu Trúc hỏi)
-    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s) / rate;
     // vào và ra nhẹ vài chục mili giây để đoạn cắt không bị "bụp" hay rung ở cuối
     try {
       const g = c.createGain(), t0 = c.currentTime || 0, fi = Math.min(0.015, len / 4), fo = Math.min(0.06, len / 3);
@@ -199,8 +200,26 @@
       g.gain.setValueAtTime(1, t0 + len - fo); g.gain.linearRampToValueAtTime(0, t0 + len);
       src.connect(g); g.connect(c.destination);
     } catch (er) { src.connect(c.destination); }
-    src.start(0, s, len * rate); playing = src;
+    src.start(0, s, len); playing = src;
     return new Promise(r => { src.onended = r; });
+  }
+  /** phát chậm mà KHÔNG làm giọng trầm xuống: cắt đoạn thành WAV rồi cho thẻ <audio> phát chậm (trình duyệt giữ cao độ) */
+  function slowPlay(buf, s, len, rate) {
+    const sr = buf.sampleRate, a0 = Math.floor(s * sr), n = Math.max(1, Math.floor(len * sr)), ch = buf.numberOfChannels, x = new Float32Array(n);
+    for (let k = 0; k < ch; k++) { const d = buf.getChannelData(k); for (let i = 0; i < n && a0 + i < d.length; i++) x[i] += d[a0 + i] / ch; }
+    const fi = Math.min(n >> 2, Math.floor(0.015 * sr)), fo = Math.min(n / 3 | 0, Math.floor(0.06 * sr));
+    for (let i = 0; i < fi; i++) x[i] *= i / fi;
+    for (let i = 0; i < fo; i++) x[n - 1 - i] *= i / fo;
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(wavB64(x, sr)), c => c.charCodeAt(0))], { type: "audio/wav" }));
+    const a = new Audio(url); a.setAttribute("playsinline", "");
+    try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (er) { }
+    a.defaultPlaybackRate = rate; a.playbackRate = rate;
+    let done; const p = new Promise(r => { done = r; });
+    const fin = () => { URL.revokeObjectURL(url); done(); };
+    a.onended = fin; a.onerror = fin;
+    playing = { stop: () => { try { a.pause(); } catch (er) { } fin(); } };
+    a.play().catch(fin);
+    return p;
   }
   const clipRange = (clip, dur) => ({ s: Math.max(0, (+clip.s || 0) - 0.08), e: clip.e ? Math.min(dur, +clip.e + 0.12) : dur });
   async function playClip(clip) { const b = await fileBuf(clip.f), r = clipRange(clip, b.duration); return playBuf(b, r.s, r.e); }
