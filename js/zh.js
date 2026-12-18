@@ -153,6 +153,21 @@
   let ctx = null;
   const AC = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) throw new Error("Trình duyệt chưa hỗ trợ âm thanh. Cô dùng Chrome hoặc Safari bản mới nhé."); ctx = new C(); } if (ctx.state !== "running" && ctx.state !== "closed") { try { ctx.resume(); } catch (e) { } } return ctx; };
   const bufCache = new Map();
+  /* iPad/iPhone: sau khi ghi âm (đổi chế độ micro) hoặc khi máy khoá màn hình, AudioContext bị "treo" (interrupted/suspended)
+     và chỉ chạy lại khi được gọi NGAY trong lúc chạm. Mỗi lần chạm trong góc tiếng Trung: mở lại âm thanh + mở khoá giọng đọc của máy. */
+  let audioOk = false, ttsOk = false;
+  const inZh = () => /^#\/teacher\/zh/.test(location.hash || "");
+  function kick() {
+    if (!ctx && !inZh()) return;
+    try {
+      const c = AC();
+      if (c.state !== "running") { try { c.resume(); } catch (e) { } }
+      if (!audioOk || c.state !== "running") { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); audioOk = true; }
+    } catch (e) { }
+    if (!ttsOk && window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "zh-CN"; speechSynthesis.speak(u); ttsOk = true; } catch (e) { } }
+  }
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, kick, true));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx && ctx.state !== "running") { try { ctx.resume(); } catch (e) { } } });
   /* nút vừa bấm mà âm thanh cần tải: nhấp nháy viền để biết web đang lấy giọng, không phải bấm hụt */
   let lastBtn = null, lastAt = 0, waitT = null;
   document.addEventListener("pointerdown", e => { const b = e.target && e.target.closest && e.target.closest("button"); if (b) { lastBtn = b; lastAt = Date.now(); } }, true);

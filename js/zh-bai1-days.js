@@ -184,7 +184,7 @@
       const d = t.pts.map(([px, pv], i) => (i ? "L" : "M") + (a + px * w).toFixed(1) + " " + y(pv)).join(" ");
       const g = el("g", { class: "b1-pitch-t zt" + t.n, "data-n": t.n, tabindex: 0, role: "button" });
       g.append(el("path", { d, class: "b1-pitch-hit" }), el("path", { d, class: "b1-pitch-line" }));
-      const lab = el("text", { x: a + w / 2, y: 198, class: "b1-pitch-lab", "text-anchor": "middle" }); lab.textContent = t.m + " · " + t.lv; g.append(lab);
+      const lab = el("text", { x: a + w / 2, y: 198, class: "b1-pitch-lab", "text-anchor": "middle" }); lab.textContent = t.m; g.append(lab);
       g.addEventListener("click", () => { pick(t.n); onPick(t); });
       svg.append(g);
     });

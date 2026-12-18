@@ -87,23 +87,50 @@
   const making = new Map();
   /** câu có trong bài (giọng thầy hoặc Gemini đã lưu) thì dùng của bài; câu ghép thêm thì Gemini đọc một lần, lưu vào l.aiv */
   function lessonItem(l, x) { const k = bareHz(x.hz); return l.words.concat(l.sentences).find(w => !w.key && bareHz(w.hz) === k); }
-  async function voice(l, x) {
+  /** giọng đã sẵn sàng (giọng thầy, hoặc Gemini đã đọc và lưu) thì trả về, chưa có thì null */
+  function ready(l, x) {
     const w = lessonItem(l, x);
-    if (w) return { w, own: true };
-    l.aiv = l.aiv || {};
-    const k = bareHz(x.hz), o = { hz: x.hz, py: x.py, ai: l.aiv[k] || null };
-    if (!o.ai && !L.api.isDemo() && Z.makeAiVoice) {
-      if (!making.has(k)) making.set(k, Z.makeAiVoice(o).then(() => { l.aiv[k] = o.ai; Z.dirty(l); }).catch(e => console.warn(e)).finally(() => making.delete(k)));
-      await making.get(k); o.ai = l.aiv[k] || null;
+    if (w) return w.clip || w.ai || B.hasTeacher(l, w) ? { w, own: true } : null;
+    const a = (l.aiv || {})[bareHz(x.hz)];
+    return a ? { w: { hz: x.hz, py: x.py, ai: a }, own: false } : null;
+  }
+  /** nhờ Gemini đọc câu một lần (chạy ngầm), lưu lại cho các lần sau */
+  function makeVoice(l, x) {
+    const k = bareHz(x.hz);
+    if (making.has(k)) return making.get(k);
+    if (L.api.isDemo() || !Z.makeAiVoice) return Promise.reject(new Error("chưa nối Gemini"));
+    const w = lessonItem(l, x), o = w || { hz: x.hz, py: x.py, ai: null };
+    const p = Z.makeAiVoice(o).then(() => { if (!w) { l.aiv = l.aiv || {}; l.aiv[k] = o.ai; Z.dirty(l); } else Z.store.save(l).catch(() => {}); })
+      .finally(() => making.delete(k));
+    making.set(k, p); return p;
+  }
+  const KIND = { teacher: "🔊 Giọng thầy", ai: "🔈 Giọng Gemini" };
+  /** phát câu. Gọi NGAY trong lúc bấm: iPad chỉ cho phát tiếng khi đang chạm.
+      Có giọng thầy/Gemini thì phát giọng đó; chưa có thì máy đọc liền (không bắt chờ) và Gemini tạo giọng cho lần sau.
+      st: dòng chữ nhỏ dưới nút 🔊 để biết đang nghe giọng nào */
+  function say(l, x, st) {
+    const set = t => { if (st) st.textContent = t; };
+    const r = ready(l, x);
+    if (r) {
+      set((r.w.clip || (r.own && B.hasTeacher(l, r.w)) ? KIND.teacher : KIND.ai) + " · bấm để nghe lại");
+      return (r.own ? B.sayItem(l, r.w) : Z.sayWord(r.w)).catch(e => toast("Chưa phát được: " + e.message, 3500));
     }
-    return { w: o, own: false };
+    const p = Z.tts(x.hz, 0.8);
+    set("🤖 Máy đọc tạm · đang nhờ Gemini đọc câu này…");
+    makeVoice(l, x).then(() => set("🔈 Đã có giọng Gemini · bấm 🔊 để nghe"))
+      .catch(e => set(/hết lượt|429|quota/i.test(e && e.message || "") ? "🤖 Máy đọc · Gemini hết lượt đọc hôm nay" : "🤖 Máy đọc · bấm 🔊 để nghe lại"));
+    return p;
   }
-  async function say(l, x) {
-    try { const v = await voice(l, x); return v.own ? await B.sayItem(l, v.w) : await Z.sayWord(v.w); }
-    catch (e) { toast("Chưa phát được: " + e.message, 3500); }
+  /** tạo sẵn giọng cho câu sắp tới (chạy ngầm, từng câu một) */
+  async function prefetch(l, list) {
+    for (const x of list.slice(0, 2)) {
+      try {
+        if (!ready(l, x)) await makeVoice(l, x);
+        const r = ready(l, x), w = r && r.w, f = w && (w.clip ? w.clip.f : w.ai);
+        if (f && !Z.bufCache.has(f)) await Z.fileBuf(f);
+      } catch (e) { if (/hết lượt|429|quota/i.test(e && e.message || "")) return; }
+    }
   }
-  /** tạo sẵn giọng cho vài câu sắp tới (chạy ngầm, từng câu một) */
-  async function prefetch(l, list) { for (const x of list.slice(0, 4)) { try { const v = await voice(l, x); if (v.w && (v.w.clip || v.w.ai)) { const f = v.w.clip ? v.w.clip.f : v.w.ai; if (!Z.bufCache.has(f)) await Z.fileBuf(f); } } catch (e) { } } }
   /** đoạn giọng thầy của câu (để Gemini so), không có thì null */
   async function refOf(l, x) { const w = lessonItem(l, x); return w && w.clip ? B.refOf(l, w) : null; }
 
@@ -270,9 +297,10 @@
           const hid = stage.querySelector(".tr-hidden"); if (hid) hid.replaceWith(h("div.tr-peek", Z.tonePy(qx.py), h("small", qx.vi)));
           foot.append(h("div.tr-model", h("div.b1-qq", "Câu trả lời mẫu"), Qx.ans.map(a => reveal(a))), nextB());
         }
+        const st = h("small.tr-src", "Bấm để nghe lại");
         stage.append(h("div.tr-friend", h("span.tr-ava", "🐼"), h("div", h("b", "Gấu Trúc hỏi bạn"), h("small", "Nghe rồi bấm 🎙 trả lời bằng tiếng Trung, nói tự nhiên như nói chuyện."))),
-          h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, qx) }, "🔊"), h("small", "Bấm để nghe lại")), hidden, cur, foot);
-        setTimeout(() => say(l, qx), 250);
+          h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, qx, st) }, "🔊"), st), hidden, cur, foot);
+        say(l, qx, st);
         return;
       }
       const x = q.x;
@@ -317,8 +345,9 @@
           e.currentTarget.classList.add(ok ? "ok" : "no"); [...wrap.children].forEach((b, k) => { if (opts[k] === x) b.classList.add("ok"); b.disabled = true; });
           foot.append(reveal(x), nextB());
         } }, o.vi)));
-        stage.append(h("div.b1-qq", "Nghe câu này, nghĩa là gì?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, x) }, "🔊"), h("div.b1-qpy", Z.tonePy(x.py))), wrap, foot);
-        setTimeout(() => say(l, x), 250);
+        const st = h("small.tr-src", "Bấm để nghe lại");
+        stage.append(h("div.b1-qq", "Nghe câu này, nghĩa là gì?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, x, st) }, "🔊"), st, h("div.b1-qpy", Z.tonePy(x.py))), wrap, foot);
+        say(l, x, st);
       }
     }
     draw();
