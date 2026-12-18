@@ -190,7 +190,8 @@
   function playBuf(buf, s, e) {
     stopAudio(); waitOff();
     const c = AC(), src = c.createBufferSource(); src.buffer = buf;
-    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s);
+    const rate = +L.zh.rate || 1; if (rate !== 1) src.playbackRate.value = rate;   // L.zh.rate: đọc chậm lại (vd. Gấu Trúc hỏi)
+    s = Math.max(0, s || 0); const end = e ? Math.min(buf.duration, e) : buf.duration, len = Math.max(0.05, end - s) / rate;
     // vào và ra nhẹ vài chục mili giây để đoạn cắt không bị "bụp" hay rung ở cuối
     try {
       const g = c.createGain(), t0 = c.currentTime || 0, fi = Math.min(0.015, len / 4), fo = Math.min(0.06, len / 3);
@@ -198,7 +199,7 @@
       g.gain.setValueAtTime(1, t0 + len - fo); g.gain.linearRampToValueAtTime(0, t0 + len);
       src.connect(g); g.connect(c.destination);
     } catch (er) { src.connect(c.destination); }
-    src.start(0, s, len); playing = src;
+    src.start(0, s, len * rate); playing = src;
     return new Promise(r => { src.onended = r; });
   }
   const clipRange = (clip, dur) => ({ s: Math.max(0, (+clip.s || 0) - 0.08), e: clip.e ? Math.min(dur, +clip.e + 0.12) : dur });
@@ -210,7 +211,7 @@
     return new Promise(res => {
       try {
         stopAudio(); waitOff(); if (!zhVoice) pickVoice();
-        const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;
+        const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = (rate || 0.8) * (+L.zh.rate || 1);
         u.onend = res; u.onerror = res; speechSynthesis.speak(u);
         if (!zhVoice) toast("Máy này chưa có giọng đọc tiếng Trung, có thể sẽ không nghe được 🙏", 3500);
       } catch (e) { res(); }

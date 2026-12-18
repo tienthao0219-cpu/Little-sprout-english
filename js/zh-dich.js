@@ -124,6 +124,20 @@
       .catch(e => set(/hết lượt|429|quota/i.test(e && e.message || "") ? "🤖 Máy đọc · Gemini hết lượt đọc hôm nay" : "🤖 Máy đọc · bấm 🔊 để nghe lại"));
     return p;
   }
+  /* Gấu Trúc hỏi: đọc chậm hơn bình thường cho dễ nghe (cô chọn tốc độ, web nhớ) */
+  const SPEEDS = [["🐢 Chậm", 0.75], ["Vừa", 0.85], ["Thường", 1]], SPKEY = "lse_zh_panda_rate";
+  const pandaRate = () => { try { const v = +localStorage.getItem(SPKEY); return SPEEDS.some(x => x[1] === v) ? v : 0.85; } catch (e) { return 0.85; } };
+  function sayP(l, x, st) {
+    Z.rate = pandaRate();
+    const p = Promise.resolve(say(l, x, st));
+    p.finally(() => { Z.rate = 1; });
+    return p;
+  }
+  function speedPick(replay) {
+    const wrap = h("div.tr-speed");
+    const draw = () => { wrap.innerHTML = ""; const cur = pandaRate(); SPEEDS.forEach(([t, v]) => wrap.append(h("button.b1-chip" + (v === cur ? ".on" : ""), { onclick: () => { try { localStorage.setItem(SPKEY, v); } catch (e) { } draw(); replay(); } }, t))); };
+    draw(); return wrap;
+  }
   /** tạo sẵn giọng cho câu sắp tới (chạy ngầm, từng câu một) */
   async function prefetch(l, list) {
     for (const x of list.slice(0, 2)) {
@@ -301,9 +315,9 @@
           foot.append(h("div.tr-model", h("div.b1-qq", "Câu trả lời mẫu"), Qx.ans.map(a => reveal(a))), nextB());
         }
         const st = h("small.tr-src", "Bấm để nghe lại");
-        stage.append(h("div.tr-friend", h("span.tr-ava", "🐼"), h("div", h("b", "Gấu Trúc hỏi bạn"), h("small", "Nghe rồi bấm 🎙 trả lời bằng tiếng Trung, nói tự nhiên như nói chuyện."))),
-          h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(l, qx, st) }, "🔊"), st), hidden, cur, foot);
-        say(l, qx, st);
+        stage.append(h("div.tr-friend", h("span.tr-ava", "🐼"), h("div.grow", h("b", "Gấu Trúc hỏi bạn"), h("small", "Nghe rồi bấm 🎙 trả lời bằng tiếng Trung, nói tự nhiên như nói chuyện.")), speedPick(() => sayP(l, qx, st))),
+          h("div.b1-qbig", h("button.b1-play.big", { onclick: () => sayP(l, qx, st) }, "🔊"), st), hidden, cur, foot);
+        sayP(l, qx, st);
         return;
       }
       const x = q.x;

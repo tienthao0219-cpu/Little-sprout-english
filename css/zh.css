@@ -893,3 +893,5 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .gp-ghep { margin-left: 6px; }
 .gp-fst { flex-basis: 100%; color: var(--mut); font-weight: 700; min-height: 1em; }
 .cd-tag.t { background: #fff; color: inherit; border: 1px solid var(--bd); }
+.tr-friend > .grow { flex: 1; }
+.tr-friend > .tr-speed { flex-direction: row; flex-wrap: wrap; gap: 6px; }
