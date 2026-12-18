@@ -339,7 +339,7 @@
   /* ============================================================
      B. TRANG HỌC MỘT BÀI
      ============================================================ */
-  const SUBS = [["cards", "📇 Thẻ từ"], ["speak", "🎤 Luyện phát âm"], ["quiz", "⚡ Ôn nhanh"], ["ex", "📝 Bài tập"], ["theory", "📖 Bài học"], ["ask", "🐼 Hỏi gia sư"]];
+  const SUBS = [["cards", "📇 Thẻ từ"], ["speak", "🎤 Luyện phát âm"], ["quiz", "⚡ Ôn nhanh"], ["ex", "📝 Bài tập"], ["theory", "📖 Bài học"], ["chude", "👪 Theo chủ đề"], ["ask", "🐼 Hỏi gia sư"]];
   Z.lessonView = async function (body, id, sub) {
     body.append(h("div.empty", h("span.spinner"), " Đang mở bài…"));
     let l; try { l = await loadLesson(id); } catch (e) { body.innerHTML = ""; body.append(h("div.err", e.message), h("a.btn.ghost", { href: "#/teacher/zh", style: "margin-top:10px" }, "← Về danh sách bài")); return; }
@@ -353,7 +353,7 @@
       h("div.zh-bar", h("i", { style: "width:" + (n ? Math.round(100 * known / n) : 0) + "%" }))));
     body.append(h("div.tabs.zh-subtabs", SUBS.map(([k, t]) => h("button" + (k === sub ? ".on" : ""), { onclick: () => Z.go("l/" + encodeURIComponent(l.id) + "/" + k) }, t))));
     const box = h("div"); body.append(box);
-    const fn = { cards: cardsView, speak: speakView, quiz: quizView, ex: exView, theory: theoryView, ask: askView }[sub] || cardsView;
+    const fn = { cards: cardsView, speak: speakView, quiz: quizView, ex: exView, theory: theoryView, ask: askView, chude: (bx, ll) => { bx.classList.add("b1"); return Z.B1 && Z.B1.chudeView ? Z.B1.chudeView(bx, ll) : null; } }[sub] || cardsView;
     try { await fn(box, l); } catch (e) { console.error(e); box.append(h("div.err", e.message)); }
   };
   const needWords = (box, l, k) => { if (l.words.length >= (k || 1)) return false; box.append(h("div.zh-empty", h("div.zh-bigpanda", "🐼"), h("p", "Bài này cần ít nhất " + (k || 1) + " từ vựng."), h("a.btn.rose", { href: "#/teacher/zh/edit/" + encodeURIComponent(l.id) }, "✏️ Thêm từ vựng"))); return true; };

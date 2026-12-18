@@ -892,3 +892,4 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .gp-w.on { background: var(--ac-s); transform: translateY(-2px) scale(1.06); box-shadow: 0 4px 10px rgba(217,70,95,.25); }
 .gp-ghep { margin-left: 6px; }
 .gp-fst { flex-basis: 100%; color: var(--mut); font-weight: 700; min-height: 1em; }
+.cd-tag.t { background: #fff; color: inherit; border: 1px solid var(--bd); }

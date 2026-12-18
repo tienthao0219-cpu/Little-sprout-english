@@ -363,7 +363,9 @@
     "le": "rồi", "bù": "không", "bu": "không", "méi": "chưa", "méiyǒu": "không có", "yǒu": "có", "qián": "tiền", "gǒu": "chó", "māo": "mèo", "shū": "sách",
     "huār": "hoa", "yīfu": "quần áo", "qīngcǎo": "cỏ xanh", "zhīdào": "biết", "tīng": "nghe", "de": "của", "māma": "mẹ", "bàba": "bố", "gēge": "anh trai",
     "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng",
-    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình" };
+    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình",
+    "hē": "uống", "shuǐ": "nước", "chá": "trà", "bú": "không", "kèqi": "khách sáo", "zàijiàn": "tạm biệt", "duìbuqǐ": "xin lỗi", "zhōngguórén": "người Trung Quốc",
+    "niǎo": "chim", "tùzi": "thỏ", "xióngmāo": "gấu trúc", "shǒujī": "điện thoại", "bǐ": "bút", "bēizi": "cốc" };
   const glossOf = (l, t) => { const k = normTok(t); if (GL[k]) return GL[k]; const w = l.words.find(w => !w.key && normTok(w.py) === k); return w ? String(w.vi).split(/[,(;]/)[0].trim().toLowerCase() : ""; };
   /** câu theo từng chữ: pinyin to, nghĩa nhỏ ngay dưới, rồi nghĩa cả câu */
   function il(l, x) {
@@ -380,7 +382,8 @@
   /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa) */
   /** chữ Hán của các từ cố định trong công thức (để đọc được từng ô) */
   const PYHZ = { "zhè": "这", "shì": "是", "wǒ": "我", "tā": "他", "shéi": "谁", "nǐ": "你", "yǒu": "有", "ma": "吗", "xǐhuan": "喜欢", "bù": "不", "bu": "不",
-    "méi": "没", "méiyǒu": "没有", "le": "了", "tīng": "听", "dǒng": "懂", "de": "的" };
+    "méi": "没", "méiyǒu": "没有", "le": "了", "tīng": "听", "dǒng": "懂", "de": "的",
+    "bú": "不", "kèqi": "客气", "xièxie": "谢谢", "hǎo": "好", "zàijiàn": "再见", "chīfàn": "吃饭", "chī": "吃", "hē": "喝" };
   const fx = ws => ({ id: "fx_" + ws.map(p => PYHZ[p.w]).join(""), hz: ws.map(p => PYHZ[p.w]).join(""), py: ws.map(p => p.w).join(" "), vi: ws.map(p => p.vi).join(" ") });
   /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa).
       Có l thì bấm từng ô để nghe, và nút "Ghép" đọc dần: zhè → zhè shì → zhè shì wǒ → câu ví dụ đầy đủ */
@@ -589,56 +592,133 @@
 
 
   /* ================= 👪 Theo chủ đề =================
-     Từ của buổi học xếp theo chủ đề, thêm vài từ mới cùng chủ đề và vài mẫu câu giới thiệu.
-     Chỉ pinyin + nghĩa (chưa học chữ Hán). Thêm chủ đề mới: thêm một mục vào TOPICS. */
+     Tự xếp từ của bài vào chủ đề: mỗi lần cô thêm từ vào bài, tab này tự cập nhật.
+     - Từ đã học = từ có trong bài (dùng đúng dòng của bài, nên có giọng thầy thì phát giọng thầy).
+     - Từ mới thêm = vài từ cùng chủ đề mà bài chưa có (Gemini đọc theo chữ Hán + pinyin, lưu lại).
+     - Mẫu câu = khung câu theo chức năng giao tiếp, câu ví dụ ghép từ chính các từ trong bài.
+     Một chủ đề chỉ hiện khi bài có từ 2 từ thuộc chủ đề đó. Chỉ pinyin + nghĩa (chưa học chữ Hán). */
+  const cleanVi = v => String(v || "").split(/[,(;]/)[0].trim().toLowerCase();
+  const T = (hz, py, vi) => ({ hz, py, vi });
+  const mk = (hz, py, vi, extra) => { const x = Object.assign({ id: "cd_" + bareHz(hz), hz, py, vi }, extra || {}); const s = sandhi(py); if (s && !x.say) x.say = s; return x; };
+  /* biến điệu hai thanh 3 liền nhau (chỉ cặp đúng 2 âm, để không đoán sai chuỗi dài) */
+  const PV = "aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ";
+  const SYLRE = new RegExp("(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + PV + "]+(?:ng(?![" + PV + "])|n(?![" + PV + "])|r(?![" + PV + "]))?", "gi");
+  const T32 = { "ǎ": "á", "ě": "é", "ǐ": "í", "ǒ": "ó", "ǔ": "ú", "ǚ": "ǘ" };
+  function sandhi(py) {
+    const s = String(py || "").normalize("NFC"), m = [...s.matchAll(SYLRE)], t3 = x => x && /[ǎěǐǒǔǚ]/.test(x[0]), ch = [];
+    for (let i = 0; i < m.length; i++) if (t3(m[i]) && t3(m[i + 1]) && !t3(m[i + 2]) && !t3(m[i - 1])) ch.push(m[i]);
+    if (!ch.length) return null;
+    let out = s; ch.reverse().forEach(x => { out = out.slice(0, x.index) + x[0].replace(/[ǎěǐǒǔǚ]/, c => T32[c]) + out.slice(x.index + x[0].length); });
+    return out;
+  }
+  const one = (list, i) => list[Math.min(i || 0, list.length - 1)];
   const TOPICS = [
-    { k: "giadinh", ico: "👪", t: "Gia đình",
-      use: "Nói về người thân và giới thiệu gia đình mình.",
-      learned: [["妈妈", "māma", "mẹ"], ["爸爸", "bàba", "bố"], ["哥哥", "gēge", "anh trai"], ["爷爷", "yéye", "ông nội"], ["奶奶", "nǎinai", "bà nội"], ["老公", "lǎogōng", "chồng"]],
-      added: [["姐姐", "jiějie", "chị gái"], ["弟弟", "dìdi", "em trai"], ["妹妹", "mèimei", "em gái"], ["老婆", "lǎopó", "vợ"], ["儿子", "érzi", "con trai"], ["女儿", "nǚ'ér", "con gái"], ["家", "jiā", "nhà, gia đình"]],
-      pats: [
-        { t: "Giới thiệu thành viên gia đình", f: [W("zhè", "đây"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")],
-          p: "Giới thiệu người thân thì nói wǒ māma (mẹ tôi), bỏ de cho tự nhiên.",
-          ex: [C("这是我妈妈", "zhè shì wǒ māma.", "Đây là mẹ tôi."), C("这是我老婆", "zhè shì wǒ lǎopó.", "Đây là vợ tôi.")] },
-        { t: "Hỏi người đó là ai", f: [W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("shéi", "ai"), OP("?  →"), W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")],
-          p: "Câu hỏi có shéi (ai) thì không thêm ma. Trả lời: thay shéi bằng wǒ + thành viên.",
-          ex: [C("他是谁", "tā shì shéi?", "Anh ấy là ai?"), C("他是我哥哥", "tā shì wǒ gēge.", "Anh ấy là anh trai tôi.")] },
-        { t: "Hỏi có anh chị em không", f: [W("nǐ", "bạn"), W("yǒu", "có"), OP("+"), SL("thành viên"), OP("+"), W("ma", "không? (hỏi)")],
-          p: "Trả lời có: wǒ yǒu …  Không có: wǒ méiyǒu … (không bao giờ nói bù yǒu).",
-          ex: [C("你有弟弟吗", "nǐ yǒu dìdi ma?", "Bạn có em trai không?", { say: "ní yǒu dìdi ma?" }), C("我有弟弟", "wǒ yǒu dìdi.", "Tôi có em trai.", { say: "wó yǒu dìdi." }), C("我没有姐姐", "wǒ méiyǒu jiějie.", "Tôi không có chị gái.")] },
-        { t: "Kể người thân thích gì", f: [W("wǒ", "tôi"), OP("+"), SL("thành viên"), OP("+"), W("xǐhuan", "thích"), OP("+"), SL("vật hoặc việc")],
-          p: "Ghép với từ đã học để kể người thân thích gì.",
-          ex: [C("我妈妈喜欢花儿", "wǒ māma xǐhuan huār.", "Mẹ tôi thích hoa."), C("我妹妹喜欢猫", "wǒ mèimei xǐhuan māo.", "Em gái tôi thích mèo.")] }
-      ] }
+    { k: "giadinh", ico: "👪", t: "Gia đình", use: "Nói về người thân và giới thiệu gia đình mình.",
+      keys: "妈妈 爸爸 哥哥 姐姐 弟弟 妹妹 爷爷 奶奶 姥姥 姥爷 外婆 外公 老公 老婆 丈夫 妻子 儿子 女儿 孩子 家",
+      vi: /^(mẹ|bố|ba|má|anh trai|chị gái|em trai|em gái|ông nội|bà nội|ông ngoại|bà ngoại|chồng|vợ|con trai|con gái|gia đình)$/,
+      added: [T("姐姐", "jiějie", "chị gái"), T("弟弟", "dìdi", "em trai"), T("妹妹", "mèimei", "em gái"), T("老婆", "lǎopó", "vợ"), T("儿子", "érzi", "con trai"), T("女儿", "nǚ'ér", "con gái"), T("家", "jiā", "nhà, gia đình")],
+      pats: c => {
+        const m = c.items.filter(w => bareHz(w.hz) !== "家"); if (!m.length) return [];
+        const a = one(m, 0), b = one(m, 1), d = c.added.find(w => bareHz(w.hz) !== "家") || one(m, 2), th = one(c.things, 0);
+        return [
+          { t: "Giới thiệu thành viên gia đình", f: [W("zhè", "đây"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")], p: "Giới thiệu người thân thì nói wǒ māma (mẹ tôi), bỏ de cho tự nhiên.",
+            ex: [a, b].map(w => mk("这是我" + w.hz, "zhè shì wǒ " + w.py + ".", "Đây là " + cleanVi(w.vi) + " tôi.")) },
+          { t: "Hỏi người đó là ai", f: [W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("shéi", "ai"), OP("?  →"), W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")], p: "Câu hỏi có shéi (ai) thì không thêm ma. Trả lời: thay shéi bằng wǒ + thành viên.",
+            ex: [mk("他是谁", "tā shì shéi?", "Người đó là ai?"), mk("他是我" + b.hz, "tā shì wǒ " + b.py + ".", "Đó là " + cleanVi(b.vi) + " tôi.")] },
+          { t: "Hỏi có anh chị em không", f: [W("nǐ", "bạn"), W("yǒu", "có"), OP("+"), SL("thành viên"), OP("+"), W("ma", "không? (hỏi)")], p: "Trả lời có: wǒ yǒu …  Không có: wǒ méiyǒu … (không bao giờ nói bù yǒu).",
+            ex: [mk("你有" + d.hz + "吗", "nǐ yǒu " + d.py + " ma?", "Bạn có " + cleanVi(d.vi) + " không?"), mk("我有" + d.hz, "wǒ yǒu " + d.py + ".", "Tôi có " + cleanVi(d.vi) + "."), mk("我没有" + d.hz, "wǒ méiyǒu " + d.py + ".", "Tôi không có " + cleanVi(d.vi) + ".")] },
+          th ? { t: "Kể người thân thích gì", f: [W("wǒ", "tôi"), OP("+"), SL("thành viên"), OP("+"), W("xǐhuan", "thích"), OP("+"), SL("vật hoặc việc")], p: "Ghép với từ đã học để kể người thân thích gì.",
+            ex: [a, b].map((w, i) => { const t = one(c.things, i); return mk("我" + w.hz + "喜欢" + t.hz, "wǒ " + w.py + " xǐhuan " + t.py + ".", cap(cleanVi(w.vi)) + " tôi thích " + cleanVi(t.vi) + "."); }) } : null];
+      } },
+    { k: "convat", ico: "🐾", t: "Con vật", use: "Nói mình thích con gì, nhà có nuôi con gì không.",
+      keys: "狗 猫 鱼 鸟 鸡 马 牛 猪 兔子 熊猫 猴子 老鼠 老虎 大象",
+      vi: /^(con )?(chó|mèo|cá|chim|gà|ngựa|bò|lợn|heo|thỏ|gấu trúc|khỉ|chuột|hổ|voi)$/, prefer: /chó|mèo|thỏ|chim/,
+      added: [T("鸟", "niǎo", "con chim"), T("兔子", "tùzi", "con thỏ"), T("熊猫", "xióngmāo", "gấu trúc")],
+      pats: c => { const a = one(c.items, 0), b = one(c.items, 1); return [
+        { t: "Nói mình thích con gì", f: [W("wǒ", "tôi"), W("xǐhuan", "thích"), OP("+"), SL("con vật")], p: "Không thích thì thêm bù: wǒ bù xǐhuan …",
+          ex: [mk("我喜欢" + a.hz, "wǒ xǐhuan " + a.py + ".", "Tôi thích " + cleanVi(a.vi) + "."), mk("我不喜欢" + b.hz, "wǒ bù xǐhuan " + b.py + ".", "Tôi không thích " + cleanVi(b.vi) + ".")] },
+        { t: "Hỏi nhà có nuôi không", f: [W("nǐ", "bạn"), W("yǒu", "có"), OP("+"), SL("con vật"), OP("+"), W("ma", "không? (hỏi)")], p: "Trả lời: wǒ yǒu … (có) hoặc wǒ méiyǒu … (không có).",
+          ex: [mk("你有" + a.hz + "吗", "nǐ yǒu " + a.py + " ma?", "Bạn có nuôi " + cleanVi(a.vi) + " không?"), mk("我没有" + a.hz, "wǒ méiyǒu " + a.py + ".", "Tôi không có " + cleanVi(a.vi) + ".")] }]; } },
+    { k: "dovat", ico: "🎒", t: "Đồ vật", use: "Chỉ đồ vật, hỏi đồ này của ai.",
+      keys: "书 本子 笔 钱 衣服 手机 杯子 包 桌子 椅子 花儿 花 青草",
+      vi: /^(cái |quyển |cuốn )?(sách|vở|bút|tiền|quần áo|áo|điện thoại|cốc|ly|túi|bàn|ghế|hoa|cỏ xanh)$/, prefer: /sách|quần áo|điện thoại|bút|hoa/,
+      added: [T("手机", "shǒujī", "điện thoại"), T("笔", "bǐ", "cái bút"), T("杯子", "bēizi", "cái cốc")],
+      pats: c => { const a = one(c.items, 0), b = one(c.items, 1); return [
+        { t: "Chỉ đồ vật: Đây là …", f: [W("zhè", "đây"), W("shì", "là"), OP("+"), SL("đồ vật")], p: "Dùng khi cầm hoặc chỉ vào một đồ vật.",
+          ex: [mk("这是" + a.hz, "zhè shì " + a.py + ".", "Đây là " + cleanVi(a.vi) + ".")] },
+        { t: "Hỏi đồ này của ai", f: [W("zhè", "đây"), W("shì", "là"), W("shéi", "ai"), W("de", "của"), OP("+"), SL("đồ vật"), OP("?  →"), W("wǒ", "tôi"), W("de", "của")], p: "Trả lời: zhè shì wǒ de … (đây là … của tôi).",
+          ex: [mk("这是谁的" + b.hz, "zhè shì shéi de " + b.py + "?", "Đây là " + cleanVi(b.vi) + " của ai?"), mk("这是我的" + b.hz, "zhè shì wǒ de " + b.py + ".", "Đây là " + cleanVi(b.vi) + " của tôi.")] }]; } },
+    { k: "anuong", ico: "🍚", t: "Ăn uống", use: "Hỏi ăn chưa, nói mình thích ăn, uống gì.",
+      keys: "吃 喝 吃饭 饭 米饭 水 茶 咖啡 牛奶 面条", vi: /^(ăn|uống|ăn cơm|cơm|nước|trà|cà phê|sữa|mì)$/,
+      added: [T("喝", "hē", "uống"), T("水", "shuǐ", "nước"), T("茶", "chá", "trà")],
+      pats: c => { const food = c.items.concat(c.lessonAll).filter(w => /^(cơm|cá|con cá|mì|thịt|rau)$/.test(cleanVi(w.vi)) && bareHz(w.hz) !== "吃饭"), f = food[0] || T("鱼", "yú", "cá"), drink = c.items.find(w => /^(nước|trà|cà phê|sữa)$/.test(cleanVi(w.vi))) || T("茶", "chá", "trà"); return [
+        { t: "Hỏi ăn cơm chưa", f: [W("nǐ", "bạn"), W("chīfàn", "ăn cơm"), W("le", "rồi"), W("ma", "không? (hỏi)")], p: "Câu chào thân mật. Trả lời: wǒ chīfàn le (rồi) hoặc wǒ méi chīfàn (chưa).",
+          ex: [mk("你吃饭了吗", "nǐ chīfàn le ma?", "Bạn ăn cơm chưa?"), mk("我吃饭了", "wǒ chīfàn le!", "Tôi ăn cơm rồi!"), mk("我没吃饭", "wǒ méi chīfàn.", "Tôi chưa ăn cơm.")] },
+        { t: "Nói thích ăn, uống gì", f: [W("wǒ", "tôi"), W("xǐhuan", "thích"), W("chī", "ăn"), OP("/"), W("hē", "uống"), OP("+"), SL("món")], p: "Đồ ăn đi với chī, đồ uống đi với hē.",
+          ex: [mk("我喜欢吃" + f.hz, "wǒ xǐhuan chī " + f.py + ".", "Tôi thích ăn " + cleanVi(f.vi).replace(/^con /, "") + "."), mk("我喜欢喝" + drink.hz, "wǒ xǐhuan hē " + drink.py + ".", "Tôi thích uống " + cleanVi(drink.vi) + ".")] }]; } },
+    { k: "chaohoi", ico: "👋", t: "Chào hỏi", use: "Chào, cảm ơn, tạm biệt.",
+      keys: "你好 老师好 谢谢 喂 再见 对不起 不客气 没关系 好", vi: /^(xin chào|chào thầy|cảm ơn|alô|tạm biệt|xin lỗi|không có gì)$/,
+      added: [T("再见", "zàijiàn", "tạm biệt"), T("不客气", "bú kèqi", "không có gì"), T("对不起", "duìbuqǐ", "xin lỗi")],
+      pats: () => [
+        { t: "Chào ai đó", f: [SL("người"), OP("+"), W("hǎo", "tốt, khỏe")], p: "Chào bạn: nǐ hǎo. Chào thầy, cô: lǎoshī hǎo.",
+          ex: [mk("你好", "nǐ hǎo!", "Xin chào!"), mk("老师好", "lǎoshī hǎo!", "Chào thầy!")] },
+        { t: "Cảm ơn và đáp lại", f: [W("xièxie", "cảm ơn"), OP("→"), W("bú", "không"), W("kèqi", "khách sáo")], p: "bù đứng trước kè (thanh 4) nên đọc thành bú.",
+          ex: [mk("谢谢老师", "xièxie lǎoshī!", "Cảm ơn thầy!"), mk("不客气", "bú kèqi.", "Không có gì.")] },
+        { t: "Chào tạm biệt", f: [W("zàijiàn", "tạm biệt")], p: "Dùng khi chia tay, cuối buổi học.", ex: [mk("老师再见", "lǎoshī zàijiàn!", "Chào thầy ạ (tạm biệt)!")] }] },
+    { k: "banthan", ico: "🙋", t: "Giới thiệu bản thân", use: "Nói mình là người nước nào.",
+      keys: "越南人 越南 中国人 中国 人", vi: /^(người việt nam|việt nam|người|người trung quốc|trung quốc)$/,
+      added: [T("中国人", "Zhōngguórén", "người Trung Quốc")],
+      pats: () => [
+        { t: "Nói mình là người nước nào", f: [W("wǒ", "tôi"), W("shì", "là"), OP("+"), SL("người nước …")], p: "Không phải thì nói bú shì (bù đứng trước shì thanh 4 đọc thành bú).",
+          ex: [mk("我是越南人", "wǒ shì Yuènánrén.", "Tôi là người Việt Nam."), mk("你是越南人吗", "nǐ shì Yuènánrén ma?", "Bạn là người Việt Nam không?"), mk("我不是中国人", "wǒ bú shì Zhōngguórén.", "Tôi không phải người Trung Quốc.")] }] }
   ];
+  TOPICS.forEach(tp => { tp.keySet = new Set(tp.keys.split(" ")); });
+  /** từ của bài thuộc chủ đề: khớp chữ Hán, hoặc khớp nghĩa */
+  const inTopic = (tp, w) => tp.keySet.has(bareHz(w.hz)) || tp.vi.test(cleanVi(w.vi));
+  /** các chủ đề của bài, tính lại mỗi lần mở (thêm từ vào bài là tự cập nhật) */
+  function topicsOf(l) {
+    const lw = l.words.filter(w => !w.key && w.hz && w.vi && bareHz(w.hz).length <= 4);
+    const seen = new Set(), uniq = lw.filter(w => { const k = bareHz(w.hz); if (seen.has(k)) return false; seen.add(k); return true; }).map(w => lessonItem(l, w) || w);
+    const things = uniq.filter(w => (inTopic(TOPICS[1], w) || inTopic(TOPICS[2], w)) && !/tiền|cỏ/.test(cleanVi(w.vi)));   // vật để "thích": bỏ tiền, cỏ cho câu tự nhiên
+    return TOPICS.map(tp => {
+      const rank = w => (tp.prefer && tp.prefer.test(cleanVi(w.vi)) ? 0 : 2) + (w.clip ? 0 : 1);
+      const learned = uniq.filter(w => inTopic(tp, w)).sort((a, b) => rank(a) - rank(b));
+      if (learned.length < 2) return null;
+      const added = tp.added.filter(x => !seen.has(bareHz(x.hz))).map(x => mk(x.hz, x.py, x.vi, { say: null }));
+      const pats = tp.pats({ items: learned.concat(added), added, things: things.filter(w => !learned.includes(w)).concat(things.filter(w => learned.includes(w))), lessonAll: uniq }).filter(Boolean);
+      return { k: tp.k, ico: tp.ico, t: tp.t, use: tp.use, learned, added, pats };
+    }).filter(Boolean);
+  }
+  const sentsOf = tp => [].concat(...tp.pats.map(pt => pt.ex));
   /** từ + câu của một chủ đề (cho thu âm và cho tab Luyện tập) */
-  const readList = tp => tp.learned.concat(tp.added).map(([hz, py, vi]) => ({ id: "cd_" + bareHz(hz), hz, py, vi }))
-    .concat(...tp.pats.map(pt => pt.ex.map(x => Object.assign({}, x, { id: "cd_" + bareHz(x.hz) }))));
-  /** từ mới + câu mẫu của các chủ đề, đưa vào tab Luyện tập (giọng Gemini đã lưu thì dùng lại) */
+  const readList = tp => tp.learned.concat(tp.added, sentsOf(tp));
+  /** giọng Gemini đã lưu của từ, câu ghép thêm */
+  const withAi = (l, x) => lessonItem(l, x) || Object.assign({}, x, { ai: (l.aiv || {})[bareHz(x.hz)] || null });
   function topicItems(l) {
     const seen = new Set(l.words.concat(l.sentences).map(w => bareHz(w.hz)));
-    return [].concat(...TOPICS.map(readList)).filter(x => !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)))
-      .map(x => Object.assign({}, x, { ai: (l.aiv || {})[bareHz(x.hz)] || null }));
+    return [].concat(...topicsOf(l).map(tp => tp.added.concat(sentsOf(tp)))).filter(x => !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz))).map(x => withAi(l, x));
   }
-  /** từng chủ đề với đủ từ + câu (từ đã có trong bài thì dùng bản của bài, giữ giọng thầy) */
-  const topicSets = l => TOPICS.map(tp => ({ ico: tp.ico, t: tp.t, items: readList(tp).map(x => lessonItem(l, x) || Object.assign({}, x, { ai: (l.aiv || {})[bareHz(x.hz)] || null })) }));
+  const topicSets = l => topicsOf(l).map(tp => ({ ico: tp.ico, t: tp.t, items: readList(tp).map(x => withAi(l, x)) }));
+  const isTeacher = (l, x) => { const r = ready(l, x); return !!(r && r.own && (r.w.clip || B.hasTeacher(l, r.w))); };
   function chudeView(box, l) {
     box.innerHTML = "";
+    const tps = topicsOf(l);
     box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "👪"), h("div", h("h3", "Theo chủ đề"),
-      h("p.b1-sub", "Từ của bài xếp theo chủ đề, thêm vài từ mới và mẫu câu để giới thiệu, nói chuyện. Bấm vào từ để nghe, ☆ để lưu.")))));
+      h("p.b1-sub", "Web tự xếp từ của bài vào chủ đề: cô thêm từ vào bài là phần này tự cập nhật. Mỗi chủ đề có vài từ mới và mẫu câu ghép từ chính các từ đã học. Từ có 🎓 là giọng thầy.")),
+      tps.length > 1 ? h("div.tr-gnav", tps.map(tp => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#cd-" + tp.k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, tp.ico + " " + tp.t))) : null)));
+    if (!tps.length) box.append(h("section.b1-card", h("p.b1-sub", "Bài chưa có đủ từ để xếp chủ đề (mỗi chủ đề cần ít nhất 2 từ của bài).")));
     const all = [];
-    TOPICS.forEach(tp => {
-      const word = ([hz, py, vi], neu) => { const x = { id: "cd_" + bareHz(hz), hz, py, vi }; all.push(x);
-        return h("div.cd-w" + (neu ? ".new" : ""), h("button.cd-wb", { onclick: () => say(l, x) }, Z.tonePy(py), h("small", vi)), neu ? h("em.cd-tag", "mới") : null, starBtn(l, x)); };
-      const sents = [];
-      const pats = tp.pats.map(pt => { pt.ex.forEach(x => { sents.push(x); all.push(x); });
+    tps.forEach(tp => {
+      const word = (x, neu) => { all.push(x);
+        return h("div.cd-w" + (neu ? ".new" : ""), h("button.cd-wb", { onclick: () => say(l, x) }, Z.tonePy(x.py), h("small", cleanVi(x.vi))), neu ? h("em.cd-tag", "mới") : isTeacher(l, x) ? h("em.cd-tag.t", { title: "Giọng thầy" }, "🎓") : null, starBtn(l, x)); };
+      const pats = tp.pats.map(pt => { pt.ex.forEach(x => all.push(x));
         return h("div.cd-pat", h("div.cd-pt", pt.t), h("div.gp-box", formula(pt.f, l, pt.ex)), h("p.gp-use", pt.p), h("div.gp-exs", pt.ex.map(x => exRow(l, x)))); });
-      const pool = sents.concat(BANK.filter(x => tp.learned.some(([hz]) => x.hz.includes(hz))));
+      const pool = sentsOf(tp).concat(BANK.filter(x => tp.learned.some(w => x.hz.includes(bareHz(w.hz)))));
       const practise = mode => { window.scrollTo(0, 0); run(box, l, mode, pool, () => chudeView(box, l), tp.ico + " " + tp.t); };
-      box.append(h("section.b1-card.gp",
+      box.append(h("section.b1-card.gp", { id: "cd-" + tp.k },
         h("h3", tp.ico + " " + tp.t), h("p.gp-use", tp.use),
-        h("div.gp-lab", "Từ đã học"), h("div.cd-ws", tp.learned.map(w => word(w, false))),
-        h("div.gp-lab.top", "Từ mới thêm"), h("div.cd-ws", tp.added.map(w => word(w, true))),
+        h("div.gp-lab", "Từ đã học trong bài"), h("div.cd-ws", tp.learned.map(w => word(w, false))),
+        tp.added.length ? [h("div.gp-lab.top", "Từ mới thêm"), h("div.cd-ws", tp.added.map(w => word(w, true)))] : null,
         h("div.gp-lab.top", "Mẫu câu"), pats,
         B.practiceGroup("🎙 Đọc theo: từ và câu của chủ đề", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm, nghe lại giọng mình và nộp cho Gemini chấm",
           readList(tp).map(x => B.practiceRow(l, { id: x.id, hz: x.hz, py: x.py, vi: x.vi, ref: () => refOf(l, x), play: () => say(l, x) },
