@@ -865,3 +865,15 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .gp-qres:empty { display: none; }
 .gp-qdone { display: flex; align-items: center; gap: 14px; font-weight: 800; }
 .gp-play .b1-play { flex: none; }
+
+/* 👪 Theo chủ đề */
+.cd-ws { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.cd-w { position: relative; display: flex; align-items: center; gap: 2px; border: 1px solid var(--bd); border-radius: 12px; background: #fff; padding: 2px 4px 2px 2px; }
+.cd-w.new { border-color: var(--ac); }
+.cd-wb { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 800; padding: 6px 8px; cursor: pointer; border-radius: 10px; }
+.cd-wb:hover { background: #f6f6f6; }
+.cd-wb small { font-size: 12px; font-weight: 700; color: #777; }
+.cd-tag { position: absolute; top: -8px; right: 6px; font-style: normal; font-size: 10px; font-weight: 800; background: var(--ac); color: #fff; border-radius: 999px; padding: 0 6px; }
+.cd-pat { margin-top: 6px; }
+.cd-pat .gp-use { margin: 6px 0; }
+.cd-pt { font-weight: 800; font-size: 16px; margin: 14px 0 6px; }

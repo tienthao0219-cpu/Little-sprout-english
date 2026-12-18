@@ -359,8 +359,8 @@
   }
 
   /* ---------- trang bài ---------- */
-  const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
-  const NEWTABS = { dich: "dichView", nguphap: "nguphapView", tudien: "tudienView" };
+  const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["chude", "👪 Theo chủ đề"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
+  const NEWTABS = { dich: "dichView", nguphap: "nguphapView", chude: "chudeView", tudien: "tudienView" };
   const DAYKEY = "lse_zh_b1day";
   Z.bai1View = async function (body, l, sub) {
     const B = Z.B1, m = /^hoc([123])$/.exec(sub || "");

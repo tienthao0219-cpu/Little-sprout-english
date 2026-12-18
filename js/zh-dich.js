@@ -240,7 +240,7 @@
   /** chạy một lượt. pat: chỉ lấy câu của một mẫu (từ tab Ngữ pháp) */
   function run(box, l, mode, pat, back, title) {
     box.innerHTML = "";
-    const pool = pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py)) || (pat === "bumei" && /\bbù\b|méi/.test(x.py))) : BANK;
+    const pool = Array.isArray(pat) ? pat : pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py)) || (pat === "bumei" && /\bbù\b|méi/.test(x.py))) : BANK;
     const weight = x => { const p = l.prog && l.prog[x.id]; return (p ? p.b : -1) + Math.random() * 2.5; };   // câu chưa làm / hay sai ra trước
     const pickItems = n => pool.slice().sort((a, b) => weight(a) - weight(b)).slice(0, n);
     const kinds = ["phanxa", "xep", "noi", "nghe"];
@@ -359,7 +359,8 @@
   const GL = { "wǒ": "tôi", "nǐ": "bạn", "xǐhuan": "thích", "yú": "cá", "ma": "không? (hỏi)", "máng": "bận", "dǒng": "hiểu", "chīfàn": "ăn cơm", "chī": "ăn",
     "le": "rồi", "bù": "không", "bu": "không", "méi": "chưa", "méiyǒu": "không có", "yǒu": "có", "qián": "tiền", "gǒu": "chó", "māo": "mèo", "shū": "sách",
     "huār": "hoa", "yīfu": "quần áo", "qīngcǎo": "cỏ xanh", "zhīdào": "biết", "tīng": "nghe", "de": "của", "māma": "mẹ", "bàba": "bố", "gēge": "anh trai",
-    "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng" };
+    "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng",
+    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình" };
   const glossOf = (l, t) => { const k = normTok(t); if (GL[k]) return GL[k]; const w = l.words.find(w => !w.key && normTok(w.py) === k); return w ? String(w.vi).split(/[,(;]/)[0].trim().toLowerCase() : ""; };
   /** câu theo từng chữ: pinyin to, nghĩa nhỏ ngay dưới, rồi nghĩa cả câu */
   function il(l, x) {
@@ -545,5 +546,52 @@
     draw();
   }
 
-  Object.assign(B, { dichView, nguphapView, tudienView, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
+
+  /* ================= 👪 Theo chủ đề =================
+     Từ của buổi học xếp theo chủ đề, thêm vài từ mới cùng chủ đề và vài mẫu câu giới thiệu.
+     Chỉ pinyin + nghĩa (chưa học chữ Hán). Thêm chủ đề mới: thêm một mục vào TOPICS. */
+  const TOPICS = [
+    { k: "giadinh", ico: "👪", t: "Gia đình",
+      use: "Nói về người thân và giới thiệu gia đình mình.",
+      learned: [["妈妈", "māma", "mẹ"], ["爸爸", "bàba", "bố"], ["哥哥", "gēge", "anh trai"], ["爷爷", "yéye", "ông nội"], ["奶奶", "nǎinai", "bà nội"], ["老公", "lǎogōng", "chồng"]],
+      added: [["姐姐", "jiějie", "chị gái"], ["弟弟", "dìdi", "em trai"], ["妹妹", "mèimei", "em gái"], ["老婆", "lǎopó", "vợ"], ["儿子", "érzi", "con trai"], ["女儿", "nǚ'ér", "con gái"], ["家", "jiā", "nhà, gia đình"]],
+      pats: [
+        { t: "Giới thiệu thành viên gia đình", f: [W("zhè", "đây"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")],
+          p: "Giới thiệu người thân thì nói wǒ māma (mẹ tôi), bỏ de cho tự nhiên.",
+          ex: [C("这是我妈妈", "zhè shì wǒ māma.", "Đây là mẹ tôi."), C("这是我老婆", "zhè shì wǒ lǎopó.", "Đây là vợ tôi.")] },
+        { t: "Hỏi người đó là ai", f: [W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("shéi", "ai"), OP("?  →"), W("tā", "anh ấy, cô ấy"), W("shì", "là"), W("wǒ", "tôi"), OP("+"), SL("thành viên")],
+          p: "Câu hỏi có shéi (ai) thì không thêm ma. Trả lời: thay shéi bằng wǒ + thành viên.",
+          ex: [C("他是谁", "tā shì shéi?", "Anh ấy là ai?"), C("他是我哥哥", "tā shì wǒ gēge.", "Anh ấy là anh trai tôi.")] },
+        { t: "Hỏi có anh chị em không", f: [W("nǐ", "bạn"), W("yǒu", "có"), OP("+"), SL("thành viên"), OP("+"), W("ma", "không? (hỏi)")],
+          p: "Trả lời có: wǒ yǒu …  Không có: wǒ méiyǒu … (không bao giờ nói bù yǒu).",
+          ex: [C("你有弟弟吗", "nǐ yǒu dìdi ma?", "Bạn có em trai không?", { say: "ní yǒu dìdi ma?" }), C("我有弟弟", "wǒ yǒu dìdi.", "Tôi có em trai.", { say: "wó yǒu dìdi." }), C("我没有姐姐", "wǒ méiyǒu jiějie.", "Tôi không có chị gái.")] },
+        { t: "Kể người thân thích gì", f: [W("wǒ", "tôi"), OP("+"), SL("thành viên"), OP("+"), W("xǐhuan", "thích"), OP("+"), SL("vật hoặc việc")],
+          p: "Ghép với từ đã học để kể người thân thích gì.",
+          ex: [C("我妈妈喜欢花儿", "wǒ māma xǐhuan huār.", "Mẹ tôi thích hoa."), C("我妹妹喜欢猫", "wǒ mèimei xǐhuan māo.", "Em gái tôi thích mèo.")] }
+      ] }
+  ];
+  function chudeView(box, l) {
+    box.innerHTML = "";
+    box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "👪"), h("div", h("h3", "Theo chủ đề"),
+      h("p.b1-sub", "Từ của bài xếp theo chủ đề, thêm vài từ mới và mẫu câu để giới thiệu, nói chuyện. Bấm vào từ để nghe, ☆ để lưu.")))));
+    const all = [];
+    TOPICS.forEach(tp => {
+      const word = ([hz, py, vi], neu) => { const x = { id: "cd_" + bareHz(hz), hz, py, vi }; all.push(x);
+        return h("div.cd-w" + (neu ? ".new" : ""), h("button.cd-wb", { onclick: () => say(l, x) }, Z.tonePy(py), h("small", vi)), neu ? h("em.cd-tag", "mới") : null, starBtn(l, x)); };
+      const sents = [];
+      const pats = tp.pats.map(pt => { pt.ex.forEach(x => { sents.push(x); all.push(x); });
+        return h("div.cd-pat", h("div.cd-pt", pt.t), h("div.gp-box", formula(pt.f)), h("p.gp-use", pt.p), h("div.gp-exs", pt.ex.map(x => exRow(l, x)))); });
+      const pool = sents.concat(BANK.filter(x => tp.learned.some(([hz]) => x.hz.includes(hz))));
+      const practise = mode => { window.scrollTo(0, 0); run(box, l, mode, pool, () => chudeView(box, l), tp.ico + " " + tp.t); };
+      box.append(h("section.b1-card.gp",
+        h("h3", tp.ico + " " + tp.t), h("p.gp-use", tp.use),
+        h("div.gp-lab", "Từ đã học"), h("div.cd-ws", tp.learned.map(w => word(w, false))),
+        h("div.gp-lab.top", "Từ mới thêm"), h("div.cd-ws", tp.added.map(w => word(w, true))),
+        h("div.gp-lab.top", "Mẫu câu"), pats,
+        h("div.b1-acts", h("button.b1-btn.teach", { onclick: () => practise("xep") }, "🧱 Xếp câu chủ đề này"), h("button.b1-btn", { onclick: () => practise("noi") }, "🗣 Nói câu chủ đề này"))));
+    });
+    setTimeout(() => warmList(l, all, box), 1200);
+  }
+
+  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
 })(window.LSE);
