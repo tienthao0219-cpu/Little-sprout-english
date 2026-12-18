@@ -213,11 +213,11 @@
       h("summary", "📌 Công thức đã học (bấm để mở)"),
       h("div.tr-fgrid",
         h("div", h("b", "Đánh vần 2 bước"), h("span", "1. Khẩu hình: thanh mẫu + vận mẫu (h + ao = hao)"), h("span", "2. Thanh điệu: đếm từ thanh 1 lên (hao1, hao2, hao3 → hǎo)")),
-        h("div", h("b", "Câu hỏi có/không"), h("span", "Câu kể + ma?"), h("span", "nǐ xǐhuan yú → nǐ xǐhuan yú ma?")),
-        h("div", h("b", "Trả lời"), h("span", "Lặp lại động từ: xǐhuan / bù xǐhuan"), h("span", "wǒ (bù) xǐhuan yú.")),
-        h("div", h("b", "bù và méi"), h("span", "bù: không (thích, biết, bận…)"), h("span", "méi: chưa, không (việc đã qua); méiyǒu: không có")),
-        h("div", h("b", "le cuối câu"), h("span", "Việc đã xảy ra: wǒ chīfàn le!"), h("span", "Phủ định thì bỏ le: wǒ méi chīfàn.")),
-        h("div", h("b", "Hai thanh 3 liền nhau"), h("span", "Chữ đầu đọc thành thanh 2"), h("span", "nǐ hǎo → ní hǎo, wǒ xǐhuan → wó xǐhuan"))));
+        h("div", h("b", "Câu hỏi có/không"), h("span", "Câu kể + ma (không?)"), h("span", "nǐ xǐhuan yú. (bạn thích cá) → nǐ xǐhuan yú ma? (bạn thích cá không?)")),
+        h("div", h("b", "Trả lời"), h("span", "Lặp lại từ chính: xǐhuan (thích) / bù xǐhuan (không thích)"), h("span", "wǒ bù xǐhuan yú. (tôi không thích cá)")),
+        h("div", h("b", "bù và méi"), h("span", "bù (không): thích, biết, bận, hiểu…"), h("span", "méi (chưa): việc chưa xảy ra; méiyǒu: không có")),
+        h("div", h("b", "le cuối câu"), h("span", "Việc đã xảy ra: wǒ chīfàn le. (tôi ăn cơm rồi)"), h("span", "Chưa làm thì bỏ le: wǒ méi chīfàn. (tôi chưa ăn cơm)")),
+        h("div", h("b", "Hai thanh 3 liền nhau"), h("span", "Chữ đầu đọc thành thanh 2"), h("span", "nǐ hǎo (xin chào) → đọc ní hǎo"))));
     return d;
   }
 
@@ -240,7 +240,7 @@
   /** chạy một lượt. pat: chỉ lấy câu của một mẫu (từ tab Ngữ pháp) */
   function run(box, l, mode, pat, back, title) {
     box.innerHTML = "";
-    const pool = pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py))) : BANK;
+    const pool = pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py)) || (pat === "bumei" && /\bbù\b|méi/.test(x.py))) : BANK;
     const weight = x => { const p = l.prog && l.prog[x.id]; return (p ? p.b : -1) + Math.random() * 2.5; };   // câu chưa làm / hay sai ra trước
     const pickItems = n => pool.slice().sort((a, b) => weight(a) - weight(b)).slice(0, n);
     const kinds = ["phanxa", "xep", "noi", "nghe"];
@@ -353,52 +353,143 @@
     draw();
   }
 
-  /* ================= 📖 Ngữ pháp ================= */
+  /* ================= 📖 Ngữ pháp =================
+     Mỗi mẫu: công thức (pinyin + nghĩa) → giải thích 1-2 câu → câu biến đổi từng bước → ví dụ.
+     Mọi pinyin đều kèm nghĩa tiếng Việt (nghĩa từng từ ngay dưới chữ). Không hiện chữ Hán. Ví dụ nào cũng có nút nghe. */
+  const GL = { "wǒ": "tôi", "nǐ": "bạn", "xǐhuan": "thích", "yú": "cá", "ma": "không? (hỏi)", "máng": "bận", "dǒng": "hiểu", "chīfàn": "ăn cơm", "chī": "ăn",
+    "le": "rồi", "bù": "không", "bu": "không", "méi": "chưa", "méiyǒu": "không có", "yǒu": "có", "qián": "tiền", "gǒu": "chó", "māo": "mèo", "shū": "sách",
+    "huār": "hoa", "yīfu": "quần áo", "qīngcǎo": "cỏ xanh", "zhīdào": "biết", "tīng": "nghe", "de": "của", "māma": "mẹ", "bàba": "bố", "gēge": "anh trai",
+    "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng" };
+  const glossOf = (l, t) => { const k = normTok(t); if (GL[k]) return GL[k]; const w = l.words.find(w => !w.key && normTok(w.py) === k); return w ? String(w.vi).split(/[,(;]/)[0].trim().toLowerCase() : ""; };
+  /** câu theo từng chữ: pinyin to, nghĩa nhỏ ngay dưới, rồi nghĩa cả câu */
+  function il(l, x) {
+    return h("div.gp-il", h("div.gp-toks", toks(x.py).map(t => h("span.gp-t", Z.tonePy(t), h("small", glossOf(l, t) || " ")))),
+      h("div.gp-vi", x.vi, x.note ? h("span.gp-note", " · " + x.note) : null),
+      x.say ? h("div.gp-say", "Khi nói đọc là: ", Z.tonePy(x.say)) : null);
+  }
+  /** một câu ví dụ: nút nghe + câu theo từng chữ + nút lưu */
+  function exRow(l, x) {
+    const st = h("small.tr-src");
+    return h("div.gp-ex", h("div.gp-play", h("button.b1-play", { "aria-label": "Nghe", onclick: () => say(l, x, st) }, "🔊")), h("div.grow", il(l, x), st), starBtn(l, x));
+  }
+  const W = (py, vi) => ({ w: py, vi }), SL = t => ({ s: t }), OP = t => ({ o: t });
+  /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa) */
+  const formula = parts => h("div.gp-f", parts.map(p => p.s ? h("span.gp-slot", p.s) : p.o ? h("span.gp-op", p.o) : h("span.gp-w", Z.tonePy(p.w), h("small", p.vi))));
+  /** câu ví dụ: lấy trong kho câu (giữ khóa giọng đọc), hoặc câu riêng {hz, py, vi} */
+  const X = (hz, extra) => { const b = it(hz); return Object.assign({}, b || { id: "gp_" + bareHz(hz), hz, py: "", vi: "" }, extra || {}); };
+  const C = (hz, py, vi, extra) => Object.assign({ id: "gp_" + bareHz(hz), hz, py, vi }, extra || {});
   const G = [
-    { pat: "ma", t: "Câu hỏi có/không với ma", f: "Câu kể + ma?",
-      ex: ["你喜欢鱼吗", "你懂吗", "你忙吗", "你吃饭了吗"],
-      p: ["Muốn hỏi “có… không?”, chỉ cần thêm ma (thanh nhẹ) vào cuối câu kể. Không đổi thứ tự từ.", "Trả lời thì lặp lại động từ hoặc tính từ: xǐhuan (thích) / bù xǐhuan (không thích). Tiếng Trung không có một chữ “có” dùng chung như tiếng Việt."],
-      tb: [["Câu kể", "Câu hỏi", "Trả lời"], ["nǐ xǐhuan yú.", "nǐ xǐhuan yú ma?", "xǐhuan. / bù xǐhuan."], ["nǐ máng.", "nǐ máng ma?", "wǒ bù máng."]] },
-    { pat: "bu", t: "bù và méi (không / chưa)", f: "bù + động từ, tính từ · méi(yǒu) + việc đã qua",
-      ex: ["我不喜欢鱼", "我不知道", "我没吃饭", "我没有钱"],
-      p: ["Cả hai đều dịch là “không”, nhưng dùng khác nhau. Đây là chỗ người mới học hay nhầm nhất.", "Mẹo nhớ: hỏi “thích, biết, muốn, bận…” thì dùng bù. Nói “chưa làm, đã không làm” hoặc “không có” thì dùng méi."],
-      tb: [["", "bù 不", "méi 没"], ["Nghĩa", "không (thói quen, sở thích, hiện tại)", "chưa / đã không (việc đã qua)"], ["Ví dụ", "wǒ bù xǐhuan yú.", "wǒ méi chīfàn."], ["Với yǒu (có)", "không dùng", "méiyǒu: không có"], ["Thanh điệu", "đọc bù; trước thanh 4 đọc bú", "luôn đọc méi"]] },
-    { pat: "mei", t: "yǒu và méiyǒu (có / không có)", f: "wǒ yǒu… · wǒ méiyǒu…",
-      ex: ["我没有钱", "你有狗吗", "我没有书"],
-      p: ["yǒu là “có”, phủ định luôn là méiyǒu, không bao giờ nói bù yǒu.", "Hỏi: nǐ yǒu qián ma? (Bạn có tiền không?). Trả lời: yǒu. / méiyǒu."] },
-    { pat: "le", t: "le cuối câu: việc đã xảy ra", f: "Câu + le!",
-      ex: ["我吃饭了", "我懂了", "我知道了", "你疯了"],
-      p: ["le đặt cuối câu, đọc thanh nhẹ, báo việc đã xảy ra hoặc tình huống đã thay đổi, gần với “rồi” trong tiếng Việt.", "Phủ định thì dùng méi và bỏ le: wǒ chīfàn le → wǒ méi chīfàn. Hỏi: nǐ chīfàn le ma? (Bạn ăn cơm chưa?), câu chào hỏi rất thường dùng."],
-      tb: [["Khẳng định", "Phủ định", "Câu hỏi"], ["wǒ chīfàn le!", "wǒ méi chīfàn.", "nǐ chīfàn le ma?"]] },
-    { pat: "tbd", t: "tīng bu dǒng: nghe không hiểu", f: "tīng + bu + dǒng",
-      ex: ["我听不懂", "我不懂", "我懂了"],
-      p: ["tīng bu dǒng nghĩa là nghe mà không hiểu được (nghe không ra). bu ở giữa đọc nhẹ.", "Khác với wǒ bù dǒng: “tôi không hiểu” nói chung. Khi người Trung nói nhanh quá, câu cứu cánh là: wǒ tīng bu dǒng."],
-      tb: [["Câu", "Nghĩa", "Khi nào dùng"], ["wǒ tīng bu dǒng.", "Tôi nghe không hiểu.", "nghe không ra người ta nói gì"], ["wǒ bù dǒng.", "Tôi không hiểu.", "không hiểu việc, ý gì đó"], ["wǒ dǒng le!", "Tôi hiểu rồi!", "đã hiểu sau khi được giải thích"]] },
-    { pat: "xh", t: "xǐhuan: thích", f: "xǐhuan + danh từ · xǐhuan + động từ",
-      ex: ["我喜欢你", "我喜欢吃鱼", "妈妈喜欢花儿"],
-      p: ["Sau xǐhuan có thể là một vật (xǐhuan huār: thích hoa) hoặc một việc (xǐhuan chī yú: thích ăn cá).", "Chữ huan đọc thanh nhẹ: xǐhuan, không đọc xǐ huān."] },
-    { pat: "de", t: "de: của", f: "người + de + vật/người",
-      ex: ["我的妈妈", "我的爸爸"],
-      p: ["wǒ de māma: mẹ của tôi. Thứ tự ngược với tiếng Việt: người sở hữu đứng trước.", "Với người thân, nói chuyện thường bỏ de: wǒ māma (mẹ tôi)."] },
-    { pat: "tone", t: "Biến điệu và thanh nhẹ khi nói", f: "3 + 3 → 2 + 3",
-      ex: ["你好", "老师好", "谢谢老师"],
-      p: ["Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: nǐ hǎo đọc ní hǎo, wǒ xǐhuan đọc wó xǐhuan, lǎoshī hǎo vẫn giữ (vì shī là thanh 1). Pinyin vẫn viết dấu gốc.", "Thanh nhẹ: chữ sau của từ lặp (māma, bàba, gēge, xièxie) và các chữ ma, le, de đọc ngắn, nhẹ, không cần đếm thanh."],
-      tb: [["Viết", "Đọc"], ["nǐ hǎo", "ní hǎo"], ["wǒ xǐhuan", "wó xǐhuan"], ["wǒ hǎo", "wó hǎo"]] }
+    { pat: "ma", nav: "ma: hỏi “… không?”", t: "Hỏi “… không?” bằng ma",
+      use: "Dùng khi muốn hỏi có hay không, như “Bạn bận không?”.",
+      f: [[SL("Câu kể"), OP("+"), W("ma", "không? (hỏi)")]],
+      p: ["Lấy một câu kể, thêm ma vào cuối là thành câu hỏi. Thứ tự các từ giữ nguyên.", "Trả lời: nhắc lại từ chính. Có thì nói từ đó, không thì thêm bù (không) phía trước."],
+      steps: [[["Câu kể", C("你忙", "nǐ máng.", "Bạn bận.")], ["Thêm ma: thành câu hỏi", X("你忙吗")], ["Trả lời “không”", X("我不忙")]],
+        [["Câu kể", C("你喜欢鱼", "nǐ xǐhuan yú.", "Bạn thích cá.")], ["Thêm ma: thành câu hỏi", X("你喜欢鱼吗")], ["Trả lời “không”", X("我不喜欢鱼")]]],
+      ex: ["你懂吗", "你吃饭了吗", "你有钱吗", "你喜欢我吗"] },
+    { pat: "bu", nav: "bù: không", t: "bù: không",
+      use: "Dùng để nói “không” với việc bây giờ, thói quen, sở thích, cảm nghĩ.",
+      f: [[W("bù", "không"), OP("+"), SL("động từ / tính từ")]],
+      p: ["bù đứng ngay trước từ muốn phủ định: xǐhuan (thích) → bù xǐhuan (không thích).", "bù đọc thanh 4. Đứng trước một chữ cũng thanh 4 thì đọc thành bú."],
+      steps: [[["Câu kể", C("我喜欢鱼", "wǒ xǐhuan yú.", "Tôi thích cá.")], ["Thêm bù trước xǐhuan", X("我不喜欢鱼")]]],
+      ex: ["我不知道", "我不懂", "我不忙"] },
+    { pat: "mei", nav: "méi, méiyǒu: chưa, không có", t: "méi và méiyǒu: chưa, không có",
+      use: "Dùng để nói việc chưa làm hoặc đã không làm, và để nói “không có”.",
+      f: [[W("méi", "chưa"), OP("+"), SL("việc (động từ)")], [W("méiyǒu", "không có"), OP("+"), SL("vật")]],
+      p: ["Câu có méi thì bỏ le ở cuối: wǒ chīfàn le (tôi ăn cơm rồi) → wǒ méi chīfàn (tôi chưa ăn cơm).", "“Có” là yǒu. “Không có” luôn là méiyǒu, không bao giờ nói bù yǒu."],
+      steps: [[["Câu kể", X("我吃饭了")], ["Chưa làm: dùng méi, bỏ le", X("我没吃饭")]], [["Câu kể", C("我有钱", "wǒ yǒu qián.", "Tôi có tiền.")], ["Không có: méiyǒu", X("我没有钱")]]],
+      ex: ["你有狗吗", "我没有书"] },
+    { pat: "bumei", nav: "bù hay méi?", t: "bù hay méi? Cách chọn", cmp: true,
+      use: "Cả hai đều dịch là “không”. Tự hỏi một câu là chọn được." },
+    { pat: "le", nav: "le: … rồi", t: "le cuối câu: … rồi",
+      use: "Dùng để báo một việc đã xảy ra, giống chữ “rồi” trong tiếng Việt.",
+      f: [[SL("Câu kể"), OP("+"), W("le", "rồi")], [SL("Câu kể"), OP("+"), W("le", "rồi"), OP("+"), W("ma", "không? (hỏi)")]],
+      p: ["le đặt cuối câu, đọc nhẹ và ngắn.", "Thêm ma sau le là thành câu hỏi “… chưa?”. Trả lời “chưa” thì dùng méi và bỏ le."],
+      steps: [[["Đã xảy ra", X("我吃饭了")], ["Hỏi “… chưa?”", X("你吃饭了吗")], ["Trả lời “chưa”", X("我没吃饭")]]],
+      ex: ["我懂了", "我知道了", "你疯了"] },
+    { pat: "tbd", nav: "tīng bu dǒng", t: "tīng bu dǒng: nghe không hiểu",
+      use: "Dùng khi người ta nói mà mình nghe không ra.",
+      f: [[W("tīng", "nghe"), OP("+"), W("bu", "không"), OP("+"), W("dǒng", "hiểu")]],
+      p: ["bu ở giữa đọc nhẹ, nhanh.", "Khác với wǒ bù dǒng (tôi không hiểu), nói chung chung là không hiểu một việc."],
+      ex: [["我听不懂", { note: "nghe không ra người ta nói gì" }], ["我不懂", { note: "không hiểu một việc, một ý" }], ["我懂了", { note: "đã hiểu sau khi được giải thích" }]] },
+    { pat: "xh", nav: "xǐhuan: thích", t: "xǐhuan: thích",
+      use: "Dùng để nói ai thích vật gì hoặc thích làm gì.",
+      f: [[SL("Người"), OP("+"), W("xǐhuan", "thích"), OP("+"), SL("vật hoặc việc")]],
+      p: ["Sau xǐhuan có thể là một vật: xǐhuan yú (thích cá), hoặc một việc: xǐhuan chī yú (thích ăn cá).", "Chữ huan đọc nhẹ: xǐhuan."],
+      ex: ["我喜欢你", "我喜欢吃鱼", "妈妈喜欢衣服"] },
+    { pat: "de", nav: "de: của", t: "de: của",
+      use: "Dùng để nói đồ vật, người thân là của ai.",
+      f: [[SL("Người sở hữu"), OP("+"), W("de", "của"), OP("+"), SL("vật / người")]],
+      p: ["Thứ tự ngược với tiếng Việt: người sở hữu đứng trước. wǒ de māma = mẹ của tôi.", "Với người thân, khi nói thường bỏ de: wǒ māma (mẹ tôi)."],
+      ex: ["我的妈妈", "我的爸爸", "我的哥哥"] },
+    { pat: "tone", nav: "Hai thanh 3 liền nhau", t: "Hai thanh 3 liền nhau",
+      use: "Khi nói, chữ thanh 3 đứng trước một chữ thanh 3 khác đọc thành thanh 2.",
+      f: [[SL("thanh 3"), OP("+"), SL("thanh 3"), OP("→ đọc"), SL("thanh 2"), OP("+"), SL("thanh 3")]],
+      p: ["Pinyin vẫn viết dấu gốc, chỉ khi nói mới đổi.", "Thanh nhẹ: chữ sau của từ lặp (māma, xièxie) và các chữ ma, le, de đọc ngắn, nhẹ."],
+      ex: [["你好", { say: "ní hǎo" }], ["我喜欢你", { say: "wó xǐhuan nǐ" }], ["老师好", { note: "không đổi, vì shī là thanh 1" }]] }
   ];
+  /* bù hay méi: hai thẻ so sánh + bài chọn nhanh */
+  const BM = [
+    { k: "bù", vi: "không", use: ["việc bây giờ, thói quen", "sở thích, cảm nghĩ: thích, biết, hiểu, bận"], f: [W("bù", "không"), OP("+"), SL("động từ / tính từ")], ex: ["我不喜欢鱼", "我不知道"] },
+    { k: "méi", vi: "chưa, không có", use: ["việc chưa xảy ra hoặc đã không xảy ra", "“không có”: luôn là méiyǒu"], f: [W("méi", "chưa"), OP("+"), SL("việc")], ex: ["我没吃饭", "我没有钱"] }
+  ];
+  const BMQ = [["我不喜欢鱼", "bù", "thích là sở thích, nên dùng bù"], ["我没吃饭", "méi", "chưa ăn là việc chưa xảy ra, nên dùng méi"], ["我没有钱", "méi", "“không có” luôn là méiyǒu"],
+    ["我不知道", "bù", "biết là việc bây giờ, nên dùng bù"], ["我不忙", "bù", "bận là trạng thái bây giờ, nên dùng bù"], ["我没有狗", "méi", "“không có” luôn là méiyǒu"]];
+  function cmpBlock(l) {
+    const cards = h("div.gp-cmp", BM.map(c => h("div.gp-side", h("div.gp-sideh", Z.tonePy(c.k), h("span", c.vi)), h("div.gp-lab", "Dùng cho"),
+      h("ul.gp-uses", c.use.map(u => h("li", u))), h("div.gp-lab", "Công thức"), formula(c.f), h("div.gp-lab", "Ví dụ"), c.ex.map(z => exRow(l, X(z))))));
+    const rule = h("div.gp-rule", h("b", "Tự hỏi: "), "việc này chưa xảy ra, hay mình đang nói “không có”? Đúng thì dùng ", Z.tonePy("méi"), ". Còn lại dùng ", Z.tonePy("bù"), ".");
+    // bài chọn nhanh
+    const qbox = h("div.gp-quiz"), qs = shuffle(BMQ.slice()); let n = 0, ok = 0;
+    function drawQ() {
+      qbox.innerHTML = "";
+      if (n >= qs.length) { qbox.append(h("div.gp-qdone", "Đúng " + ok + "/" + qs.length + (ok === qs.length ? ". Giỏi quá!" : ". Làm lại để nhớ chắc hơn nhé."), h("button.b1-link", { onclick: () => { qs.sort(() => Math.random() - .5); n = 0; ok = 0; drawQ(); } }, "↺ Làm lại"))); return; }
+      const [hz, ans, why] = qs[n], x = X(hz), tk = toks(x.py), pos = tk.findIndex(t => /^(bù|méi|méiyǒu)$/.test(normTok(t)));
+      const blank = tk.map((t, j) => j === pos ? h("span.gp-blank", normTok(t) === "méiyǒu" ? "___yǒu" : "___") : h("span.gp-t", Z.tonePy(t), h("small", glossOf(l, t))));
+      const res = h("div.gp-qres");
+      const pick = (k, b) => {
+        if (res.childNodes.length) return; const good = k === ans; if (good) ok++;
+        b.classList.add(good ? "ok" : "no"); [...btns.children].forEach(e => { e.disabled = true; if (e.dataset.k === ans) e.classList.add("ok"); });
+        res.append(h("div.b1-msg" + (good ? ".good" : ".bad"), (good ? "✓ Đúng. " : "Chưa đúng. ") + cap(why) + "."), exRow(l, x), h("button.b1-submit", { onclick: () => { n++; drawQ(); } }, n + 1 < qs.length ? "Câu tiếp ▶" : "Xem kết quả"));
+        say(l, x);
+      };
+      const btns = h("div.gp-qbtns", ["bù", "méi"].map(k => h("button.b1-opt", { "data-k": k, onclick: e => pick(k, e.currentTarget) }, Z.tonePy(k))));
+      qbox.append(h("div.gp-qn", "Câu " + (n + 1) + "/" + qs.length + ": chọn bù hay méi"), h("div.gp-toks.big", blank), h("div.gp-vi", x.vi), btns, res);
+    }
+    drawQ();
+    return [cards, rule, h("div.gp-lab.top", "Thử nhanh"), qbox];
+  }
   function nguphapView(box, l) {
     box.innerHTML = "";
-    const nav = h("div.tr-gnav", G.map((g, k) => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#tr-g" + k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, g.t.split(":")[0])));
-    box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "📖"), h("div", h("h3", "Ngữ pháp đã học"), h("p.b1-sub", "Mỗi mẫu: giải thích ngắn, bảng so sánh, câu ví dụ có giọng đọc, rồi bài dịch theo đúng mẫu đó."))), nav));
+    const nav = h("div.tr-gnav", G.map((g, k) => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#tr-g" + k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, g.nav)));
+    box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "📖"), h("div", h("h3", "Ngữ pháp đã học"),
+      h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt. Bấm 🔊 để nghe."))), nav));
+    const all = [];
     G.forEach((g, k) => {
-      const exs = g.ex.map(it).filter(Boolean);
-      box.append(h("section.b1-card.tr-g", { id: "tr-g" + k },
-        h("h3", g.t), h("div.tr-formula-line", g.f),
-        g.p.map(t => h("p.tr-gp", t)),
-        g.tb ? h("div.tr-tbw", h("table.tr-tb", h("thead", h("tr", g.tb[0].map(c => h("th", c)))), h("tbody", g.tb.slice(1).map(r => h("tr", r.map((c, j) => h(j ? "td" : "th", /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(c) && j ? Z.tonePy(c) : c))))))) : null,
-        h("div.tr-exs", h("div.b1-qq", "Câu ví dụ"), exs.map(x => h("div.tr-ex", h("button.b1-play", { onclick: () => say(l, x) }, "🔊"), h("div.grow", Z.tonePy(x.py), h("small", x.vi)), starBtn(l, x)))),
+      const exs = (g.ex || []).map(e => Array.isArray(e) ? X(e[0], e[1]) : X(e)).filter(x => x.py);
+      const stepsEl = (g.steps || []).map(ch => h("div.gp-steps", ch.map(([lab, x], j) => { all.push(x); return [j ? h("div.gp-arrow", "↓") : null, h("div.gp-step", h("div.gp-lab", lab), exRow(l, x))]; })));
+      exs.forEach(x => all.push(x));
+      box.append(h("section.b1-card.gp", { id: "tr-g" + k },
+        h("h3", g.t), h("p.gp-use", g.use),
+        g.cmp ? cmpBlock(l) : [
+          h("div.gp-box", h("div.gp-lab", "Công thức"), g.f.map(formula)),
+          h("div.gp-why", g.p.map(t => h("p", t))),
+          stepsEl.length ? [h("div.gp-lab.top", "Từng bước"), stepsEl] : null,
+          exs.length ? [h("div.gp-lab.top", "Thêm ví dụ"), h("div.gp-exs", exs.map(x => exRow(l, x)))] : null],
         h("div.b1-acts", h("button.b1-btn.teach", { onclick: () => practise(g, "xep") }, "🧱 Dịch theo mẫu này"), h("button.b1-btn", { onclick: () => practise(g, "noi") }, "🗣 Nói theo mẫu này"))));
     });
+    BM.forEach(c => c.ex.forEach(z => all.push(X(z))));
     function practise(g, mode) { window.scrollTo(0, 0); run(box, l, mode, g.pat, () => nguphapView(box, l), "📖 " + g.t); }
+    // tải sẵn giọng đọc các ví dụ trên trang (giọng đã có thì tải file; chưa có thì Gemini đọc từng câu một)
+    setTimeout(() => warmList(l, all, box), 1200);
+  }
+  async function warmList(l, list, anchor) {
+    const seen = new Set(), xs = list.filter(x => x && x.hz && !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)));
+    for (const x of xs) { if (!anchor.isConnected) return; const r = ready(l, x), w = r && r.w, f = w && (w.clip ? w.clip.f : w.ai); if (f && !Z.bufCache.has(f)) { try { await Z.fileBuf(f); } catch (e) { } } }
+    for (const x of xs) {
+      if (!anchor.isConnected) return; if (ready(l, x)) continue;
+      const wo = Z.waitOn; Z.waitOn = () => { }; let p; try { p = makeVoice(l, x); } finally { Z.waitOn = wo; }
+      try { await p; } catch (e) { return; }
+    }
   }
 
   /* ================= ⭐ Từ điển ================= */

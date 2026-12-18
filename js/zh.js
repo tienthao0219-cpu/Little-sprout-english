@@ -217,9 +217,25 @@
     });
   }
   /** nghe một từ: ưu tiên giọng thầy, không có thì máy đọc */
+  /** giọng Gemini thường có khoảng lặng dài ở đầu và cuối: tìm đoạn có tiếng để phát ngay, không phải chờ */
+  const voicedCache = new WeakMap();
+  function voiced(buf) {
+    if (voicedCache.has(buf)) return voicedCache.get(buf);
+    let r = [0, buf.duration];
+    try {
+      const d = buf.getChannelData(0), sr = buf.sampleRate, n = d.length; let pk = 0;
+      for (let i = 0; i < n; i += 4) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
+      const th = Math.max(0.01, pk * 0.06), win = Math.max(1, Math.floor(sr * 0.01));
+      const loud = i => { let m = 0; for (let j = i; j < Math.min(n, i + win); j++) { const a = Math.abs(d[j]); if (a > m) m = a; } return m > th; };
+      let a = 0; while (a < n && !loud(a)) a += win;
+      let b = n - win; while (b > a && !loud(b)) b -= win;
+      if (a < n) r = [Math.max(0, a / sr - 0.06), Math.min(buf.duration, (b + win) / sr + 0.12)];
+    } catch (e) { }
+    voicedCache.set(buf, r); return r;
+  }
   async function sayWord(w, rate) {
     try { if (w && w.clip && w.clip.f) return await playClip(w.clip); } catch (e) { toast(e.message, 3500); }
-    try { if (w && w.ai) { const b = await fileBuf(w.ai); return await playBuf(b, 0, b.duration); } } catch (e) { console.warn(e); }
+    try { if (w && w.ai) { const b = await fileBuf(w.ai), r = voiced(b); return await playBuf(b, r[0], r[1]); } } catch (e) { console.warn(e); }
     return tts(w.hz || w.py, rate);
   }
   /** nguồn âm thanh của một từ: giọng thầy > giọng Gemini đọc sẵn > máy đọc */

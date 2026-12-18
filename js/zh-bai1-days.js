@@ -83,6 +83,9 @@
       // trước hết: các file giọng thầy mà bảng từ vựng dùng (bấm 🔊 là phát ngay)
       const clipFiles = [...new Set(l.words.concat(l.sentences).map(w => w.clip && w.clip.f).filter(Boolean))];
       for (const id of clipFiles) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
+      // rồi giọng Gemini đã lưu (từ vựng, câu, câu ngữ pháp) để bấm là nghe liền
+      const aiIds = [...new Set(l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.aiv || {})).filter(Boolean))];
+      for (const id of aiIds.slice(0, 150)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
       for (const s of B.SOUNDS) { if (seen.has(s.clip)) continue; seen.add(s.clip); await idle(); try { await B.soundClip(l, s); } catch (e) { } }
       for (const n of DRIVE[2].files.concat(DRIVE[3].files)) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
       const ids = l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.syl || {})).filter(Boolean);
