@@ -427,10 +427,13 @@
       if (fq) rows = rows.filter(r => [r.x.py, r.x.vi, r.x.hz].some(v => fold(v).includes(fq)));
       list.innerHTML = "";
       if (!rows.length) list.append(h("div.tr-empty", filter === "saved" && !q ? "Chưa lưu từ nào. Bấm ☆ cạnh một từ hoặc câu (trong bài học, bài luyện, ngữ pháp hay ở đây) để lưu." : "Không tìm thấy. Thử gõ pinyin không dấu, ví dụ: xie xie."));
-      rows.slice(0, 200).forEach(r => list.append(h("div.tr-row",
+      if (rows.length) list.append(h("div.tr-thead", h("span", "STT"), h("span", "Hình"), h("span", "Pinyin"), h("span", "Nghĩa"), h("span", "Nghe"), h("span")));
+      rows.slice(0, 200).forEach((r, i) => list.append(h("div.tr-row.tr-trow",
+        h("span.b1-vn", i + 1),
+        l.words.includes(r.x) && B.picCell ? B.picCell(l, r.x) : h("span.b1-vpic.none"),
+        h("div.tr-rpy", Z.tonePy(r.x.py), r.x.clip ? h("em.tr-src", "giọng thầy") : null),
+        h("span.tr-rvi", r.x.vi),
         h("button.b1-play", { onclick: () => say(l, r.x) }, "🔊"),
-        h("div.grow", h("div.tr-rpy", Z.tonePy(r.x.py)), h("small", r.x.vi)),
-        r.x.clip ? h("em.tr-src", "giọng thầy") : null,
         starBtn(l, r.x))));
       drill.innerHTML = "";
       if (sv.length) {

@@ -365,7 +365,7 @@
       h("div.b1-item.word", Z.toneHz(w.hz, w.py, w.hz.length > 4 ? "sent" : ""), h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi), w.note ? h("span.b1-wnote", w.note) : null), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm từ này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
     return h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", title), h("p.b1-sub", sub))),
-      ws.length ? B.practiceGroup("Từ vựng", "Thầy mở rộng thêm ở Ngày " + d, ws.map(row)) : null,
+      ws.length ? B.vocabGroup(l, "Từ vựng", "Thầy mở rộng thêm ở Ngày " + d, ws) : null,
       ss.length ? B.practiceGroup("Câu", "", ss.map(row)) : null,
       hint ? h("div.b1-hint", hint) : null);
   }
@@ -485,7 +485,7 @@
     const s3 = l.sentences.filter(s => dayOf(s) === 3 && S3.some(x => x.hz === s.hz));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "4"), h("div", h("h3", "Thanh nhẹ"), h("p.b1-sub", "Thanh nhẹ không có dấu, đọc ngắn và nhẹ, cao hay thấp tùy chữ đứng trước. Hay gặp ở chữ thứ hai của từ lặp: māma, bàba."))),
-      B.practiceGroup("Từ có thanh nhẹ", "Chữ sau đọc nhẹ và ngắn", nhe.map(nrow)),
+      B.vocabGroup(l, "Từ có thanh nhẹ", "Chữ sau đọc nhẹ và ngắn", nhe),
       s3.length ? B.practiceGroup("Cụm từ", "的 de đọc thanh nhẹ", s3.map(nrow)) : null,
       h("div.b1-hint", "💡 Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: 你好 nǐ hǎo đọc là ní hǎo. Còn thanh 3 đứng trước thanh khác thì thường chỉ đọc nửa đầu (xuống thấp, không lên): lǎogōng, nǎinai.")));
 
@@ -501,7 +501,7 @@
         g("不 bù · không", [["我不喜欢衣服！", "wǒ bù xǐhuan yīfu!"], ["我听不懂。", "wǒ tīng bu dǒng."]], "Phủ định sở thích, sự thật hiển nhiên, việc ở hiện tại và tương lai. Đứng trước thanh 4 thì đọc thành bú; ở giữa 听不懂 thì đọc nhẹ."),
         g("没 méi · không, chưa", [["没有", "méiyǒu"]], "Phủ định việc đã qua. 没有 méiyǒu: không có."),
         g("了 le · rồi", [["我懂了！", "wǒ dǒng le!"]], "Cuối câu: việc đã xảy ra.")),
-      newW.length ? B.practiceGroup("Từ mới", "Thu âm từng từ cho Gemini chấm", newW.map(wrow)) : null,
+      newW.length ? B.vocabGroup(l, "Từ mới", "Thu âm từng từ cho Gemini chấm", newW) : null,
       newS.length ? B.practiceGroup("Câu", "Đọc cả câu, nhớ đổi thanh 3 + thanh 3", newS.map(wrow)) : null,
       h("div.b1-hint", "💡 我 wǒ đứng trước 喜欢 xǐhuan hay 懂 dǒng (cũng thanh 3) thì đọc thành wó: wó xǐhuan, wó dǒng.")));
     box.append(dayFoot(l, 3));

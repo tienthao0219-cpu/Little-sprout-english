@@ -255,6 +255,88 @@
     return box;
   }
 
+  /* ---------- 📋 Bảng từ vựng: STT · Hình · Pinyin · Nghĩa · Nghe/thu âm ----------
+     Hình do Gemini vẽ (một lần), lưu vào thư mục Drive của bài, nên iPad, iPhone, Mac đều thấy. */
+  const picURL = new Map();
+  async function picSrc(id) {
+    if (picURL.has(id)) return picURL.get(id);
+    const p = Z.store.fileBlob(id).then(b => URL.createObjectURL(b));
+    picURL.set(id, p); p.catch(() => picURL.delete(id));
+    return p;
+  }
+  /** ảnh base64 -> JPEG nhỏ (360px) cho nhẹ */
+  async function smallJpg(b64, mime) {
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const raw = new Blob([u8], { type: mime || "image/png" });
+    try {
+      const url = URL.createObjectURL(raw);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; setTimeout(() => rej(new Error("timeout")), 8000); i.src = url; });
+      const k = Math.min(1, 360 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      const out = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.85));
+      if (out) return new File([out], "hinh.jpg", { type: "image/jpeg" });
+    } catch (e) { }
+    return new File([raw], "hinh.png", { type: raw.type });
+  }
+  const drawing = new Map();
+  /** nhờ Gemini vẽ hình cho một từ, lưu vào bài */
+  function drawPic(l, w) {
+    if (w.img) return Promise.resolve(w.img);
+    if (drawing.has(w)) return drawing.get(w);
+    if (L.api.isDemo()) return Promise.reject(new Error("Bản thử chưa nối Gemini nên chưa vẽ hình được."));
+    const p = (async () => {
+      const r = await L.api.call("vocabImg", { word: w.vi, vi: w.vi, def: "", context: "Chinese word " + w.py + " for Vietnamese learners", style: "cute, clean flat illustration with soft pastel colors and a thin outline, like a children's picture dictionary" });
+      const f = await smallJpg(r.data, r.mimeType), put = await Z.store.putFile(f);
+      w.img = put.id; Z.dirty(l);
+      document.querySelectorAll('[data-pic="' + w.id + '"]').forEach(el => fillPic(l, w, el));
+      document.dispatchEvent(new CustomEvent("b1pic"));
+      return w.img;
+    })().finally(() => drawing.delete(w));
+    drawing.set(w, p); return p;
+  }
+  function fillPic(l, w, cell) {
+    cell.innerHTML = "";
+    if (w.img) {
+      const im = h("img", { alt: w.vi, loading: "lazy" }); cell.append(im); cell.classList.remove("empty");
+      picSrc(w.img).then(u => { im.src = u; }).catch(() => { cell.innerHTML = ""; cell.append(h("span", "🖼")); });
+      return;
+    }
+    cell.classList.add("empty");
+    cell.append(h("button", { title: "Nhờ Gemini vẽ hình cho từ này", onclick: async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = "…";
+      try { await drawPic(l, w); Z.flush(); } catch (er) { b.disabled = false; b.textContent = "🎨"; toast(er.message, 5000); }
+    } }, "🎨"));
+  }
+  function picCell(l, w) { const c = h("span.b1-vpic", { "data-pic": w.id }); fillPic(l, w, c); return c; }
+  /** bảng từ vựng (vẫn nghe thầy, thu âm, Gemini chấm như cũ) */
+  function vocabGroup(l, title, sub, list) {
+    const rows = list.map((w, i) => practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => refOf(l, w), play: () => sayItem(l, w) },
+      h("div.b1-vcells",
+        h("span.b1-vn", i + 1), picCell(l, w),
+        h("span.b1-vpy", Z.tonePy(w.py), hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm từ này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")),
+        h("span.b1-vvi", w.vi, w.note ? h("small", w.note) : null))));
+    const missing = () => list.filter(w => !w.img);
+    const btn = h("button.b1-btn.ghost", { onclick: async () => {
+      const todo = missing(); if (!todo.length) return;
+      btn.disabled = true; let n = 0;
+      for (const w of todo) {
+        btn.textContent = "🎨 Gemini đang vẽ " + (++n) + "/" + todo.length + "…";
+        try { await drawPic(l, w); } catch (e) { toast(e.message, 6000); break; }
+      }
+      Z.flush(); btn.disabled = false; paintBtn();
+    } });
+    const paintBtn = () => { const m = missing().length; btn.textContent = m ? "🎨 Nhờ Gemini vẽ hình (" + m + " từ)" : "✓ Đủ hình"; btn.disabled = !m; };
+    paintBtn();
+    const onPic = () => { if (!btn.isConnected) { document.removeEventListener("b1pic", onPic); return; } if (!btn.disabled || !missing().length) paintBtn(); };
+    document.addEventListener("b1pic", onPic);
+    const g = practiceGroup(title, sub, rows, btn);
+    g.classList.add("vt");
+    g.querySelector(".b1-rows").prepend(h("div.b1-vhead", h("span", "STT"), h("span", "Hình"), h("span", "Pinyin"), h("span", "Nghĩa"), h("span", "Nghe · thu âm"), h("span", "Điểm"), h("span")));
+    return g;
+  }
+
   /* ---------- trang bài ---------- */
   const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
   const NEWTABS = { dich: "dichView", nguphap: "nguphapView", tudien: "tudienView" };
@@ -365,7 +447,7 @@
       h("div.b1-item.word", Z.toneHz(s.hz, s.py, "sent"), h("div.b1-wtxt", Z.tonePy(s.py), h("span.b1-vi", s.vi)), s.clip ? null : h("em.b1-src", { title: "Thầy chưa ghi âm câu này", "data-src": s.id }, s.ai ? "giọng Gemini" : "giọng máy"))));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Từ mở rộng và câu mẫu"), h("p.b1-sub", "Màu chữ cho biết thanh điệu: ", TONES.slice(0, 4).map(([n, m]) => h("span.b1-tdot.zt" + n, "● thanh " + n + " ")), h("span.b1-tdot.zt0", "● thanh nhẹ")))),
-      wRows.length ? practiceGroup("Từ vựng", "Thầy mở rộng thêm các từ này", wRows) : null,
+      wRows.length ? vocabGroup(l, "Từ vựng", "Thầy mở rộng thêm các từ này", l.words.filter(w => !w.key && (w.day || 1) === 1)) : null,
       sRows.length ? practiceGroup("Câu mẫu", "Thêm 了 le cuối câu để nói việc đã xảy ra", sRows) : null,
       h("div.b1-hint", "💡 Hai thanh 3 đứng liền nhau thì chữ đầu đọc thành thanh 2: 你好 viết nǐ hǎo nhưng đọc ní hǎo. Từ nào thầy chưa ghi âm thì có nhãn nhỏ bên cạnh, web tạm dùng giọng Gemini đọc.")));
     box.append(Z.B1.dayFoot(l, 1));
@@ -506,5 +588,5 @@
     }
     draw();
   }
-  Z.B1 = { quiz, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32 };
+  Z.B1 = { quiz, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic };
 })(window.LSE);
