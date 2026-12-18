@@ -801,19 +801,28 @@ button.b1-sel.on .b1-sel-box::after { content: ""; position: absolute; left: 4px
   .b1-vpic { width: 58px; height: 58px; }
   .b1-group.vt .b1-row-top > .b1-acts { flex-basis: auto; order: 0; }
 }
-/* Từ điển dạng bảng */
-.tr-thead, .tr-row.tr-trow { display: grid; grid-template-columns: 34px 56px minmax(110px, 1fr) minmax(110px, 1.3fr) 44px 36px; align-items: center; column-gap: 12px; }
-.tr-thead { padding: 6px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--mut, #7a7a8c); }
-.tr-row.tr-trow .b1-vpic { width: 56px; height: 56px; }
-.tr-row.tr-trow .tr-rpy { display: flex; flex-direction: column; gap: 2px; }
-.tr-rvi { font-size: 15px; min-width: 0; }
+/* Từ điển dạng bảng: STT · Hình · Pinyin · Nghĩa · Nghe · ☆
+   (.b1-vn/.b1-vpic có grid-area n/pic, nên bảng phải khai báo đủ vùng, nếu không chúng rơi ra ngoài lưới) */
+.tr-thead, .tr-row.tr-trow { display: grid; grid-template-columns: 36px 56px minmax(120px, 1fr) minmax(140px, 1.5fr) 48px 40px; grid-template-areas: "n pic py vi play star"; align-items: center; column-gap: 14px; }
+.tr-thead { padding: 6px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--mut, #7a7a8c); }
+.tr-thead span:nth-child(1) { grid-area: n; text-align: center; } .tr-thead span:nth-child(2) { grid-area: pic; text-align: center; }
+.tr-thead span:nth-child(3) { grid-area: py; } .tr-thead span:nth-child(4) { grid-area: vi; }
+.tr-thead span:nth-child(5) { grid-area: play; text-align: center; } .tr-thead span:nth-child(6) { grid-area: star; }
+.tr-row.tr-trow { padding: 6px 12px; }
+.tr-row.tr-trow .b1-vn { grid-area: n; }
+.tr-row.tr-trow .b1-vpic { grid-area: pic; width: 56px; height: 56px; }
+.tr-row.tr-trow .tr-rpy { grid-area: py; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; font-weight: 700; }
+.tr-row.tr-trow .tr-rpy .tr-src { display: inline-block; margin: 0; padding: 1px 7px; font-size: 11px; font-weight: 500; color: #1E7F55; background: #E3F6EC; }
+.tr-row.tr-trow .tr-rvi { grid-area: vi; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.tr-row.tr-trow .b1-play { grid-area: play; justify-self: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.tr-row.tr-trow .tr-star { grid-area: star; justify-self: center; }
+.tr-list .tr-row.tr-trow:nth-child(odd) { background: #FCFCFE; }
 @media (max-width: 560px) {
   .tr-thead { display: none; }
-  .tr-row.tr-trow { grid-template-columns: 24px 48px 1fr 40px 32px; }
+  .tr-row.tr-trow { grid-template-columns: 22px 48px minmax(0, 1fr) 40px 36px; grid-template-areas: "n pic py play star" "n pic vi play star"; column-gap: 10px; row-gap: 2px; padding: 6px 8px; }
   .tr-row.tr-trow .b1-vpic { width: 48px; height: 48px; }
-  .tr-row.tr-trow .tr-rpy { grid-column: 3; } .tr-row.tr-trow .tr-rvi { grid-column: 3; grid-row: 2; font-size: 14px; color: var(--mut, #7a7a8c); }
-  .tr-row.tr-trow .b1-play { grid-column: 4; grid-row: 1 / span 2; } .tr-row.tr-trow .tr-star { grid-column: 5; grid-row: 1 / span 2; }
-  .tr-row.tr-trow .b1-vn { grid-row: 1 / span 2; } .tr-row.tr-trow .b1-vpic { grid-row: 1 / span 2; }
+  .tr-row.tr-trow .tr-rpy { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; align-self: end; }
+  .tr-row.tr-trow .tr-rvi { align-self: start; font-size: 14px; color: var(--mut, #7a7a8c); }
 }
 
 /* ===== 📖 Ngữ pháp (bản dễ đọc: công thức → giải thích → từng bước → ví dụ) ===== */
