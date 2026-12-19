@@ -758,6 +758,13 @@ function sessionCount(sel, pool){
   return Math.min(store.size, pool.length);
 }
 
+const scopeSig = scope => scope.slice().sort().join(',');
+function cycInfo(scope){
+  const pool = poolOf(scope), sig = scopeSig(scope);
+  const ids = (store.cyc && store.cyc.sig===sig) ? new Set(store.cyc.ids) : new Set();
+  const done = pool.filter(w=>ids.has(w.id)).length;
+  return {total:pool.length, done, left:pool.length-done};
+}
 /* Ôn tổng hợp: chia đều số từ cho từng unit đã tick (trong mỗi unit vẫn ưu tiên từ yếu / lâu chưa gặp) */
 function unitOfIn(w, scope){
   const t = scope.map(topicById).find(t=>t && w.topics.indexOf(t.id)>=0);
@@ -844,14 +851,30 @@ function startSession(opts){
   if(review && pool.length>store.size) pool = shuffle(pool.slice()).slice(0, store.size);
   endG(); resumeGame();
   store.sessions++;
-  const n = review ? pool.length : sessionCount(scope, pool);
+  let n = review ? pool.length : sessionCount(scope, pool);
   const mixed = !review && store.mix && unitCount(scope)>=2;
-  const words = review ? shuffle(pool.slice()) : (mixed ? pickBalanced(pool, n, scope) : pickWords(pool, n));
+  let words, lastLeft = false;
+  if(review) words = shuffle(pool.slice());
+  else {
+    /* Vòng ôn: các lượt liên tiếp không lặp lại từ đã ra trong vòng; lượt cuối của vòng chỉ ôn nốt phần còn lại */
+    const sig = scopeSig(scope);
+    if(!store.cyc || store.cyc.sig!==sig) store.cyc = {sig, ids:[]};
+    let done = new Set(store.cyc.ids.filter(id=>BYID[id]));
+    let left = pool.filter(w=>!done.has(w.id));
+    if(!left.length){ store.cyc = {sig, ids:[]}; done = new Set(); left = pool.slice(); }
+    if(done.size && left.length<n){
+      lastLeft = true;
+      n = Math.min(pool.length, Math.max(left.length, Math.min(10, n)));      // còn quá ít thì bù thêm vài từ cũ cho đủ ~10 từ
+      let pick = left.slice();
+      if(pick.length<n) pick = pick.concat(pickWords(pool.filter(w=>done.has(w.id)), n-pick.length));
+      words = shuffle(pick);
+    } else words = mixed ? pickBalanced(left, n, scope) : pickWords(left, n);
+  }
   S = {
     n, review, pool, scope, topicOnly: opts.scope ? opts.scope.slice() : (opts.topic ? [opts.topic] : null), types: store.types.filter(typeSupported),
     matchOk: distinctTexts(pool.length>=4 ? pool : WORDS)>=4,
     queue: words.map(w=>({w, attempt:1, avoid:''})),
-    mixed, idx:0, done:0, score:0, streak:0, best:0, results:{}, prevType:'', startedPoolSize: pool.length,
+    mixed, lastLeft, idx:0, done:0, score:0, streak:0, best:0, results:{}, prevType:'', startedPoolSize: pool.length,
     order: words.map(w=>w.id), status:{}, hist:[], hv:-1, live:null
   };
   save();
@@ -1175,6 +1198,7 @@ function finish(ok, given){
   if(item.attempt===1){
     const p = ensureP(w.id);
     p.seen++; p.last = store.sessions; p.lastType = q.type; p.lastOk = ok;
+    if(!S.review && store.cyc && store.cyc.ids.indexOf(w.id)<0) store.cyc.ids.push(w.id);
     if(ok){
       p.ok++;
       if(!q.hints){ p.box = Math.min(5, p.box+1); p.rv = false; if(p.box>=4) p.unk = false; }
@@ -1289,10 +1313,11 @@ function renderResult(){
       return `<div class="rtopic"><div class="rt-h">${esc(t.icon+' Unit '+u+' · '+t.name)} · <b>${o.ok}/${o.n}</b> đúng ngay lần đầu</div>${o.bad.length?`<div class="wr"><span class="e">Cần ôn: <span class="red">${o.bad.map(esc).join(', ')}</span></span></div>`:''}</div>`;
     }).join('') + '</div>';
   }
+  const cyc = cycInfo(S.scope || store.sel);
   let cover = '';
   if(!S.review){
     const pool = poolOf(S.scope || store.sel); const seen = pool.filter(w=>getP(w.id).seen>0).length;
-    cover = `<p class="note" style="text-align:center">Bạn đã gặp <b>${seen}/${pool.length}</b> từ trong ${S.topicOnly?'unit này':'các unit đã chọn'}.</p>`;
+    cover = `<p class="note" style="text-align:center">Vòng này đã ôn <b>${cyc.done}/${cyc.total}</b> từ trong ${S.topicOnly?'unit này':'các unit đã chọn'}${cyc.left>0?`. Lượt tiếp theo sẽ ôn nốt <b>${cyc.left}</b> từ còn lại.`:'. Đã ôn hết một vòng! 🎉'}</p>`;
   }
   app.innerHTML = `<div class="result">
     <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'':'off'}">⭐</span>`).join('')}</div>
@@ -1310,7 +1335,7 @@ function renderResult(){
     <div class="rbtns">
       ${missed.length?`<button class="btn accent big" data-act="review">🔁 Làm lại ${missed.length} từ vừa sai</button>`:''}
       ${allRv.length>missed.length?`<button class="btn big" data-act="reviewall">📚 Ôn tất cả ${allRv.length} từ cần ôn (kể cả unit khác)</button>`:''}
-      ${S.review?'':`<button class="btn primary big" data-act="again">▶ Chơi tiếp lượt mới</button>`}
+      ${S.review?'':`<button class="btn primary big" data-act="again">${cyc.left>0?`▶ Ôn nốt ${cyc.left} từ chưa gặp`:'▶ Chơi tiếp vòng mới'}</button>`}
       <button class="btn big" data-act="home">🏠 Về trang chủ</button>
     </div></div>`;
   S.missedIds = missed.map(r=>r.w.id);
@@ -1386,6 +1411,8 @@ function renderHome(){
   const mixHtml = (k>=2) ? `<div class="sec-h"><h2>Cách ra từ</h2></div>
     <div class="seg"><button class="${store.mix?'':'on'}" data-act="mix" data-v="0">🎯 Ưu tiên từ mới/yếu</button><button class="${store.mix?'on':''}" data-act="mix" data-v="1">🔀 Ôn tổng hợp</button></div>
     <p class="note">${store.mix?`Ôn tổng hợp: mỗi lượt chia <b>đều</b> số từ cho cả <b>${k}</b> unit đã tick, nên không unit nào bị bỏ quên.`:'Ưu tiên từ chưa luyện hoặc hay sai (unit mới luyện sẽ ra nhiều hơn). Chọn “Ôn tổng hợp” để chia đều các unit.'}</p>` : '';
+  const cy = cycInfo(store.sel);
+  const cycHtml = (cy.done>0 && cy.left>0) ? `<p class="note">🔁 Vòng này đã ôn <b>${cy.done}/${cy.total}</b> từ. Lượt tiếp theo sẽ ôn nốt <b>${cy.left}</b> từ còn lại. <button class="link" data-act="newcycle">Bắt đầu vòng mới</button></p>` : '';
   const foot = `<div class="foot">Tiến độ được lưu ngay trên thiết bị này. <button class="link" data-act="reset">Xóa tiến độ</button></div>`;
   const tplHtml = !HAS_GAMES ? '' : `
     <div class="sec-h"><h2>🎯 Trò chơi của Little Sprout</h2></div>
@@ -1411,6 +1438,7 @@ function renderHome(){
     <div class="sec-h"><h2>3. Số từ mỗi lượt</h2></div>
     ${sizeHtml}
     ${mixHtml}
+    ${cycHtml}
     ${foot}
     <div class="startbar"><div class="inner two"><button class="btn" data-act="flash" ${pool.length?'':'disabled'} title="Xem lại từ vựng trước khi làm bài">📇 Flashcard</button><button class="btn primary big" data-act="start" ${(!pool.length||!store.types.length)?'disabled':''}>${pool.length?`▶ Practice · ${n} từ`:'Hãy tick ít nhất 1 unit'}</button></div></div>`}`;
 }
@@ -1879,6 +1907,7 @@ const H = {
   selAll(){ store.sel = TOPICS.map(t=>t.id); save(); renderHome(); },
   selNone(){ store.sel = []; save(); renderHome(); },
   size(el){ store.size = +el.dataset.n; save(); renderHome(); },
+  newcycle(){ store.cyc = null; save(); renderHome(); },
   mix(el){ store.mix = el.dataset.v==='1'; save(); renderHome(); },
   toggleType(el){
     const t = el.dataset.t, i = store.types.indexOf(t);
@@ -1947,7 +1976,7 @@ const H = {
   bans(el){ blitzAns(el.dataset.v==='1'); },
   mL(el){ matchLeft(+el.dataset.i); },
   mR(el){ matchRight(+el.dataset.j); },
-  reset(){ if(confirm('Xóa toàn bộ tiến độ và điểm của thiết bị này?')){ store.words = {}; store.sessions = 0; store.xp = 0; save(); renderHome(); } },
+  reset(){ if(confirm('Xóa toàn bộ tiến độ và điểm của thiết bị này?')){ store.words = {}; store.sessions = 0; store.xp = 0; store.cyc = null; save(); renderHome(); } },
   start(){ startSession(); },
   again(){ startSession(S && S.topicOnly ? {scope:S.topicOnly} : {}); },
   review(){ if(S && S.missedIds && S.missedIds.length) startSession({ids:S.missedIds}); },
