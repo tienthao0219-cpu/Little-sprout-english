@@ -127,11 +127,14 @@
   /* Gấu Trúc hỏi: đọc chậm hơn bình thường cho dễ nghe (cô chọn tốc độ, web nhớ) */
   const SPEEDS = [["🐢 Chậm", 0.75], ["Vừa", 0.85], ["Thường", 1]], SPKEY = "lse_zh_panda_rate";
   const pandaRate = () => { try { const v = +localStorage.getItem(SPKEY); return SPEEDS.some(x => x[1] === v) ? v : 0.85; } catch (e) { return 0.85; } };
-  function sayP(l, x, st) {
+  async function sayP(l, x, st) {
+    // chưa có giọng thầy / Gemini thì chờ Gemini đọc xong (vài giây) rồi mới phát, để không lẫn giọng máy khác hẳn
+    if (!ready(l, x) && !L.api.isDemo()) {
+      if (st) st.textContent = "⏳ Đang chuẩn bị giọng đọc…";
+      try { await Promise.race([makeVoice(l, x), new Promise((_, rj) => setTimeout(() => rj(new Error("lâu")), 12000))]); } catch (e) { }
+    }
     Z.rate = pandaRate();
-    const p = Promise.resolve(say(l, x, st));
-    p.finally(() => { Z.rate = 1; });
-    return p;
+    try { return await say(l, x, st); } finally { Z.rate = 1; }
   }
   function speedPick(replay) {
     const wrap = h("div.tr-speed");

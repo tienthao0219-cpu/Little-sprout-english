@@ -218,13 +218,16 @@
     const fin = () => { URL.revokeObjectURL(url); done(); };
     a.onended = fin; a.onerror = fin;
     playing = { stop: () => { try { a.pause(); } catch (er) { } fin(); } };
-    a.play().catch(fin);
+    // iPad có thể chặn thẻ <audio> khi không đang chạm: lúc đó phát bằng Web Audio ở tốc độ thường cho chắc có tiếng
+    a.play().catch(() => { URL.revokeObjectURL(url); const r = L.zh.rate; L.zh.rate = 1; try { playBuf(buf, s, s + len).then(done, done); } finally { L.zh.rate = r; } });
     return p;
   }
   const clipRange = (clip, dur) => ({ s: Math.max(0, (+clip.s || 0) - 0.08), e: clip.e ? Math.min(dur, +clip.e + 0.12) : dur });
   async function playClip(clip) { const b = await fileBuf(clip.f), r = clipRange(clip, b.duration); return playBuf(b, r.s, r.e); }
   let zhVoice = null;
-  function pickVoice() { try { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
+  function pickVoice() {   // ưu tiên giọng nữ rõ (giọng nam máy đọc thường trầm, khó nghe)
+    try { const vs = speechSynthesis.getVoices(), cn = vs.filter(v => /zh[-_]CN/i.test(v.lang)), fem = /ting|mei-?jia|xiaoxiao|xiaoyi|huihui|yaoyao|google|female|nữ/i;
+      zhVoice = cn.find(v => fem.test(v.name) && !/li-?mu|yunxi|yunyang|kangkang|male/i.test(v.name)) || cn[0] || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
   try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
   function tts(text, rate) {
     return new Promise(res => {
