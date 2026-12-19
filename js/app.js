@@ -394,8 +394,10 @@
     const isAppFrame = isGameFrame || (content.tagName === "IFRAME" && kindF === "app");
     /* chỗ còn lại từ mép trên khung game tới mép dưới màn hình (tính như khi trang đang ở đầu) */
     const docTop = el => { let t = 0; for (; el; el = el.offsetParent) t += el.offsetTop; return t; };   // không bị ảnh hưởng bởi hiệu ứng trượt vào của trang
-    const gameAvail = () => Math.floor(window.innerHeight - docTop(wrap) - 12);
-    const sizeInline = () => { if (!isAppFrame) return; content.style.minHeight = "0"; content.style.height = Math.max(gameAvail(), 420) + "px"; };
+    /* iPad Safari: dùng chiều cao thật đang nhìn thấy (visualViewport) và chừa thêm chỗ ở đáy để nút bắt đầu của app không bị che */
+    const visH = () => Math.min(window.innerHeight, (window.visualViewport && window.visualViewport.height) || window.innerHeight);
+    const gameAvail = () => Math.floor(visH() - docTop(wrap) - 28);
+    const sizeInline = () => { if (!isAppFrame) return; const hh = Math.max(gameAvail(), 420) + "px"; content.style.minHeight = "0"; if (content.style.height !== hh) content.style.height = hh; };
     const toggle = () => {
       const on = wrap.classList.toggle("full");
       for (let e = wrap.parentElement; e && e.id !== "view" && e !== document.body; e = e.parentElement) e.classList.toggle("nofx", on);
@@ -428,8 +430,12 @@
           sizeInline();
         };
         window.addEventListener("resize", fit); window.addEventListener("orientationchange", fit);
-        fit(); setTimeout(fit, 350); setTimeout(fit, 1400);   // đo lại sau khi phông chữ/bố cục trang ổn định
+        fit(); setTimeout(fit, 350); setTimeout(fit, 1400); setTimeout(fit, 3500);   // đo lại sau khi phông chữ/bố cục trang ổn định
         content.addEventListener("load", fit);
+        /* phần đầu trang (tên app + các nút) có thể xuống dòng sau khi phông chữ tải xong → đo lại mỗi khi phần phía trên đổi cao */
+        try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); } catch (e) { }
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+        if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!wrap.isConnected) { ro.disconnect(); return; } fit(); }); ro.observe(document.body); const bar = wrap.previousElementSibling; if (bar) ro.observe(bar); }
       }
     } catch (e) { }
   }
