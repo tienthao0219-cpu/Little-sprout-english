@@ -39,12 +39,28 @@ header.band::after{content:"";position:absolute;right:-60px;top:-60px;width:240p
 .bar{height:8px;border-radius:8px;background:#f3ebe6;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7ad3b4,#0b8f75);transition:width .4s}
 
-/* ---------- lesson chips ---------- */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;position:sticky;top:0;z-index:6;background:var(--bg)}
-.chip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:22px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;min-height:40px}
-.chip .n{font-size:11.5px;color:var(--mute);font-weight:600}
-.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}.chip.on .n{color:#ffffffb0}
-.chip .ok{font-size:11px;background:var(--tealSoft);color:var(--teal);border-radius:10px;padding:0 6px}
+/* ---------- lesson picker (dropdown, tick nhiều bài) ---------- */
+.chips{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 2px 10px}
+.pwrap{position:relative;max-width:460px}
+.pbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 16px;border-radius:16px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:15px;text-align:left}
+.pbtn .pl{color:var(--mute);flex:none}
+.pbtn b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy)}
+.pbtn .car{flex:none;color:var(--mute);transition:transform .2s}
+.pbtn[aria-expanded=true]{border-color:var(--navy)}.pbtn[aria-expanded=true] .car{transform:rotate(180deg)}
+.ppanel{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 14px 34px #16335f26;display:flex;flex-direction:column;max-height:min(calc(100vh - 90px),calc(100dvh - 90px),560px);overflow:hidden}
+.ppanel[hidden]{display:none}
+.ptop{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ptop button{flex:1;min-height:40px;border-radius:12px;background:#f7f1ed;font-weight:700;font-size:13.5px;color:var(--navy)}
+.plist{overflow-y:auto;padding:4px 6px;flex:1}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:50px;border-radius:12px;cursor:pointer}
+.prow:hover{background:#fff4ee}
+.prow input{width:22px;height:22px;accent-color:var(--navy);flex:none;margin:0}
+.prow .em{font-size:20px;flex:none}
+.prow .tx{flex:1;line-height:1.3}.prow .tx b{display:block;font-size:14.5px}.prow .tx span{font-size:12.5px;color:var(--mute)}
+.prow .n{font-size:11.5px;color:var(--mute);font-weight:600;flex:none;white-space:nowrap}
+.prow .ok{font-size:11px;background:var(--tealSoft);color:var(--teal);border-radius:10px;padding:0 6px}
+.pfoot{padding:10px 12px;border-top:1px solid var(--line)}
+.pfoot .btn{width:100%;justify-content:center}
 
 /* ---------- toolbar ---------- */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 16px}
@@ -168,7 +184,16 @@ tbody tr.learned .w{color:var(--teal)}
 </header>
 
 <div class="wrap">
- <nav class="chips" id="chips" aria-label="Chọn bài"></nav>
+ <div class="chips" id="chips">
+  <div class="pwrap" id="pick">
+   <button class="pbtn" id="pickBtn" aria-haspopup="true" aria-expanded="false"><span class="pl">📚 Chọn bài:</span><b id="pickTxt">Tất cả</b><span class="car">▾</span></button>
+   <div class="ppanel" id="pickPanel" role="group" aria-label="Chọn bài" hidden>
+    <div class="ptop"><button id="pAll">✔ Chọn tất cả</button><button id="pNone">✖ Bỏ chọn hết</button></div>
+    <div class="plist" id="pList"></div>
+    <div class="pfoot"><button class="btn" id="pDone">Xong</button></div>
+   </div>
+  </div>
+ </div>
  <div class="tools">
   <label class="search">🔎<input id="q" type="search" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt…" autocomplete="off"></label>
   <select class="f" id="type" aria-label="Loại từ"><option value="">Tất cả loại từ</option></select>
@@ -189,7 +214,7 @@ const TYPES = {n:"Danh từ",np:"Cụm danh từ",v:"Động từ",vp:"Cụm đ�
 const LS = "lse-adult-vocab-learned";
 let learned = new Set(); try { learned = new Set(JSON.parse(localStorage.getItem(LS) || "[]")); } catch (e) {}
 const save = () => { try { localStorage.setItem(LS, JSON.stringify([...learned])); } catch (e) {} };
-const st = { les: "all", q: "", type: "", hideVi: false, hideEn: false, notYet: false };
+const st = { sel: new Set(LESSONS.map(L => L.id)), q: "", type: "", hideVi: false, hideEn: false, notYet: false };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
@@ -232,12 +257,29 @@ function stats() {
   $("#sBar").style.width = (done * 100 / all.length) + "%";
   $("#sPh").textContent = LESSONS.reduce((a, L) => a + L.phrases.length, 0); $("#sLes").textContent = LESSONS.length;
 }
+function pickBuild() {
+  const box = $("#pList"); box.innerHTML = "";
+  LESSONS.forEach(L => {
+    const lb = document.createElement("label"); lb.className = "prow";
+    lb.innerHTML = `<input type="checkbox"><span class="em">${L.emoji}</span><span class="tx"><b>Bài ${esc(L.code)}</b><span>${esc(L.vi)}</span></span><span class="n"></span>`;
+    const cb = lb.querySelector("input");
+    cb.onchange = () => { if (cb.checked) st.sel.add(L.id); else st.sel.delete(L.id); chips(); render(); };
+    box.append(lb);
+  });
+}
+function setOpen(o) {
+  $("#pickPanel").hidden = !o; $("#pickBtn").setAttribute("aria-expanded", o);
+  if (o) window.scrollTo({ top: document.querySelector(".wrap").offsetTop, behavior: "smooth" });
+}
 function chips() {
-  const c = $("#chips"); c.innerHTML = "";
-  const mk = (id, label, n, ok) => { const b = document.createElement("button"); b.className = "chip" + (st.les === id ? " on" : ""); b.innerHTML = label + (n != null ? ' <span class="n">' + n + "</span>" : "") + (ok ? ' <span class="ok">✓</span>' : ""); b.onclick = () => { st.les = id; chips(); render(); window.scrollTo({ top: $("#chips").offsetTop - 4, behavior: "smooth" }); }; c.append(b); return b; };
-  mk("all", "📚 Tất cả", LESSONS.reduce((a, L) => a + L.words.length, 0));
-  LESSONS.forEach(L => { const d = L.words.filter(w => learned.has(wid(L, w))).length; mk(L.id, L.emoji + " Bài " + L.code, d + "/" + L.words.length, d === L.words.length); });
-  const on = c.querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "nearest", block: "nearest" });
+  const rows = document.querySelectorAll("#pList .prow");
+  LESSONS.forEach((L, i) => {
+    const d = L.words.filter(w => learned.has(wid(L, w))).length, r = rows[i];
+    r.querySelector("input").checked = st.sel.has(L.id);
+    r.querySelector(".n").innerHTML = d + "/" + L.words.length + (d === L.words.length ? ' <span class="ok">✓</span>' : "");
+  });
+  const picked = LESSONS.filter(L => st.sel.has(L.id));
+  $("#pickTxt").textContent = !picked.length ? "Chưa chọn bài nào" : picked.length === LESSONS.length ? "Tất cả " + LESSONS.length + " bài" : picked.length <= 3 ? "Bài " + picked.map(L => L.code).join(", ") : picked.length + " bài đã chọn";
 }
 function match(w) {
   if (st.type && w.t !== st.type) return false;
@@ -247,7 +289,7 @@ function match(w) {
 function render() {
   const list = $("#list"); list.innerHTML = ""; let shown = 0;
   document.body.classList.toggle("hide-vi", st.hideVi); document.body.classList.toggle("hide-en", st.hideEn);
-  LESSONS.filter(L => st.les === "all" || L.id === st.les).forEach(L => {
+  LESSONS.filter(L => st.sel.has(L.id)).forEach(L => {
     const words = L.words.filter(w => match(w) && !(st.notYet && learned.has(wid(L, w))));
     const phr = st.q || st.type || st.notYet ? [] : L.phrases;
     if (!words.length && !phr.length) return; shown += words.length;
@@ -285,7 +327,7 @@ function render() {
     }
     list.append(sec);
   });
-  if (!list.children.length) list.innerHTML = '<div class="empty">Không có từ nào khớp. Thử bỏ bớt bộ lọc nhé 🌷</div>';
+  if (!list.children.length) list.innerHTML = st.sel.size ? '<div class="empty">Không có từ nào khớp. Thử bỏ bớt bộ lọc nhé 🌷</div>' : '<div class="empty">Bạn chưa chọn bài nào. Bấm “Chọn bài” ở trên rồi tick bài muốn xem nhé 🌷</div>';
 }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1300); }
 
@@ -295,7 +337,13 @@ $("#q").oninput = e => { st.q = e.target.value.trim(); render(); };
 $("#type").onchange = e => { st.type = e.target.value; render(); };
 [["hideVi", "hideVi"], ["hideEn", "hideEn"], ["notYet", "notYet"]].forEach(([id, key]) => { const b = $("#" + id); b.onclick = () => { st[key] = !st[key]; b.classList.toggle("on", st[key]); b.setAttribute("aria-pressed", st[key]); render(); }; });
 document.addEventListener("click", e => { const t = e.target.closest(".mean,.ex span,.ex i,.w,.ipa,.pc b,.pc span"); if (t && (st.hideVi || st.hideEn)) t.classList.toggle("peek"); });
-stats(); chips(); render();
+$("#pickBtn").onclick = () => setOpen($("#pickPanel").hidden);
+$("#pAll").onclick = () => { LESSONS.forEach(L => st.sel.add(L.id)); chips(); render(); };
+$("#pNone").onclick = () => { st.sel.clear(); chips(); render(); };
+$("#pDone").onclick = () => { setOpen(false); window.scrollTo({ top: Math.max(0, $("#list").offsetTop - $("#chips").offsetHeight - 8), behavior: "smooth" }); };
+document.addEventListener("click", e => { if (!$("#pickPanel").hidden && !e.target.closest("#pick")) setOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#pickPanel").hidden) { setOpen(false); $("#pickBtn").focus(); } });
+pickBuild(); stats(); chips(); render();
 </script>
 </body>
 </html>
