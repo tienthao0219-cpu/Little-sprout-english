@@ -208,8 +208,6 @@ body.lock{overflow:hidden}
 .pgo:active{transform:translateY(3px);box-shadow:0 1px 0 #08715d}
 .pgo.ghost{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:none}
 .pgo:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
-.pgo.rec{background:var(--coral);color:#fff;border-color:var(--coral);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.65}}
 .prate{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prate .no{background:var(--coralSoft);color:#b8445a;box-shadow:0 4px 0 #f1b4be}
 .pmsg{font-weight:700;font-size:15px;padding:8px 12px;border-radius:14px;margin-top:12px}
@@ -400,8 +398,6 @@ const MODES = [
   { id: "sentence", ico: "💬", name: "Nói cả câu", d: "Điền từ còn thiếu và đọc to cả câu ví dụ." },
 ];
 const TITLES = { listen: "👂 Nghe – chọn nghĩa", say: "🗣️ Nhìn nghĩa – nói từ", reflex: "⚡ Phản xạ nhanh", shadow: "🔁 Nghe – nhắc lại", sentence: "💬 Nói cả câu" };
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const norm = s => fold(s).replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
 const rxe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const IRR = { be: "am|is|are|was|were|been|being|be", go: "goes|went|gone|going|go", have: "has|had|having|have", do: "does|did|done|doing|do", get: "gets|got|gotten|getting|get", take: "takes|took|taken|taking|take", make: "makes|made|making|make", come: "comes|came|coming|come", give: "gives|gave|given|giving|give", say: "says|said|saying|say", see: "sees|saw|seen|seeing|see", know: "knows|knew|known|knowing|know", think: "thinks|thought|thinking|think", find: "finds|found|finding|find", tell: "tells|told|telling|tell", wake: "wakes|woke|woken|waking|wake", run: "runs|ran|running|run", sit: "sits|sat|sitting|sit", meet: "meets|met|meeting|meet", leave: "leaves|left|leaving|leave", bring: "brings|brought|bringing|bring", buy: "buys|bought|buying|buy", write: "writes|wrote|written|writing|write", speak: "speaks|spoke|spoken|speaking|speak", eat: "eats|ate|eaten|eating|eat", drink: "drinks|drank|drunk|drinking|drink", read: "reads|read|reading", sleep: "sleeps|slept|sleeping|sleep", feel: "feels|felt|feeling|feel", keep: "keeps|kept|keeping|keep", put: "puts|put|putting", set: "sets|set|setting", pay: "pays|paid|paying|pay", send: "sends|sent|sending|send", spend: "spends|spent|spending|spend", teach: "teaches|taught|teaching|teach", grow: "grows|grew|grown|growing|grow", win: "wins|won|winning|win", fly: "flies|flew|flown|flying|fly", sing: "sings|sang|sung|singing|sing", hang: "hangs|hung|hanging|hang" };
 function tokForms(t) {
@@ -418,8 +414,6 @@ function blankInfo(w) {
   let m; try { m = w.ex.match(new RegExp("(^|[^A-Za-z'])(" + parts.join("[\\s\\-]+") + ")(?![A-Za-z])", "i")); } catch (e) { return null; }
   return m ? { pre: w.ex.slice(0, m.index + m[1].length), form: m[2], post: w.ex.slice(m.index + m[0].length) } : null;
 }
-const formsOf = (w, bl) => { const f = w.w.split("/").map(x => norm(x.replace(/\(.*?\)/g, " "))).filter(Boolean); if (bl) f.push(norm(bl.form)); return f; };
-const heardOK = (alts, forms) => alts.some(a => { const n = " " + norm(a) + " "; return forms.some(f => f && n.includes(" " + f + " ")); });
 const tyBadge = w => `<span class="type ty-${w.t}">${TYPES[w.t] || w.t}</span>`;
 function distractors(w, n) {
   const pool = shuffle(ALLW.filter(x => x.w.w !== w.w && x.w.vi !== w.vi));
@@ -442,7 +436,7 @@ function closePr(force) {
   clearTimers(); player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
   $("#pr").hidden = true; document.body.classList.remove("lock"); P = null; prView = ""; selUI();
 }
-function clearTimers() { if (!P) return; clearInterval(P.timer); P.timer = null; if (P.rec) { P.rec.__x = true; try { P.rec.abort(); } catch (e) {} P.rec = null; } }
+function clearTimers() { if (!P) return; clearInterval(P.timer); P.timer = null; }
 
 function renderSetup() {
   prView = "setup"; if (P) { clearTimers(); P = null; }
@@ -481,7 +475,7 @@ function renderSetup() {
 
 function startPractice(ids, mode) {
   const items = shuffle(ids.filter(id => BY[id])).map(id => ({ id, tries: 0, last: "" })); if (!items.length) return;
-  P = { mode, queue: items, total: items.length, first: new Set(), missed: new Set(), mastered: 0, prev: "", timer: null, rec: null, lock: false };
+  P = { mode, queue: items, total: items.length, first: new Set(), missed: new Set(), mastered: 0, prev: "", timer: null, lock: false };
   document.body.classList.add("lock"); $("#pr").hidden = false; nextCard(); selUI();
 }
 function progress() {
@@ -533,7 +527,7 @@ function cardListen(it) {
 }
 
 function cardSay(it, kind) {
-  const w = BY[it.id].w, bl = kind === "sentence" ? blankInfo(w) : null, forms = formsOf(w, bl); let head, ans, sentence = w.ex, revealed = false;
+  const w = BY[it.id].w, bl = kind === "sentence" ? blankInfo(w) : null; let head, ans, sentence = w.ex, revealed = false;
   if (kind === "say" || kind === "reflex") {
     head = `<div class="plab">Nói to từ tiếng Anh có nghĩa là</div><div class="pbig">${esc(w.vi)}</div><div>${tyBadge(w)}</div>`; ans = revealHTML(w, true);
   } else if (kind === "shadow") {
@@ -557,23 +551,8 @@ function cardSay(it, kind) {
     if (kind !== "shadow") play(w.k, false, w.w, null);
     return true;
   };
-  $("#prAct").innerHTML = (SR ? '<button class="pgo ghost" id="prMic">🎤 Nói vào micro (máy tự chấm)</button>' : "") + '<button class="pgo" id="prShow">👁 Xem đáp án</button>';
+  $("#prAct").innerHTML = '<button class="pgo" id="prShow">👁 Xem đáp án</button>';
   $("#prShow").onclick = () => { if (reveal()) rate(); };
-  const micBtn = $("#prMic");
-  if (micBtn) micBtn.onclick = () => {
-    if (revealed) return; if (P.rec) { P.rec.__x = true; try { P.rec.abort(); } catch (e) {} P.rec = null; }
-    const r = new SR(); let got = false; r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 4;
-    micBtn.classList.add("rec"); micBtn.textContent = "🎤 Đang nghe… bạn nói đi";
-    r.onresult = e => {
-      got = true; const alts = [...e.results[0]].map(a => a.transcript);
-      if (!reveal()) return;
-      if (heardOK(alts, forms)) { msg("good", "✅ Máy nghe được: “" + alts[0] + "” — khớp rồi!"); nextBtn(true); }
-      else { msg("warn", "Máy nghe được: “" + alts[0] + "”. Bạn nghe đáp án rồi tự chấm nhé."); rate(); }
-    };
-    r.onerror = e => { got = true; if (r.__x) return; micBtn.classList.remove("rec"); micBtn.textContent = "🎤 Nói vào micro (máy tự chấm)"; toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Hãy cho phép dùng micro nhé 🎤" : "Chưa nghe rõ, thử lại nhé"); };
-    r.onend = () => { if (P && P.rec === r) P.rec = null; if (!revealed && !got && !r.__x) { micBtn.classList.remove("rec"); micBtn.textContent = "🎤 Nói vào micro (máy tự chấm)"; toast("Chưa nghe thấy gì, thử lại nhé"); } };
-    P.rec = r; try { r.start(); } catch (e) { P.rec = null; }
-  };
   if (kind === "reflex") {
     const tm = $("#prTm"), bar = tm.querySelector("i"), t0 = Date.now(), ms = pref.sec * 1000;
     P.timer = setInterval(() => {
