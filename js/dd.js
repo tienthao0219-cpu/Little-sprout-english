@@ -942,13 +942,24 @@
     };
     const chk = (key, label) => h("label.dd-chk", h("input", { type: "checkbox", checked: !!o[key], onchange: e => { o[key] = e.target.checked; saveC(); render(); } }), h("span", label));
     const pick = list.length > 1 ? seg(list.slice(-4).map(x => [x, "Khoá " + x.n]), c, v => { c = v; render(); }) : null;
-    let tmr = 0;
+    let tmr = 0, ftmr = 0, ready = false;
+    /* sửa học phí khoá mới ngay trong phiếu: đổi luôn học phí đã lưu của bạn này (khoá sau lấy số mới);
+       số tiền các khoá đã đóng không đổi */
+    const feeBox = field("Học phí khoá mới",
+      moneyInput(+l.fee || 0, v => {
+        if (!ready || v == null || v < 0 || v === +l.fee) return;
+        clearTimeout(ftmr);
+        ftmr = setTimeout(() => { l.fee = v; saveL(l); render(); draw(); }, 500);
+      }, "vd: 2tr4"),
+      h("div.dd-help", "Sửa ở đây là đổi học phí của bạn này cho khoá mới và các khoá sau. Số tiền các khoá đã đóng giữ nguyên."));
+    ready = true;
     ddModal(close => h("div",
       h("h3", "📥 Phiếu gửi phụ huynh · " + l.name),
       pick,
       h("div.dd-slipwrap", img, note),
       h("div.dd-slipopts",
         chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí khoá mới"),
+        feeBox,
         field("Lời nhắn ngắn (không bắt buộc)", h("input", { maxlength: 90, placeholder: "VD: Bé phát âm tiến bộ lắm ạ!", oninput: e => { msg = e.target.value; clearTimeout(tmr); tmr = setTimeout(render, 300); } })),
         field("Ký tên (lưu cho lần sau)", h("input", { maxlength: 30, value: o.sign || "", placeholder: "VD: Cô Thảo", oninput: e => { o.sign = e.target.value; clearTimeout(tmr); tmr = setTimeout(() => { saveC(); render(); }, 400); } }))),
       h("div.dd-foot",
