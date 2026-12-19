@@ -1,7 +1,7 @@
 /* Khu của cô › 🌸 Điểm danh & thu chi (chỉ cô thấy)
    - Mỗi học viên một thẻ riêng: 1 khoá = 8 buổi. "Đã học" ghi ngày, "Dời lịch" ghi lý do (không tính buổi).
    - Học phí đi theo 8 buổi, không theo lịch tháng: đủ 8/8 là tự sang khoá mới; mỗi khoá có ô "Đã đóng" để tick nhanh (học phí tính theo khoá).
-   - Nút 📥 trên mỗi thẻ: tải phiếu nhỏ (ảnh PNG) gửi phụ huynh, có ngày đã học, ngày dời, học phí khoá mới (không ghi ngày đã đóng).
+   - Nút 📥 trên mỗi thẻ: tải phiếu nhỏ (ảnh PNG) gửi phụ huynh, có ngày đã học và ngày dời (không ghi học phí).
    - Giờ trống trong tuần (từ lịch học cố định của từng em) + ô ghi chú cho giờ trống.
    - Thu chi theo tháng: học phí đã thu + khoản thu khác, trừ các khoản chi cô tự thêm/sửa/xoá.
    - Lưu trữ: Google Sheet của cô qua Apps Script (trang tính ddLearners, ddMeta), chỉ mật khẩu cô đọc/ghi được.
@@ -82,7 +82,7 @@
       slotNotes: {},
       reminder: "Cô chào {ten} ạ 🌷 {ten} đã học đủ 8 buổi (từ {tungay} đến {denngay}). Học phí khoá tiếp theo là {hocphi}. Cô cảm ơn nhiều ạ!",
       incomes: [], expenses: [],
-      slip: { why: true, fee: true, sign: "" }
+      slip: { why: true, sign: "" }
     };
   }
   function fixCfg(c) {
@@ -751,7 +751,7 @@
         h("button.dd-btn.pink", { onclick: () => { copyText(text); } }, "📋 Sao chép"))), { wide: true });
   }
 
-  /* ---------- 📥 Phiếu nhỏ gửi phụ huynh: ảnh PNG có ngày đã học, ngày dời, học phí ---------- */
+  /* ---------- 📥 Phiếu nhỏ gửi phụ huynh: ảnh PNG có ngày đã học và ngày dời (không ghi học phí) ---------- */
   /* khoá nên in mặc định: khoá đang học nếu đã có buổi, không thì khoá vừa xong */
   function slipCourses(l) {
     return l.courses.filter(c => c.s.length || (c.mv || []).length || c === lastC(l));
@@ -798,14 +798,12 @@
     });
     ctx.font = "italic 600 12.5px " + bf;
     const msgLines = msg ? wrapText(ctx, "“" + msg + "”", W - 2 * P - 20) : [];
-    const feeLines = [];
-    // phụ huynh chỉ thấy mức học phí khoá mới, không thấy ngày cô đã nhận tiền
-    if (o.fee && +l.fee) feeLines.push("💌 Học phí khoá mới (khoá " + (c.n + 1) + "): " + money(l.fee));
-    const fees = feeLines.filter(Boolean);
+    // phiếu cho phụ huynh chỉ tới phần dời lịch: không ghi học phí, không ghi ngày cô nhận tiền
+    const hasPlan = sess.some(x => x.k === "plan");
     let H = 16 + 64 + 14 + 20 + 2 * 50 + 12 + 18;
     if (moves.length) H += 24 + mvLines.reduce((n, x) => n + x.length, 0) * 17 + 6;
     else H += 22;
-    if (fees.length) H += 10 + fees.length * 20;
+    if (!hasPlan) H -= 14;   // khoá không còn ngày dự kiến thì bỏ dòng chú thích
     if (msgLines.length) H += 12 + msgLines.length * 17;
     H += 34;
     cv.width = W * SC; cv.height = H * SC; ctx.scale(SC, SC);
@@ -860,9 +858,11 @@
       ctx.textAlign = "left";
     });
     y += 2 * gh + 8 + 10;
-    ctx.font = "700 10px " + bf; ctx.fillStyle = "#9AA1B5";
-    ctx.fillText("Ô xanh: đã học · Ô viền chấm: ngày dự kiến", P + 6, y + 4);
-    y += 14;
+    if (hasPlan) {
+      ctx.font = "700 10px " + bf; ctx.fillStyle = "#9AA1B5";
+      ctx.fillText("Ô xanh: đã học · Ô viền chấm: ngày dự kiến", P + 6, y + 4);
+      y += 14;
+    }
 
     // ngày dời
     if (moves.length) {
@@ -876,20 +876,6 @@
       y += 6;
     } else {
       y += 8; ctx.fillStyle = "#9AA1B5"; ctx.font = "700 12px " + bf; ctx.fillText("Khoá này chưa dời buổi nào 🌷", P + 6, y + 6); y += 14;
-    }
-
-    // học phí
-    if (fees.length) {
-      y += 10;
-      fees.forEach(t => {
-        ctx.font = "800 12px " + bf;
-        if (ctx.measureText(t).width > W - 2 * P - 30) t = t.replace(/ \(khoá \d+\)/, "");
-        const paid = t.startsWith("✓");
-        ctx.font = "800 12px " + bf; const tw = ctx.measureText(t).width + 20;
-        ctx.fillStyle = paid ? "#DDF4EA" : "#FFE3EC"; rrect(ctx, P + 4, y - 2, Math.min(tw, W - 2 * P - 8), 18, 9); ctx.fill();
-        ctx.fillStyle = paid ? "#24745D" : "#B9406F"; ctx.fillText(t, P + 14, y + 11);
-        y += 20;
-      });
     }
 
     // lời nhắn
@@ -916,7 +902,7 @@
     let blob = null, seq = 0;
     const render = async () => {
       const my = ++seq;
-      const cv = await drawSlip(l, c, { why: o.why, fee: o.fee, sign: o.sign, msg });
+      const cv = await drawSlip(l, c, { why: o.why, sign: o.sign, msg });
       if (my !== seq) return;
       if (!cv) { note.textContent = "Máy này chưa vẽ được phiếu, cô thử trình duyệt Chrome nhé."; return; }
       img.src = cv.toDataURL("image/png"); note.textContent = "";
@@ -945,7 +931,7 @@
       pick,
       h("div.dd-slipwrap", img, note),
       h("div.dd-slipopts",
-        chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí khoá mới"),
+        chk("why", "Ghi lý do dời"),
         field("Lời nhắn ngắn (không bắt buộc)", h("input", { maxlength: 90, placeholder: "VD: Bé phát âm tiến bộ lắm ạ!", oninput: e => { msg = e.target.value; clearTimeout(tmr); tmr = setTimeout(render, 300); } })),
         field("Ký tên (lưu cho lần sau)", h("input", { maxlength: 30, value: o.sign || "", placeholder: "VD: Cô Thảo", oninput: e => { o.sign = e.target.value; clearTimeout(tmr); tmr = setTimeout(() => { saveC(); render(); }, 400); } }))),
       h("div.dd-foot",
