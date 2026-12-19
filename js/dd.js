@@ -926,7 +926,8 @@
       blob = await new Promise(r => cv.toBlob ? cv.toBlob(r, "image/png") : r(null));
     };
     const fname = () => "phieu-" + (keyOf(l.name) || "hoc-vien").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-khoa-" + c.n + ".png";
-    const download = () => {
+    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const fileDownload = () => {
       const url = blob ? URL.createObjectURL(blob) : img.src;
       if (!url) return;
       const a = h("a", { href: url, download: fname() });
@@ -934,12 +935,25 @@
       setTimeout(() => { if (blob) URL.revokeObjectURL(url); a.remove(); }, 1500);
       toast("Đã tải phiếu ✓");
     };
-    const canShare = () => { try { return !!(blob && navigator.canShare && navigator.canShare({ files: [new File([blob], fname(), { type: "image/png" })] })); } catch (e) { return false; } };
-    const share = async () => {
-      if (!canShare()) { download(); return; }
-      try { await navigator.share({ files: [new File([blob], fname(), { type: "image/png" })], title: "Phiếu học tập · " + l.name }); }
-      catch (e) { if (e && e.name !== "AbortError") download(); }
+    /* iPhone: tải file chỉ vào app Tệp, nên mở ảnh to để cô nhấn giữ → Thêm vào Ảnh */
+    const showFull = () => {
+      if (!img.src) return;
+      const ov = h("div.dd-slipfull", { onclick: () => ov.remove() },
+        h("img", { src: img.src, alt: "Phiếu của " + l.name }),
+        h("div.tip", "Nhấn giữ ảnh → chọn “Thêm vào Ảnh” (Lưu hình ảnh)"),
+        h("button.dd-btn.soft", { type: "button" }, "Đóng"));
+      document.body.appendChild(ov);
     };
+    const pngFile = () => new File([blob], fname(), { type: "image/png" });
+    const canShare = () => { try { return !!(blob && navigator.canShare && navigator.share && navigator.canShare({ files: [pngFile()] })); } catch (e) { return false; } };
+    const fallback = () => (isIOS ? showFull() : fileDownload());
+    const share = async () => {
+      if (!canShare()) { fallback(); return; }
+      try { await navigator.share({ files: [pngFile()] }); }
+      catch (e) { if (e && e.name !== "AbortError") fallback(); }
+    };
+    /* Tải về: máy tính/Android tải file PNG; iPhone mở bảng chia sẻ để chọn "Lưu hình ảnh" vào Ảnh */
+    const download = () => { if (isIOS) share(); else fileDownload(); };
     const chk = (key, label) => h("label.dd-chk", h("input", { type: "checkbox", checked: !!o[key], onchange: e => { o[key] = e.target.checked; saveC(); render(); } }), h("span", label));
     const pick = list.length > 1 ? seg(list.slice(-4).map(x => [x, "Khoá " + x.n]), c, v => { c = v; render(); }) : null;
     let tmr = 0, ftmr = 0, ready = false;
@@ -957,6 +971,7 @@
       h("h3", "📥 Phiếu gửi phụ huynh · " + l.name),
       pick,
       h("div.dd-slipwrap", img, note),
+      isIOS ? h("div.dd-help", { style: "text-align:center;margin-top:-4px" }, "Trên iPhone: bấm 📥 Tải về rồi chọn “Lưu hình ảnh”, hoặc nhấn giữ ảnh phiếu → Thêm vào Ảnh.") : null,
       h("div.dd-slipopts",
         chk("why", "Ghi lý do dời"), chk("fee", "Ghi học phí khoá mới"),
         feeBox,

@@ -284,3 +284,7 @@ button.dd-dot{cursor:pointer}
 .dd-slipopts .dd-chk{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;cursor:pointer;margin-right:12px}
 .dd-slipopts label:not(.dd-chk){display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--soft)}
 .dd-slipopts input:not([type=checkbox]){border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;color:var(--ink)}
+.dd-slipfull{position:fixed;inset:0;z-index:9999;background:rgba(43,53,80,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;-webkit-touch-callout:default}
+.dd-slipfull img{max-width:min(92vw,420px);max-height:72vh;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.dd-slipfull .tip{color:#fff;font-weight:800;font-size:15px;text-align:center;max-width:320px}
+.dd-slipimg{-webkit-touch-callout:default}

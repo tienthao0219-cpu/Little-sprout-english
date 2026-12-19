@@ -454,4 +454,4 @@ Vào ⚙️ Cài đặt → **Nhập từ file** → chọn file `thu-chi-ban-da
 ## 📥 Phiếu gửi phụ huynh
 - Bấm nút 📥 trên thẻ học viên (hoặc ⋯ → 📥 Phiếu) để xem phiếu nhỏ của khoá đang học: 8 buổi (ô xanh là đã học, ô viền chấm là ngày dự kiến), các ngày đã dời và một dòng học phí khoá mới (không ghi ngày cô đã nhận tiền). Khi khoá đã đủ 8 buổi, dòng chú thích ô dự kiến tự ẩn.
 - Có thể bỏ "Ghi lý do dời" hoặc "Ghi học phí khoá mới". Lời nhắn và chữ ký chỉ hiện trên phiếu khi cô có gõ (chữ ký được nhớ cho lần sau). Ô "Học phí khoá mới" ngay trong khung tạo phiếu dùng để sửa học phí của bạn đó cho khoá mới và các khoá sau (khác với hộp "Học phí khoá N" là số tiền khoá đó đã đóng).
-- Bấm **📥 Tải về** để lưu ảnh PNG, hoặc **📤 Gửi** trên điện thoại để gửi thẳng qua Zalo.
+- Bấm **📥 Tải về** để lưu ảnh PNG, hoặc **📤 Gửi** trên điện thoại để gửi thẳng qua Zalo. Trên iPhone, nút Tải về mở bảng chia sẻ để chọn **Lưu hình ảnh** (vào app Ảnh); nếu không thấy thì phiếu mở to ra, cô nhấn giữ ảnh → Thêm vào Ảnh.
