@@ -644,7 +644,7 @@ function typeSupported(t){
 }
 let store = (function(){
   try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.words) return s; }catch(e){}
-  return {words:{}, sessions:0, xp:0, sel:null, size:20, types:null, sound:true, tab:'quest'};
+  return {words:{}, sessions:0, xp:0, sel:null, size:20, types:null, sound:true, tab:'quest', mix:false};
 })();
 if(!Array.isArray(store.sel)) store.sel = [TOPICS[0].id];
 store.sel = store.sel.filter(id=>topicById(id));
@@ -758,6 +758,27 @@ function sessionCount(sel, pool){
   return Math.min(store.size, pool.length);
 }
 
+/* Ôn tổng hợp: chia đều số từ cho từng unit đã tick (trong mỗi unit vẫn ưu tiên từ yếu / lâu chưa gặp) */
+function unitOfIn(w, scope){
+  const t = scope.map(topicById).find(t=>t && w.topics.indexOf(t.id)>=0);
+  return t ? t.n : topicById(w.topics[0]).n;
+}
+function pickBalanced(pool, n, scope){
+  const by = {};
+  pool.forEach(w=>{ const u = unitOfIn(w, scope); (by[u] = by[u] || []).push(w); });
+  const us = Object.keys(by);
+  if(us.length<2) return pickWords(pool, n);
+  const quota = {}; us.forEach(u=>quota[u]=0);
+  let left = Math.min(n, pool.length);
+  while(left>0){                       // chia vòng quanh, unit nào hết từ thì bỏ qua
+    const open = shuffle(us.filter(u=>quota[u]<by[u].length));
+    if(!open.length) break;
+    for(const u of open){ if(left<=0) break; quota[u]++; left--; }
+  }
+  const out = []; us.forEach(u=>{ if(quota[u]) pickWords(by[u], quota[u]).forEach(w=>out.push(w)); });
+  return shuffle(out);
+}
+
 /* ---------- Chọn dạng bài ---------- */
 //            hộp 0 → 5 (từ càng thuộc thì dạng khó càng hay gặp)
 const TW = {lw:[5,4,3,2,1,1], lp:[5,4,3,2,2,2], en2vi:[4,4,3,2,1,1], vi2en:[3,3,3,3,3,3], missing:[3,4,4,4,4,4], scramble:[2,3,4,4,4,4], type:[1,2,3,4,5,5], listen:[1,2,3,4,5,5], match:[3,3,3,2,2,2]};
@@ -824,12 +845,13 @@ function startSession(opts){
   endG(); resumeGame();
   store.sessions++;
   const n = review ? pool.length : sessionCount(scope, pool);
-  const words = review ? shuffle(pool.slice()) : pickWords(pool, n);
+  const mixed = !review && store.mix && unitCount(scope)>=2;
+  const words = review ? shuffle(pool.slice()) : (mixed ? pickBalanced(pool, n, scope) : pickWords(pool, n));
   S = {
     n, review, pool, scope, topicOnly: opts.scope ? opts.scope.slice() : (opts.topic ? [opts.topic] : null), types: store.types.filter(typeSupported),
     matchOk: distinctTexts(pool.length>=4 ? pool : WORDS)>=4,
     queue: words.map(w=>({w, attempt:1, avoid:''})),
-    idx:0, done:0, score:0, streak:0, best:0, results:{}, prevType:'', startedPoolSize: pool.length,
+    mixed, idx:0, done:0, score:0, streak:0, best:0, results:{}, prevType:'', startedPoolSize: pool.length,
     order: words.map(w=>w.id), status:{}, hist:[], hv:-1, live:null
   };
   save();
@@ -1259,6 +1281,14 @@ function renderResult(){
   const missed = res.filter(r=>!r.ok);
   const allRv = reviewIds();
   const msg = ['Cố gắng thêm nhé, bạn sẽ làm tốt hơn!','Khá lắm! Luyện thêm một chút nữa nhé.','Giỏi lắm! Gần như hoàn hảo!','Xuất sắc! Bạn thật tuyệt vời!'][stars];
+  let byUnit = '';
+  if(!S.review && S.scope && unitCount(S.scope)>=2){
+    const rows = {}; res.forEach(r=>{ const u = unitOfIn(r.w, S.scope); const o = rows[u] = rows[u] || {n:0, ok:0, bad:[]}; o.n++; if(r.ok) o.ok++; else o.bad.push(r.w.w); });
+    byUnit = `<h2 style="text-align:left;font-size:19px">📊 Tổng hợp theo unit${S.mixed?' (ôn tổng hợp)':''}</h2><div class="wlist">` + Object.keys(rows).map(Number).sort((x,y)=>x-y).map(u=>{
+      const o = rows[u], t = UNITN(u).first;
+      return `<div class="rtopic"><div class="rt-h">${esc(t.icon+' Unit '+u+' · '+t.name)} · <b>${o.ok}/${o.n}</b> đúng ngay lần đầu</div>${o.bad.length?`<div class="wr"><span class="e">Cần ôn: <span class="red">${o.bad.map(esc).join(', ')}</span></span></div>`:''}</div>`;
+    }).join('') + '</div>';
+  }
   let cover = '';
   if(!S.review){
     const pool = poolOf(S.scope || store.sel); const seen = pool.filter(w=>getP(w.id).seen>0).length;
@@ -1274,6 +1304,7 @@ function renderResult(){
       <div><b>${Math.round(acc*100)}%</b><span>Chính xác</span></div>
       <div><b>🔥 ${S.best}</b><span>Chuỗi đúng dài nhất</span></div>
     </div>
+    ${byUnit}
     ${missed.length?`<h2 style="text-align:left;font-size:19px">📌 Từ vựng làm sai, xếp theo unit</h2><div class="wlist">${groupedMissedHtml(missed.map(r=>r.w))}</div>`:`<p><b>Không sai từ nào!</b> 🎉</p>`}
     ${cover}
     <div class="rbtns">
@@ -1352,6 +1383,9 @@ function renderHome(){
     : (k===0 ? '<p class="note">Hãy tick ít nhất 1 unit ở trên.</p>'
         : `<div class="seg">${[10,20,30].map(s=>`<button class="${store.size===s?'on':''}" data-act="size" data-n="${s}">${s} từ</button>`).join('')}</div>
     <p class="note">Từ 4 unit trở lên: em tự chọn số từ mỗi lượt. (Chọn 1–3 unit thì hệ thống tự tính: 100% · 80% · 70% số từ.)</p>`);
+  const mixHtml = (k>=2) ? `<div class="sec-h"><h2>Cách ra từ</h2></div>
+    <div class="seg"><button class="${store.mix?'':'on'}" data-act="mix" data-v="0">🎯 Ưu tiên từ mới/yếu</button><button class="${store.mix?'on':''}" data-act="mix" data-v="1">🔀 Ôn tổng hợp</button></div>
+    <p class="note">${store.mix?`Ôn tổng hợp: mỗi lượt chia <b>đều</b> số từ cho cả <b>${k}</b> unit đã tick, nên không unit nào bị bỏ quên.`:'Ưu tiên từ chưa luyện hoặc hay sai (unit mới luyện sẽ ra nhiều hơn). Chọn “Ôn tổng hợp” để chia đều các unit.'}</p>` : '';
   const foot = `<div class="foot">Tiến độ được lưu ngay trên thiết bị này. <button class="link" data-act="reset">Xóa tiến độ</button></div>`;
   const tplHtml = !HAS_GAMES ? '' : `
     <div class="sec-h"><h2>🎯 Trò chơi của Little Sprout</h2></div>
@@ -1376,6 +1410,7 @@ function renderHome(){
     ${rvHtml}
     <div class="sec-h"><h2>3. Số từ mỗi lượt</h2></div>
     ${sizeHtml}
+    ${mixHtml}
     ${foot}
     <div class="startbar"><div class="inner two"><button class="btn" data-act="flash" ${pool.length?'':'disabled'} title="Xem lại từ vựng trước khi làm bài">📇 Flashcard</button><button class="btn primary big" data-act="start" ${(!pool.length||!store.types.length)?'disabled':''}>${pool.length?`▶ Practice · ${n} từ`:'Hãy tick ít nhất 1 unit'}</button></div></div>`}`;
 }
@@ -1844,6 +1879,7 @@ const H = {
   selAll(){ store.sel = TOPICS.map(t=>t.id); save(); renderHome(); },
   selNone(){ store.sel = []; save(); renderHome(); },
   size(el){ store.size = +el.dataset.n; save(); renderHome(); },
+  mix(el){ store.mix = el.dataset.v==='1'; save(); renderHome(); },
   toggleType(el){
     const t = el.dataset.t, i = store.types.indexOf(t);
     if(i>=0){ if(store.types.length>1) store.types.splice(i,1); } else store.types.push(t);
