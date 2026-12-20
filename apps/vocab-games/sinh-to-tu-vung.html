@@ -787,7 +787,6 @@ function reveal(correct){
   $("nextBtn").textContent = idx>=order.length-1 ? "🏁 See results" : "Next smoothie ➡";
   if(correct){ sTada(); const r=$("cupWrap").getBoundingClientRect(), m=$("main").getBoundingClientRect(); burst(r.left-m.left+r.width/2, r.top-m.top+r.height*.35, ["⭐","✨","🍓","💖","🍹"], 22); toast(`Great job! +${st}⭐`); }
   else { sDing(); toast("Here’s the answer 👀"); }
-  setTimeout(()=>say(w.word), correct?650:300);
 }
 $("sayBtn").onclick=()=>say(cur().word);
 $("againBtn").onclick=()=>{ setupRound(false); };

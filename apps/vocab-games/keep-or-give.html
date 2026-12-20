@@ -828,7 +828,6 @@ function judge(ok,override){
   const Q=curQ; if(Q.done&&!override) return; Q.done=true; const t=T[turn];
   if(Q.t==="pic"){ setZoom(1); const h=$("hintBtn"); if(h) h.remove(); }
   if(Q.ui!=="open") $("qReveal").innerHTML=`<div class="reveal">${ok?"🎉 ":"💡 "}${Q.reveal}</div>`;
-  if(Q.speakAfter&&!override) setTimeout(()=>speak(Q.speakAfter),400);
   if(override){ const r=reviewed[reviewed.length-1]; if(r) r.ok=true; } else reviewed.push({k:Q.key,ok});
   const bx=$("qBtns"); bx.innerHTML="";
   if(ok){ t.right++; sfx.right(); const m=center($("qPanel")); burst(m.x,m.y-60,["⭐","✨","🎀"],16);

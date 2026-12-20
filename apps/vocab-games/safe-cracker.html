@@ -1061,7 +1061,7 @@ function openSafe(good){
   setTimeout(function(){ if(tok!==roundToken) return;
     cardT=tNow; opened=true; phase="open";
     var an=$("answer"); an.textContent=round.w.word; an.classList.add("on");
-    say(round.w.word); if(good) setTimeout(function(){ if(tok===roundToken) sTada(); },300);
+    if(good) setTimeout(function(){ if(tok===roundToken) sTada(); },300);
     toast(good? ("🎉 Safe cracked! +"+st+"⭐"+(round.busted?" (just in time!)":"")) : "👀 Here's the answer!");
     showCtl("ctlNext"); $("nextBtn").textContent= ri>=plan.length-1 ? "🏁 See results" : "Next safe ➡";
     updateButtons();

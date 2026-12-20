@@ -742,7 +742,7 @@ function reveal(correct){
   let st=0;
   if(correct){ st = tries<=1?3 : tries===2?2 : 1; totalStars+=st; }
   results.push({word:w, stars:st});
-  sWhoosh(); setTimeout(()=>{ correct?sTada():sSoft(); say(w); }, 450);
+  sWhoosh(); setTimeout(()=>{ correct?sTada():sSoft(); }, 450);
   setTimeout(()=>{
     const a=$("answer"); a.textContent=w; a.className="answer show";
     $("hintTxt").textContent="";

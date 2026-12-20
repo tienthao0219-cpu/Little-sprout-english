@@ -966,9 +966,19 @@ function rightText(key){const s=secOf(key),i=+key.split('-')[1];
   case'box':return s.a[i];case'error':{const it=s.items[i];return L[it.a]+' → '+it.fix}default:return s.items[i].a}}
 /* ---- Báo kết quả về website Little Sprout English ---- */
 window.LSE_REPORT={
- answer:function(qid,topic,ok,text){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160)},"*")}catch(e){}},
+ answer:function(qid,topic,ok,text,ans,key){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160),ans:String(ans==null?"":ans).slice(0,100),key:String(key==null?"":key).slice(0,100)},"*")}catch(e){}},
  finish:function(score,max){try{parent.postMessage({lse:1,kind:"finish",score:+score||0,max:+max||0},"*")}catch(e){}}
 };
+/* ---- Chữ gửi về báo cáo của cô: nội dung câu, em chọn/viết gì, đáp án đúng (chữ thường, không HTML) ---- */
+const rpT=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+function rpPick(key,v){const b=ex.querySelector(`[data-pick="${key}"][data-v="${v}"]`);if(!b)return String(v);const c=b.cloneNode(true);const lb=c.querySelector('i,b');const lab=lb?rpT(lb.textContent):'';if(lb)lb.remove();c.querySelectorAll('svg,img,.tick').forEach(x=>x.remove());const t=rpT(c.textContent);return lab&&t?lab+'. '+t:lab?'Tranh '+lab:(t||String(v))}
+function rpGiven(key,v,join){if(v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length))return '(bỏ trống)';if(Array.isArray(v)){const src=srcOf(key);return v.map(j=>src[j]).join(join)}if(typeof v==='number')return rpPick(key,v);return rpT(v)}
+function rpQ(key){const el=ex.querySelector(`[data-k="${key}"]`);
+ if(!el){const sel=ex.querySelector(`[data-in="${key}"]`),box=sel&&sel.closest('.passage,.sent,.it');if(!box)return '';const c=box.cloneNode(true);c.querySelectorAll('[data-in]').forEach(x=>x.replaceWith(x.dataset.in===key?' ___ ':' … '));c.querySelectorAll('.fb').forEach(x=>x.remove());const t=rpT(c.textContent),i=t.indexOf('___');return 'Chỗ trống: '+(i<0?t.slice(0,110):(i>55?'…':'')+t.slice(Math.max(0,i-55),i+60)+(i+60<t.length?'…':''))}
+ const c=el.cloneNode(true);c.querySelectorAll('div,p,br,li,label,figcaption').forEach(x=>x.after(' '));const tl=[...c.querySelectorAll('[data-tile]')].map(x=>rpT(x.textContent)).filter(Boolean);const opts=[...c.querySelectorAll('[data-pick]')].map(b=>{const d=b.cloneNode(true);const lb=d.querySelector('i,b');const lab=lb?rpT(lb.textContent):'';if(lb)lb.remove();d.querySelectorAll('svg,img').forEach(x=>x.remove());const t=rpT(d.textContent);return t?(lab?lab+'. ':'')+t:''}).filter(Boolean);
+ c.querySelectorAll('.fb,.script,.opts,.pics,.tiles,.n,.tag-ex,.play,button.mini,.row,.build,[data-build]').forEach(x=>x.remove());c.querySelectorAll('input,select').forEach(x=>x.replaceWith(' ___ '));
+ let t=rpT(c.textContent);if(opts.length&&!c.querySelector('.esent'))t+=(t?' ':'')+'('+opts.join(' / ')+')';if(tl.length)t+=(t?' ':'')+'['+tl.join(' / ')+']';return t.slice(0,130)}
+
 function grade(scroll){
  st.done=true;save();stopSpeech();ex.classList.add('locked');
  ex.querySelectorAll('input.blank,select.blank').forEach(x=>x.disabled=true);
@@ -980,7 +990,7 @@ function grade(scroll){
  E.secs.forEach((s,k)=>{if(s.type!=='box')return;const box=ex.querySelector(`[data-k="${k}-box"]`);const ks=KEYS.filter(x=>x.startsWith(k+'-'));const r=ks.map(x=>[x.split('-')[1],correct(x)]);
   box.classList.add(r.every(x=>x[1])?'ok':'bad');box.querySelector('.fb').textContent=r.map(([n,c])=>`(${n}) ${s.a[n]} ${c?'✓':'✗'}`).join(' · ')});
  const total=KEYS.length,ten=Math.round(ok/total*10*4)/4;
- try{KEYS.forEach(key=>{const k=+key.split('-')[0],s=E.secs[k];LSE_REPORT.answer(E.id+':'+key,E.name+' – Q'+(k+1)+'. '+(s.title||TITLES[s.type]),correct(key),E.name+' · Q'+(k+1)+' · câu '+key.split('-')[1]);});LSE_REPORT.finish(ok,total)}catch(e){}
+ try{KEYS.forEach(key=>{const k=+key.split('-')[0],s=E.secs[k],i=+key.split('-')[1],c=correct(key);let g='';if(!c){g=rpGiven(key,st.a[key],s.type==='letters'?'':' ');if(s.type==='error')g=(st.a[key]===undefined?'(chưa chọn chỗ sai)':rpPick(key,st.a[key]))+' → '+(rpT(st.a[key+'-f'])||'(chưa sửa)')}LSE_REPORT.answer(E.id+':'+key,'Q'+(k+1)+'. '+(s.title||TITLES[s.type]),c,E.name+' · Câu '+(k+1)+'.'+(s.type==='box'?i:num(s,i))+': '+(rpQ(key)||TITLES[s.type]),c?'':g,c?'':rightText(key));});LSE_REPORT.finish(ok,total)}catch(e){}
  const w=ls.get('hk1g4-who',{});const name=w.nm?esc(w.nm)+(w.cl?' – lớp '+esc(w.cl):''):'Kết quả của em';
  const praise=ten>=9?'Xuất sắc! Em làm rất tốt.':ten>=7?'Tốt lắm! Xem lại vài câu sai nhé.':ten>=5?'Khá rồi! Ôn lại các câu sai để tiến bộ hơn.':'Cố lên! Em xem đáp án và làm lại nhé.';
  const Rb=$('result');Rb.hidden=false;$('submitBox').hidden=true;

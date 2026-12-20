@@ -768,7 +768,7 @@ t:[["Hurry up, or you will miss the bus to the ethnic minority village.","If",["
 ADD.forEach((a,i)=>{const T=TESTS[i];T.p.push(...a.p);T.m.push(...a.m);T.w.push(...a.w);T.g=a.g;T.r.q.push(...a.r);T.t.push(...a.t);});
 
 
-window.LSE_REPORT={answer:function(qid,topic,ok,text){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160)},"*")}catch(e){}},finish:function(score,max){try{parent.postMessage({lse:1,kind:"finish",score:+score||0,max:+max||0},"*")}catch(e){}}};
+window.LSE_REPORT={answer:function(qid,topic,ok,text,ans,key){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160),ans:String(ans==null?"":ans).slice(0,100),key:String(key==null?"":key).slice(0,100)},"*")}catch(e){}},finish:function(score,max){try{parent.postMessage({lse:1,kind:"finish",score:+score||0,max:+max||0},"*")}catch(e){}}};
 const SECT=[
  {k:"p",part:"A",title:"I. Pronunciation",en:"Choose the word whose underlined part is pronounced differently from the others.",vi:"Chọn từ có phần gạch chân phát âm khác (có đuôi -ed và âm oo)."},
  {k:"s",part:"A",title:"II. Word stress",en:"Choose the word whose main stress is in a different position from the others.",vi:"Chọn từ có trọng âm chính rơi vào vị trí khác."},
@@ -843,38 +843,38 @@ function startTest(ti){
   if(S.part!==lastPart){lastPart=S.part;h+=`<div class="part"><span class="tag">PART ${S.part}</span><h3>${PARTS[S.part]}</h3></div>`}
   h+=`<section class="sec" style="background:${COLORS[si]}"><h4>${S.title}</h4><p class="vi"><i>${S.en}</i><br>${S.vi}</p>`;
   if(S.k==="p"||S.k==="s"){
-   T[S.k].forEach(([ws,a])=>{n++;const id=items.length;items.push({type:"mc",ans:a,shown:ws.map(w=>S.k==="p"?und(w):esc(w)),sec:si});
+   T[S.k].forEach(([ws,a])=>{n++;const id=items.length;items.push({type:"mc",ans:a,shown:ws.map(w=>S.k==="p"?und(w):esc(w)),raw:ws,qt:(S.k==="p"?"Chọn từ có phần gạch chân [ ] phát âm khác: ":"Chọn từ có trọng âm khác: ")+ws.join(" / "),sec:si});
     h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span></div><div class="opts four keep">${ws.map((w,j)=>`<button class="opt" onclick="pick(${id},${j})"><span class="l">${L[j]}.</span>${S.k==="p"?und(w):esc(w)}</button>`).join("")}</div><div class="fbk"></div></div>`});
   }else if(S.k==="m"||S.k==="c"||S.k==="k"){
-   T[S.k].forEach(([q,opts])=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),sec:si});
+   T[S.k].forEach(([q,opts])=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),raw:sh.map(x=>x.o),qt:(S.k==="k"?"Câu gần nghĩa nhất với: ":"")+q,sec:si});
     const stem=esc(q).replace(/___/g,'<span class="blank"></span>');
     const cls=S.k==="m"&&sh.every(x=>x.o.length<16)?"opts four":S.k==="m"?"opts":"opts one";
     h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span>${stem}</div><div class="${cls}">${sh.map((x,j)=>`<button class="opt" onclick="pick(${id},${j})"><span class="l">${L[j]}.</span>${esc(x.o)}</button>`).join("")}</div><div class="fbk"></div></div>`});
   }else if(S.k==="w"){
-   T.w.forEach(([q,cue,opts])=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),sec:si});
+   T.w.forEach(([q,cue,opts])=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),raw:sh.map(x=>x.o),qt:q+" ("+cue+")",sec:si});
     h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span>${esc(q).replace(/___/g,'<span class="blank"></span>')}<span class="cue">(${cue})</span></div><div class="opts four">${sh.map((x,j)=>`<button class="opt" onclick="pick(${id},${j})"><span class="l">${L[j]}.</span>${esc(x.o)}</button>`).join("")}</div><div class="fbk"></div></div>`});
   }else if(S.k==="g"){
    let k=0;const txt=esc(T.g.t).replace(/\((\d)\) ___/g,(m,d)=>`<b>(${d})</b> <span class="blank"></span>`);
    h+=`<div class="passage">${txt}</div>`;
-   T.g.q.forEach((opts,bi)=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),sec:si});
+   T.g.q.forEach((opts,bi)=>{n++;const id=items.length;const sh=shuf(opts.map((o,j)=>({o,j})));const a=sh.findIndex(x=>x.j===0);items.push({type:"mc",ans:a,shown:sh.map(x=>esc(x.o)),raw:sh.map(x=>x.o),qt:"Đọc điền từ, chỗ trống ("+(bi+1)+"): "+gapCtx(T.g.t,bi+1),sec:si});
     h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span>Gap (${bi+1})</div><div class="opts four">${sh.map((x,j)=>`<button class="opt" onclick="pick(${id},${j})"><span class="l">${L[j]}.</span>${esc(x.o)}</button>`).join("")}</div><div class="fbk"></div></div>`});
   }else if(S.k==="r"){
    h+=`<div class="passage">${esc(T.r.t)}</div>`;
    const tf=T.r.q.some(x=>typeof x[1]==="string");
    if(tf)h+=`<p class="vi" style="margin-top:4px">Chọn <b>True</b> (đúng) hoặc <b>False</b> (sai) theo nội dung bài đọc.</p>`;
    T.r.q.forEach(([q,x])=>{n++;const id=items.length;
-    if(typeof x==="string"){const a=x==="T"?0:1;items.push({type:"mc",ans:a,shown:["True","False"],sec:si});
+    if(typeof x==="string"){const a=x==="T"?0:1;items.push({type:"mc",ans:a,shown:["True","False"],raw:["True","False"],tf:1,qt:"True/False: "+q,sec:si});
      h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span>${esc(q)}</div><div class="opts four keep"><button class="opt" onclick="pick(${id},0)"><span class="l">T.</span>True</button><button class="opt" onclick="pick(${id},1)"><span class="l">F.</span>False</button></div><div class="fbk"></div></div>`;}
-    else{const sh=shuf(x.map((o,j)=>({o,j})));const a=sh.findIndex(y=>y.j===0);items.push({type:"mc",ans:a,shown:sh.map(y=>esc(y.o)),sec:si});
+    else{const sh=shuf(x.map((o,j)=>({o,j})));const a=sh.findIndex(y=>y.j===0);items.push({type:"mc",ans:a,shown:sh.map(y=>esc(y.o)),raw:sh.map(y=>y.o),qt:q,sec:si});
      h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span>${esc(q).replace(/___/g,'<span class="blank"></span>')}</div><div class="opts one">${sh.map((y,j)=>`<button class="opt" onclick="pick(${id},${j})"><span class="l">${L[j]}.</span>${esc(y.o)}</button>`).join("")}</div><div class="fbk"></div></div>`;}
    });
   }else if(S.k==="o"){
    T.o.forEach(([tiles,answers,end])=>{n++;const id=items.length;let sh=shuf(tiles.map((t,j)=>({t,j})));
     for(let g=0;g<5&&answers.some(a=>norm(sh.map(x=>x.t).join(" "))===norm(a));g++)sh=shuf(sh);
-    items.push({type:"order",tiles:sh.map(x=>x.t),answers,end,seq:[],sec:si});
+    items.push({type:"order",tiles:sh.map(x=>x.t),answers,end,seq:[],qt:"Sắp xếp thành câu: "+tiles.join(" / "),sec:si});
     h+=`<div class="q" id="q${id}"><div class="stem"><span class="num">${n}</span><span class="vi">${tiles.length} ô chữ · dấu cuối câu: <b>${end}</b></span></div><div class="line" id="ln${id}"></div><div class="tiles" id="tl${id}">${sh.map((x,j)=>`<button class="tile" id="t${id}_${j}" onclick="tapTile(${id},${j})">${esc(x.t)}</button>`).join("")}</div><div class="fbk"></div></div>`});
   }else if(S.k==="t"){
-   T.t.forEach(([orig,pre,ans])=>{n++;const id=items.length;items.push({type:"write",pre,answers:ans,sec:si});
+   T.t.forEach(([orig,pre,ans])=>{n++;const id=items.length;items.push({type:"write",pre,answers:ans,qt:"Viết lại: "+orig+" → "+pre+" …",sec:si});
     h+=`<div class="q" id="q${id}"><div class="orig"><span class="num">${n}</span>${esc(orig)}</div><div class="wr"><span class="pre">→ ${esc(pre)}</span><input id="in${id}" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="upd()" placeholder="viết tiếp…"></div><div class="fbk"></div></div>`});
   }
   h+=`</section>`;
@@ -897,6 +897,12 @@ function askSubmit(){if(!cur||cur.done)return;const left=cur.items.length-cur.an
  else submit()}
 function closeM(){$("modal").classList.remove("show")}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+/* câu chữ gửi về báo cáo của cô: em chọn/viết gì + đáp án đúng (dạng chữ thường, không HTML) */
+function gapCtx(t,k){const m=String(t).split(/(?<=[.!?])\s+/).find(x=>x.includes("("+k+") ___"));return (m||"").replace(/\((\d)\) ___/g,(z,d)=>d==k?"___":"…").trim()}
+function reportAns(it,id){const opt=j=>it.tf?it.raw[j]:L[j]+". "+it.raw[j];
+ if(it.type==="mc")return[it.sel==null?"(bỏ trống)":opt(it.sel),opt(it.ans)];
+ if(it.type==="order")return[it.seq.length?it.seq.map(j=>it.tiles[j]).join(" ")+it.end:"(bỏ trống)",it.answers[0]+it.end];
+ const v=$("in"+id).value.trim();return[v?(norm(v).startsWith(norm(it.pre))?v:it.pre+" "+v):"(bỏ trống)",it.answers[0]]}
 function submit(){
  cur.done=true;stopTimer();const per={};let right=0;
  cur.items.forEach((it,id)=>{const q=$("q"+id);q.classList.add("done");const fb=q.querySelector(".fbk");let ok=false;
@@ -906,7 +912,7 @@ function submit(){
    fb.className="fbk "+(ok?"ok":"no");fb.innerHTML=(ok?"✔ Đúng rồi! ":"✘ Đáp án: ")+"<b>"+esc(it.answers[0])+it.end+"</b>"}
   else{const el=$("in"+id);let v=el.value.trim();const p=norm(it.pre);let full=norm(v).startsWith(p)?v:it.pre+" "+v;ok=v!==""&&it.answers.some(a=>norm(a)===norm(full));
    el.classList.add(ok?"ok":"no");el.readOnly=true;fb.className="fbk "+(ok?"ok":"no");fb.innerHTML=(ok?"✔ Đúng rồi! ":"✘ Đáp án: ")+"<b>"+esc(it.answers[0])+"</b>"+(it.answers.length>1&&!ok?`<br><small>Cũng chấp nhận: ${it.answers.slice(1).map(esc).join(" · ")}</small>`:"")}
-  try{LSE_REPORT.answer("hk1u456-d"+(cur.ti+1)+"-q"+(id+1),SECT[it.sec].title.replace(/^[IVX]+\. /,""),ok,"Đề "+(cur.ti+1)+" câu "+(id+1)+": "+(q.querySelector(".stem,.orig")||q).textContent.trim())}catch(e){}
+  try{const rr=reportAns(it,id);LSE_REPORT.answer("hk1u456-d"+(cur.ti+1)+"-q"+(id+1),SECT[it.sec].title,ok,"Đề "+(cur.ti+1)+" · Câu "+(id+1)+": "+it.qt,ok?"":rr[0],ok?"":rr[1])}catch(e){}
   if(ok)right++;const S=SECT[it.sec].title;per[S]=per[S]||[0,0];per[S][1]++;if(ok)per[S][0]++;
  });
  const score=right*10/cur.items.length;setBest(cur.ti,score);try{LSE_REPORT.finish(right,cur.items.length)}catch(e){}

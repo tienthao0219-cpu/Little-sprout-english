@@ -5932,14 +5932,24 @@ function rightText(s){const a=s.ans[0];if(s.w7)return 'cần '+W7TIP[s.w7]+' (v�
  if(r&&r.type==='tf')return a?'True':'False';return String(a)}
 /* ---- Báo kết quả về website Little Sprout English ---- */
 window.LSE_REPORT={
- answer:function(qid,topic,ok,text){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160)},"*")}catch(e){}},
+ answer:function(qid,topic,ok,text,ans,key){try{parent.postMessage({lse:1,kind:"answer",qid:String(qid),topic:String(topic||""),ok:!!ok,q:String(text||"").slice(0,160),ans:String(ans==null?"":ans).slice(0,100),key:String(key==null?"":key).slice(0,100)},"*")}catch(e){}},
  finish:function(score,max){try{parent.postMessage({lse:1,kind:"finish",score:+score||0,max:+max||0},"*")}catch(e){}}
 };
+/* ---- Chữ gửi về báo cáo của cô: nội dung câu, em chọn/viết gì, đáp án đúng (chữ thường, không HTML) ---- */
+const rpT=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+function rpPick(key,v){const b=ex.querySelector(`[data-pick="${key}"][data-v="${v}"]`);if(!b)return String(v);const c=b.cloneNode(true);const lb=c.querySelector('i,b');const lab=lb?rpT(lb.textContent):'';if(lb)lb.remove();c.querySelectorAll('svg,img,.tick').forEach(x=>x.remove());const t=rpT(c.textContent);return lab&&t?lab+'. '+t:lab?'Tranh '+lab:(t||String(v))}
+function rpGiven(key,v,join){if(v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length))return '(bỏ trống)';if(Array.isArray(v)){const src=srcOf(key);return v.map(j=>src[j]).join(join)}if(typeof v==='number')return rpPick(key,v);return rpT(v)}
+function rpQ(key){const el=ex.querySelector(`[data-k="${key}"]`);
+ if(!el){const sel=ex.querySelector(`[data-in="${key}"]`),box=sel&&sel.closest('.passage,.sent,.it');if(!box)return '';const c=box.cloneNode(true);c.querySelectorAll('[data-in]').forEach(x=>x.replaceWith(x.dataset.in===key?' ___ ':' … '));c.querySelectorAll('.fb').forEach(x=>x.remove());const t=rpT(c.textContent),i=t.indexOf('___');return 'Chỗ trống: '+(i<0?t.slice(0,110):(i>55?'…':'')+t.slice(Math.max(0,i-55),i+60)+(i+60<t.length?'…':''))}
+ const c=el.cloneNode(true);c.querySelectorAll('div,p,br,li,label,figcaption').forEach(x=>x.after(' '));const tl=[...c.querySelectorAll('[data-tile]')].map(x=>rpT(x.textContent)).filter(Boolean);const opts=[...c.querySelectorAll('[data-pick]')].map(b=>{const d=b.cloneNode(true);const lb=d.querySelector('i,b');const lab=lb?rpT(lb.textContent):'';if(lb)lb.remove();d.querySelectorAll('svg,img').forEach(x=>x.remove());const t=rpT(d.textContent);return t?(lab?lab+'. ':'')+t:''}).filter(Boolean);
+ c.querySelectorAll('.fb,.script,.opts,.pics,.tiles,.n,.tag-ex,.play,button.mini,.row,.build,[data-build]').forEach(x=>x.remove());c.querySelectorAll('input,select').forEach(x=>x.replaceWith(' ___ '));
+ let t=rpT(c.textContent);if(opts.length&&!c.querySelector('.esent'))t+=(t?' ':'')+'('+opts.join(' / ')+')';if(tl.length)t+=(t?' ':'')+'['+tl.join(' / ')+']';return t.slice(0,130)}
+
 function grade(scroll){
  st.done=true;save();stopSpeech();ex.classList.add('locked');
  ex.querySelectorAll('input.blank,select.blank').forEach(x=>x.disabled=true);
  const per={L:[0,0],R:[0,0],W:[0,0]};let ok=0,tot=0;const box={};
- for(const s of SL){if(s.open)continue;const c=correct(s);tot++;if(c)ok++;const sk=s.q<=3?'L':s.q<=6?'R':'W';per[sk][1]++;if(c)per[sk][0]++;try{LSE_REPORT.answer(E.id+':'+s.key,E.name+' – '+({L:'Nghe',R:'Đọc',W:'Viết'})[sk]+' – Q'+s.q,c,E.name+' · Q'+s.q+' · câu '+s.key)}catch(e){}
+ for(const s of SL){if(s.open)continue;const c=correct(s);tot++;if(c)ok++;const sk=s.q<=3?'L':s.q<=6?'R':'W';per[sk][1]++;if(c)per[sk][0]++;try{LSE_REPORT.answer(E.id+':'+s.key,({L:'Nghe',R:'Đọc',W:'Viết'})[sk]+' – Q'+s.q,c,E.name+' · Câu '+s.q+'.'+s.key.split('-')[1]+': '+(rpQ(s.key)||''),c?'':rpGiven(s.key,s.tiles?st.a[s.key]:val(s),' '),c?'':rightText(s))}catch(e){}
   const q=s.q,r=E['r'+q];
   if(r&&r.type==='wordbox'||s.w7){(box[q]=box[q]||[]).push([s,c]);continue}
   const it=ex.querySelector(`[data-k="${s.key}"]`);if(!it)continue;it.classList.add(c?'ok':'bad');const f=it.querySelector('.fb');if(f)f.textContent=c?'Đúng rồi!':'Đáp án: '+rightText(s);

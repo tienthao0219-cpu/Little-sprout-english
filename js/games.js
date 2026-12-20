@@ -431,7 +431,7 @@ window.LSE = window.LSE || {};
       return h("div", head, h("div.opts", st.ord.map((oi, pos) => {
         const o = q.opts[oi]; let c = "opt"; const sel = st.v === oi; if (sel) c += " sel"; const hid = st.hid && st.hid.includes(oi); if (hid) c += " dim";
         if (review) { if (sel) c += o.ok ? " k-right" : " k-wrong"; else if (o.ok && ctx.showAns) c += " k-miss"; }
-        return h("button." + cls(c), { onclick: () => { if (review || hid) return; st.v = oi; if (q.mode === "mean" && L.gx) speak(o.t); ctx.redraw(); } }, h("span.l", LET[pos]), h("span", o.t));
+        return h("button." + cls(c), { onclick: () => { if (review || hid) return; st.v = oi; ctx.redraw(); } }, h("span.l", LET[pos]), h("span", o.t));
       })));
     },
     scramble(q, st, ctx, g) {
@@ -454,7 +454,7 @@ window.LSE = window.LSE || {};
       const onFlip = cid => {
         if (review || st.lock || st.v.includes(cid >> 1) || st.open.includes(cid)) return;
         st.open.push(cid);
-        { const p = q.pairs[cid >> 1], t = (cid & 1) ? p.r : p.l; if (isEn(t) && !picNodeIs(t)) speak(t); L.sfx && L.sfx.flip(); }
+        { const p = q.pairs[cid >> 1], t = (cid & 1) ? p.r : p.l; L.sfx && L.sfx.flip(); }
         if (st.open.length === 2) {
           st.moves = (st.moves || 0) + 1;
           const a = st.open[0] >> 1, b = st.open[1] >> 1;
@@ -487,7 +487,7 @@ window.LSE = window.LSE || {};
         let str = ""; for (let k = 0; k <= n; k++) str += gen.grid[s.r + dr * k][s.c + dc * k];
         const rev = str.split("").reverse().join("");
         const wi = q.words.findIndex((w, i) => !st.v.includes(i) && (w.w === str || w.w === rev));
-        if (wi >= 0) { st.v.push(wi); L.sfx && L.sfx.ok(); speak(q.words[wi].w.toLowerCase()); }
+        if (wi >= 0) { st.v.push(wi); L.sfx && L.sfx.ok(); }
         ctx.redraw();
       };
       const grid = h("div.wsgrid", { style: "grid-template-columns:repeat(" + gen.size + ",1fr)" }, gen.grid.map((row, r) => row.map((ch, c) => {
