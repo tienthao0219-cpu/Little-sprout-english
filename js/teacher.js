@@ -1010,6 +1010,24 @@
     return { no, text };
   }
   const blankAns = v => !v || /^\(bỏ trống\)$/.test(v);
+  /* Đáp án của đề (data/exam-keys/<mã app>.json: mã câu -> nội dung câu + đáp án đúng): giúp các lượt làm CŨ
+     (lúc đề chưa gửi câu trả lời) vẫn hiện được câu hỏi và đáp án đúng. Không có file thì bỏ qua. */
+  const examKeyCache = {};
+  function examKeys(appId) {
+    if (!examKeyCache[appId]) examKeyCache[appId] = fetch("data/exam-keys/" + encodeURIComponent(appId) + ".json?v=20261220b").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return examKeyCache[appId];
+  }
+  /* bổ sung câu hỏi/đáp án đúng từ file đáp án; old = lượt cũ (không biết em chọn gì) */
+  function enrichExam(rows, keys) {
+    return rows.map(a => {
+      const k = keys && keys[a.qid]; if (!k) return a;
+      const x = Object.assign({}, a), old = !a.ans && !a.key;
+      if (old || !examRow(a).text) x.q = k.q;
+      if (!okOf_(a) && !a.key) { x.key = k.key; x.oldAns = true; }
+      if (okOf_(a)) x.okKey = k.key;
+      return x;
+    });
+  }
   const score10 = p => +p.max ? String(Math.round(p.score / p.max * 100) / 10).replace(".", ",") : "";
   function examParts(rows) {
     const parts = []; rows.forEach(a => { const k = String(a.topic || "Khác"); let g = parts.find(x => x.k === k); if (!g) parts.push(g = { k, rows: [] }); g.rows.push(a); });
@@ -1027,17 +1045,18 @@
       L2.push("", "▶ " + g.k);
       list.forEach(a => { const x = examRow(a), ok = okOf_(a);
         L2.push((ok ? "✓ " : "✗ ") + (x.no ? "Câu " + x.no + ": " : "") + (x.text || "(không có nội dung câu)"));
-        if (!ok && (a.ans || a.key)) L2.push("    Con " + (blankAns(a.ans) ? "bỏ trống" : "trả lời: " + a.ans) + "  →  Đáp án đúng: " + (a.key || "—")); });
+        if (!ok && a.oldAns) L2.push("    Đáp án đúng: " + a.key);
+        else if (!ok && (a.ans || a.key)) L2.push("    Con " + (blankAns(a.ans) ? "bỏ trống" : "trả lời: " + a.ans) + "  →  Đáp án đúng: " + (a.key || "—")); });
     });
     return L2.join("\n");
   }
   function examDetailModal(p, rep) {
-    const rows = playRows(rep, p);
+    let rows = playRows(rep, p);
     modal(close => {
       const box = h("div"); let showAll = false;
       const draw = () => {
         box.innerHTML = "";
-        const wrong = rows.filter(a => !okOf_(a)), parts = examParts(rows), hasAns = rows.some(a => a.ans || a.key);
+        const wrong = rows.filter(a => !okOf_(a)), parts = examParts(rows), hasAns = rows.some(a => a.ans || a.key), isOld = rows.some(a => a.oldAns);
         box.append(h("h3", { style: "margin-bottom:2px" }, "📝 " + (p.appTitle || p.appId)),
           h("div.small.muted", { style: "margin-bottom:8px" }, p.name + " · Lần " + p.attempt + " · " + fmtDate(p.updated || p.time)),
           +p.max ? h("div.row", { style: "gap:8px;margin-bottom:10px;flex-wrap:wrap" }, h("span.pill" + (p.score / p.max >= .8 ? ".mint" : p.score / p.max < .5 ? ".rose" : ".sky"), { style: "font-size:16px" }, "Điểm " + score10(p) + "/10"), h("span.pill", "Đúng " + p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)"), wrong.length ? h("span.pill.rose", "Sai " + wrong.length + " câu") : null) : null);
@@ -1046,7 +1065,8 @@
           /* bảng tóm tắt từng phần: nhìn là biết em yếu phần nào */
           if (parts.length > 1) box.append(h("div.scroll-x", h("table.tbl", { style: "margin-bottom:8px" }, h("thead", h("tr", ["Phần", "Đúng", ""].map(t => h("th", t)))),
             h("tbody", parts.map(g => { const r = g.rows.filter(okOf_).length, x = r / g.rows.length; return h("tr", h("td", h("b", g.k)), h("td", { style: "white-space:nowrap" }, r + "/" + g.rows.length), h("td", { style: "min-width:120px" }, h("div.bar" + (x < .6 ? ".bad" : x < .8 ? "" : ".good"), { style: "margin:0" }, h("i", { style: "width:" + pct(x) + "%" })))); })))));
-          if (!hasAns && wrong.length) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt làm này được lưu trước khi đề thi ghi lại câu trả lời của em, nên chỉ biết đúng/sai. Từ lần làm sau (sau khi cập nhật), cô sẽ thấy đủ: câu hỏi, em chọn/viết gì và đáp án đúng."));
+          if (isOld) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt làm này được lưu trước khi đề thi ghi lại câu trả lời của em: cô vẫn xem được câu hỏi và đáp án đúng (lấy từ đề), nhưng không biết em đã chọn gì. Từ lần làm sau sẽ có đủ cả câu em chọn/viết."));
+          else if (!hasAns && wrong.length) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt làm này được lưu trước khi đề thi ghi lại câu trả lời của em, nên chỉ biết đúng/sai. Từ lần làm sau (sau khi cập nhật), cô sẽ thấy đủ: câu hỏi, em chọn/viết gì và đáp án đúng."));
           box.append(h("div.row", { style: "margin-bottom:8px" },
             h("div.tabs", { style: "margin:0" }, [[false, "Chỉ câu sai (" + wrong.length + ")"], [true, "Tất cả (" + rows.length + ")"]].map(([v, t]) => h("button" + (showAll === v ? ".on" : ""), { onclick: () => { showAll = v; draw(); } }, t))),
             h("span.grow"), h("button.btn.sm.sky", { title: "Chép báo cáo dạng chữ để gửi phụ huynh qua Zalo/tin nhắn", onclick: () => L.copyText(examText(p, rows, !showAll)) }, "📋 Sao chép gửi phụ huynh")));
@@ -1057,14 +1077,15 @@
             box.append(h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Câu", "Câu hỏi", hasAns ? "Em chọn / viết" : null, hasAns ? "Đáp án đúng" : null, ""].filter(t => t != null).map(t => h("th", t)))),
               h("tbody", list.map(a => { const ok = okOf_(a), x = examRow(a);
                 return h("tr", { style: ok ? "" : "background:#FFF5F8" }, h("td", { style: "white-space:nowrap;font-weight:800" }, x.no), h("td", x.text || h("span.muted", "(không có nội dung câu)")),
-                  hasAns ? h("td", { style: "font-weight:800;color:" + (ok ? "var(--good,#1f7c60)" : "#b43a62") }, ok ? "✓ đúng" : blankAns(a.ans) ? h("i", "Bỏ trống") : a.ans) : null,
-                  hasAns ? h("td", { style: "font-weight:800;color:var(--good,#1f7c60)" }, ok ? "" : (a.key || "—")) : null,
+                  hasAns ? h("td", { style: "font-weight:800;color:" + (ok ? "var(--good,#1f7c60)" : "#b43a62") }, ok ? "✓ đúng" : a.oldAns ? h("span.small.muted", "(lượt cũ, không lưu)") : blankAns(a.ans) ? h("i", "Bỏ trống") : a.ans) : null,
+                  hasAns ? h("td", { style: "font-weight:800;color:var(--good,#1f7c60)" }, ok ? (a.okKey || "") : (a.key || "—")) : null,
                   h("td", ok ? "✓" : "✗")); })))));
           });
         }
         box.append(h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, h("button.btn.ghost", { onclick: close }, "Đóng")));
       };
       draw();
+      examKeys(p.appId).then(k => { rows = enrichExam(rows, k); draw(); });
       return box;
     }, { wide: true });
   }
