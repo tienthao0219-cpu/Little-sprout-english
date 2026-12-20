@@ -549,7 +549,6 @@ function reveal(correct){
     for(var i=0;i<30;i++) twinkles.push({x:R(-1,1)*RAD, y:R(-1,1)*RAD, t:-R(0,.8), s:R(.7,1.4)});
     if(correct){ sTada(); burst(CX, CY, ["⭐","✨","🌸","💖","🌈","💎"], 30); toast("Great job! +"+st+"⭐"); setBubble("Beautiful! 🌈"); }
     else { toast("Here’s the answer 👀"); }
-    setTimeout(function(){ say(round.w.word); }, correct?650:300);
   },1700);
 }
 $("sayBtn").onclick=function(){ say(round.w.word); };

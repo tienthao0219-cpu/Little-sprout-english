@@ -905,7 +905,6 @@ function reveal() {
     if (R.m.why) { $("why").textContent = R.m.why; $("why").classList.remove("hidden"); }
   } else {
     [...R.W].forEach((c, i) => { if (c !== " ") setTimeout(() => { if (G && G.R === R) { fillSlot(i, true); SFX.tick(); } }, i * 90); });
-    setTimeout(() => { if (G && G.R === R) speak(R.it.w); }, R.W.length * 90 + 200);
     const ph = $("photo"), it = R.it;
     if (ph) {
       ph.classList.add("open");

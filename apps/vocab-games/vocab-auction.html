@@ -1032,7 +1032,7 @@ function showAnswer(){
   document.querySelectorAll("#opts .opt").forEach(b=>{ if(norm(b.dataset.v)===norm(Q.ans)) b.classList.add("ok"); else if(!b.classList.contains("no")) b.classList.add("dim"); });
   if(Q.ui==="scramble"){ Q.picked=[...Q.ans].map((c,k)=>Q.letters.findIndex((l,j)=>l===c&&!Q.picked.slice(0,k).includes(j))); try{ Q.paint(); }catch(e){} }
   $("qReveal").innerHTML=`<div class="reveal">💡 ${Q.ui==="open"?esc(Q.reveal||"—"):Q.reveal}</div>`;
-  sfx.sad(); if(Q.speakAfter) setTimeout(()=>speak(Q.speakAfter),400);
+  sfx.sad();
   doneBtns();
 }
 function doneBtns(){ const b=$("sBtns"); b.innerHTML=""; if(lastWrong>=0) teacherBtn();
@@ -1050,7 +1050,6 @@ async function finishRight(i,btn,teacher){
   document.querySelectorAll("#opts .opt").forEach(b=>{ if(norm(b.dataset.v)===norm(Q.ans)) b.classList.add("ok"); else if(!b.classList.contains("no")) b.classList.add("dim"); });
   if(Q.ui==="scramble"&&teacher){ Q.picked=[...Q.ans].map((c,k)=>Q.letters.findIndex((l,j)=>l===c&&!Q.picked.slice(0,k).includes(j))); try{ Q.paint(); }catch(e){} }
   $("qReveal").innerHTML=`<div class="reveal">🎉 ${Q.ui==="open"?esc(Q.reveal||"Well done!"):Q.reveal}</div>`;
-  if(Q.speakAfter) setTimeout(()=>speak(Q.speakAfter),400);
   sfx.right(); const m=center($("screen")); burst(m.x,m.y-40,["🪙","✨","🎉"],18,130);
   $("sBtns").innerHTML="";
   const k=R.kind; const lucky=t.star&&k!=="mystery";

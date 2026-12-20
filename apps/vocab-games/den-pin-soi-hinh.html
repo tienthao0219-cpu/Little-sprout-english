@@ -695,7 +695,7 @@ function reveal(correct){
   $("hintTxt").textContent="";
   roomA=.001; // bật đèn phòng, rồi rút giấy
   setTimeout(()=>{ sSlide(); $("cov").classList.add({env:"out-env",fold:"out-fold",paper:"out-paper",none:"out-none",noise:"out-none"}[coverType]); },550);
-  setTimeout(()=>{ correct?sTada():sSoft(); say(w); },1300);
+  setTimeout(()=>{ correct?sTada():sSoft(); },1300);
   setTimeout(()=>{
     const a=$("answer"); a.textContent=w; a.className="answer show";
     if(correct){ burst(W/2,H*.7,["⭐","✨","🌟","🎉","🔦"],20); toast(st===3?"+3 ⭐ Eagle eyes!":`+${st} ⭐ Great job!`); bump("pStar"); }

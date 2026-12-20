@@ -783,7 +783,6 @@ function judge(ok){
   const Q=curQ; if(Q.done) return; Q.done=true; const t=T[turn], tl=tiles[curTile];
   tl.done=true; tl.team=turn;
   if(Q.ui!=="open") $("qReveal").innerHTML=`<div class="reveal">${ok?"🎉 ":"💡 "}${Q.reveal}</div>`;
-  if(Q.speakAfter) setTimeout(()=>speak(Q.speakAfter),400);
   reviewed.push({k:Q.key,ok});
   const bx=$("qBtns"); bx.innerHTML="";
   if(ok){ t.right++; sfx.right(); const c=center($("qPanel")); burst(c.x,c.y-60,["⭐","✨","🌾"],14); duckMood("happy",1500,"lazy"); say(pick(LINES.right));
