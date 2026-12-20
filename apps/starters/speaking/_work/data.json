@@ -894,28 +894,28 @@
       "p2": [
         {
           "point": "birds",
-          "say": "What's this?",
+          "say": "What are these?",
           "ans": [
-            "Bird"
+            "Birds"
           ],
-          "back": "Is it a bird?",
-          "vi": "Đây là gì?",
+          "back": "Are they birds?",
+          "vi": "Đây là những con gì?",
           "hints": [
-            "Is it a bird?",
-            "Is it a bird or a fish?"
+            "Are they birds?",
+            "Are they birds or fish?"
           ]
         },
         {
           "point": "birds",
-          "say": "What colour is it?",
+          "say": "What colour are they?",
           "ans": [
             "Orange"
           ],
-          "back": "Is it orange?",
-          "vi": "Nó màu gì?",
+          "back": "Are they orange?",
+          "vi": "Chúng màu gì?",
           "hints": [
-            "Is it orange?",
-            "Is it orange or green?"
+            "Are they orange?",
+            "Are they orange or green?"
           ]
         },
         {
