@@ -999,6 +999,97 @@
     }, { wide: true });
   }
 
+  /* ===== ĐỀ THI: xem bài làm của em theo từng câu (câu hỏi · em chọn/viết · đáp án đúng), chia theo từng phần của đề ===== */
+  const isExamPlay = p => L.api.isExamApp(p.appId);
+  /* "Đề 2 · Câu 51: Sắp xếp thành câu: …" -> {no:"51", text:"Sắp xếp thành câu: …"} (đọc được cả dữ liệu cũ "Đề 2 câu 51: 51…") */
+  function examRow(a) {
+    const q = String(a.q || a.qid || ""), m = /^(.*?)\bcâu\s+([\dA-Za-z]+(?:[.\-][\dA-Za-z]+)?)\s*[:.]?\s*(.*)$/i.exec(q);
+    if (!m) return { no: "", text: q };
+    let no = m[2].replace("-", "."), text = m[3].trim();
+    text = text.replace(new RegExp("^" + no.replace(/\./g, "\\.") + "(?=\\D)"), "").replace(/^\d+\s*ô chữ\s*·\s*dấu cuối câu:.*$/i, "").trim();   // dữ liệu cũ: số câu dính vào đầu, "4 ô chữ · dấu cuối câu"
+    return { no, text };
+  }
+  const blankAns = v => !v || /^\(bỏ trống\)$/.test(v);
+  /* Đáp án của đề (data/exam-keys/<mã app>.json: mã câu -> nội dung câu + đáp án đúng): giúp các lượt làm CŨ
+     (lúc đề chưa gửi câu trả lời) vẫn hiện được câu hỏi và đáp án đúng. Không có file thì bỏ qua. */
+  const examKeyCache = {};
+  function examKeys(appId) {
+    if (!examKeyCache[appId]) examKeyCache[appId] = fetch("data/exam-keys/" + encodeURIComponent(appId) + ".json?v=20261220b").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return examKeyCache[appId];
+  }
+  /* bổ sung câu hỏi/đáp án đúng từ file đáp án; old = lượt cũ (không biết em chọn gì) */
+  function enrichExam(rows, keys) {
+    return rows.map(a => {
+      const k = keys && keys[a.qid]; if (!k) return a;
+      const x = Object.assign({}, a), old = !a.ans && !a.key;
+      if (old || !examRow(a).text) x.q = k.q;
+      if (!okOf_(a) && !a.key) { x.key = k.key; x.oldAns = true; }
+      if (okOf_(a)) x.okKey = k.key;
+      return x;
+    });
+  }
+  const score10 = p => +p.max ? String(Math.round(p.score / p.max * 100) / 10).replace(".", ",") : "";
+  function examParts(rows) {
+    const parts = []; rows.forEach(a => { const k = String(a.topic || "Khác"); let g = parts.find(x => x.k === k); if (!g) parts.push(g = { k, rows: [] }); g.rows.push(a); });
+    return parts;
+  }
+  function examText(p, rows, onlyWrong) {
+    const L2 = ["KẾT QUẢ ĐỀ THI · " + p.name, (p.appTitle || p.appId) + " · Lần " + p.attempt + " · " + fmtDate(p.updated || p.time)];
+    if (+p.max) L2.push("Điểm: " + score10(p) + "/10 (đúng " + p.score + "/" + p.max + " câu)");
+    const parts = examParts(rows);
+    if (parts.length) { L2.push("", "Từng phần:"); parts.forEach(g => L2.push("- " + g.k + ": đúng " + g.rows.filter(okOf_).length + "/" + g.rows.length)); }
+    const wrong = rows.filter(a => !okOf_(a));
+    L2.push("", onlyWrong ? (wrong.length ? "Các câu con làm sai:" : "Con không sai câu nào 🎉") : "Chi tiết từng câu:");
+    parts.forEach(g => {
+      const list = onlyWrong ? g.rows.filter(a => !okOf_(a)) : g.rows; if (!list.length) return;
+      L2.push("", "▶ " + g.k);
+      list.forEach(a => { const x = examRow(a), ok = okOf_(a);
+        L2.push((ok ? "✓ " : "✗ ") + (x.no ? "Câu " + x.no + ": " : "") + (x.text || "(không có nội dung câu)"));
+        if (!ok && a.oldAns) L2.push("    Đáp án đúng: " + a.key);
+        else if (!ok && (a.ans || a.key)) L2.push("    Con " + (blankAns(a.ans) ? "bỏ trống" : "trả lời: " + a.ans) + "  →  Đáp án đúng: " + (a.key || "—")); });
+    });
+    return L2.join("\n");
+  }
+  function examDetailModal(p, rep) {
+    let rows = playRows(rep, p);
+    modal(close => {
+      const box = h("div"); let showAll = false;
+      const draw = () => {
+        box.innerHTML = "";
+        const wrong = rows.filter(a => !okOf_(a)), parts = examParts(rows), hasAns = rows.some(a => a.ans || a.key), isOld = rows.some(a => a.oldAns);
+        box.append(h("h3", { style: "margin-bottom:2px" }, "📝 " + (p.appTitle || p.appId)),
+          h("div.small.muted", { style: "margin-bottom:8px" }, p.name + " · Lần " + p.attempt + " · " + fmtDate(p.updated || p.time)),
+          +p.max ? h("div.row", { style: "gap:8px;margin-bottom:10px;flex-wrap:wrap" }, h("span.pill" + (p.score / p.max >= .8 ? ".mint" : p.score / p.max < .5 ? ".rose" : ".sky"), { style: "font-size:16px" }, "Điểm " + score10(p) + "/10"), h("span.pill", "Đúng " + p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)"), wrong.length ? h("span.pill.rose", "Sai " + wrong.length + " câu") : null) : null);
+        if (!rows.length) { box.append(h("div.hint", "Lượt làm này chưa có chi tiết từng câu (em thoát ra trước khi nộp bài, hoặc dữ liệu quá cũ).")); }
+        else {
+          /* bảng tóm tắt từng phần: nhìn là biết em yếu phần nào */
+          if (parts.length > 1) box.append(h("div.scroll-x", h("table.tbl", { style: "margin-bottom:8px" }, h("thead", h("tr", ["Phần", "Đúng", ""].map(t => h("th", t)))),
+            h("tbody", parts.map(g => { const r = g.rows.filter(okOf_).length, x = r / g.rows.length; return h("tr", h("td", h("b", g.k)), h("td", { style: "white-space:nowrap" }, r + "/" + g.rows.length), h("td", { style: "min-width:120px" }, h("div.bar" + (x < .6 ? ".bad" : x < .8 ? "" : ".good"), { style: "margin:0" }, h("i", { style: "width:" + pct(x) + "%" })))); })))));
+          if (isOld) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt làm này được lưu trước khi đề thi ghi lại câu trả lời của em: cô vẫn xem được câu hỏi và đáp án đúng (lấy từ đề), nhưng không biết em đã chọn gì. Từ lần làm sau sẽ có đủ cả câu em chọn/viết."));
+          else if (!hasAns && wrong.length) box.append(h("div.hint", { style: "margin-bottom:8px" }, "Lượt làm này được lưu trước khi đề thi ghi lại câu trả lời của em, nên chỉ biết đúng/sai. Từ lần làm sau (sau khi cập nhật), cô sẽ thấy đủ: câu hỏi, em chọn/viết gì và đáp án đúng."));
+          box.append(h("div.row", { style: "margin-bottom:8px" },
+            h("div.tabs", { style: "margin:0" }, [[false, "Chỉ câu sai (" + wrong.length + ")"], [true, "Tất cả (" + rows.length + ")"]].map(([v, t]) => h("button" + (showAll === v ? ".on" : ""), { onclick: () => { showAll = v; draw(); } }, t))),
+            h("span.grow"), h("button.btn.sm.sky", { title: "Chép báo cáo dạng chữ để gửi phụ huynh qua Zalo/tin nhắn", onclick: () => L.copyText(examText(p, rows, !showAll)) }, "📋 Sao chép gửi phụ huynh")));
+          parts.forEach(g => {
+            const right = g.rows.filter(okOf_).length, list = showAll ? g.rows : g.rows.filter(a => !okOf_(a));
+            box.append(h("h4", { style: "margin:14px 0 4px;font-size:16px" }, g.k, h("span.pill" + (right === g.rows.length ? ".mint" : ".rose"), { style: "margin-left:8px" }, "đúng " + right + "/" + g.rows.length)));
+            if (!list.length) { box.append(h("div.small.muted", "Phần này em làm đúng hết 🎉")); return; }
+            box.append(h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Câu", "Câu hỏi", hasAns ? "Em chọn / viết" : null, hasAns ? "Đáp án đúng" : null, ""].filter(t => t != null).map(t => h("th", t)))),
+              h("tbody", list.map(a => { const ok = okOf_(a), x = examRow(a);
+                return h("tr", { style: ok ? "" : "background:#FFF5F8" }, h("td", { style: "white-space:nowrap;font-weight:800" }, x.no), h("td", x.text || h("span.muted", "(không có nội dung câu)")),
+                  hasAns ? h("td", { style: "font-weight:800;color:" + (ok ? "var(--good,#1f7c60)" : "#b43a62") }, ok ? "✓ đúng" : a.oldAns ? h("span.small.muted", "(lượt cũ, không lưu)") : blankAns(a.ans) ? h("i", "Bỏ trống") : a.ans) : null,
+                  hasAns ? h("td", { style: "font-weight:800;color:var(--good,#1f7c60)" }, ok ? (a.okKey || "") : (a.key || "—")) : null,
+                  h("td", ok ? "✓" : "✗")); })))));
+          });
+        }
+        box.append(h("div.row", { style: "justify-content:flex-end;margin-top:12px" }, h("button.btn.ghost", { onclick: close }, "Đóng")));
+      };
+      draw();
+      examKeys(p.appId).then(k => { rows = enrichExam(rows, k); draw(); });
+      return box;
+    }, { wide: true });
+  }
+
   async function hwResultsModal(x) {
     modal(close => {
       const box = h("div", h("h3", { style: "margin-bottom:8px" }, "Kết quả: " + x.title), h("div.empty", h("span.spinner")));
@@ -1574,6 +1665,7 @@
   /* ---------- Báo cáo học viên ---------- */
   async function tReport(body) {
     body.append(h("div.empty", h("span.spinner"), " Đang tải báo cáo…"));
+    try { await L.loadManifest(); } catch (e) { /* không tải được danh mục: vẫn nhận đề thi theo mã app */ }
     const raw = await L.api.call("report");
     try { await loadHwTypes(raw.answers || []); tagTypes(raw.answers || []); } catch (e) { /* không có nhãn dạng bài thì báo cáo vẫn chạy bình thường */ }
     let range = 0;                       // 0 = tất cả; số ngày
@@ -1641,6 +1733,9 @@
     L1.push("");
     /* mỗi bài tập nộp trong tuần một dòng (không gộp các bài lại với nhau) */
     const wsubs = raw.subs.filter(x => L.sameName(x.name, name) && +new Date(x.time) >= now - 7 * 86400000).sort((p, c) => String(p.time).localeCompare(String(c.time)));
+    /* đề thi làm trong tuần: mỗi lần làm một dòng (chi tiết câu sai: cô mở "Xem bài làm" ở báo cáo rồi bấm "Sao chép gửi phụ huynh") */
+    const wex = raw.plays.filter(x => L.sameName(x.name, name) && isExamPlay(x) && +new Date(x.updated || x.time) >= now - 7 * 86400000).sort((p, c) => String(p.updated || p.time).localeCompare(String(c.updated || c.time)));
+    if (wex.length) { L1.push("Các đề thi con đã làm tuần này:"); wex.forEach(p => L1.push("  • " + (p.appTitle || p.appId) + " (lần " + p.attempt + ", " + dmy(new Date(p.updated || p.time)) + "): " + (+p.max ? score10(p) + "/10 — đúng " + p.score + "/" + p.max + " câu" : "chưa nộp bài"))); L1.push(""); }
     if (wsubs.length) { L1.push("Các bài tập con đã nộp tuần này:"); wsubs.forEach(p => L1.push("  • " + (p.hwTitle || p.hwId) + " (lần " + p.attempt + ", " + dmy(new Date(p.time)) + "): " + p.scaled + " điểm" + (p.max ? " — đúng " + p.score + "/" + p.max + " ý" : ""))); L1.push(""); }
     const hw = a.hw || { topicList: [], weak: [], wrongList: [] };
     const strong = a.topicList.concat(hw.topicList).filter(t => t.n >= 3 && t.acc >= 0.8).slice(-3).reverse(), weak = a.weakAll.slice(0, 3);
@@ -1671,6 +1766,7 @@
   }
   async function parentReportModal(names) {
     let raw, profs = [];
+    try { await L.loadManifest(); } catch (e) { }
     try { raw = await L.api.call("report"); } catch (e) { toast(e.message); return; }
     try { profs = (await L.api.call("profileList")).list || []; } catch (e) { }
     const text = names.map(n => parentReportText(raw, n, profs.find(p => L.sameName(p.name, n)))).join("\n\n" + "—".repeat(30) + "\n\n");
@@ -1739,12 +1835,12 @@
     const st = s.stat, tot0 = st.appDen + st.hwN;
     const detail = h("div.hidden");
     const head = h("div.row", { style: "cursor:pointer" }, h("div.grow", h("b", { style: "font-family:var(--hfont);font-size:20px" }, s.name), h("div.small.muted", "Lần cuối: " + fmtDate(s.lastTime) + " · " + s.plays + " lượt chơi app · " + s.subs + " bài nộp" + (st.appDen ? " · app: thuộc " + pct(st.appRight / st.appDen) + "% (" + st.appRight + "/" + st.appDen + " từ)" : "") + (st.hwN ? " · bài tập: đúng " + pct(st.hwRight / st.hwN) + "% (" + st.hwRight + "/" + st.hwN + " ý)" : ""))),
-      s.weakAll.length ? h("span.pill.rose", s.weakAll.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : h("span.pill", "Chưa có dữ liệu")));
+      s.weakAll.length ? h("span.pill.rose", s.weakAll.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : myPlaysAll.some(isExamPlay) ? h("span.pill.sky", "📝 Có làm đề thi") : h("span.pill", "Chưa có dữ liệu")));
     const card = h("div.card", head, s.weakAll.length ? h("div.row", { style: "margin-top:8px;gap:6px" }, s.weakAll.slice(0, 5).map(t => h("span.pill.rose", t.topic + (t.den != null ? (t.scope ? " · nhóm " + t.scope.label : "") + " · thuộc " : " · ") + pct(t.acc) + "%"))) : null, detail);
     const draw = () => {
       detail.innerHTML = "";
       const inDay = x => !sel || dayKey(x.time || x.updated) === sel;
-      const mySubs = mySubsAll.filter(inDay), myPlays = myPlaysAll.filter(inDay);
+      const mySubs = mySubsAll.filter(inDay), myExams = myPlaysAll.filter(x => inDay(x) && isExamPlay(x)), myPlays = myPlaysAll.filter(x => inDay(x) && !isExamPlay(x));
       /* thống kê chủ điểm: tất cả các ngày, hoặc chỉ ngày đang chọn (tính lại từ đúng các lượt của ngày đó) */
       let sx = s;
       if (sel) {
@@ -1763,6 +1859,15 @@
             h("td", p.max ? p.score + "/" + p.max + " (" + pct(p.score / p.max) + "%)" : "—"),
             h("td", h("button.btn.sm.sky", { onclick: () => subDetailModal(p) }, "Xem chi tiết"))))))) : h("div.small.muted", sel ? "Ngày này chưa nộp bài tập nào." : "Chưa nộp bài tập nào."),
         h("div.hint", { style: "margin:8px 0 0" }, "Muốn biết em chọn gì ở từng câu của " + (sel ? "ngày " + dayLabel(sel) : "mỗi bài") + " → bấm \"Xem chi tiết\" ở bảng. Phần bên dưới là báo cáo từ vựng của app: tính theo TỪ (mỗi từ 1 lần, lấy kết quả lần làm cuối)."));
+      /* ĐỀ THI ĐÃ LÀM: mỗi lần làm đề một dòng, bấm "Xem bài làm" để thấy từng câu: câu hỏi, em chọn/viết gì, đáp án đúng */
+      if (myExams.length) {
+        detail.append(h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "📝 Đề thi đã làm" + (sel ? " · ngày " + dayLabel(sel) : "")),
+          h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Đề thi", "Lần", sel ? "Giờ" : "Ngày giờ", "Điểm", "Đúng", ""].map(t => h("th", t)))),
+            h("tbody", myExams.slice(0, 30).map(p => h("tr", h("td", h("b", p.appTitle || p.appId), [p.cur, p.unit].filter(Boolean).length ? h("div.small.muted", [p.cur, p.unit].filter(Boolean).join(" · ")) : null), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.updated || p.time) : fmtDate(p.updated || p.time)),
+              h("td", h("b", +p.max ? score10(p) + "/10" : "—")), h("td", +p.max ? p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)" : "—"),
+              h("td", h("button.btn.sm.sky", { onclick: () => examDetailModal(p, rep) }, "Xem bài làm"))))))),
+          h("div.hint", { style: "margin:8px 0 0" }, "Bấm \"Xem bài làm\" để thấy từng câu em sai: câu hỏi, em chọn/viết gì, đáp án đúng; có nút sao chép để gửi phụ huynh. Đề thi không tính vào báo cáo từ vựng bên dưới."));
+      }
       /* TỪNG LƯỢT CHƠI APP: mỗi lượt một dòng (giống "Từng bài đã nộp"), bấm "Xem chi tiết" để thấy các câu sai trong lượt đó */
       if (myPlays.length) {
         const PLAY_MAX = 30;

@@ -256,6 +256,14 @@
      - Nhóm báo cáo = chủ điểm + nhóm em chọn (vd. Irregular verbs · V1 → V2 & V3 · nhóm B–H, tổng 42 từ).
        App Irregular verbs ghi nhóm vào mã câu: "bring:mc@B–H/42" (từ:dạng@tên nhóm/tổng số từ của nhóm). */
   const okOf = a => a.ok === true || a.ok === "TRUE" || a.ok === 1 || a.ok === "1";
+  /* App là ĐỀ THI / bài kiểm tra (manifest có "exam": true, hoặc mã app bắt đầu bằng on-thi / de-thi / kiem-tra / speaking-test):
+     kết quả xem theo từng câu của đề (trong "📝 Đề thi đã làm"), không tính vào báo cáo TỪ VỰNG */
+  const EXAM_ID = /^(on-thi|de-thi|kiem-tra|speaking-test)/i;
+  function isExamApp(id) {
+    id = String(id || ""); if (!id) return false;
+    const m = L.state && L.state.manifest, x = m && (m.apps || []).find(a => a.id === id);
+    return x && x.exam != null ? !!x.exam : EXAM_ID.test(id);
+  }
   const flat = t => String(t == null ? "" : t).toLowerCase().replace(/\s+/g, " ").trim();
   /* tách một dòng trả lời thành: từ (khoá để gộp), dạng bài, nhóm em chọn, chữ hiển thị */
   function unitOf(a) {
@@ -348,6 +356,7 @@
     }
     (rep.answers || []).forEach(a => {
       if (a.source === "hw") { hwAnswers.push(a); S(a.name); return; }        // bài tập: tính theo cách cũ (bên dưới)
+      if (a.source === "app" && isExamApp(a.sourceId)) { S(a.name); return; }   // đề thi: xem riêng theo từng câu, không gộp vào báo cáo từ vựng
       const s = S(a.name), tp = String(a.topic || "Chưa gắn chủ điểm"), ok = okOf(a), u = unitOf(a);
       if (!u.scope && guess[a.name + "||" + a.topic]) u.scope = guess[a.name + "||" + a.topic];
       const gk = tp + "||" + (u.scope ? u.scope.label : "");
@@ -393,5 +402,5 @@
   }
 
   L.auth = auth;
-  L.api = { call, beacon, isDemo, saveAuth, logout, aggregate, isBusy, isAuthError, setIrregularVerbs, hasIrregularVerbs: () => !!irrList };
+  L.api = { call, beacon, isDemo, saveAuth, logout, aggregate, isExamApp, isBusy, isAuthError, setIrregularVerbs, hasIrregularVerbs: () => !!irrList };
 })(window.LSE);

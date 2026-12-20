@@ -691,9 +691,19 @@ function voiceDialog(){
 
 /* ======================= báo kết quả về website (giao thức LSE) ======================= */
 window.LSE_REPORT=window.LSE_REPORT||{
-  answer(qid,topic,ok,text){try{parent.postMessage({lse:1,kind:'answer',qid:String(qid),topic:String(topic||''),ok:!!ok,q:String(text||'').slice(0,160)},'*')}catch(e){}},
+  answer(qid,topic,ok,text,ans,key){try{parent.postMessage({lse:1,kind:'answer',qid:String(qid),topic:String(topic||''),ok:!!ok,q:String(text||'').slice(0,160),ans:String(ans==null?'':ans).slice(0,100),key:String(key==null?'':key).slice(0,100)},'*')}catch(e){}},
   finish(score,max){try{parent.postMessage({lse:1,kind:'finish',score:+score||0,max:+max||0},'*')}catch(e){}}
 };
+/* Báo từng câu về trang của cô. Part 1: máy chấm (chạm/kéo đúng chỗ). Part 2–4: máy không nghe được, nên ghi
+   "đạt" khi em tự trả lời không cần gợi ý; nếu em bấm "Em chưa hiểu"/gợi ý thì ghi lại em cần mấy gợi ý + câu trả lời mẫu. */
+function reportStep(step,ok,ans){
+  const s=st.set;if(!s||st.repd[st.part+'-'+st.i])return;st.repd[st.part+'-'+st.i]=1;
+  const P=PART_INFO[st.part],key=(step.ans||[]).join(' / ')||(step.target||step.card?((s.hot&&s.hot[step.target]&&s.hot[step.target].label)||(s.cards[step.target||step.card]||{}).w||step.target||step.card):'');
+  st.tally.n++;if(ok)st.tally.ok++;
+  const qid='ss-'+s.id+'-p'+P.n+'-'+st.i;
+  window.LSE_REPORT.answer(qid,'Part '+P.n+' · '+P.en+(st.part?' (em tự trả lời)':''),ok,s.title+' · Câu '+P.n+'.'+(st.i+1)+': '+fmt(step.say)+(step.t==='card'?' [thẻ '+step.card+']':step.point?' [chỉ: '+step.point+']':''),ok?'':ans,ok?'':key);
+}
+function hintAns(){return st.hl?'Cần '+st.hl+' gợi ý mới trả lời':''}
 
 /* ======================= sticker (vector, tự vẽ) ======================= */
 function kawaii(id){
@@ -733,7 +743,7 @@ const PART_INFO=[
   {n:3,en:'Card Time',vi:'Thẻ đồ vật',ico:'cards',how:'Cô đưa em từng thẻ. Em nhìn thẻ, trả lời bằng miệng. Chạm vào thẻ để lật xem từ.'},
   {n:4,en:'About You',vi:'Nói về em',ico:'chat',how:'Cô hỏi vài câu về em và bạn của em. Em trả lời bằng miệng.'}
 ];
-const st={tools:false,view:'home',set:null,part:0,steps:[],i:0,wrong:0,help:false,hl:0,ring:false,placed:{},held:null,fails:{},firstTry:{},partsDone:[false,false,false,false],started:0};
+const st={tools:false,view:'home',set:null,part:0,steps:[],i:0,wrong:0,tally:{ok:0,n:0},repd:{},help:false,hl:0,ring:false,placed:{},held:null,fails:{},firstTry:{},partsDone:[false,false,false,false],started:0};
 function setHl(n){st.hl=n;st.help=n>0;st.ring=n>=2}
 const hintsOf=q=>q.hints&&q.hints.length?q.hints:(q.back?[q.back]:[]);
 function curText(step){if(st.hl>0&&step.hints&&step.hints.length)return fmt(step.hints[Math.min(st.hl,step.hints.length)-1]);return fmt(step.say)}
@@ -771,7 +781,7 @@ function buildSteps(s,p){
 
 /* ======================= điều hướng ======================= */
 function goHome(){stopSpeak();st.view='home';document.body.dataset.part='0';render()}
-function openSet(id){st.set=setBy(id);st.partsDone=[false,false,false,false];st.firstTry={};st.view='intro';st.part=0;document.body.dataset.part='1';render()}
+function openSet(id){st.set=setBy(id);st.tally={ok:0,n:0};st.repd={};st.partsDone=[false,false,false,false];st.firstTry={};st.view='intro';st.part=0;document.body.dataset.part='1';render()}
 function startPart(p){
   st.part=p;st.steps=buildSteps(st.set,p);st.i=0;st.wrong=0;setHl(0);st.held=null;st.flip=false;st.dealt=null;
   if(p===0){st.placed={}}else if(p===1){st.placed={}}
@@ -795,7 +805,7 @@ function saveReward(){
   st.newStk=[];
   if(first){MILESTONES.forEach((m,i)=>{if(m>had&&m<=now&&!prog.stk.includes(i)){prog.stk.push(i);st.newStk.push(i)}})}
   saveProg(prog);st.earnedFirst=first;st.totalNow=now;
-  window.LSE_REPORT.finish(4,4);
+  window.LSE_REPORT.finish(st.tally.ok,st.tally.n||1);
 }
 
 /* ======================= màn hình ======================= */
@@ -1054,12 +1064,12 @@ function sceneTap(sc,step,x,y){
     marker(sc,x,y,ok);
     if(ok){
       sfx.ok();
-      window.LSE_REPORT.answer('ss-'+s.id+'-p1-'+step.target,'Speaking Starters · Part 1 Where is…?',st.wrong===0&&!st.help,step.say+' (Test '+s.no+')');
+      reportStep(step,st.wrong===0&&!st.help,'Chạm sai '+st.wrong+' lần rồi mới đúng'+(st.help?' (có gợi ý)':''));
       stepDone(step,'Great! ✓');
     }else{sfx.no();st.wrong++;sc.classList.remove('shake');void sc.offsetWidth;sc.classList.add('shake');
       if(st.wrong===2){setHl(Math.max(st.hl,1));render()}
       else if(st.wrong===3){setHl(Math.max(st.hl,2));render()}
-      else if(st.wrong>=4){stepDone(step,'Look, it is here!',true)}}
+      else if(st.wrong>=4){reportStep(step,false,'Chạm sai 4 lần, cô chỉ giúp');stepDone(step,'Look, it is here!',true)}}
   }else if(st.held&&step.t==='place'){tryPlace(step,st.held,x,y)}
 }
 let doneLock=false;
@@ -1108,13 +1118,13 @@ function wobble(el){el.classList.remove('wob');void el.offsetWidth;el.classList.
 function pickCard(step,id,el){
   if(id===step.card){
     sfx.ok();
-    window.LSE_REPORT.answer('ss-'+st.set.id+'-p1-pick-'+id,'Speaking Starters · Part 1 Which is…?',st.wrong===0&&!st.help,step.say+' (Test '+st.set.no+')');
+    reportStep(step,st.wrong===0&&!st.help,'Chọn sai '+st.wrong+' lần rồi mới đúng'+(st.help?' (có gợi ý)':''));
     st.held=null;stepDone(step,'Yes! ✓');
     document.querySelectorAll('.chip').forEach(c2=>{c2.classList.toggle('held',c2.dataset.id===id)});
   }else{sfx.no();wobble(el);st.wrong++;
     if(st.wrong===2){setHl(Math.max(st.hl,1));render()}
     else if(st.wrong===3){setHl(Math.max(st.hl,2));render()}
-    else if(st.wrong>=4){stepDone(step,'This is the one!',true)}}
+    else if(st.wrong>=4){reportStep(step,false,'Chọn sai 4 lần, cô chỉ giúp');stepDone(step,'This is the one!',true)}}
 }
 function tryPlace(step,id,x,y){
   if(step.t!=='place'||id!==step.card)return;
@@ -1122,14 +1132,14 @@ function tryPlace(step,id,x,y){
   const sc=$('.scene');if(!sc)return;
   if(ok){
     sfx.ok();st.placed[id]=zonePos(z);st.held=null;
-    window.LSE_REPORT.answer('ss-'+st.set.id+'-p1-place-'+id,'Speaking Starters · Part 1 Put the card…',st.wrong===0&&!st.help,step.say+' (Test '+st.set.no+')');
+    reportStep(step,st.wrong===0&&!st.help,'Đặt sai '+st.wrong+' lần rồi mới đúng'+(st.help?' (có gợi ý)':''));
     stepDone(step,'Perfect! ✓');
     const f=document.querySelector('.scgrid');if(f){const keepDone=true;rebuildStage()}
   }else{
     marker(sc,x,y,false);sfx.no();st.wrong++;sc.classList.remove('shake');void sc.offsetWidth;sc.classList.add('shake');
     if(st.wrong===2){setHl(Math.max(st.hl,1));st.held=null;render()}
     else if(st.wrong===3){setHl(Math.max(st.hl,2));st.held=null;render()}
-    else if(st.wrong>=4){const z2=st.set.zones[step.zone];st.placed[id]=zonePos(z2);st.held=null;stepDone(step,'Look, here!',true);rebuildStage()}
+    else if(st.wrong>=4){const z2=st.set.zones[step.zone];st.placed[id]=zonePos(z2);st.held=null;reportStep(step,false,'Đặt sai 4 lần, cô chỉ giúp');stepDone(step,'Look, here!',true);rebuildStage()}
   }
 }
 function rebuildStage(){
@@ -1232,6 +1242,7 @@ function helpBtn(step){
   return h('button.btn.soft',{onclick:()=>{if(st.hl>=n)setHl(0);else setHl(st.hl+1);render()}},kids);
 }
 function advance(step){
+  if(step.t==='ask'||step.t==='card'||step.t==='name')reportStep(step,st.hl===0,hintAns());
   if(step.t==='card'&&step.last){
     const fc=$('.fc');
     if(fc&&!matchMedia('(prefers-reduced-motion: reduce)').matches){fc.classList.add('out');st.flip=false;sfx.deal();setTimeout(nextStep,420);return}
