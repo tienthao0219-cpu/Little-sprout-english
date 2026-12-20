@@ -646,7 +646,81 @@ const EXAMS=[
   {w:'three / are / There / buildings / modern / .',a:'There are three modern buildings.'},
   {w:'Saturdays / On / I / at / stay / home / .',a:'On Saturdays I stay at home.',alt:['I stay at home on Saturdays.']},
   {w:'you / What / do / on / do / Sundays / ?',a:'What do you do on Sundays?'}]}
+]},
+
+/* ---------- ĐỀ 11–12 (thêm 20/12/2026) ---------- */
+{id:'kg-11',name:'Đề 11',note:'Khá – Giỏi · Unit 1–6',secs:[
+ {type:'tick',items:[
+  {s:[["Linh","Where's Jack from? Is he from Malaysia?"],["Mai","No, he isn't. He's from Singapore."]],p:['flag:my','flag:th','flag:sg'],a:2},
+  {s:[["Nam","What time do you go to bed, Jack? At nine o'clock?"],["Jack","No. My brother goes to bed at nine o'clock. I go to bed at nine thirty."]],p:['bed+clock:9:0','bed+clock:9:30','bed+clock:10:0'],a:1},
+  {s:[["Lucy","What can you do, Jack? Can you swim?"],["Jack","No, I can't. And I can't dance. But I can draw."]],p:['swim','draw','dance'],a:1},
+  {s:[["Mai","What do you want to eat, Jack? Some bread?"],["Jack","No, thank you. I don't want chips. I want some cake."]],p:['cake','bread','chips'],a:0},
+  {s:[["Ben","Is there a garden at your school, Jack?"],["Jack","No, there isn't. But there are two playgrounds."]],p:['garden','computer_room','playground+n:2'],a:2}]},
+ {type:'circle',items:[
+  {s:[["Mai","What day is it today, Jack? Is it Monday?"],["Jack","No, it isn't. Today is Wednesday. Friday is my football day."]],o:['Monday','Wednesday','Friday'],a:1},
+  {s:[["Linh","When's your birthday, Jack? Is it in July?"],["Jack","No, it isn't. It's in November."]],o:['July','October','November'],a:2},
+  {s:[["Nam","What do you do on Saturdays, Jack? Do you do housework?"],["Jack","No. I do housework on Sundays. On Saturdays, I play football with my friends."]],o:['I play football.','I do housework.','I listen to music.'],a:0},
+  {s:[["Lucy","Where's your school, Jack? Is it in the city?"],["Jack","No, it isn't. It's in the town."]],o:['in the village','in the town','in the city'],a:1},
+  {s:[["Mai","What time do you have dinner, Jack? At seven o'clock?"],["Jack","No, it's too early. I have dinner at seven thirty."]],o:["seven o'clock",'seven fifteen','seven thirty'],a:2}]},
+ {type:'listen',items:[
+  {s:[["Linh","Where are you from, Jack?"],["Jack","I'm from Singapore."]],t:["I'm from ","."],a:'Singapore'},
+  {s:[["Ben","What time do you get up, Jack?"],["Jack","I get up at six o'clock."]],t:["I get up at "," o'clock."],a:'six'},
+  {s:[["Mai","What do you do on Sundays?"],["Jack","I do housework with my mother."]],t:["I do "," with my mother."],a:'housework'},
+  {s:[["Nam","What do you want to drink, Jack?"],["Jack","I want some milk, please."]],t:["I want some ",", please."],a:'milk'},
+  {s:[["Lucy","How many computer rooms are there at your school?"],["Jack","There are two."]],t:["There are "," computer rooms."],a:'two'}]},
+ {type:'read',passage:"Hello! My name is Jack. I am ten years old. I am from Singapore, but now I live in Viet Nam with my family. I study at Sunflower Primary School. My school is in the town. It has two big buildings, two playgrounds and two computer rooms. I get up at six o'clock and go to school at six forty-five. I study at school from Mondays to Fridays. On Saturdays, I play football with my friends. On Sundays, I do housework with my mother. I can draw and play the guitar, but I can't swim. My birthday is in November. I want some cake and milk for my party.",items:[
+  {t:"Jack is ________ years old.",o:['nine','ten','eleven'],a:1},
+  {t:"Jack is from ________.",o:['Viet Nam','Singapore','Malaysia'],a:1},
+  {t:"His school has ________ playgrounds.",o:['two','three','one'],a:0},
+  {t:"On Saturdays, Jack ________.",o:['does housework','plays football','studies at school'],a:1},
+  {t:"Jack can't ________.",o:['draw','play the guitar','swim'],a:2}]},
+ {type:'box',box:['town','Mondays','guitar','November','milk','Sundays'],text:"Jack lives in Viet Nam. His school is in the {0}. He goes to school from {1} to Fridays. He can draw and play the {2}. His birthday is in {3}. He wants some cake and {4} for his party.",a:['town','Mondays','guitar','November','milk']},
+ {type:'letters',items:[{l:"S-i-n-g-a-p-o-r-e",p:"flag:sg",a:"Singapore"},{l:"d-r-a-w",p:"draw",a:"draw"},{l:"m-i-l-k",p:"milk",a:"milk"},{l:"N-o-v-e-m-b-e-r",p:"cal:Tháng 11",a:"November"},{l:"T-u-e-s-d-a-y",p:"cal:Thứ Ba",a:"Tuesday"}]},
+ {type:'look',items:[{t:["I go to bed at nine ","."],p:"bed+clock:9:30",a:"thirty"},{t:["My school is in the ","."],p:"town",a:"town"},{t:["I can ",". I can't swim."],p:"draw",a:"draw"},{t:["We play "," on Saturdays."],p:"football",a:"football"},{t:["I want some "," for breakfast."],p:"bread",a:"bread"}]},
+ {type:'reorder',items:[
+  {w:'from / Jack / is / Singapore / .',a:'Jack is from Singapore.'},
+  {w:"get / I / up / at / six / o'clock / .",a:"I get up at six o'clock."},
+  {w:'is / school / Where / your / ?',a:'Where is your school?'},
+  {w:'two / There / playgrounds / are / .',a:'There are two playgrounds.'},
+  {w:'birthday / My / is / November / in / .',a:'My birthday is in November.'}]}
+]},
+
+{id:'kg-12',name:'Đề 12',note:'Giỏi · Unit 1–6',secs:[
+ {type:'tick',items:[
+  {s:[["Nam","Who's that girl? Is she from Thailand?"],["Mai","No, she isn't. That's Akiko. She's from Japan."]],p:['flag:th','flag:jp','flag:vn'],a:1},
+  {s:[["Minh","What time do you have breakfast, Akiko? At six thirty?"],["Akiko","No. I wash my face at six thirty. I have breakfast at six forty-five."]],p:['face+clock:6:30','breakfast+clock:6:30','breakfast+clock:6:45'],a:2},
+  {s:[["Lucy","Can you roller skate, Akiko?"],["Akiko","No, I can't. But I can ride a bike."]],p:['bike','skate','horse'],a:0},
+  {s:[["Akiko","Where's your school, Minh? Is it in the village?"],["Minh","No, it isn't. It's in the mountains. It's small but beautiful."]],p:['village','town','mountains'],a:2},
+  {s:[["Minh","What do you want to drink, Akiko? Do you want some juice?"],["Akiko","No, thank you. I want some lemonade, please."]],p:['juice','lemonade','milk'],a:1}]},
+ {type:'circle',items:[
+  {s:[["Akiko","What time is it, Minh?"],["Minh","It's eight fifteen."]],o:["eight o'clock",'eight fifteen','eight thirty'],a:1},
+  {s:[["Lucy","What day is it today? Is it Tuesday?"],["Minh","No, it isn't. Today is Monday. Tomorrow is Tuesday."]],o:['Monday','Tuesday','Sunday'],a:0},
+  {s:[["Akiko","When's your birthday, Minh? Is it in March?"],["Minh","No. My sister's birthday is in March. My birthday is in May."]],o:['March','December','May'],a:2},
+  {s:[["Ben","What do you do on Fridays, Minh?"],["Minh","I study at school in the morning. In the afternoon, I play volleyball."]],o:['I play football.','I play volleyball.','I listen to music.'],a:1},
+  {s:[["Akiko","How many buildings are there at your school, Minh?"],["Minh","There is only one. But there are two gardens."]],o:['There is one.','There are two.','There are three.'],a:0}]},
+ {type:'listen',items:[
+  {s:[["Minh","Hi, Akiko. Are you from Japan?"],["Akiko","Yes, I am. I'm from Tokyo, Japan."]],t:["I'm from Tokyo, ","."],a:'Japan'},
+  {s:[["Minh","What time do you go to school, Akiko?"],["Akiko","I go to school at seven fifteen."]],t:["I go to school at seven ","."],a:'fifteen'},
+  {s:[["Lucy","What do you do on Saturdays, Akiko?"],["Akiko","I ride my bike in the park with Minh."]],t:["I ride my "," in the park."],a:'bike'},
+  {s:[["Mai","What do you want for your birthday party?"],["Akiko","I want some bread and some lemonade."]],t:["I want some bread and some ","."],a:'lemonade'},
+  {s:[["Akiko","Can you cook, Minh?"],["Minh","Yes, I can. I can cook with my mother."]],t:["I can "," with my mother."],a:'cook'}]},
+ {type:'read',passage:"Hi! I'm Akiko. I'm from Tokyo, Japan. I'm nine years old. Now I study at Hoa Mai Primary School in Viet Nam because my father works here. My school is in the mountains. It is small, but it is very beautiful. There is only one school building, but there are two gardens and a big playground. Every day, I wash my face at six thirty and have breakfast at six forty-five. Then I go to school at seven fifteen. On Saturdays, I ride my bike with my friend Minh. On Sundays, I stay at home and help my mother. I can ride a bike, but I can't roller skate. My birthday is in December. I want some bread and lemonade for my party.",items:[
+  {t:"Akiko is from ________.",o:['Thailand','Japan','Malaysia'],a:1},
+  {t:"Her school is in the ________.",o:['town','village','mountains'],a:2},
+  {t:"At her school, there ________.",o:['are two school buildings','is a big playground','is a computer room'],a:1},
+  {t:"Which sentence is TRUE?",o:['Akiko has breakfast at six thirty.','Akiko goes to school at seven fifteen.','Akiko can roller skate.'],a:1},
+  {t:"Akiko's birthday is in ________.",o:['December','November','October'],a:0}]},
+ {type:'box',box:['mountains','gardens','seven','bike','December','Sundays'],text:"Akiko's school is in the {0}. It has one building, two {1} and a big playground. She goes to school at {2} fifteen. On Saturdays, she rides her {3} with Minh. Her birthday is in {4}.",a:['mountains','gardens','seven','bike','December']},
+ {type:'letters',items:[{l:"m-o-u-n-t-a-i-n-s",p:"mountains",a:"mountains"},{l:"l-e-m-o-n-a-d-e",p:"lemonade",a:"lemonade"},{l:"s-k-a-t-e",p:"skate",a:"skate"},{l:"b-r-e-a-d",p:"bread",a:"bread"},{l:"W-e-d-n-e-s-d-a-y",p:"cal:Thứ Tư",a:"Wednesday"}]},
+ {type:'look',items:[{t:["I wash my "," at six thirty."],p:"face+clock:6:30",a:"face"},{t:["There are two "," at my school."],p:"garden+n:2",a:"gardens"},{t:["I can ride a ","."],p:"bike",a:"bike"},{t:["I go to school at seven ","."],p:"school+clock:7:15",a:"fifteen"},{t:["On Fridays, I play ","."],p:"volleyball",a:"volleyball"}]},
+ {type:'reorder',items:[
+  {w:'from / Akiko / is / Japan / .',a:'Akiko is from Japan.'},
+  {w:'wash / I / face / my / at / six / thirty / .',a:'I wash my face at six thirty.'},
+  {w:'school / Her / in / is / mountains / the / .',a:'Her school is in the mountains.'},
+  {w:"skate / can't / I / roller / .",a:"I can't roller skate."},
+  {w:'many / How / are / there / gardens / ?',a:'How many gardens are there?'}]}
 ]}
+
 ];
 
 /* ===== LUYỆN NÓI (dùng chung cho mọi đề, Unit 1–6) ===== */
