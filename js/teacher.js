@@ -1034,7 +1034,7 @@
     return parts;
   }
   function examText(p, rows, onlyWrong) {
-    const L2 = ["KẾT QUẢ ĐỀ THI · " + p.name, (p.appTitle || p.appId) + " · Lần " + p.attempt + " · " + fmtDate(p.updated || p.time)];
+    const L2 = ["KẾT QUẢ ĐỀ THI · " + p.name, (p.appTitle || p.appId) + " · Lần " + (p.partAttempt || p.attempt) + " · " + fmtDate(p.updated || p.time)];
     if (+p.max) L2.push("Điểm: " + score10(p) + "/10 (đúng " + p.score + "/" + p.max + " câu)");
     const parts = examParts(rows);
     if (parts.length) { L2.push("", "Từng phần:"); parts.forEach(g => L2.push("- " + g.k + ": đúng " + g.rows.filter(okOf_).length + "/" + g.rows.length)); }
@@ -1050,15 +1050,71 @@
     });
     return L2.join("\n");
   }
+  /* ===== ĐỀ THI NHIỀU ĐỀ (vd. "Ôn thi … (10 đề)"): mỗi lượt làm là một đề cụ thể =====
+     - Lượt mới: tên lượt có " · Đề 3" (trang tự tách mỗi đề thành một lượt, lưu ngay lúc em bắt đầu).
+     - Lượt cũ (trước khi tách): một lượt có thể gồm nhiều đề -> tách lại theo mã câu "…-d3-q5" / "Đề 3 · Câu 5". */
+  const PART_RE = /\s*·\s*(Đề\s*\d+)\s*$/i;
+  const partNoOf = s => { const m = /Đề\s*(\d+)/i.exec(String(s || "")); return m ? +m[1] : 0; };
+  const baseTitleOf = p => String(p.appTitle || p.appId || "").replace(PART_RE, "");
+  function rowPartNo(a) { const m = /-d(\d+)-q\d+/i.exec(String(a.qid || "")); return m ? +m[1] : partNoOf(/^\s*Đề\s*\d+/i.test(String(a.q || "")) ? a.q : ""); }
+  /** số đề của app (đọc "(10 đề)" trong tên app ở danh mục); 0 = app một đề */
+  function partCountOf(appId) {
+    const m = L.state && L.state.manifest, x = m && (m.apps || []).find(a => a.id === appId), t = x ? x.title : "";
+    const k = /\((\d+)\s*đề\)/i.exec(String(t || "")); return k ? +k[1] : 0;
+  }
+  /** danh sách lượt đề thi đã tách theo đề: mỗi phần tử có thêm part ("Đề 3"), partNo, partAttempt (lần thứ mấy của đề đó), _rows */
+  function splitExamPlays(plays, rep) {
+    const out = [];
+    plays.forEach(p => {
+      const pm = PART_RE.exec(String(p.appTitle || ""));
+      if (pm) { out.push(Object.assign({}, p, { part: pm[1].replace(/\s+/, " "), partNo: partNoOf(pm[1]) })); return; }
+      const rows = playRows(rep, p), groups = {};
+      rows.forEach(a => { const n = rowPartNo(a); (groups[n] = groups[n] || []).push(a); });
+      const ks = Object.keys(groups).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+      if (!ks.length) { out.push(Object.assign({}, p, { part: "", partNo: 0 })); return; }
+      if (ks.length === 1 && !groups[0]) { out.push(Object.assign({}, p, { part: "Đề " + ks[0], partNo: ks[0], appTitle: baseTitleOf(p) + " · Đề " + ks[0] })); return; }
+      ks.forEach(n => { const g = groups[n], right = g.filter(okOf_).length;
+        out.push(Object.assign({}, p, { part: "Đề " + n, partNo: n, appTitle: baseTitleOf(p) + " · Đề " + n, score: right, max: g.length, _rows: g, _merged: true })); });
+    });
+    /* "Lần" theo từng đề (Đề 3 lần 1, lần 2…), tính theo thời gian bắt đầu */
+    const cnt = {};
+    out.slice().sort((a, b) => String(a.time || a.updated).localeCompare(String(b.time || b.updated))).forEach(p => {
+      if (!p.partNo) return; const k = p.name + "||" + p.appId + "||" + p.partNo; p.partAttempt = cnt[k] = (cnt[k] || 0) + 1;
+    });
+    return out;
+  }
+  const examRowsOf = (rep, p) => p._rows || playRows(rep, p);
+  /** trạng thái một lượt: done (đã nộp, có điểm) · doing (đang làm: lượt mới nhất của em, vừa cập nhật trong 3 giờ) · left (chưa nộp) */
+  function examStatus(p, latestSid) {
+    if (+p.max) return "done";
+    const fresh = Date.now() - +new Date(p.updated || p.time) < 3 * 3600000;
+    return fresh && p.sid === latestSid ? "doing" : "left";
+  }
+  const latestExamSid = list => { let b = null; list.forEach(p => { if (!b || String(p.updated || p.time) > String(b.updated || b.time)) b = p; }); return b ? b.sid : ""; };
+  /** thẻ tiến độ các đề của một app cho một em: Đề 1 ⭐8,5 · Đề 2 ⏳ đang làm · Đề 3 chưa làm */
+  function examProgress(list, appId) {
+    const n = Math.max(partCountOf(appId), ...list.map(p => p.partNo || 0)); if (!n) return null;
+    const latest = latestExamSid(list), chips = [];
+    for (let i = 1; i <= n; i++) {
+      const mine = list.filter(p => p.partNo === i), done = mine.filter(p => +p.max), doing = mine.find(p => examStatus(p, latest) === "doing");
+      const best = done.reduce((b, p) => !b || p.score / p.max > b.score / b.max ? p : b, null);
+      let cls = "", txt = "chưa làm";
+      if (doing) { cls = ".peach"; txt = "⏳ đang làm"; }
+      else if (best) { const x = best.score / best.max; cls = x >= .8 ? ".mint" : x < .5 ? ".rose" : ".sky"; txt = "⭐ " + score10(best) + (done.length > 1 ? " (" + done.length + " lần)" : ""); }
+      else if (mine.length) { cls = ".rose"; txt = "chưa nộp"; }
+      chips.push(h("span.pill" + cls, { style: "font-size:13px" + (cls ? "" : ";opacity:.55") }, h("b", "Đề " + i), " " + txt));
+    }
+    return h("div.row", { style: "gap:6px;flex-wrap:wrap;margin:4px 0 8px" }, chips);
+  }
   function examDetailModal(p, rep) {
-    let rows = playRows(rep, p);
+    let rows = examRowsOf(rep, p);
     modal(close => {
       const box = h("div"); let showAll = false;
       const draw = () => {
         box.innerHTML = "";
         const wrong = rows.filter(a => !okOf_(a)), parts = examParts(rows), hasAns = rows.some(a => a.ans || a.key), isOld = rows.some(a => a.oldAns);
-        box.append(h("h3", { style: "margin-bottom:2px" }, "📝 " + (p.appTitle || p.appId)),
-          h("div.small.muted", { style: "margin-bottom:8px" }, p.name + " · Lần " + p.attempt + " · " + fmtDate(p.updated || p.time)),
+        box.append(h("h3", { style: "margin-bottom:2px" }, "📝 " + baseTitleOf(p), p.part ? h("span.pill.sky", { style: "margin-left:8px;font-size:16px" }, p.part) : null),
+          h("div.small.muted", { style: "margin-bottom:8px" }, p.name + (p.part ? " · " + p.part : "") + " · Lần " + (p.partAttempt || p.attempt) + " · " + fmtDate(p.updated || p.time)),
           +p.max ? h("div.row", { style: "gap:8px;margin-bottom:10px;flex-wrap:wrap" }, h("span.pill" + (p.score / p.max >= .8 ? ".mint" : p.score / p.max < .5 ? ".rose" : ".sky"), { style: "font-size:16px" }, "Điểm " + score10(p) + "/10"), h("span.pill", "Đúng " + p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)"), wrong.length ? h("span.pill.rose", "Sai " + wrong.length + " câu") : null) : null);
         if (!rows.length) { box.append(h("div.hint", "Lượt làm này chưa có chi tiết từng câu (em thoát ra trước khi nộp bài, hoặc dữ liệu quá cũ).")); }
         else {
@@ -1662,6 +1718,28 @@
     answers.forEach(a => { if (a.source !== "hw") return; const mp = hwTypeMap[String(a.sourceId)], t = mp && mp[secIdOf(a.qid)]; if (t && typeNameOf(t)) a.qtype = typeNameOf(t); });
   }
 
+  /** bảng cả lớp cho đề thi nhiều đề: mỗi em một dòng, mỗi đề một cột (điểm cao nhất · ⏳ đang làm · chưa nộp) */
+  function examClassPanel(rep, names) {
+    const all = splitExamPlays((rep.plays || []).filter(p => isExamPlay(p) && names.some(n => L.sameName(n, p.name))), rep).filter(p => p.partNo);
+    const apps = [...new Set(all.map(p => p.appId))]; if (!apps.length) return null;
+    return h("div.card", { style: "margin-bottom:12px" }, apps.map(id => {
+      const list = all.filter(p => p.appId === id), n = Math.max(partCountOf(id), ...list.map(p => p.partNo));
+      const who = names.filter(nm => list.some(p => L.sameName(p.name, nm)));
+      return h("div", { style: "margin-bottom:6px" },
+        h("h4", { style: "margin:0 0 6px;font-size:18px" }, "🗂 " + baseTitleOf(list[0]) + " · em nào làm đề nào"),
+        h("div.scroll-x", h("table.tbl", h("thead", h("tr", h("th", "Học viên"), Array.from({ length: n }, (_, i) => h("th", { style: "text-align:center;white-space:nowrap" }, "Đề " + (i + 1))))),
+          h("tbody", who.map(nm => { const mine = list.filter(p => L.sameName(p.name, nm)), latest = latestExamSid(mine);
+            return h("tr", h("td", h("b", nm)), Array.from({ length: n }, (_, i) => {
+              const ps = mine.filter(p => p.partNo === i + 1), done = ps.filter(p => +p.max), doing = ps.some(p => examStatus(p, latest) === "doing");
+              const best = done.reduce((b, p) => !b || p.score / p.max > b.score / b.max ? p : b, null);
+              const x = best ? best.score / best.max : 0;
+              return h("td", { style: "text-align:center;white-space:nowrap" }, doing ? h("span.pill.peach", "⏳ đang làm") : best ? h("span.pill" + (x >= .8 ? ".mint" : x < .5 ? ".rose" : ".sky"), score10(best) + (done.length > 1 ? " ×" + done.length : "")) : ps.length ? h("span.small", { style: "color:#b43a62;font-weight:800" }, "chưa nộp") : h("span.muted", "·"));
+            }));
+          })))),
+        h("div.small.muted", { style: "margin-top:4px" }, "Số = điểm cao nhất /10 (×2 = đã làm 2 lần) · ⏳ đang làm = em đang mở đề đó · chưa nộp = mở đề nhưng thoát ra trước khi nộp · dấu chấm = chưa làm. Bấm vào tên em ở danh sách bên dưới để xem từng lượt."));
+    }));
+  }
+
   /* ---------- Báo cáo học viên ---------- */
   async function tReport(body) {
     body.append(h("div.empty", h("span.spinner"), " Đang tải báo cáo…"));
@@ -1696,6 +1774,7 @@
       if (!studs.length) { body.append(h("div.card.empty", "Chưa có dữ liệu. Khi học viên chơi app hoặc nộp bài, kết quả sẽ hiện ở đây.")); return; }
       body.append(h("div.row", { style: "margin-bottom:10px" }, h("button.btn.peach", { onclick: () => parentReportModal(studs.map(x => x.name)) }, "📨 Báo cáo tuần cho phụ huynh (cả lớp)"), h("span.small.muted", "Tự tính từ dữ liệu 7 ngày gần nhất; cô đọc lại và thêm lời nhắn trước khi gửi.")));
       body.append(h("div.hint", { style: "margin-bottom:12px" }, "Chủ điểm \"cần ôn\" = thuộc dưới 70% và đã gặp từ 3 từ trở lên. Báo cáo tính theo TỪ khác nhau (làm lại nhiều lần vẫn chỉ tính 1 từ, lấy kết quả lần cuối). Chủ điểm lấy từ nhãn trong app hoặc dòng TOPIC: của bài tập."));
+      try { const ep = examClassPanel(rep, studs.map(x => x.name)); if (ep) body.append(ep); } catch (e) { console.warn("examClassPanel", e); }
       body.append(listBox); drawList();
     };
     draw();
@@ -1734,8 +1813,8 @@
     /* mỗi bài tập nộp trong tuần một dòng (không gộp các bài lại với nhau) */
     const wsubs = raw.subs.filter(x => L.sameName(x.name, name) && +new Date(x.time) >= now - 7 * 86400000).sort((p, c) => String(p.time).localeCompare(String(c.time)));
     /* đề thi làm trong tuần: mỗi lần làm một dòng (chi tiết câu sai: cô mở "Xem bài làm" ở báo cáo rồi bấm "Sao chép gửi phụ huynh") */
-    const wex = raw.plays.filter(x => L.sameName(x.name, name) && isExamPlay(x) && +new Date(x.updated || x.time) >= now - 7 * 86400000).sort((p, c) => String(p.updated || p.time).localeCompare(String(c.updated || c.time)));
-    if (wex.length) { L1.push("Các đề thi con đã làm tuần này:"); wex.forEach(p => L1.push("  • " + (p.appTitle || p.appId) + " (lần " + p.attempt + ", " + dmy(new Date(p.updated || p.time)) + "): " + (+p.max ? score10(p) + "/10 — đúng " + p.score + "/" + p.max + " câu" : "chưa nộp bài"))); L1.push(""); }
+    const wex = splitExamPlays(raw.plays.filter(x => L.sameName(x.name, name) && isExamPlay(x) && +new Date(x.updated || x.time) >= now - 7 * 86400000), raw).sort((p, c) => String(p.updated || p.time).localeCompare(String(c.updated || c.time)));
+    if (wex.length) { L1.push("Các đề thi con đã làm tuần này:"); wex.forEach(p => L1.push("  • " + (p.appTitle || p.appId) + " (lần " + (p.partAttempt || p.attempt) + ", " + dmy(new Date(p.updated || p.time)) + "): " + (+p.max ? score10(p) + "/10 — đúng " + p.score + "/" + p.max + " câu" : "chưa nộp bài"))); L1.push(""); }
     if (wsubs.length) { L1.push("Các bài tập con đã nộp tuần này:"); wsubs.forEach(p => L1.push("  • " + (p.hwTitle || p.hwId) + " (lần " + p.attempt + ", " + dmy(new Date(p.time)) + "): " + p.scaled + " điểm" + (p.max ? " — đúng " + p.score + "/" + p.max + " ý" : ""))); L1.push(""); }
     const hw = a.hw || { topicList: [], weak: [], wrongList: [] };
     const strong = a.topicList.concat(hw.topicList).filter(t => t.n >= 3 && t.acc >= 0.8).slice(-3).reverse(), weak = a.weakAll.slice(0, 3);
@@ -1827,6 +1906,8 @@
     const mySubsAll = rep.subs.filter(x => L.sameName(x.name, s.name)).sort((a, b) => String(b.time).localeCompare(String(a.time)));
     const myPlaysAll = (rep.plays || []).filter(x => L.sameName(x.name, s.name)).sort((a, b) => String(b.updated || b.time).localeCompare(String(a.updated || a.time)));
     const myAns = (rep.answers || []).filter(x => L.sameName(x.name, s.name));
+    const myExamAll = splitExamPlays(myPlaysAll.filter(isExamPlay), rep).sort((a, b) => String(b.updated || b.time).localeCompare(String(a.updated || a.time)));
+    const examLatest = latestExamSid(myExamAll), examDoing = myExamAll.find(p => p.part && examStatus(p, examLatest) === "doing");
     /* ngày nào em có học (mới nhất lên đầu) + số lượt chơi / bài nộp của ngày đó */
     const days = {}; const bump = (t, f) => { const k = dayKey(t); if (!k) return; (days[k] || (days[k] = { plays: 0, subs: 0 }))[f]++; };
     myPlaysAll.forEach(x => bump(x.time || x.updated, "plays")); mySubsAll.forEach(x => bump(x.time, "subs"));
@@ -1835,12 +1916,13 @@
     const st = s.stat, tot0 = st.appDen + st.hwN;
     const detail = h("div.hidden");
     const head = h("div.row", { style: "cursor:pointer" }, h("div.grow", h("b", { style: "font-family:var(--hfont);font-size:20px" }, s.name), h("div.small.muted", "Lần cuối: " + fmtDate(s.lastTime) + " · " + s.plays + " lượt chơi app · " + s.subs + " bài nộp" + (st.appDen ? " · app: thuộc " + pct(st.appRight / st.appDen) + "% (" + st.appRight + "/" + st.appDen + " từ)" : "") + (st.hwN ? " · bài tập: đúng " + pct(st.hwRight / st.hwN) + "% (" + st.hwRight + "/" + st.hwN + " ý)" : ""))),
-      s.weakAll.length ? h("span.pill.rose", s.weakAll.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : myPlaysAll.some(isExamPlay) ? h("span.pill.sky", "📝 Có làm đề thi") : h("span.pill", "Chưa có dữ liệu")));
+      s.weakAll.length ? h("span.pill.rose", s.weakAll.length + " chủ điểm cần ôn") : (tot0 ? h("span.pill.mint", "Ổn") : myPlaysAll.some(isExamPlay) ? h("span.pill.sky", "📝 Có làm đề thi") : h("span.pill", "Chưa có dữ liệu")),
+      examDoing ? h("span.pill.peach", { style: "margin-left:6px", title: baseTitleOf(examDoing) }, "⏳ Đang làm " + examDoing.part) : null);
     const card = h("div.card", head, s.weakAll.length ? h("div.row", { style: "margin-top:8px;gap:6px" }, s.weakAll.slice(0, 5).map(t => h("span.pill.rose", t.topic + (t.den != null ? (t.scope ? " · nhóm " + t.scope.label : "") + " · thuộc " : " · ") + pct(t.acc) + "%"))) : null, detail);
     const draw = () => {
       detail.innerHTML = "";
       const inDay = x => !sel || dayKey(x.time || x.updated) === sel;
-      const mySubs = mySubsAll.filter(inDay), myExams = myPlaysAll.filter(x => inDay(x) && isExamPlay(x)), myPlays = myPlaysAll.filter(x => inDay(x) && !isExamPlay(x));
+      const mySubs = mySubsAll.filter(inDay), myExams = myExamAll.filter(inDay), myPlays = myPlaysAll.filter(x => inDay(x) && !isExamPlay(x));
       /* thống kê chủ điểm: tất cả các ngày, hoặc chỉ ngày đang chọn (tính lại từ đúng các lượt của ngày đó) */
       let sx = s;
       if (sel) {
@@ -1861,12 +1943,19 @@
         h("div.hint", { style: "margin:8px 0 0" }, "Muốn biết em chọn gì ở từng câu của " + (sel ? "ngày " + dayLabel(sel) : "mỗi bài") + " → bấm \"Xem chi tiết\" ở bảng. Phần bên dưới là báo cáo từ vựng của app: tính theo TỪ (mỗi từ 1 lần, lấy kết quả lần làm cuối)."));
       /* ĐỀ THI ĐÃ LÀM: mỗi lần làm đề một dòng, bấm "Xem bài làm" để thấy từng câu: câu hỏi, em chọn/viết gì, đáp án đúng */
       if (myExams.length) {
+        /* tiến độ từng đề (tính trên mọi ngày đang xem): đề nào đã làm, điểm cao nhất, đề nào đang làm dở */
+        const apps = [...new Set(myExamAll.map(p => p.appId))].filter(id => myExamAll.some(p => p.appId === id && p.partNo));
+        const prog = apps.map(id => { const list = myExamAll.filter(p => p.appId === id), el = examProgress(list, id); return el ? h("div", { style: "margin-top:6px" }, h("div.small", { style: "font-weight:800" }, "🗂 " + baseTitleOf(list[0])), el) : null; }).filter(Boolean);
+        const stTxt = p => { const st = examStatus(p, examLatest); return st === "done" ? null : st === "doing" ? h("span.pill.peach", "⏳ Đang làm") : h("span.pill.rose", "Chưa nộp bài"); };
         detail.append(h("h4", { style: "margin:16px 0 4px;font-size:18px" }, "📝 Đề thi đã làm" + (sel ? " · ngày " + dayLabel(sel) : "")),
-          h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Đề thi", "Lần", sel ? "Giờ" : "Ngày giờ", "Điểm", "Đúng", ""].map(t => h("th", t)))),
-            h("tbody", myExams.slice(0, 30).map(p => h("tr", h("td", h("b", p.appTitle || p.appId), [p.cur, p.unit].filter(Boolean).length ? h("div.small.muted", [p.cur, p.unit].filter(Boolean).join(" · ")) : null), h("td", "Lần " + p.attempt), h("td", sel ? hm(p.updated || p.time) : fmtDate(p.updated || p.time)),
-              h("td", h("b", +p.max ? score10(p) + "/10" : "—")), h("td", +p.max ? p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)" : "—"),
-              h("td", h("button.btn.sm.sky", { onclick: () => examDetailModal(p, rep) }, "Xem bài làm"))))))),
-          h("div.hint", { style: "margin:8px 0 0" }, "Bấm \"Xem bài làm\" để thấy từng câu em sai: câu hỏi, em chọn/viết gì, đáp án đúng; có nút sao chép để gửi phụ huynh. Đề thi không tính vào báo cáo từ vựng bên dưới."));
+          ...prog,
+          h("div.scroll-x", h("table.tbl", h("thead", h("tr", ["Đề thi", "Đề số", "Lần", sel ? "Giờ" : "Ngày giờ", "Điểm", "Đúng", ""].map(t => h("th", t)))),
+            h("tbody", myExams.slice(0, 40).map(p => h("tr", h("td", h("b", baseTitleOf(p)), [p.cur, p.unit].filter(Boolean).length ? h("div.small.muted", [p.cur, p.unit].filter(Boolean).join(" · ")) : null),
+              h("td", { style: "white-space:nowrap" }, p.part ? h("span.pill.sky", { style: "font-size:15px" }, p.part) : h("span.muted", "—")),
+              h("td", { style: "white-space:nowrap" }, "Lần " + (p.partAttempt || p.attempt)), h("td", sel ? hm(p.updated || p.time) : fmtDate(p.updated || p.time)),
+              h("td", +p.max ? h("b", score10(p) + "/10") : stTxt(p)), h("td", +p.max ? p.score + "/" + p.max + " câu (" + pct(p.score / p.max) + "%)" + (p.durationSec ? " · " + Math.round(p.durationSec / 60) + " phút" : "") : (p.durationSec >= 60 ? "đã làm " + Math.round(p.durationSec / 60) + " phút" : "—")),
+              h("td", +p.max || examRowsOf(rep, p).length ? h("button.btn.sm.sky", { onclick: () => examDetailModal(p, rep) }, "Xem bài làm") : null)))))),
+          h("div.hint", { style: "margin:8px 0 0" }, "Cột \"Đề số\" cho biết em làm đề nào; \"⏳ Đang làm\" = em đang mở đề đó (chưa nộp). Bấm \"Xem bài làm\" để thấy từng câu em sai: câu hỏi, em chọn/viết gì, đáp án đúng; có nút sao chép để gửi phụ huynh. Đề thi không tính vào báo cáo từ vựng bên dưới."));
       }
       /* TỪNG LƯỢT CHƠI APP: mỗi lượt một dòng (giống "Từng bài đã nộp"), bấm "Xem chi tiết" để thấy các câu sai trong lượt đó */
       if (myPlays.length) {
