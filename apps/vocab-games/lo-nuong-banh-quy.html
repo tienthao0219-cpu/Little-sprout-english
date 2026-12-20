@@ -752,7 +752,6 @@ function reveal(correct){
     $("nextBtn").textContent = idx>=order.length-1 ? "🏁 See results" : "Next batch ➡";
     if(correct){ sTada(); const r=$("cookie").getBoundingClientRect(), m=$("main").getBoundingClientRect(); burst(r.left-m.left+r.width/2, r.top-m.top+r.height*.4, ["⭐","✨","🍪","💖","🧁"], 24); toast(`Great job! +${st}⭐`); setBubble("Yummy cookie! 😋"); }
     else { sDing(); toast("Here’s the answer 👀"); setBubble("Here’s your cookie! 🍪"); }
-    setTimeout(()=>say(w.word), correct?650:300);
   },900);
 }
 function crackLines(){

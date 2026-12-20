@@ -616,7 +616,7 @@ function reveal(correct,which){
     burst(T.x+f.x, T.y+f.y, ["⭐","✨","🫧"], 14);
     toast(correct?`Great job! +${f.stars}⭐ · 1 more fish to go`:"Here’s the answer 👀 · 1 more fish to go");
     setBubble(`Now guess the ${fishes.find(x=>!x.revealed).col.name}!`);
-    renderHint(); updateLive(); setTimeout(()=>say(f.w.word),500);
+    renderHint(); updateLive();
     return;
   }
   phase="reveal"; showCtl("");
@@ -631,7 +631,6 @@ function reveal(correct,which){
     const got=targets.reduce((a,f)=>a+f.stars,0);
     if(correct){ sTada(); burst(T.x+T.w/2, T.y+T.h*.45, ["⭐","✨","🫧","💖","🐠"], 26); toast(`Great job! +${got}⭐`); setBubble("Crystal clear water! 💎"); }
     else { toast("Here’s the answer 👀"); setBubble("Here’s the fish! 🐟"); }
-    setTimeout(()=>sayList(targets.map(f=>f.w.word)), correct?650:300);
   },1100);
 }
 function sayList(ws){

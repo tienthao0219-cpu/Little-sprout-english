@@ -996,7 +996,6 @@ function judge(ok,override){
   if(Q.t==="pic"){ setZoom(1); const h=$("hintBtn"); if(h) h.remove(); }
   if(Q.ui==="choice"&&Q.timeout) document.querySelectorAll("#qBody .opt").forEach(b=>b.classList.add(norm(b.textContent)===norm(Q.ans)?"ok":"dim"));
   if(Q.ui!=="open") $("qReveal").innerHTML=`<div class="reveal">${ok?"🎉 ":"💡 "}${Q.reveal}</div>`;
-  if(Q.speakAfter&&!override) setTimeout(()=>speak(Q.speakAfter),400);
   if(override){ const r=reviewed[reviewed.length-1]; if(r) r.ok=true; } else reviewed.push({k:Q.key,ok});
   const bx=$("qBtns"); bx.innerHTML="";
   if(ok){ t.right++; sfx.right(); const m=center($("qPanel")); burst(m.x,m.y-60,["⭐","✨","🌸"],16);

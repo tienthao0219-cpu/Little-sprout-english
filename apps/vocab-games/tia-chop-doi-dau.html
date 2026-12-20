@@ -420,7 +420,6 @@ function resolve(side, txt) {
 function showRight() {
   ["padL", "padR"].forEach(id => $(id).querySelectorAll(".opt").forEach(el => { const o = +el.dataset.o; if (o === G.Q.ans) el.classList.add("right"); else el.classList.add("dim"); }));
   ["padL", "padR"].forEach(id => $(id).querySelectorAll(".ice").forEach(e => e.remove()));
-  if (G.Q.type !== "gram" && G.Q.it) setTimeout(() => speak(G.Q.it.w), 300);
 }
 function showNext(title) {
   hideNext();
