@@ -691,6 +691,67 @@
         { t: "Nói mình là người nước nào", f: [W("wǒ", "tôi"), W("shì", "là"), OP("+"), SL("người nước …")], p: "Không phải thì nói bú shì (bù đứng trước shì thanh 4 đọc thành bú).",
           ex: [mk("我是越南人", "wǒ shì Yuènánrén.", "Tôi là người Việt Nam."), mk("你是越南人吗", "nǐ shì Yuènánrén ma?", "Bạn là người Việt Nam không?"), mk("我不是中国人", "wǒ bú shì Zhōngguórén.", "Tôi không phải người Trung Quốc.")] }] }
   ];
+  /* ---------- 🔢 Số đếm: đổi số sang chữ Hán + pinyin (đọc đúng biến điệu của yī) ---------- */
+  const DH = "零一二三四五六七八九", DP = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+  /** n: 0..99999. Trả về {hz, py}. 11-19: shí + số; hàng chục: số + shí; số 0 ở giữa đọc líng;
+      yī đổi thanh: yì bǎi, yì qiān, yí wàn; 2 trước bǎi/qiān/wàn đọc liǎng khi đứng đầu số */
+  function numWords(n) {
+    n = Math.floor(+n || 0);
+    if (n < 10) return { hz: DH[n], py: DP[n] };
+    const parts = [], U = [[10000, "万", "wàn"], [1000, "千", "qiān"], [100, "百", "bǎi"], [10, "十", "shí"]];
+    let rest = n, zero = false, started = false;
+    for (const [v, hz, py] of U) {
+      const d = Math.floor(rest / v); rest %= v;
+      if (!d) { if (started) zero = true; continue; }
+      if (zero) { parts.push(["零", "líng"]); zero = false; }
+      let dp = DP[d], dh = DH[d];
+      if (d === 1 && v === 10 && !started) { parts.push([hz, py]); started = true; continue; }   // 10-19: shí …, không nói yī shí
+      if (d === 1 && v >= 100) dp = v === 10000 ? "yí" : "yì";
+      if (d === 2 && v >= 1000 && !started) { dp = "liǎng"; dh = "两"; }
+      parts.push([dh, dp], [hz, py]); started = true;
+    }
+    if (rest) { if (zero) parts.push(["零", "líng"]); parts.push([DH[rest], DP[rest]]); }
+    return { hz: parts.map(p => p[0]).join(""), py: parts.map(p => p[1]).join(" ") };
+  }
+  const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  /** một câu luyện số: số đếm, tuổi, giá tiền hoặc số điện thoại */
+  function numItem(kind) {
+    kind = kind || ["n", "n", "n", "age", "price", "phone"][rnd(0, 5)];
+    if (kind === "age") { const a = rnd(18, 65), w = numWords(a); return { hz: "我" + w.hz + "岁", py: "wǒ " + w.py + " suì", vi: "Tôi " + a + " tuổi.", digits: String(a), show: a + " tuổi", ctx: "Nói tuổi: “Tôi … tuổi”", num: 1 }; }
+    if (kind === "price") { let a = rnd(3, 99); if (a === 2) a = 3; const w = numWords(a); return { hz: w.hz + "块", py: w.py + " kuài", vi: a + " đồng (tệ)", digits: String(a), show: a + " đồng", ctx: "Nói giá tiền: “… kuài”", num: 1 }; }
+    if (kind === "phone") { const ds = "1" + String(rnd(30, 89)) + String(rnd(1000, 9999)); return { hz: [...ds].map(c => c === "1" ? "幺" : DH[+c]).join(""), py: [...ds].map(c => c === "1" ? "yāo" : DP[+c]).join(" "), vi: "Số điện thoại " + ds.slice(0, 3) + " " + ds.slice(3), digits: ds, show: ds.slice(0, 3) + " " + ds.slice(3), ctx: "Đọc số điện thoại từng số (số 1 đọc yāo)", num: 1 }; }
+    const pick = [() => rnd(0, 10), () => rnd(11, 19), () => rnd(2, 9) * 10 + rnd(0, 9), () => rnd(2, 9) * 10 + rnd(0, 9),
+      () => { let h = rnd(1, 9); if (h === 2) h = 3; let t = rnd(0, 9); if (t === 1) t = 0; return h * 100 + t * 10 + rnd(0, 9); },
+      () => rnd(1, 9) * 1000 + rnd(0, 9) * 100][rnd(0, 5)];
+    const n = pick(), w = numWords(n);
+    return { hz: w.hz, py: w.py, vi: "số " + fmtN(n), digits: String(n), show: fmtN(n), ctx: "Đọc số này", num: 1 };
+  }
+  /** câu có chữ số (máy nghe ra "我35岁") -> đổi chữ số sang chữ Hán để so */
+  const digitsToHz = s => String(s || "").replace(/\d+/g, m => m.length > 5 || /^0/.test(m) && m.length > 1 ? [...m].map(c => DH[+c]).join("") : numWords(+m).hz);
+  const N_ = (d, vi) => { const w = numWords(d); return T(w.hz, w.py, vi || (d + " · " + ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"][d])); };
+  const NUM_TOPIC = { k: "so", ico: "🔢", t: "Số đếm", always: true, use: "Đếm số, nói tuổi, hỏi giá, đọc số điện thoại. Số tiếng Trung ghép giống tiếng Việt.",
+    keys: "一 二 三 四 五 六 七 八 九 十 零 百 千 万 两 岁 块", vi: /^$/,
+    added: [N_(0), N_(1), N_(2), N_(3), N_(4), N_(5), N_(6), N_(7), N_(8), N_(9), N_(10), T("百", "bǎi", "trăm"), T("千", "qiān", "nghìn"), T("万", "wàn", "vạn (10.000)"),
+      T("两", "liǎng", "hai (khi đếm đồ vật)"), T("个", "gè", "cái, chiếc (từ đếm chung)"), T("几", "jǐ", "mấy (số nhỏ)"), T("岁", "suì", "tuổi"), T("多大", "duō dà", "bao nhiêu tuổi (hỏi người lớn)"), T("多少", "duōshao", "bao nhiêu"), T("块", "kuài", "đồng (tiền tệ, nói thường ngày)"), T("幺", "yāo", "một (khi đọc số điện thoại)")],
+    pats: () => [
+      { t: "Số 11 đến 19", f: [W("shí", "mười"), OP("+"), SL("số 1 đến 9")], p: "Giống tiếng Việt: mười một là shí yī (mười + một). Không có từ riêng như eleven, twelve.",
+        ex: [11, 15, 19].map(n => mk(numWords(n).hz, numWords(n).py, "Số " + n + ".")) },
+      { t: "Hàng chục: 20, 35, 99", f: [SL("số 2 đến 9"), OP("+"), W("shí", "mười"), OP("+"), SL("số lẻ (nếu có)")], p: "Hai mươi là èr shí (hai + mười). Ba mươi lăm là sān shí wǔ. Đọc như tiếng Việt, bỏ chữ “mươi”.",
+        ex: [20, 35, 99].map(n => mk(numWords(n).hz, numWords(n).py, "Số " + n + ".")) },
+      { t: "Trăm, nghìn và số 0 ở giữa", f: [SL("số"), OP("+"), W("bǎi", "trăm"), OP("/"), W("qiān", "nghìn")], p: "Số 0 ở giữa đọc líng, giống “lẻ”: 105 là yì bǎi líng wǔ (một trăm lẻ năm). Một trăm, một nghìn thì yī đổi thành yì: yì bǎi, yì qiān.",
+        ex: [100, 105, 350, 1500].map(n => mk(numWords(n).hz, numWords(n).py, "Số " + fmtN(n) + ".")) },
+      { t: "Vạn: đếm theo 10.000", f: [SL("số"), OP("+"), W("wàn", "vạn = 10.000")], p: "Tiếng Trung đếm theo vạn: 10.000 là yí wàn (một vạn), 100.000 là shí wàn (mười vạn). yī trước wàn (thanh 4) đọc yí.",
+        ex: [10000, 50000, 100000].map(n => { const w = n === 100000 ? { hz: "十万", py: "shí wàn" } : numWords(n); return mk(w.hz, w.py, "Số " + fmtN(n) + "."); }) },
+      { t: "Hai: èr hay liǎng?", f: [W("liǎng", "hai"), OP("+"), W("gè", "cái"), OP("+"), SL("người / vật")], p: "Đọc số, đếm 1 2 3 thì dùng èr (shí èr, èr shí). Nói “hai cái, hai người” thì dùng liǎng, và phải có từ đếm gè ở giữa.",
+        ex: [mk("两个人", "liǎng gè rén", "Hai người."), mk("两个哥哥", "liǎng gè gēge", "Hai anh trai."), mk("十二", "shí èr", "Số 12 (đếm số vẫn là èr).")] },
+      { t: "Hỏi tuổi", f: [W("nǐ", "bạn"), W("duō dà", "bao nhiêu tuổi"), OP("?  →"), W("wǒ", "tôi"), OP("+"), SL("số"), OP("+"), W("suì", "tuổi")], p: "Hỏi người lớn: nǐ duō dà? Hỏi trẻ nhỏ (dưới 10 tuổi): nǐ jǐ suì? Trả lời: wǒ + số + suì.",
+        ex: [mk("你多大", "nǐ duō dà?", "Bạn bao nhiêu tuổi?"), mk("你几岁", "nǐ jǐ suì?", "Con mấy tuổi? (hỏi trẻ nhỏ)"), mk("我三十岁", "wǒ sān shí suì.", "Tôi 30 tuổi.")] },
+      { t: "Hỏi giá tiền", f: [W("duōshao", "bao nhiêu"), W("qián", "tiền"), OP("?  →"), SL("số"), OP("+"), W("kuài", "đồng")], p: "Hỏi giá: duōshao qián? Trả lời: số + kuài. Hai đồng nói liǎng kuài.",
+        ex: [mk("多少钱", "duōshao qián?", "Bao nhiêu tiền?"), mk("十五块", "shí wǔ kuài.", "15 đồng."), mk("两块", "liǎng kuài.", "2 đồng.")] },
+      { t: "Đọc số điện thoại", f: [SL("từng chữ số"), OP("·"), W("yāo", "số 1")], p: "Số điện thoại đọc từng số một. Số 1 đọc yāo cho khỏi nhầm với qī (7).",
+        ex: [mk("幺三八", "yāo sān bā", "1 3 8"), mk("幺零零八六", "yāo líng líng bā liù", "1 0 0 8 6")] }] };
+  TOPICS.push(NUM_TOPIC);
   TOPICS.forEach(tp => { tp.keySet = new Set(tp.keys.split(" ")); });
   /** từ của bài thuộc chủ đề: khớp chữ Hán, hoặc khớp nghĩa */
   const inTopic = (tp, w) => tp.keySet.has(bareHz(w.hz)) || tp.vi.test(cleanVi(w.vi));
@@ -702,7 +763,7 @@
     return TOPICS.map(tp => {
       const rank = w => (tp.prefer && tp.prefer.test(cleanVi(w.vi)) ? 0 : 2) + (w.clip ? 0 : 1);
       const learned = uniq.filter(w => inTopic(tp, w)).sort((a, b) => rank(a) - rank(b));
-      if (learned.length < 2) return null;
+      if (learned.length < 2 && !tp.always) return null;
       const added = tp.added.filter(x => !seen.has(bareHz(x.hz))).map(x => mk(x.hz, x.py, x.vi, { say: null }));
       const pats = tp.pats({ items: learned.concat(added), added, things: things.filter(w => !learned.includes(w)).concat(things.filter(w => learned.includes(w))), lessonAll: uniq }).filter(Boolean);
       return { k: tp.k, ico: tp.ico, t: tp.t, use: tp.use, learned, added, pats };
@@ -722,7 +783,8 @@
   /* luyện tập theo chủ đề: tick chủ đề + dạng bài, trộn thành một lượt (web nhớ lựa chọn) */
   const CDKEY = "lse_zh_cd_cfg";
   const CD_KINDS = [["hz2vi", "🀄", "Nhìn pinyin, chọn nghĩa"], ["vi2hz", "🇻🇳", "Nhìn nghĩa, chọn pinyin"], ["listen", "🎧", "Nghe, chọn pinyin"], ["py", "🎵", "Chọn đúng thanh"],
-    ["type", "⌨️", "Nhìn nghĩa, gõ pinyin"], ["typel", "✍️", "Nghe, gõ pinyin"], ["speak", "🗣", "Nói, Gemini chấm"], ["xep", "🧱", "Xếp câu"], ["match", "🧩", "Ghép cặp"]];
+    ["type", "⌨️", "Nhìn nghĩa, gõ pinyin"], ["typel", "✍️", "Nghe, gõ pinyin"], ["speak", "🗣", "Nói, Gemini chấm"], ["xep", "🧱", "Xếp câu"], ["match", "🧩", "Ghép cặp"],
+    ["numl", "🔢", "Nghe số, gõ chữ số", "so"], ["nums", "🔢", "Nhìn số, nói (Gemini chấm)", "so"], ["numt", "🔢", "Nhìn số, gõ pinyin", "so"]];
   function topicPractice(box, l, tps) {
     let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(CDKEY) || "{}") || {}; } catch (e) { }
     const sel = new Set((cfg.tp || tps.map(t => t.k)).filter(k => tps.some(t => t.k === k))); if (!sel.size) tps.forEach(t => sel.add(t.k));
@@ -734,7 +796,7 @@
     const card = h("section.b1-card.cd-prac",
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Luyện tập theo chủ đề"), h("p.b1-sub", "Chọn chủ đề và dạng bài, web trộn thành một lượt. Câu sai sẽ quay lại sau vài câu khác. Chỉ dùng pinyin."))),
       h("div.gp-lab.top", "Chủ đề"), h("div.mx-grid", tps.map((tp, k) => tick(sel.has(tp.k), tp.ico + " " + tp.t, (sets[k] ? sets[k].items.length : 0) + " từ và câu", on => { on ? sel.add(tp.k) : sel.delete(tp.k); }))),
-      h("div.gp-lab.top", "Dạng bài"), h("div.mx-grid", CD_KINDS.map(([k, ico, t]) => tick(kinds.has(k), ico + " " + t, k === "speak" ? "cần micro, Gemini chấm" : "", on => { on ? kinds.add(k) : kinds.delete(k); }))),
+      h("div.gp-lab.top", "Dạng bài"), h("div.mx-grid", CD_KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need ? "luyện số: tuổi, giá tiền, số điện thoại" : k === "speak" ? "cần micro, Gemini chấm" : "", on => { on ? kinds.add(k) : kinds.delete(k); }))),
       h("div.gp-lab.top", "Số câu"), h("div.gh-chips", [10, 20].map(v => h("button.gh-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
       h("div.b1-acts", start));
     refresh();
@@ -766,8 +828,8 @@
       const practise = mode => { window.scrollTo(0, 0); run(box, l, mode, pool, () => chudeView(box, l), tp.ico + " " + tp.t); };
       box.append(h("section.b1-card.gp", { id: "cd-" + tp.k },
         h("h3", tp.ico + " " + tp.t), h("p.gp-use", tp.use),
-        h("div.gp-lab", "Từ đã học trong bài"), h("div.cd-ws", tp.learned.map(w => word(w, false))),
-        tp.added.length ? [h("div.gp-lab.top", "Từ mới thêm"), h("div.cd-ws", tp.added.map(w => word(w, true)))] : null,
+        tp.learned.length ? [h("div.gp-lab", "Từ đã học trong bài"), h("div.cd-ws", tp.learned.map(w => word(w, false)))] : null,
+        tp.added.length ? [h("div.gp-lab" + (tp.learned.length ? ".top" : ""), tp.learned.length ? "Từ mới thêm" : "Từ vựng"), h("div.cd-ws", tp.added.map(w => word(w, true)))] : null,
         h("div.gp-lab.top", "Mẫu câu"), pats,
         B.practiceGroup("🎙 Đọc theo: từ và câu của chủ đề", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm, nghe lại giọng mình và nộp cho Gemini chấm",
           readList(tp).map(x => B.practiceRow(l, { id: x.id, hz: x.hz, py: x.py, vi: x.vi, ref: () => refOf(l, x), play: () => say(l, x) },
@@ -777,5 +839,5 @@
     setTimeout(() => warmList(l, all, box), 1200);
   }
 
-  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, trSay: say, trReady: ready, speakBox, speedPick, pandaRate, toksPy: toks });
+  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, speakBox, speedPick, pandaRate, toksPy: toks });
 })(window.LSE);

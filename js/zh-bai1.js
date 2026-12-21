@@ -546,6 +546,8 @@
       case "py": { const w = shuffle(src.filter(x => Z.sylls(x.py).length <= 4))[0] || one, v = Z.toneVariants(w.py, 3); return { k: mode, w, opts: shuffle(v.map(p => ({ py: p, ok: p === v[0] }))), show: o => o.py }; }
       case "type": case "typel": { const w = shuffle(src.filter(x => Z.sylls(x.py).length <= 3))[0] || one; return { k: mode, w }; }
       case "speak": return { k: mode, w: one };
+      case "numl": case "nums": return { k: mode, w: Z.B1.numItem() };
+      case "numt": { const w = Z.B1.numItem(["n", "n", "age", "price"][Math.floor(Math.random() * 4)]); return { k: "type", w, numt: true }; }
       case "xep": { const w = shuffle(src.filter(x => pyToks(x.py).length >= 3))[0]; return w ? { k: mode, w } : makeQ(l, items, "vi2hz", focus); }
       case "ini": { const s = shuffle(SOUNDS)[0], d = shuffle(s.mix.length ? s.mix : SOUNDS.filter(x => x !== s).map(x => x.i)).slice(0, 3); while (d.length < 3) { const x = shuffle(SOUNDS)[0].i; if (x !== s.i && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.i, ...d]) }; }
       case "fin": { const F = Z.B1.FINALS.filter(x => x.clip), s = shuffle(F)[0], d = shuffle(s.mix.filter(m => m !== s.f)).slice(0, 3); while (d.length < 3) { const x = shuffle(F)[0].f; if (x !== s.f && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.f, ...d]) }; }
@@ -643,8 +645,9 @@
             sameBase && ok ? null : h("div.b1-sylchks", rows), reveal(w), next());
         }
         inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-        stage.append(h("div.b1-qq", listenQ ? "Nghe rồi gõ pinyin" : "Gõ pinyin của từ này"),
+        stage.append(h("div.b1-qq", listenQ ? "Nghe rồi gõ pinyin" : q.numt ? "Gõ pinyin cho số này" : "Gõ pinyin của từ này"),
           listenQ ? h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(w) }, "🔊"), h("small", "Bấm để nghe lại"))
+            : q.numt ? h("div.b1-qbig", h("div.b1-numbig", w.show), h("small", w.ctx), h("button.b1-play", { onclick: () => say(w) }, "🔊 gợi ý"))
             : h("div.b1-qbig", h("div.b1-qvi", w.vi), h("button.b1-play", { onclick: () => say(w) }, "🔊 gợi ý")),
           h("div.b1-typerow", inp, chk), keys, prev, h("div.b1-sub", "Gõ số thanh sau mỗi âm (ni3 hao3), hoặc gõ chữ rồi bấm nút dấu. Không cần dấu cách, chữ hoa hay chữ thường đều được."), noTone, foot);
         if (listenQ) setTimeout(() => say(w), 300);
@@ -661,6 +664,26 @@
         setTimeout(() => Z.B1.playFinal(l, q.s), 300);
       } else if (q.k === "syl") {
         Z.B1.sylDraw(stage, q, l, foot, ok => { result(q, ok); foot.append(next()); });
+      } else if (q.k === "numl") {
+        const w = q.w, inp = h("input.b1-type.num", { placeholder: "gõ chữ số, ví dụ 35", inputmode: "numeric", autocomplete: "off" });
+        const chk = h("button.b1-submit", { onclick: check }, "Kiểm tra"); let done = false;
+        function check() {
+          if (done) return; const v = inp.value.replace(/\D/g, ""); if (!v) { inp.focus(); return; } done = true;
+          const ok = v === w.digits; result(q, ok); inp.disabled = true; chk.disabled = true; say(w);
+          foot.append(h("div.b1-msg" + (ok ? ".good" : ".bad"), ok ? "✓ Chính xác!" : "Chưa đúng, bạn gõ " + v + "."), h("div.b1-reveal", h("div.tr-revrow", h("b.b1-numbig", w.show), Z.tonePy(w.py)), h("span", w.vi)), next());
+        }
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+        stage.append(h("div.b1-qq", "Nghe rồi gõ bằng chữ số"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(w) }, "🔊"), h("small", w.ctx === "Đọc số này" ? "Bấm để nghe lại" : w.ctx.replace(/^(Nói|Đọc) /, "").replace(/:.*$/, ""))),
+          h("div.b1-typerow", inp, chk), foot);
+        setTimeout(() => say(w), 300); setTimeout(() => inp.focus(), 50);
+      } else if (q.k === "nums") {
+        const w = q.w, lw = l;
+        const fin = () => { if (!foot.querySelector(".b1-submit")) foot.append(h("div.b1-reveal", h("div.tr-revrow", Z.tonePy(w.py), h("button.b1-play", { onclick: () => say(w) }, "🔊")), h("span", w.vi)), next()); };
+        cur = Z.B1.speakBox(lw, { target: { hz: w.hz, py: w.py, vi: w.vi }, maxSec: 8,
+          onResult: (r, sc, res) => { const ok = sc >= 75; result(q, ok); res.append(h("div.b1-dscore." + scoreTone(sc), h("b", sc), h("span", ok ? "Đạt rồi!" : "Chưa đạt, câu này sẽ quay lại sau.")), feedback(r, sc, lw, w.py)); fin(); },
+          onSkip: () => { result(q, false); fin(); } });
+        stage.append(h("div.b1-qq", w.ctx), h("div.b1-qbig", h("div.b1-numbig", w.show)),
+          h("div.b1-peek", h("button.b1-link", { onclick: e => { e.currentTarget.parentNode.replaceWith(h("div.b1-qpy", Z.tonePy(w.py))); say(w); } }, "👀 Chưa nhớ? Xem pinyin và nghe mẫu")), cur, foot);
       } else if (q.k === "speak") {
         const w = q.w, lw = lo(w);
         const show = () => { const p = stage.querySelector(".b1-peek"); if (p) p.replaceWith(h("div.b1-qpy", Z.tonePy(w.py))); };

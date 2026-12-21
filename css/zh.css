@@ -962,3 +962,6 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .cg-good { color: #1E7F55; font-weight: 800; }
 .cg-fix { padding: 10px 12px; border-radius: 12px; background: #FDEEF0; border: 1px solid #F3C1CA; display: flex; flex-direction: column; gap: 8px; }
 .b1-play.sm { width: 34px; height: 34px; font-size: 15px; }
+.b1-numbig { font-size: 40px; font-weight: 900; letter-spacing: .02em; color: var(--ink); }
+.b1-reveal .b1-numbig { font-size: 26px; }
+.b1-type.num { font-size: 22px; letter-spacing: .08em; text-align: center; }

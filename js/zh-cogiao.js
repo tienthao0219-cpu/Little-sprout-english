@@ -31,6 +31,9 @@
     m.forEach(sy => { let n = 0, t = ""; while (k < chars.length && n < sy.length) { t += chars[k]; n += Z.parseSyl(chars[k]).base.length; k++; } out.push(t); });
     return out;
   }
+  const NUMS = new Set(["ling", "yi", "er", "san", "si", "wu", "liu", "qi", "ba", "jiu", "shi", "bai", "qian", "wan", "liang", "yao"]);
+  /** thay cụm âm chỉ số bằng # (để "wǒ sānshí suì" khớp với tuổi thật của bạn) */
+  const maskNum = arr => arr.reduce((a, b) => { if (NUMS.has(b)) { if (a[a.length - 1] !== "#") a.push("#"); } else a.push(b); return a; }, []);
   /** bảng chữ Hán -> âm (lấy từ các từ, câu đã học) để đổi câu máy nghe được sang pinyin */
   function charMap(items) {
     const m = new Map();
@@ -147,6 +150,8 @@
     if (has(/gǒu|māo|yú|niǎo/)) t.push("hỏi về con vật");
     if (has(/dǒng|zhīdào/)) t.push("hỏi có hiểu, có biết không");
     if (has(/Yuènán/)) t.push("hỏi là người nước nào");
+    if (has(/suì|duō dà/)) t.push("hỏi tuổi (nǐ duō dà?), trả lời wǒ + số + suì");
+    if (has(/kuài|duōshao/)) t.push("đếm, hỏi có mấy cái (liǎng gè…), hoặc giá tiền (duōshao qián? … kuài)");
     return [t[0]].concat(shuffle(t.slice(1)).slice(0, 6), ["cảm ơn hoặc chào cuối buổi"]);
   }
   function prompt(items, n, allowed) {
@@ -156,6 +161,7 @@
       "It must have exactly " + n + " teacher turns. Each turn the teacher says ONE short thing and usually asks her a question about herself. Keep every line very short (2 to 7 syllables).",
       "STRICT VOCABULARY: every Chinese line (questions, answers, reactions, the last line) may use ONLY the words in VOCABULARY above and these grammar words: 吗 ma, 不 bù, 没 méi / 没有 méiyǒu, 了 le, 的 de, 好 hǎo, 我 wǒ, 你 nǐ. Allowed pinyin syllables (tones ignored): " + allowed.join(" ") + ". Do NOT use any other word (no 也, 很, 呢, 什么, 再见, 是 unless listed). " + name,
       "Suggested order of topics (use the ones that fit the vocabulary, do not repeat a question): " + topicsHint(items).join("; ") + ". Make the story a little different every time (seed " + Math.floor(Math.random() * 1e6) + ").",
+      "If you ask her age or another number about her, she will answer with her own real number: give one example answer, the app accepts any number.",
       "For each turn give 1 to 3 answers she could naturally say (both yes and no answers for a yes/no question), only from the allowed words. For each answer you may add a very short teacher reaction \"r\" (for example 好！ hǎo!) said before the next turn; omit r if it would need other words.",
       "\"g\" is a short hint in Vietnamese (at most 12 words) on how to answer. Pinyin with tone marks, one space between syllables (write words like chīfàn, xǐhuan, māma together as in VOCABULARY). Vietnamese meanings natural and short.",
       "OUTPUT: the \"answer\" field must contain ONLY minified JSON, no markdown, no other text: {\"title\":\"short Vietnamese title\",\"turns\":[{\"q\":{\"h\":\"汉字\",\"p\":\"pinyin\",\"v\":\"nghĩa\"},\"a\":[{\"h\":\"\",\"p\":\"\",\"v\":\"\",\"r\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}],\"g\":\"\"}],\"end\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}"
@@ -186,6 +192,7 @@
     const okLine = x => x && bases(x.py).every(b => allowedSet.has(b));
     const qs = (B.TR_QS || []).filter(q => okLine(q.q) && q.ans.some(okLine));
     const hello = qs.filter(q => /^(nǐ hǎo|lǎoshī hǎo|wéi)/.test(q.q.py)), rest = shuffle(qs.filter(q => !hello.includes(q)));
+    if (allowedSet.has("sui") && allowedSet.has("duo") && allowedSet.has("da")) rest.splice(1, 0, { q: { hz: "你多大？", py: "nǐ duō dà?", vi: "Bạn bao nhiêu tuổi?" }, ans: [{ hz: "我三十岁。", py: "wǒ sān shí suì.", vi: "Tôi 30 tuổi. (nói tuổi của bạn)" }] });
     const pick = (hello.length ? [hello[0]] : []).concat(rest).slice(0, n);
     const hao = { hz: "好！", py: "hǎo!", vi: "Tốt quá!" };
     const turns = pick.map((q, k) => ({ q: q.q, ans: q.ans.filter(okLine).map(a => Object.assign({}, a, { r: k && okLine(hao) && Math.random() < 0.5 ? hao : null })), g: hintOf(q) }));
@@ -194,6 +201,7 @@
   }
   function hintOf(q) {
     const p = q.q.py;
+    if (/duō dà|jǐ suì/.test(p)) return "Nói tuổi của bạn: wǒ + số + suì";
     if (/ma\??$/.test(p) && /yǒu/.test(p)) return "Có thì nói wǒ yǒu …, không có thì wǒ méiyǒu …";
     if (/le ma/.test(p)) return "Rồi: … le. Chưa: wǒ méi …";
     if (/ma\??$/.test(p)) return "Có: nhắc lại từ chính. Không: thêm bù phía trước.";
@@ -288,16 +296,18 @@
       let best = null, sc = 0;
       const strip = s => s.replace(/^(我|你)/, "");
       alts.forEach(alt => {
-        const z = bareHz(alt), py = [...z].map(ch => map.get(ch) || ch).join(" ");
+        const z = bareHz(B.digitsToHz ? B.digitsToHz(alt) : alt), py = [...z].map(ch => map.get(ch) || ch).join(" ");
         t.ans.forEach(a => {
           const ah = bareHz(a.hz), s1 = simArr([...z], [...ah]), s2 = simArr(bases(py), bases(a.py)), s3 = simArr([...strip(z)], [...strip(ah)]);
-          const s = Math.max(s1, s2, s3 >= 0.99 && strip(z).length ? 0.9 : 0);
+          const m1 = maskNum(bases(py)), m2 = maskNum(bases(a.py)), s4 = m1.includes("#") && m2.includes("#") ? simArr(m1, m2) : 0;   // tuổi, giá: số nào cũng được
+          const s = Math.max(s1, s2, s4, s3 >= 0.99 && strip(z).length ? 0.9 : 0);
           if (s > sc) { sc = s; best = a; }
         });
       });
       return { ok: sc >= 0.7, best: best || t.ans[0], sc };
     }
-    const heardPy = alt => [...bareHz(alt)].map(ch => map.get(ch) || (/[\u4e00-\u9fff]/.test(ch) ? "…" : ch)).join(" ").replace(/(… )+…/g, "…");
+    const heardPy = alt0 => { const alt = B.digitsToHz ? B.digitsToHz(alt0) : alt0; return heardPy0(alt); };
+  const heardPy0 = alt => [...bareHz(alt)].map(ch => map.get(ch) || (/[\u4e00-\u9fff]/.test(ch) ? "…" : ch)).join(" ").replace(/(… )+…/g, "…");
     function fastBox(t, res) {
       let on = null;
       const b = h("button.b1-btn.rec.tr-rec", { onclick: () => {
@@ -326,7 +336,7 @@
         target: { hz: t.ans.map(a => bareHz(a.hz)).join(" / ").slice(0, 40), py: t.ans.map(a => a.py.replace(/[.!?]/g, "")).join(" / ").slice(0, 80), vi: ("Trả lời “" + t.q.vi + "”: nói MỘT trong các câu này").slice(0, 80) },
         maxSec: 6, label: "🎙 Bấm để trả lời",
         onResult: (r, s, box2) => {
-          const heard = String(r.heard || ""), best = t.ans.map(a => ({ a, s: simArr(bases(a.py), bases(heard)) })).sort((x, y) => y.s - x.s)[0];
+          const heard = String(r.heard || ""), best = t.ans.map(a => { const m1 = maskNum(bases(a.py)), m2 = maskNum(bases(heard)); return { a, s: Math.max(simArr(bases(a.py), bases(heard)), m1.includes("#") && m2.includes("#") ? simArr(m1, m2) : 0) }; }).sort((x, y) => y.s - x.s)[0];
           const ok = best && best.s >= 0.7;
           box2.append(h("div.b1-fb-line", r.verdict || ""));
           show(t, ok, best ? best.a : a0, heard, res, s);
