@@ -111,7 +111,7 @@
   /** phát câu. Gọi NGAY trong lúc bấm: iPad chỉ cho phát tiếng khi đang chạm.
       Có giọng thầy/Gemini thì phát giọng đó; chưa có thì máy đọc liền (không bắt chờ) và Gemini tạo giọng cho lần sau.
       st: dòng chữ nhỏ dưới nút 🔊 để biết đang nghe giọng nào */
-  function say(l, x, st) {
+  function say(l, x, st, opt) {
     const set = t => { if (st) st.textContent = t; };
     const r = ready(l, x);
     if (r) {
@@ -119,6 +119,7 @@
       return (r.own ? B.sayItem(l, r.w) : Z.sayWord(r.w)).catch(e => toast("Chưa phát được: " + e.message, 3500));
     }
     const p = Z.tts(x.hz, 0.8);
+    if (opt && opt.noMake) { set("🤖 Máy đọc · bấm để nghe lại"); return p; }
     set("🤖 Máy đọc tạm · đang nhờ Gemini đọc câu này…");
     makeVoice(l, x).then(() => set("🔈 Đã có giọng Gemini · bấm 🔊 để nghe"))
       .catch(e => set(/hết lượt|429|quota/i.test(e && e.message || "") ? "🤖 Máy đọc · Gemini hết lượt đọc hôm nay" : "🤖 Máy đọc · bấm 🔊 để nghe lại"));
@@ -255,6 +256,7 @@
     box.append(formulaCard(false));
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "🗣"), h("div", h("h3", "Nói & dịch"), h("p.b1-sub", "Chỉ dùng từ và mẫu câu đã học ở Bài 1. Mỗi lượt 10 câu, câu sai sẽ quay lại sau vài câu khác."))),
+      h("a.cg-banner", { href: "#/teacher/zh/cogiao" }, h("span.cg-ava", "👩‍🏫"), h("div.grow", h("b", "Cô giáo Gemini"), h("small", "Chọn bài, cô hỏi thăm bạn bằng một câu chuyện ngắn để luyện phản xạ")), h("span", "→")),
       h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode" + (k === "phanxa" ? ".hot" : ""), { onclick: () => run(box, l, k, null, () => dichView(box, l)) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
   }
   /** chạy một lượt. pat: chỉ lấy câu của một mẫu (từ tab Ngữ pháp) */
@@ -717,6 +719,35 @@
   }
   const topicSets = l => topicsOf(l).map(tp => ({ ico: tp.ico, t: tp.t, items: readList(tp).map(x => withAi(l, x)) }));
   const isTeacher = (l, x) => { const r = ready(l, x); return !!(r && r.own && (r.w.clip || B.hasTeacher(l, r.w))); };
+  /* luyện tập theo chủ đề: tick chủ đề + dạng bài, trộn thành một lượt (web nhớ lựa chọn) */
+  const CDKEY = "lse_zh_cd_cfg";
+  const CD_KINDS = [["hz2vi", "🀄", "Nhìn pinyin, chọn nghĩa"], ["vi2hz", "🇻🇳", "Nhìn nghĩa, chọn pinyin"], ["listen", "🎧", "Nghe, chọn pinyin"], ["py", "🎵", "Chọn đúng thanh"],
+    ["type", "⌨️", "Nhìn nghĩa, gõ pinyin"], ["typel", "✍️", "Nghe, gõ pinyin"], ["speak", "🗣", "Nói, Gemini chấm"], ["xep", "🧱", "Xếp câu"], ["match", "🧩", "Ghép cặp"]];
+  function topicPractice(box, l, tps) {
+    let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(CDKEY) || "{}") || {}; } catch (e) { }
+    const sel = new Set((cfg.tp || tps.map(t => t.k)).filter(k => tps.some(t => t.k === k))); if (!sel.size) tps.forEach(t => sel.add(t.k));
+    const kinds = new Set(cfg.kinds || ["hz2vi", "vi2hz", "listen", "speak", "xep"]); let n = cfg.n || 10;
+    const start = h("button.b1-submit", { onclick: go }, "🎯 Bắt đầu luyện");
+    const refresh = () => { start.disabled = !sel.size || !kinds.size; };
+    const tick = (on, label, sub, onch) => h("label.mx-tick" + (on ? ".on" : ""), h("input", { type: "checkbox", checked: on, onchange: e => { e.target.parentNode.classList.toggle("on", e.target.checked); onch(e.target.checked); refresh(); } }), h("span", h("b", label), sub ? h("small", sub) : null));
+    const sets = topicSets(l);
+    const card = h("section.b1-card.cd-prac",
+      h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Luyện tập theo chủ đề"), h("p.b1-sub", "Chọn chủ đề và dạng bài, web trộn thành một lượt. Câu sai sẽ quay lại sau vài câu khác. Chỉ dùng pinyin."))),
+      h("div.gp-lab.top", "Chủ đề"), h("div.mx-grid", tps.map((tp, k) => tick(sel.has(tp.k), tp.ico + " " + tp.t, (sets[k] ? sets[k].items.length : 0) + " từ và câu", on => { on ? sel.add(tp.k) : sel.delete(tp.k); }))),
+      h("div.gp-lab.top", "Dạng bài"), h("div.mx-grid", CD_KINDS.map(([k, ico, t]) => tick(kinds.has(k), ico + " " + t, k === "speak" ? "cần micro, Gemini chấm" : "", on => { on ? kinds.add(k) : kinds.delete(k); }))),
+      h("div.gp-lab.top", "Số câu"), h("div.gh-chips", [10, 20].map(v => h("button.gh-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
+      h("div.b1-acts", start));
+    refresh();
+    function go() {
+      try { localStorage.setItem(CDKEY, JSON.stringify({ tp: [...sel], kinds: [...kinds], n })); } catch (e) { }
+      const seen = new Set(), items = [];
+      tps.forEach((tp, k) => { if (sel.has(tp.k) && sets[k]) sets[k].items.forEach(x => { const id = bareHz(x.hz); if (!seen.has(id)) { seen.add(id); items.push(x); } }); });
+      const names = tps.filter(t => sel.has(t.k)).map(t => t.t);
+      box.innerHTML = ""; window.scrollTo(0, 0);
+      B.quiz(box, l, items, "mix", () => chudeView(box, l), { kinds: [...kinds], n, title: ["🎯", "Luyện chủ đề: " + names.join(", ")] });
+    }
+    return card;
+  }
   function chudeView(box, l) {
     box.innerHTML = "";
     const tps = topicsOf(l);
@@ -724,6 +755,7 @@
       h("p.b1-sub", "Web tự xếp từ của bài vào chủ đề: cô thêm từ vào bài là phần này tự cập nhật. Mỗi chủ đề có vài từ mới và mẫu câu ghép từ chính các từ đã học. Từ có 🎓 là giọng thầy.")),
       tps.length > 1 ? h("div.tr-gnav", tps.map(tp => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#cd-" + tp.k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, tp.ico + " " + tp.t))) : null)));
     if (!tps.length) box.append(h("section.b1-card", h("p.b1-sub", "Bài chưa có đủ từ để xếp chủ đề (mỗi chủ đề cần ít nhất 2 từ của bài).")));
+    else box.append(topicPractice(box, l, tps));
     const all = [];
     tps.forEach(tp => {
       const word = (x, neu) => { all.push(x);
@@ -745,5 +777,5 @@
     setTimeout(() => warmList(l, all, box), 1200);
   }
 
-  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard });
+  Object.assign(B, { dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, trSay: say, trReady: ready, speakBox, speedPick, pandaRate, toksPy: toks });
 })(window.LSE);

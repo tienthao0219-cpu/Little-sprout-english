@@ -239,7 +239,8 @@
   const LOF = new WeakMap();
   const KINDS = [
     ["hz2vi", "🀄", "Trung → Việt", "words"], ["vi2hz", "🇻🇳", "Việt → Trung", "words"], ["listen", "🎧", "Nghe chọn từ", "words"],
-    ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
+    ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["typel", "✍️", "Nghe, gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
+    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"],
     ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"]
   ];
   const MIXKEY = "lse_zh_mix_cfg";

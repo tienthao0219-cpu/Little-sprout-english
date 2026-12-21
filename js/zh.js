@@ -447,7 +447,7 @@
     body.append(banner());
     const hintBox = h("div"); body.append(hintBox); noKeyHint(hintBox);
     const grid = h("div.zh-lessons", h("div.empty", h("span.spinner"), " Đang tải các bài…"));
-    body.append(h("div.row.space", { style: "margin:18px 0 10px" }, h("h3", "📚 Bài học của mình"), h("div.row", { style: "gap:8px" }, h("a.btn.mint", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài mới"))), grid);
+    body.append(h("div.row.space", { style: "margin:18px 0 10px" }, h("h3", "📚 Bài học của mình"), h("div.row", { style: "gap:8px" }, h("a.btn.rose", { href: "#/teacher/zh/cogiao" }, "👩‍🏫 Cô giáo Gemini"), h("a.btn.mint", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("button.btn.rose", { onclick: () => go("edit/new") }, "➕ Thêm bài mới"))), grid);
     let list = [];
     try { list = await store.list(); } catch (e) { grid.innerHTML = ""; grid.append(h("div.err", e.message + (/Hành động không hợp lệ/.test(e.message) ? " (Apps Script chưa có phần tiếng Trung: cô dán Code.gs mới và triển khai phiên bản mới, xem HUONG-DAN.md)" : ""))); return; }
     grid.innerHTML = "";
@@ -497,7 +497,7 @@
         h("a.btn.rose", { href: base + "hoc" + last }, "Học tiếp Ngày " + last + " →")),
       h("div.zh-b1card-days", days.map(d => h("a.zh-b1day" + (d.d === last ? ".on" : ""), { href: base + "hoc" + d.d },
         h("span", d.d), h("div", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo))))),
-      h("div.zh-b1card-more", h("a", { href: base + "ghep" }, "🧩 Bảng ghép âm"), h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
+      h("div.zh-b1card-more", h("a", { href: base + "ghep" }, "🧩 Bảng ghép âm"), h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: "#/teacher/zh/cogiao" }, "👩‍🏫 Cô giáo Gemini"), h("a", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
   }
   async function mergeIntoStarter(stId, ids) {
     const st = await store.get(stId); st.prog = st.prog || {};
@@ -524,6 +524,7 @@
     body.classList.add("zh");
     if (rest[0] === "edit") return editView(body, rest[1] ? decodeURIComponent(rest[1]) : "new");
     if (rest[0] === "tonghop" && L.zh.mixView) return L.zh.mixView(body);
+    if (rest[0] === "cogiao" && L.zh.cogiaoView) return L.zh.cogiaoView(body);
     if (rest[0] === "l" && rest[1]) return lessonView(body, decodeURIComponent(rest[1]), rest[2] || "cards");
     return homeView(body);
   };
