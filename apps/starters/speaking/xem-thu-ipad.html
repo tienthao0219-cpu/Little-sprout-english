@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xem thử · Starters Speaking trên iPad</title>
+<style>
+body{margin:0;font:600 15px system-ui,sans-serif;background:#f6f1ff;color:#2b3550}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;min-height:56px;box-sizing:border-box}
+.top b{font-size:17px;margin-right:6px}
+.top a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;border:2px solid #d9cff5;color:#5E48B8;text-decoration:none;font-weight:800}
+.top a.on{background:#7A64D4;color:#fff;border-color:#7A64D4}
+.fw{padding:0 12px 12px}
+iframe{display:block;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(43,53,80,.15);width:100%}
+</style></head><body>
+<div class="top" id="top"><b>Xem thử (khung giống trên web)</b></div>
+<div class="fw"><iframe id="f" title="Starters Speaking"></iframe></div>
+<script>
+const q=new URLSearchParams(location.search),f=document.getElementById('f'),top=document.getElementById('top');
+const set=q.get('set')||'ptp-t1',part=q.get('part')||'1',step=q.get('step')||'';
+[['1','Part 1'],['2','Part 2'],['3','Part 3'],['4','Part 4']].forEach(([p,l])=>{const a=document.createElement('a');const u=new URLSearchParams(q);u.set('part',p);u.delete('step');if(p==='1')u.set('step','8');a.href='?'+u;a.textContent=l;if(p===part)a.className='on';top.append(a)});
+const full=document.createElement('a');full.href='speaking.html';full.textContent='Mở cả màn hình';top.append(full);
+let src='speaking.html?set='+encodeURIComponent(set)+'&part='+part+(step?'&step='+step:'')+(q.get('mute')?'&mute=1':'')+(q.get('teach')?'&teach=1':'');
+f.src=src;
+/* trên web, phần đầu trang + thanh tên app chiếm khoảng 230px; khung chơi lấy phần còn lại */
+function fit(){if(q.get('w')){f.style.width=q.get('w')+'px';f.style.height=q.get('h')+'px';return}
+  const hh=Math.max(420,Math.floor((window.visualViewport?visualViewport.height:innerHeight)-(+q.get('off')||230)));f.style.height=hh+'px'}
+fit();addEventListener('resize',fit);
+/* đặt sẵn thẻ đã làm ở các bước trước (để xem bàn thẻ có ô trống) */
+f.addEventListener('load',()=>{try{const w=f.contentWindow,ss=w.__ss;if(!ss||!ss.st.set||part!=='1'||!step)return;const s=ss.st.set,steps=ss.st.steps;for(let i=0;i<+step;i++){const x=steps[i];if((x.t==='place'||x.t==='demo')&&x.zone){const z=s.zones[x.zone];ss.st.placed[x.card]={x:z.at?z.at[0]:z.rect[0]+z.rect[2]/2,y:z.at?z.at[1]:z.rect[1]+z.rect[3]/2}}}ss.render()}catch(e){}});
+</script></body></html>

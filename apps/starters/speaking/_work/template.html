@@ -107,7 +107,7 @@ details.guide li{margin:6px 0}
 
 .stage{background:var(--ps);border:2px solid var(--pc);border-radius:28px;padding:12px;box-shadow:var(--shadow)}
 .scgrid{display:grid;gap:12px}
-@media (min-width:880px){.scgrid.tray{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.scgrid.tray .scene{width:100%}}
+@media (min-width:880px){.scgrid.withtray{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.scgrid.withtray .scene{width:100%}}
 
 .scene{position:relative;width:min(100%,calc((100vh - 400px)*1.3333));min-width:min(100%,300px);margin:0 auto;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 0 0 2px var(--pc);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .scene>img{width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -422,13 +422,7 @@ body.fit .scgrid{flex:1 1 0;min-height:0;display:flex;flex-direction:column;alig
 body.fit .scene{flex:none;margin:0;min-width:0;width:min(100%,calc((100vh - 300px)*1.3333));border-width:2px}
 @supports (width:1cqw){
   body.fit .scene{width:min(100cqw,calc(100cqh*1.3333))}
-  body.fit .play.hastray .scene{width:min(100cqw,calc((100cqh - 205px)*1.3333))}
 }
-/* bàn thẻ (Part 1): gọn lại cho vừa */
-body.fit .tray{width:100%;flex:none}
-body.fit .trayhd{margin:0 4px 4px;font-size:15px}
-body.fit .trayg{gap:6px}
-body.fit .slot{aspect-ratio:auto;height:clamp(44px,7.4dvh,76px)}
 
 /* thẻ lật (Part 3) */
 body.fit .flashbox{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px}
@@ -470,19 +464,6 @@ body.fit .dock.big .ex{width:auto;height:min(170px,22dvh)}
   body.fit .node{width:34px;height:34px;font-size:17px}
   body.fit .node .ic svg{width:20px;height:20px}
   body.fit .ptag{margin-bottom:6px}
-  /* Part 1 có bàn thẻ: tranh trái + bàn thẻ phải; giám khảo ở dưới, một hàng ngang gọn */
-  body.fit .play.hastray .scgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;justify-content:center}
-  body.fit .play.hastray .scene{width:min(52%,calc((100vh - 330px)*1.3333))}
-  body.fit .play.hastray .slot{aspect-ratio:5/4;height:auto}
-  body.fit .play.hastray .trayg{grid-template-columns:repeat(4,1fr)}
-  body.fit .play.hastray .dock-in{grid-template-columns:84px 1fr auto}
-  body.fit .play.hastray .acts{grid-column:3;grid-row:1;flex-wrap:nowrap}
-  body.fit .play.hastray .acts .btn{flex:0 0 auto;padding:0 18px}
-}
-@supports (width:1cqw){
-  @media (orientation:landscape) and (min-width:760px){
-    body.fit .play.hastray .scene{width:min(52cqw,calc(100cqh*1.3333))}
-  }
 }
 /* =====================================================================
    ÔN PART 4 — bộ câu hỏi dạng flashcard (câu hỏi ở trên, nút “Xem đáp án” ở dưới)
@@ -533,6 +514,73 @@ body.fit .prow .ptag{margin:0}
 .tpanel.open{display:block}
 .tpanel .tabs{margin:0 0 8px}.tpanel .rbar{margin:0 0 8px}.tpanel .tnote{margin:0 0 8px}
 @media (max-width:560px){.tbtn{font-size:13px;padding:0 12px}}
+
+/* =====================================================================
+   MÀN LÀM BÀI V3 (12/2026) — tranh là chỗ em tương tác nên TO NHẤT
+   • Thanh trên: Thoát + Part + tiến trình + loa trên một hàng (bớt 2 hàng → tranh cao thêm)
+   • Part 1: tranh một bên; bàn thẻ + giám khảo ở cột phụ. Ngang: tranh trái, cột phụ phải.
+     Dọc: tranh trên, bàn thẻ một hàng, giám khảo dưới cùng. Bàn thẻ hết chỗ thì cuộn, không bị cắt.
+   ===================================================================== */
+.sbar-in{position:relative}
+.sbar .prow{position:static;flex:1 1 auto;min-width:0;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sbar .prow .ptag{margin:0;align-self:center;flex:none;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .prow .track{flex:1 1 200px;min-width:170px;margin:0 4px}
+.sbar .prow .tbtn{margin-left:0;flex:none}
+.sbar .prow .tpanel{left:8px;right:8px}
+.ptag .pset{opacity:.75}
+@media (max-width:1000px){.ptag .pset{display:none}}
+body.fit .sbar{margin-bottom:8px}
+body.fit .sbar .node{width:34px;height:34px;font-size:17px}
+body.fit .sbar .node .ic svg{width:20px;height:20px}
+body.fit .sbar .node.cur{transform:scale(1.1)}
+body.fit .sbar .ptag{font-size:15px;padding:5px 14px 5px 8px}
+
+/* ô thẻ đã đặt lên tranh */
+.slot.used{display:grid;place-items:center;border-style:dashed;background:rgba(255,255,255,.4)}
+.usedmk{font:800 22px var(--hfont);color:var(--pd);opacity:.45}
+
+/* Part 1: tranh + cột phụ (bàn thẻ, giám khảo) */
+body.fit .play.hastray{display:flex;flex-direction:column;gap:8px}
+body.fit .play.hastray .stage{flex:1 1 0;min-height:0}
+body.fit .side{flex:none;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+body.fit .traybox{min-height:0}
+body.fit .traybox .tray{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
+body.fit .trayhd{margin:0 4px 4px;font-size:15px;flex:none}
+body.fit .trayg{flex:1 1 auto;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+body.fit .slot{aspect-ratio:5/4;height:auto}
+@media (max-width:640px){
+  body.fit .trayg{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.fit .slot{aspect-ratio:auto;height:clamp(50px,8dvh,80px)}
+}
+
+@media (orientation:landscape) and (min-width:760px){
+  body.fit .sbar .slogo{display:none}
+  /* tranh trái: bề ngang theo chiều cao còn lại (4:3), cột phụ lấy phần còn lại (ít nhất 300px) */
+  body.fit .play.hastray{display:grid;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
+  body.fit .play.hastray .stage{min-height:0;min-width:0;justify-content:center}
+  body.fit .play.hastray .scene{width:min(calc(100vw - 32px - 340px),calc((100vh - 128px)*1.3333))}
+  body.fit .side{min-height:0;justify-content:flex-end}
+  body.fit .traybox{flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
+  body.fit .trayg{flex:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start}
+  body.fit .side .dock-in{grid-template-columns:72px minmax(0,1fr);gap:6px 10px}
+  body.fit .side .ex{width:72px;height:72px}
+  body.fit .side .bub{padding:8px 12px}
+  body.fit .side .bub .q{font-size:clamp(19px,2.1vw,26px)}
+  body.fit .side .spk{width:44px;height:44px}
+  body.fit .side .acts{flex-wrap:nowrap}
+  body.fit .side .acts .btn{flex:1 1 0;min-width:0;white-space:nowrap;font-size:18px;padding:0 12px}
+}
+@supports (width:1cqw){
+  @media (orientation:landscape) and (min-width:760px){
+    body.fit .play.hastray{container-type:size}
+    body.fit .play.hastray .stage{container-type:normal}
+    /* 28px = viền + đệm của khung tranh; 312px = cột phụ tối thiểu + khoảng cách */
+    body.fit .play.hastray .scene{width:min(calc(100cqw - 340px),calc((100cqh - 28px)*1.3333))}
+  }
+  @media not ((orientation:landscape) and (min-width:760px)){
+    body.fit .play.hastray .scene{width:min(100cqw,calc(100cqh*1.3333))}
+  }
+}
 </style>
 <link rel="icon" href="../../../assets/favicon.png">
 </head><body>
@@ -816,7 +864,7 @@ function topbar(title,sub,opts){
   opts=opts||{};
   return h('header.sbar',h('div.sbar-in',
     opts.back?h('button.ni',{onclick:opts.back,'aria-label':'Quay lại'},h('span.nico',ico('back')),h('span.nlab',opts.backLab||'Về')):null,
-    h('div.slogo',h('img',{src:LOGO(),alt:'Miss Thảo'}),h('span',h('b',title),sub?h('small',sub):null)),
+    opts.mid||h('div.slogo',h('img',{src:LOGO(),alt:'Miss Thảo'}),h('span',h('b',title),sub?h('small',sub):null)),
     isTeacherAllowed()?h('button.ni',{onclick:voiceDialog,'aria-label':'Chọn giọng giám khảo'},h('span.nico',ico('voice')),h('span.nlab','Giọng')):null,
     h('button.ni',{onclick:()=>{S.sound=!S.sound;store.set('lss_sound',S.sound?'1':'0');if(!S.sound)stopSpeak();render()},'aria-label':S.sound?'Tắt tiếng':'Bật tiếng'},h('span.nico',ico(S.sound?'sound':'mute')),h('span.nlab',S.sound?'Tiếng':'Tắt')),
     isTeacherAllowed()?h('button.ni'+(S.teach?'.on':''),{onclick:()=>{S.teach=!S.teach;store.set('lss_teach',S.teach?'1':'0');store.set('lss_tOff',S.teach?'0':'1');render()},title:'Bật để xem đáp án và gợi ý của cô'},h('span.nico',ico(S.teach?'teacher':'student')),h('span.nlab',S.teach?'Cô: BẬT':'Cô: TẮT')):null));
@@ -833,7 +881,7 @@ function progRow(pct){
 function render(){
   const app=$('#app');app.innerHTML='';document.querySelectorAll('.toast').forEach(x=>x.remove());
   document.body.classList.toggle('fit',st.view==='step'||st.view==='drill');
-  window.scrollTo({top:0});
+  window.scrollTo({top:0});app.scrollTop=0;
   ({home:homeView,intro:introView,step:stepView,partdone:partDoneView,reward:rewardView,album:albumView,drill:drillView,drilldone:drillDoneView})[st.view]();
 }
 
@@ -961,10 +1009,10 @@ function drillDoneView(){
 /* ----- màn từng bước ----- */
 function stepView(){
   const app=$('#app'),s=st.set,step=st.steps[st.i],P=PART_INFO[st.part];
-  app.append(topbar(s.title+' · Part '+P.n,P.en,{back:()=>{if(st.exitArm){st.exitArm=false;goHome()}else{st.exitArm=true;toast('Chạm “Thoát” lần nữa để ra ngoài');setTimeout(()=>{st.exitArm=false},2600)}},backLab:'Thoát'}));
-  app.append(progRow(Math.round((st.i/st.steps.length)*100)));
+  /* thanh trên của màn làm bài: nút Thoát + (Part · tiến trình) + loa/cô trên MỘT hàng, nhường chiều cao cho tranh */
+  const prow=h('div.prow',h('div.ptag',{title:s.title+' · Part '+P.n+' · '+P.en},ico(P.ico,'sm'),h('span.pset',s.title+' · '),'Part '+P.n+' · '+P.vi),progRow(Math.round((st.i/st.steps.length)*100)));
+  app.append(topbar(s.title+' · Part '+P.n,P.en,{back:()=>{if(st.exitArm){st.exitArm=false;goHome()}else{st.exitArm=true;toast('Chạm “Thoát” lần nữa để ra ngoài');setTimeout(()=>{st.exitArm=false},2600)}},backLab:'Thoát',mid:prow}));
   /* công cụ của cô (đáp án, chọn Part, nhảy câu) gom vào một bảng bấm mở ra, để màn làm bài luôn vừa một màn hình */
-  const prow=h('div.prow',h('div.ptag',ico(P.ico,'sm'),' Part '+P.n+' · '+P.vi));
   if(teach()){
     const tp=h('div.tpanel'+(st.tools?'.open':''));
     tp.append(teacherNote(s,step));
@@ -981,11 +1029,17 @@ function stepView(){
     const tb=h('button.tbtn'+(st.tools?'.on':''),{type:'button','aria-expanded':st.tools?'true':'false',onclick:()=>{st.tools=!st.tools;tp.classList.toggle('open',st.tools);tb.classList.toggle('on',st.tools);tb.setAttribute('aria-expanded',st.tools?'true':'false')}},'💡 Đáp án & công cụ cô');
     prow.append(tb,tp);
   }
-  app.append(prow);
   const stage=h('div.stage');
-  if(step.scene)stage.append(sceneBlock(s,step)); else if(step.t==='card')stage.append(flashBlock(s,step)); else stage.append(talkStage(step));
-  /* .play = tranh + khung giám khảo: dọc thì tranh trên, giám khảo dưới; ngang thì tranh trái, giám khảo phải (xem CSS “vừa một màn hình”) */
-  app.append(h('div.play'+(step.tray?'.hastray':''),stage,dockBlock(step)));
+  /* .play = tranh + khung giám khảo: dọc thì tranh trên, giám khảo dưới; ngang thì tranh trái, giám khảo phải (xem CSS “vừa một màn hình”).
+     Part 1 có bàn thẻ: tranh (to nhất) một bên, cột phụ gồm bàn thẻ + giám khảo bên còn lại */
+  const dock=dockBlock(step);
+  if(step.scene&&step.tray){
+    app.append(h('div.play.hastray',stage,h('div.side',h('div.traybox#traybox'),dock)));
+    mountScene(stage,s,step);
+  }else{
+    if(step.scene)stage.append(sceneBlock(s,step)); else if(step.t==='card')stage.append(flashBlock(s,step)); else stage.append(talkStage(step));
+    app.append(h('div.play',stage,dock));
+  }
   speak(curText(step));
 }
 
@@ -1009,7 +1063,7 @@ function rectStyle(r,pad){pad=pad||0;return {left:(r[0]-pad)+'%',top:(r[1]-pad)+
 
 function sceneBlock(s,step){
   const showTray=!!step.tray;
-  const wrap=h('div.scgrid'+(showTray?'.tray':''));
+  const wrap=h('div.scgrid'+(showTray?'.withtray':''));
   const sc=h('div.scene',{role:'img','aria-label':s.scene.alt});
   if(s.scene.img)sc.append(h('img',{src:A(s.scene.img),alt:s.scene.alt,draggable:'false'}));
   else{sc.classList.add('nopic');sc.append(h('div.nop',h('span',{style:{fontSize:'54px'}},'🖼️'),h('b','Chưa có ảnh'),h('span','Dán ảnh vào img/…/scene.webp (xem file prompt ảnh).')))}
@@ -1040,7 +1094,8 @@ function sceneBlock(s,step){
     const tray=h('div.tray',h('div.trayhd',ico('cards','sm'),' Bàn thẻ (chạm hoặc kéo thẻ)'));
     const g=h('div.trayg');
     s.p1.order.forEach(id=>{
-      const slot=h('div.slot');
+      const slot=h('div.slot'+(st.placed[id]?'.used':''),st.placed[id]?{title:'Thẻ đã đặt lên tranh'}:{});
+      if(st.placed[id])slot.append(h('span.usedmk','✓'));
       if(!st.placed[id]){
         const c=s.cards[id];
         const chip=h('button.chip'+(st.held===id?'.held':'')+((step.t==='pick'||step.t==='place')&&step.card===id&&st.ring?'.want':'')+((step.t==='say'||step.t==='demo')?'.dim':''),{'data-id':id,'aria-label':'thẻ '+c.w},h('img',{src:A(c.img),alt:c.w,draggable:'false'}),teach()?h('span.lbl',c.w):null);
@@ -1144,7 +1199,13 @@ function tryPlace(step,id,x,y){
 }
 function rebuildStage(){
   const step=st.steps[st.i],stage=$('.stage');if(!stage)return;
-  stage.innerHTML='';stage.append(sceneBlock(st.set,step));
+  mountScene(stage,st.set,step);
+}
+/* tranh vào .stage; bàn thẻ (nếu có) chuyển sang cột phụ #traybox, cạnh khung giám khảo */
+function mountScene(stage,s,step){
+  stage.innerHTML='';const b=sceneBlock(s,step);stage.append(b);
+  const box=$('#traybox'),tray=b.querySelector(':scope>.tray');
+  if(box){box.innerHTML='';if(tray)box.append(tray)}
 }
 
 /* ----- demo: giám khảo đặt thẻ ----- */
