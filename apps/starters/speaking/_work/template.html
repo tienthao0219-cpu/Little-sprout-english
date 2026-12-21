@@ -556,12 +556,12 @@ body.fit .slot{aspect-ratio:5/4;height:auto}
 @media (orientation:landscape) and (min-width:760px){
   body.fit .sbar .slogo{display:none}
   /* tranh trái: bề ngang theo chiều cao còn lại (4:3), cột phụ lấy phần còn lại (ít nhất 300px) */
-  body.fit .play.hastray{display:grid;grid-template-columns:auto minmax(300px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
+  body.fit .play.hastray{display:grid;grid-template-columns:auto minmax(320px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
   body.fit .play.hastray .stage{min-height:0;min-width:0;justify-content:center}
-  body.fit .play.hastray .scene{width:min(calc(100vw - 32px - 340px),calc((100vh - 128px)*1.3333))}
+  body.fit .play.hastray .scene{width:min(calc(100vw - 32px - 360px),calc((100vh - 128px)*1.3333))}
   body.fit .side{min-height:0;justify-content:flex-end}
   body.fit .traybox{flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px}
-  body.fit .trayg{flex:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));align-content:start}
+  body.fit .trayg{flex:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-content:start}
   body.fit .side .dock-in{grid-template-columns:72px minmax(0,1fr);gap:6px 10px}
   body.fit .side .ex{width:72px;height:72px}
   body.fit .side .bub{padding:8px 12px}
@@ -574,8 +574,8 @@ body.fit .slot{aspect-ratio:5/4;height:auto}
   @media (orientation:landscape) and (min-width:760px){
     body.fit .play.hastray{container-type:size}
     body.fit .play.hastray .stage{container-type:normal}
-    /* 28px = viền + đệm của khung tranh; 312px = cột phụ tối thiểu + khoảng cách */
-    body.fit .play.hastray .scene{width:min(calc(100cqw - 340px),calc((100cqh - 28px)*1.3333))}
+    /* 28px = viền + đệm của khung tranh; 360px = cột phụ tối thiểu (320) + khoảng cách + viền khung */
+    body.fit .play.hastray .scene{width:min(calc(100cqw - 360px),calc((100cqh - 28px)*1.3333))}
   }
   @media not ((orientation:landscape) and (min-width:760px)){
     body.fit .play.hastray .scene{width:min(100cqw,calc(100cqh*1.3333))}
