@@ -12,10 +12,10 @@ iframe{display:block;border:0;border-radius:16px;background:#fff;box-shadow:0 6p
 <div class="top" id="top"><b>Xem thử (khung giống trên web)</b></div>
 <div class="fw"><iframe id="f" title="Starters Speaking"></iframe></div>
 <script>
-const q=new URLSearchParams(location.search),f=document.getElementById('f'),top=document.getElementById('top');
+const q=new URLSearchParams(location.search),f=document.getElementById('f'),bar=document.getElementById('top');
 const set=q.get('set')||'ptp-t1',part=q.get('part')||'1',step=q.get('step')||'';
-[['1','Part 1'],['2','Part 2'],['3','Part 3'],['4','Part 4']].forEach(([p,l])=>{const a=document.createElement('a');const u=new URLSearchParams(q);u.set('part',p);u.delete('step');if(p==='1')u.set('step','8');a.href='?'+u;a.textContent=l;if(p===part)a.className='on';top.append(a)});
-const full=document.createElement('a');full.href='speaking.html';full.textContent='Mở cả màn hình';top.append(full);
+[['1','Part 1'],['2','Part 2'],['3','Part 3'],['4','Part 4']].forEach(([p,l])=>{const a=document.createElement('a');const u=new URLSearchParams(q);u.set('part',p);u.delete('step');if(p==='1')u.set('step','8');a.href='?'+u;a.textContent=l;if(p===part)a.className='on';bar.append(a)});
+const full=document.createElement('a');full.href='speaking.html';full.textContent='Mở cả màn hình';bar.append(full);
 let src='speaking.html?set='+encodeURIComponent(set)+'&part='+part+(step?'&step='+step:'')+(q.get('mute')?'&mute=1':'')+(q.get('teach')?'&teach=1':'');
 f.src=src;
 /* trên web, phần đầu trang + thanh tên app chiếm khoảng 230px; khung chơi lấy phần còn lại */
