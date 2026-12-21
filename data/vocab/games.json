@@ -272,6 +272,57 @@
    "v": "20261220a"
   },
   {
+   "id": "washing-machine",
+   "title": "Washing Machine – Máy Giặt Từ Vựng",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Hình đang quay trong máy giặt đầy bọt xà phòng. Bấm Xả nước để bọt tan dần rồi đoán từ trước khi cửa máy bật mở. Xả càng ít càng được nhiều sao. Mỗi vòng có một bất ngờ mới (siêu bọt, vịt cao su, kính mờ hơi nước…). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/washing-machine.html",
+   "posterImg": "apps/vocab-games/img/washing-machine.webp",
+   "icon": "🫧",
+   "color": "sky",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261221a"
+  },
+  {
+   "id": "ant-parade",
+   "title": "Ant Parade – Kiến Tha Mồi",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Cả đàn kiến ùa ra tha từng mảnh hình chạy lung tung rồi mang về tổ, đoán từ trước khi kiến tha hết. Có nút Đóng băng và Giành lại mảnh. Mỗi vòng có một bất ngờ mới (mảnh xoay, bùn, kiến tinh nghịch mang mảnh hình khác…). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/ant-parade.html",
+   "posterImg": "apps/vocab-games/img/ant-parade.webp",
+   "icon": "🐜",
+   "color": "green",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261221a"
+  },
+  {
+   "id": "broken-copier",
+   "title": "Broken Copier – Máy Photocopy Hỏng",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Máy photocopy hỏng in hình bị lật, nhòe, sọc, đổi màu… Bấm Sửa máy (hoặc chạm từng núm) để in lại bản rõ hơn rồi đoán từ. Sửa càng ít càng được nhiều sao. Mỗi vòng máy đổi màu và có một bất ngờ mới (cà phê đổ, mèo dẫm, giấy rách…). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/broken-copier.html",
+   "posterImg": "apps/vocab-games/img/broken-copier.webp",
+   "icon": "🖨️",
+   "color": "pink",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261221a"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",

@@ -37,6 +37,12 @@ Câu ngữ pháp (8 game: lucky-ludo, keep-or-give, san-xu-vang, vit-luoi-ne-bom
 - mat-thu-dac-vu.html (Mật Thư Đặc Vụ – Secret Agents): 2–4 đội giải mật thư tìm từ, có in phiếu cho các đội; lớp đông chiếu máy chiếu.
   Đã nối với GAMESET (từ, hình, nghĩa, định nghĩa, câu ngữ pháp). Mở trực tiếp thì chọn bộ từ trên web hoặc dán từ.
 
+GAME TỪ VỰNG (VOCAB) thêm ngày 21/12/2026, ghi chú "kind": "vocab" và nhãn "🔤 VOCAB" trong data/vocab/games.json:
+- washing-machine.html (Washing Machine – Máy Giặt Từ Vựng), ant-parade.html (Ant Parade – Kiến Tha Mồi), broken-copier.html (Broken Copier – Máy Photocopy Hỏng).
+  Cùng kiểu 7 game "từ + hình": lấy từ có hình trong kho (định nghĩa Anh nếu có), ⚙️ Options chỉ còn tuỳ chọn game, có "📖 Question type"
+  (Picture only / Definition / Mix) như Kaleidoscope. Không tự đọc từ sau khi trả lời (nút 🔈 Listen again vẫn còn). Chơi theo đội như cũ.
+  Mở trực tiếp file (không qua GAME VOCAB) thì vẫn chạy như bản gốc với hình tự thêm.
+
 GAME ĐỌC HIỂU (không dùng bộ từ):
 - Trong data/vocab/games.json, game có "fixed": true thì nút Chơi luôn bấm được, mở thẳng file, không cần chọn từ. "kind": "reading" đánh dấu là game đọc hiểu.
 - dao-kho-bau.html (Đảo Kho Báu – Đọc hiểu đối đầu): game ĐỌC HIỂU cho lớp đông, 2 đội bấm phím A S D F / J K L ; trên 1 máy chiếu.

@@ -479,3 +479,8 @@ AUDIO: assets/listening/unit-1-ab12.mp3
 Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình duyệt.
 
 **Nói thật:** cắt tự động khớp tốt khi người đọc ngắt nghỉ rõ giữa các câu. Bài hội thoại nói nhanh, hoặc chỗ dấu phẩy nghỉ lâu bằng chỗ hết câu, có thể lệch một hai câu, cô nghe thử và kéo lại là xong.
+
+## Cập nhật: thêm 3 game từ vựng vào GAME VOCAB (21/12)
+- **Washing Machine – Máy Giặt Từ Vựng**, **Ant Parade – Kiến Tha Mồi**, **Broken Copier – Máy Photocopy Hỏng**: ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại. ⚙️ Options chỉ còn phần cài đặt game.
+- Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix). Câu định nghĩa: màn hình chỉ hiện định nghĩa (từ được che thành ___), học sinh nói, cô bấm **👀 Answer** hoặc **✅ Correct!/Got it!** thì từ + hình hiện ra.
+- Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen again**.
