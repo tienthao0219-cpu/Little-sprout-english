@@ -116,7 +116,9 @@
       const paintSub = () => { sub.style.display = c.on ? "" : "none"; };
       const name = (l.meta && l.meta.emoji ? l.meta.emoji + " " : "") + (l.title === "Bài 1 · Phiên âm và phát âm" ? "Bài 1 · Ngữ âm" : l.title || "Bài chưa đặt tên");
       if (p.days.length > 1) sub.append(h("div.cg-subl", "Ngày học"), h("div.gh-chips", p.days.map(d => chip(c.days.includes(d), "Ngày " + d, () => { const i = c.days.indexOf(d); if (i >= 0) c.days.splice(i, 1); else c.days.push(d); }))));
-      if (p.tps.length) sub.append(h("div.cg-subl", "Thêm chủ đề (từ và mẫu câu của tab 👪 Theo chủ đề)"), h("div.gh-chips", p.tps.map(tp => chip(c.tps.includes(tp.t), tp.ico + " " + tp.t, () => { const i = c.tps.indexOf(tp.t); if (i >= 0) c.tps.splice(i, 1); else c.tps.push(tp.t); }))));
+      if (p.tps.length && B.multiPick) { const tsel = new Set(c.tps);
+        sub.append(h("div.cg-subl", "Thêm chủ đề (từ và mẫu câu của tab 👪 Theo chủ đề)"), B.multiPick({ items: p.tps.map(tp => ({ k: tp.t, label: tp.ico + " " + tp.t, sub: tp.items.length + " từ và câu" })), sel: tsel, ico: "📂", title: "Chủ đề", placeholder: "Chọn chủ đề (không bắt buộc)", noun: "chủ đề",
+          onchange: () => { c.tps = [...tsel]; save(); refresh(); } })); }
       paintSub();
       return h("div.cg-lesson", tick(c.on, name, (l.words.filter(w => !w.key).length) + " từ", on => { c.on = on; paintSub(); }), sub);
     }));

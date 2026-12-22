@@ -510,10 +510,21 @@
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu, chỉ dùng phiên âm, không cần đọc chữ Hán. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
       h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
     const sets = Z.B1.topicSets ? Z.B1.topicSets(l) : [];
-    if (sets.length) box.append(h("section.b1-card",
-      h("div.b1-step", h("span.b1-num", "🧩"), h("div", h("h3", "Luyện theo chủ đề"), h("p.b1-sub", "Từ và mẫu câu của tab 👪 Theo chủ đề: nghe, chọn nghĩa, gõ pinyin."))),
-      h("div.b1-modes", sets.map(st => h("button.b1-mode", { onclick: () => { box.innerHTML = ""; quiz(box, l, st.items, "mix", () => { box.innerHTML = ""; practiceTab(box, l); }, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: [st.ico, st.t] }); } },
-        h("span.b1-mode-ico", st.ico), h("b", st.t), h("small", st.items.length + " từ và câu"))))));
+    if (sets.length && Z.B1.multiPick) {
+      const key = Z.B1.CD_SHOWKEY, sel = Z.B1.loadSet(key); [...sel].forEach(k => { if (!sets.some(st => st.k === k)) sel.delete(k); });
+      const go = h("button.b1-submit", { onclick: () => {
+        const seen = new Set(), its = [], chosen = sets.filter(st => sel.has(st.k));
+        chosen.forEach(st => st.items.forEach(x => { const id = String(x.hz).replace(/[！!。.？?，,、\s]/g, ""); if (!seen.has(id)) { seen.add(id); its.push(x); } }));
+        box.innerHTML = ""; quiz(box, l, its, "mix", () => { box.innerHTML = ""; practiceTab(box, l); }, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: chosen.length === 1 ? [chosen[0].ico, chosen[0].t] : ["🧩", "Luyện chủ đề: " + chosen.map(st => st.t).join(", ")] });
+      } }, "🧩 Luyện chủ đề đã chọn");
+      const refresh = () => { go.disabled = !sets.some(st => sel.has(st.k)); };
+      box.append(h("section.b1-card",
+        h("div.b1-step", h("span.b1-num", "🧩"), h("div", h("h3", "Luyện theo chủ đề"), h("p.b1-sub", "Chọn chủ đề trong danh sách, rồi luyện nghe, chọn nghĩa, gõ pinyin."))),
+        Z.B1.multiPick({ items: sets.map(st => ({ k: st.k, label: st.ico + " " + st.t, sub: st.items.length + " từ và câu" })), sel, ico: "📂", title: "Chủ đề", placeholder: "Chọn chủ đề", noun: "chủ đề",
+          onchange: () => { Z.B1.saveSet(key, sel); refresh(); } }),
+        h("div.b1-acts", go)));
+      refresh();
+    }
     function run(mode) { box.innerHTML = ""; quiz(box, l, items, mode, () => { box.innerHTML = ""; practiceTab(box, l); }); }
   }
   const NOTONE = "lse_zh_type_notone";
