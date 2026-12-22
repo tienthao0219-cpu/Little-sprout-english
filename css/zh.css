@@ -965,3 +965,8 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .b1-numbig { font-size: 40px; font-weight: 900; letter-spacing: .02em; color: var(--ink); }
 .b1-reveal .b1-numbig { font-size: 26px; }
 .b1-type.num { font-size: 22px; letter-spacing: .08em; text-align: center; }
+/* Bài 1 có 4 ngày + bảng ghép âm */
+.b1-days { grid-template-columns: repeat(5, 1fr); }
+.zh-b1card-days { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .b1-days { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .b1-days { grid-template-columns: 1fr 1fr; } .zh-b1card-days { grid-template-columns: 1fr 1fr; } }

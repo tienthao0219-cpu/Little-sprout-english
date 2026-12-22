@@ -12,7 +12,8 @@
   const FE = "van-mau-e.m4a";   // vần e đọc riêng: file cô gửi ngày 15/12, cất trong thư mục DAY 2
   const DRIVE = {
     2: { folder: "1wdjLvnRUOR9tn6NEVTj8zs7SfEMA0wEA", files: [FA, FB, FE] },
-    3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT, "1KA0VE9F5_83FUT9.aac", "1KA0VETL4_83FUT9.aac", "1KA0VFK8Q_83FUT9.aac", "1KA0VGM4A_83FUT9.aac", "1KA0VK0PD_83FUT9.aac", "1KA0VKFBD_83FUT9.aac", "1KA0VLBML_83FUT9.aac"] }
+    3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT, "1KA0VE9F5_83FUT9.aac", "1KA0VETL4_83FUT9.aac", "1KA0VFK8Q_83FUT9.aac", "1KA0VGM4A_83FUT9.aac", "1KA0VK0PD_83FUT9.aac", "1KA0VKFBD_83FUT9.aac", "1KA0VLBML_83FUT9.aac"] },
+    4: { folder: "1HsXQ6hgnU9K0Yjxoe6Qeibn86MP8--QG", files: ["3D6F", "3VSV", "4B86", "4Q99", "58SU", "5L51"].map(n => "1KADR" + n + "_83FUT9.aac") }
   };
   /* giọng thầy Ngày 3 cho từng từ, câu (cả từ của Ngày 1, Ngày 2): [file, chữ Hán, giây đầu, giây cuối].
      Mốc giây đo bằng máy nhận giọng tiếng Trung, mỗi đoạn cắt ra đã nghe lại đúng chữ. */
@@ -28,6 +29,18 @@
     [D3("KFBD"), "妈妈", 0.90, 1.85], [D3("KFBD"), "爷爷", 2.52, 3.59], [D3("KFBD"), "奶奶", 4.12, 5.07], [D3("KFBD"), "爸爸", 5.70, 6.39],
     [D3("LBML"), "衣服", 0.52, 1.63], [D3("LBML"), "书", 3.46, 4.57], [D3("LBML"), "狗", 5.01, 5.55], [D3("LBML"), "花儿", 6.10, 7.03], [D3("LBML"), "猫", 7.41, 8.22]
   ];
+  /* giọng thầy Ngày 4 (22/12): mỗi đoạn là một từ hoặc câu, theo đúng thứ tự trong bài ghi của cô.
+     Mốc giây cắt theo khoảng lặng, đối chiếu số âm tiết và đường cao độ (thanh điệu) của từng đoạn. */
+  const D4 = n => "1KADR" + n + "_83FUT9.aac";
+  const CL4 = [
+    [D4("3D6F"), "买", 0.36, 0.82], [D4("3D6F"), "买衣服", 1.42, 2.36], [D4("3D6F"), "我喜欢买衣服", 2.84, 4.84], [D4("3D6F"), "看", 5.66, 6.08], [D4("3D6F"), "看书", 6.82, 7.78],
+    [D4("3D6F"), "我不喜欢看书", 8.34, 10.20], [D4("3D6F"), "我很喜欢猫", 10.84, 12.38], [D4("3D6F"), "很", 13.40, 13.82], [D4("3D6F"), "帅", 14.58, 15.16], [D4("3D6F"), "你很帅", 15.62, 16.42],
+    [D4("3VSV"), "觉得", 0.38, 1.22], [D4("3VSV"), "喝", 1.88, 2.58], [D4("3VSV"), "好吃", 3.10, 4.12], [D4("3VSV"), "好喝", 4.62, 5.66], [D4("3VSV"), "好看", 6.18, 6.90], [D4("3VSV"), "鱼很好吃", 7.82, 9.64],
+    [D4("4B86"), "火锅", 0.62, 1.70], [D4("4B86"), "火", 2.36, 2.76], [D4("4B86"), "你喜欢吃火锅吗", 3.50, 5.90], [D4("4B86"), "我觉得火锅很好吃", 6.84, 10.18],
+    [D4("4Q99"), "你觉得我的手机漂亮吗", 0.58, 4.26], [D4("4Q99"), "漂亮", 5.00, 5.58], [D4("4Q99"), "很好吃", 7.70, 8.92], [D4("4Q99"), "我觉得你的手机很漂亮", 9.76, 13.32],
+    [D4("58SU"), "北京烤鸭", 0.50, 2.36], [D4("58SU"), "烤鸭", 2.96, 4.04], [D4("58SU"), "烤", 4.52, 5.02], [D4("58SU"), "鸭", 5.62, 6.38], [D4("58SU"), "烤鱼", 6.76, 7.88], [D4("58SU"), "烤鱼很好吃", 8.54, 10.78],
+    [D4("5L51"), "咖啡", 0.58, 1.62], [D4("5L51"), "手机", 3.32, 4.54], [D4("5L51"), "菜", 6.56, 7.06]
+  ];
   /* thầy đánh vần từng âm tiết của 庄青草 (khẩu hình rồi thanh điệu), và đọc a1 a2 a3 a4 liền nhau */
   const SPELL3 = { zhuang1: { n: D3("FK8Q"), s: 7.52, e: 10.00 }, qing1: { n: D3("FK8Q"), s: 10.44, e: 13.35 }, cao3: { n: D3("FK8Q"), s: 13.62, e: 16.36 } };
   const A1234 = { n: D3("K0PD"), s: 0.97, e: 4.50 };
@@ -38,7 +51,7 @@
   function link3(l) {
     let changed = false;
     const by = new Map();
-    CL3.forEach(([n, hz, s, e]) => { const f = fileOf(l, n); if (f) by.set(hz, { f: f.id, s, e, t3: 1 }); });
+    CL3.concat(CL4).forEach(([n, hz, s, e]) => { const f = fileOf(l, n); if (f) by.set(hz, { f: f.id, s, e, t3: 1 }); });
     if (!by.size) return false;
     [].concat(l.words || [], l.sentences || []).forEach(w => {
       if (w.key || (w.clip && !w.clip.t3)) return;
@@ -51,7 +64,7 @@
   const importing = new Map();
   /** chép file giọng thầy của ngày d từ Drive về bài (chỉ một lần) */
   async function ensureDay(l, d, note) {
-    if (hasDay(l, d) || L.api.isDemo()) return false;
+    if (!DRIVE[d] || hasDay(l, d) || L.api.isDemo()) return false;   // Ngày 4: chưa có thư mục giọng thầy
     if (!importing.has(d)) importing.set(d, (async () => {
       const r = await L.api.call("zhImportDrive", { folder: DRIVE[d].folder });
       const have = new Set(l.files.map(f => f.name + "|" + f.size));
@@ -87,7 +100,7 @@
       const aiIds = [...new Set(l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.aiv || {})).filter(Boolean))];
       for (const id of aiIds.slice(0, 150)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
       for (const s of B.SOUNDS) { if (seen.has(s.clip)) continue; seen.add(s.clip); await idle(); try { await B.soundClip(l, s); } catch (e) { } }
-      for (const n of DRIVE[2].files.concat(DRIVE[3].files)) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
+      for (const n of DRIVE[2].files.concat(DRIVE[3].files, DRIVE[4].files)) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
       const ids = l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.syl || {})).filter(Boolean);
       for (const id of ids.slice(0, 120)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
     })().finally(() => warming.delete(l));
@@ -339,6 +352,44 @@
     { hz: "我懂了！", py: "wǒ dǒng le!", vi: "Tôi hiểu rồi!" },
     { hz: "我听不懂。", py: "wǒ tīng bu dǒng.", vi: "Tôi nghe không hiểu." }
   ];
+  /* buổi học Ngày 4 (22/12): mua, xem, rất, cảm thấy, ngon, đẹp; đồ ăn uống trong slide của thầy */
+  const W4 = [
+    { hz: "买", py: "mǎi", vi: "mua", note: "Thanh 3" },
+    { hz: "看", py: "kàn", vi: "xem, nhìn, đọc", note: "Dùng mắt để xem: xem phim, đọc sách" },
+    { hz: "看书", py: "kànshū", vi: "đọc sách", note: "sh + u = shū" },
+    { hz: "很", py: "hěn", vi: "rất", note: "Khen, tả thường phải có hěn trước tính từ" },
+    { hz: "觉得", py: "juéde", vi: "cảm thấy, thấy rằng", note: "j + üe viết jue, bỏ hai chấm. 得 đọc thanh nhẹ" },
+    { hz: "喝", py: "hē", vi: "uống", note: "" },
+    { hz: "好吃", py: "hǎochī", vi: "ngon (đồ ăn)", note: "好 tốt + 吃 ăn" },
+    { hz: "好喝", py: "hǎohē", vi: "ngon (đồ uống)", note: "好 tốt + 喝 uống" },
+    { hz: "好看", py: "hǎokàn", vi: "đẹp, ưa nhìn (đồ vật)", note: "Thầy dặn: không dùng cho người, cảnh" },
+    { hz: "漂亮", py: "piàoliang", vi: "đẹp (đồ vật, cô gái, cảnh)", note: "p + iao, l + iang. 亮 đọc thanh nhẹ" },
+    { hz: "火", py: "huǒ", vi: "lửa", note: "" },
+    { hz: "火锅", py: "huǒguō", vi: "lẩu", note: "huǒ (lửa) + guō (nồi)" },
+    { hz: "手机", py: "shǒujī", vi: "điện thoại di động", note: "shǒu (tay) + jī (máy)" },
+    { hz: "咖啡", py: "kāfēi", vi: "cà phê", note: "Trong slide của thầy" },
+    { hz: "菜", py: "cài", vi: "món ăn, rau", note: "Trong slide của thầy" },
+    { hz: "烤", py: "kǎo", vi: "nướng, quay", note: "" },
+    { hz: "鸭", py: "yā", vi: "con vịt", note: "" },
+    { hz: "烤鸭", py: "kǎoyā", vi: "vịt quay", note: "" },
+    { hz: "北京", py: "Běijīng", vi: "Bắc Kinh", note: "" },
+    { hz: "北京烤鸭", py: "Běijīng kǎoyā", vi: "vịt quay Bắc Kinh", note: "" },
+    { hz: "烤鱼", py: "kǎoyú", vi: "cá nướng", note: "" }
+  ];
+  const S4 = [
+    { hz: "买衣服", py: "mǎi yīfu", vi: "mua quần áo" },
+    { hz: "我喜欢买衣服！", py: "wǒ xǐhuan mǎi yīfu!", vi: "Tôi thích mua quần áo!" },
+    { hz: "我不喜欢看书！", py: "wǒ bù xǐhuan kànshū!", vi: "Tôi không thích đọc sách!" },
+    { hz: "我很喜欢猫！", py: "wǒ hěn xǐhuan māo!", vi: "Tôi rất thích mèo!" },
+    { hz: "你很帅！", py: "nǐ hěn shuài!", vi: "Bạn rất đẹp trai!" },
+    { hz: "鱼很好吃。", py: "yú hěn hǎochī.", vi: "Cá rất ngon." },
+    { hz: "很好吃。", py: "hěn hǎochī.", vi: "Rất ngon." },
+    { hz: "你喜欢吃火锅吗？", py: "nǐ xǐhuan chī huǒguō ma?", vi: "Bạn thích ăn lẩu không?" },
+    { hz: "我觉得火锅很好吃！", py: "wǒ juéde huǒguō hěn hǎochī!", vi: "Tôi thấy lẩu rất ngon!" },
+    { hz: "你觉得我的手机漂亮吗？", py: "nǐ juéde wǒ de shǒujī piàoliang ma?", vi: "Bạn thấy điện thoại của tôi đẹp không?" },
+    { hz: "我觉得你的手机很漂亮！", py: "wǒ juéde nǐ de shǒujī hěn piàoliang!", vi: "Tôi thấy điện thoại của bạn rất đẹp!" },
+    { hz: "烤鱼很好吃！", py: "kǎoyú hěn hǎochī!", vi: "Cá nướng rất ngon!" }
+  ];
   /** bài đã lưu từ trước: thêm từ của Ngày 2, Ngày 3 (một lần, không trùng) */
   function addDays(l) {
     let changed = false;
@@ -346,6 +397,7 @@
     if (!l.meta.d2) { add(W2, l.words, 2, "w"); add(S2, l.sentences, 2, "s"); l.meta.d2 = 1; changed = true; }
     if (!l.meta.d3) { add(W3, l.words, 3, "w"); add(S3, l.sentences, 3, "s"); l.meta.d3 = 1; changed = true; }
     if (!l.meta.d3b) { add(W3B, l.words, 3, "w"); add(S3B, l.sentences, 3, "s"); l.meta.d3b = 1; changed = true; }
+    if (!l.meta.d4) { add(W4, l.words, 4, "w"); add(S4, l.sentences, 4, "s"); l.meta.d4 = 1; changed = true; }
     if (l.title === "Bài 1 · Phiên âm và phát âm") { l.title = "Bài 1 · Ngữ âm"; changed = true; }   // tên mới (15/12)
     return changed;
   }
@@ -360,6 +412,11 @@
     Z.STARTER.words = Z.STARTER.words.concat(W3B.map(w => Object.assign({ day: 3 }, w)));
     Z.STARTER.sentences = Z.STARTER.sentences.concat(S3B.map(s => Object.assign({ day: 3 }, s)));
     Object.assign(Z.STARTER.meta, { d2: 1, d3: 1, d3b: 1 });
+  }
+  if (Z.STARTER && !Z.STARTER.meta.d4) {
+    Z.STARTER.words = Z.STARTER.words.concat(W4.map(w => Object.assign({ day: 4 }, w)));
+    Z.STARTER.sentences = Z.STARTER.sentences.concat(S4.map(s => Object.assign({ day: 4 }, s)));
+    Z.STARTER.meta.d4 = 1;
   }
   const dayOf = w => w.day || 1;
 
@@ -378,7 +435,7 @@
   function dayFoot(l, d) {
     return h("div.b1-foot",
       d > 1 ? h("a.b1-btn.ghost", { href: lessonHref(l, "hoc" + (d - 1)) }, "← Ôn Ngày " + (d - 1)) : null,
-      d < 3 ? h("a.b1-btn.ghost", { href: lessonHref(l, "hoc" + (d + 1)) }, "Sang Ngày " + (d + 1) + " →") : null,
+      d < DAYS.length ? h("a.b1-btn.ghost", { href: lessonHref(l, "hoc" + (d + 1)) }, "Sang Ngày " + (d + 1) + " →") : null,
       h("a.b1-btn", { href: lessonHref(l, "luyen") }, "🎯 Luyện tập"),
       h("a.b1-link", { href: "#/teacher/zh/edit/" + encodeURIComponent(l.id) }, "⚙️ Sửa bài"));
   }
@@ -513,9 +570,27 @@
     box.append(dayFoot(l, 3));
   }
 
+  /* ===== Ngày 4 ===== */
+  function learnDay4(box, l) {
+    const ws = l.words.filter(w => !w.key && dayOf(w) === 4), ss = l.sentences.filter(s => dayOf(s) === 4);
+    const srow = w => B.practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) },
+      h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi)), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm câu này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
+    const noTeacher = !ws.concat(ss).some(w => B.hasTeacher(l, w));
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Từ vựng Ngày 4"), h("p.b1-sub", "Mua, xem, uống, rất, cảm thấy, ngon, đẹp và các món ăn trong slide của thầy." + (noTeacher ? " Giọng thầy Ngày 4 sẽ gắn sau, giờ máy đọc tạm." : "")))),
+      ws.length ? B.vocabGroup(l, "Từ vựng", "Bấm 🔊 nghe, 🎙 thu âm cho Gemini chấm", ws) : null));
+    const gram = B.gramSections ? B.gramSections(l, 4) : [];
+    if (gram.length) box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Ngữ pháp Ngày 4"), h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt.")))), ...gram);
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", gram.length ? "3" : "2"), h("div", h("h3", "Câu mẫu của thầy"), h("p.b1-sub", "Đọc theo từng câu. Thầy ngắt hơi sau juéde và sau chủ ngữ dài: wǒ juéde / nǐ de shǒujī / hěn piàoliang."))),
+      ss.length ? B.practiceGroup("Câu", "Câu hỏi có ma: ma đọc nhẹ, nhấn vào từ muốn hỏi, cuối câu hơi lên giọng", ss.map(srow)) : null,
+      h("div.b1-hint", "💡 Hai thanh 3 liền nhau thì chữ đầu đọc thanh 2: nǐ hěn shuài đọc ní hěn shuài, hěn hǎochī đọc hén hǎochī.")));
+    box.append(dayFoot(l, 4));
+  }
+
   /* ===== Luyện tập: Đọc xáo trộn ===== */
   const PASS = 75, LASTKEY = "lse_zh_drill_last";
-  const POOLS = [["ini", "Thanh mẫu", "Ngày 1"], ["fin", "Vận mẫu", "Ngày 2"], ["ton", "Thanh điệu", "Ngày 3"], ["word", "Từ vựng", "cả 3 ngày"]];
+  const POOLS = [["ini", "Thanh mẫu", "Ngày 1"], ["fin", "Vận mẫu", "Ngày 2"], ["ton", "Thanh điệu", "Ngày 3"], ["word", "Từ vựng", "các ngày"]];
   function drillPool(l, kinds) {
     const out = [];
     if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.i, small: "thanh mẫu", tip: "Thầy đọc là " + s.py, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
@@ -748,14 +823,16 @@
 
   /* ---------- tiến độ theo ngày (cho thanh chọn ngày) ---------- */
   function dayProgress(l, d) {
-    const ids = d === 1 ? B.SOUNDS.map(s => "snd_" + s.i) : d === 2 ? FINALS.map(x => "fin_" + x.f) : TONE4.map(t => "ton_" + t.n);
+    const ids = d === 1 ? B.SOUNDS.map(s => "snd_" + s.i) : d === 2 ? FINALS.map(x => "fin_" + x.f) : d === 3 ? TONE4.map(t => "ton_" + t.n)
+      : l.words.filter(w => !w.key && dayOf(w) === d).concat(l.sentences.filter(x => dayOf(x) === d)).map(w => w.id);
     return { got: ids.filter(id => (l.prog[id] || {}).ps >= PASS).length, all: ids.length };
   }
   const DAYS = [
     { d: 1, name: "Thanh mẫu", what: "phụ âm đầu", demo: "b p m f…" },
     { d: 2, name: "Vận mẫu", what: "phần vần", demo: "a o e ai…" },
-    { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" }
+    { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" },
+    { d: 4, name: "Rất ngon, rất đẹp", what: "từ và câu", demo: "hěn hǎochī" }
   ];
 
-  Object.assign(B, { link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);

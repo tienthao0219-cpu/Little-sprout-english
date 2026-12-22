@@ -493,7 +493,7 @@
     return h("section.zh-b1card",
       h("div.zh-b1card-top",
         h("div.zh-ring", { style: "--p:" + pct }, h("span", m.emoji || "🐼")),
-        h("div.grow", h("small", "Bài đang học"), h("b", x.title === "Bài 1 · Phiên âm và phát âm" ? "Bài 1 · Ngữ âm" : x.title || "Bài 1"), h("div.small.muted", "Học trong 3 ngày · đã thuộc " + pct + "% · " + fmtDate(x.updated))),
+        h("div.grow", h("small", "Bài đang học"), h("b", x.title === "Bài 1 · Phiên âm và phát âm" ? "Bài 1 · Ngữ âm" : x.title || "Bài 1"), h("div.small.muted", "Học trong " + days.length + " ngày · đã thuộc " + pct + "% · " + fmtDate(x.updated))),
         h("a.btn.rose", { href: base + "hoc" + last }, "Học tiếp Ngày " + last + " →")),
       h("div.zh-b1card-days", days.map(d => h("a.zh-b1day" + (d.d === last ? ".on" : ""), { href: base + "hoc" + d.d },
         h("span", d.d), h("div", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo))))),

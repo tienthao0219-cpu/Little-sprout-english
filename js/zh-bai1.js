@@ -371,7 +371,7 @@
   const NEWTABS = { dich: "dichView", nguphap: "nguphapView", chude: "chudeView", tudien: "tudienView" };
   const DAYKEY = "lse_zh_b1day";
   Z.bai1View = async function (body, l, sub) {
-    const B = Z.B1, m = /^hoc([123])$/.exec(sub || "");
+    const B = Z.B1, m = /^hoc([1-9])$/.exec(sub || "");
     let day = m ? +m[1] : 0;
     sub = sub === "luyen" || sub === "hoi" || sub === "ghep" || (NEWTABS[sub] && Z.B1[NEWTABS[sub]]) ? sub : "hoc";
     if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
@@ -383,27 +383,27 @@
     const tabHref = k => "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + (k === "hoc" ? "hoc" + (day || 1) : k);
     body.append(h("div.b1-head",
       h("a.b1-back", { href: "#/teacher/zh" }, "← Các bài"),
-      h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Bài 1 · học trong 3 ngày"), h("h2", "Ngữ âm"), h("div.b1-sub", "23 thanh mẫu · 36 vận mẫu · 4 thanh điệu · " + vocab.length + " từ · " + l.sentences.length + " câu")),
+      h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Bài 1 · học trong " + (B.DAYS ? B.DAYS.length : 3) + " ngày"), h("h2", "Ngữ âm"), h("div.b1-sub", "23 thanh mẫu · 36 vận mẫu · 4 thanh điệu · " + vocab.length + " từ · " + l.sentences.length + " câu")),
         h("div.b1-meter", h("b", got + "/" + all), h("span", "âm đã đạt"))),
       h("div.b1-tabs", TABS.map(([k, t]) => h("a" + (k === sub ? ".on" : ""), { href: tabHref(k) }, t)))));
     const note = h("div"); body.append(note);
     const box = h("div"); body.append(box);
     if (sub === "hoi") { Z.askView(box, l); return; }
     const warmAll = () => { if (B.warm) B.warm(l); };
-    if (NEWTABS[sub]) { B[NEWTABS[sub]](box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3)]).then(warmAll).catch(() => { }); return; }
-    if (sub === "luyen") { practiceTab(box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3)]).then(warmAll); return; }
+    if (NEWTABS[sub]) { B[NEWTABS[sub]](box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3), B.ensureDay(l, 4)]).then(warmAll).catch(() => { }); return; }
+    if (sub === "luyen") { practiceTab(box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3), B.ensureDay(l, 4)]).then(warmAll); return; }
     if (sub === "ghep") {
       body.insertBefore(dayNav(l, 0, prog, true), note);
       const drawG = () => { box.innerHTML = ""; B.ghepView(box, l); };
       drawG();
-      Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2, note), B.ensureDay(l, 3, note)]).then(r => { if (r.some(Boolean)) drawG(); warmAll(); });
+      Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2, note), B.ensureDay(l, 3, note), B.ensureDay(l, 4)]).then(r => { if (r.some(Boolean)) drawG(); warmAll(); });
       return;
     }
     body.insertBefore(dayNav(l, day, prog), note);
-    const draw = () => { box.innerHTML = ""; box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
+    const draw = () => { box.innerHTML = ""; if (day === 4 && B.learnDay4) { B.learnDay4(box, l); return; } box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
     draw();
     /* giọng thầy Ngày 3 có cả từ của Ngày 1, Ngày 2 nên lấy về luôn (chạy ngầm) */
-    Promise.all([day === 1 ? ensureTeacher(l, note) : B.ensureDay(l, day, note), day === 3 ? false : B.ensureDay(l, 3)]).then(r => { if (r.some(Boolean)) draw(); warmAll(); });
+    Promise.all([day === 1 ? ensureTeacher(l, note) : B.ensureDay(l, day, note), day === 3 ? false : B.ensureDay(l, 3), day === 4 ? false : B.ensureDay(l, 4)]).then(r => { if (r.some(Boolean)) draw(); warmAll(); });
   };
   /** thanh chọn ngày: 3 ngày nối nhau thành một bài */
   function dayNav(l, day, prog, ghep) {
