@@ -258,38 +258,45 @@
     if (!sel.size) list.forEach(x => sel.add(x.id));
     const kinds = new Set(cfg.kinds || ["hz2vi", "vi2hz", "listen", "py", "syl"]);
     let n = cfg.n || 20;
+    /* ngày học của Bài 1 (lấy từ B.DAYS: thêm ngày mới là tự có) */
+    const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3 };
+    const days = new Set((cfg.days || AD).filter(d => AD.includes(d))); if (!days.size) AD.forEach(d => days.add(d));
+    const kindOk = k => !SDAY[k] || days.has(SDAY[k]);
     function setup() {
       box.innerHTML = "";
       const hasB1 = () => list.some(x => sel.has(x.id) && x.meta && x.meta.starter);
       const start = h("button.b1-submit", { onclick: run }, "🔀 Bắt đầu");
       const refresh = () => {
-        const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || hasB1());
+        const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || hasB1() && kindOk(k));
         start.disabled = !sel.size || !kk.length;
-        box.querySelectorAll("[data-b1]").forEach(e => { e.classList.toggle("dim", !hasB1()); });
+        box.querySelectorAll("[data-b1]").forEach(e => { e.classList.toggle("dim", !hasB1() || !kindOk(e.dataset.b1)); });
+        dayBox.style.display = hasB1() ? "" : "none";
       };
+      const dayBox = h("div.mx-days", h("div.gp-lab.top", "Ngày học của Bài 1 · Ngữ âm"), h("div.gh-chips", AD.map(d => h("button.gh-chip" + (days.has(d) ? ".on" : ""), { onclick: e => { if (days.has(d)) { if (days.size > 1) days.delete(d); } else days.add(d); e.currentTarget.classList.toggle("on", days.has(d)); refresh(); } }, "Ngày " + d))));
       const tick = (on, label, sub, onch, attrs) => h("label.mx-tick" + (on ? ".on" : ""), attrs || {}, h("input", { type: "checkbox", checked: on, onchange: e => { e.target.parentNode.classList.toggle("on", e.target.checked); onch(e.target.checked); refresh(); } }), h("span", h("b", label), sub ? h("small", sub) : null));
       box.append(
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Chọn bài"), h("p.b1-sub", "Bài 1 · Ngữ âm thêm được các dạng nghe âm (thanh mẫu, vận mẫu, ghép âm tiết)."))),
-          h("div.mx-grid", list.map(x => tick(sel.has(x.id), (x.meta && x.meta.emoji ? x.meta.emoji + " " : "") + (x.title || "Bài chưa đặt tên"), ((x.meta && x.meta.words) || 0) + " từ", on => { on ? sel.add(x.id) : sel.delete(x.id); })))),
+          h("div.mx-grid", list.map(x => tick(sel.has(x.id), (x.meta && x.meta.emoji ? x.meta.emoji + " " : "") + (x.title || "Bài chưa đặt tên"), ((x.meta && x.meta.words) || 0) + " từ", on => { on ? sel.add(x.id) : sel.delete(x.id); }))), dayBox),
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Chọn càng nhiều dạng, lượt ôn càng đa dạng. Chỉ dùng phiên âm, không cần đọc chữ Hán."))),
-          h("div.mx-grid", KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need === "b1" ? "cần chọn Bài 1" : "", on => { on ? kinds.add(k) : kinds.delete(k); }, need === "b1" ? { "data-b1": 1 } : null)))),
+          h("div.mx-grid", KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need === "b1" ? "cần Bài 1, Ngày " + SDAY[k] : "", on => { on ? kinds.add(k) : kinds.delete(k); }, need === "b1" ? { "data-b1": k } : null)))),
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Số câu mỗi lượt"))),
           h("div.gh-chips", [10, 20, 30].map(v => h("button.gh-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
           h("div.b1-acts", start)));
       refresh();
     }
     async function run() {
-      try { localStorage.setItem(MIXKEY, JSON.stringify({ ids: [...sel], kinds: [...kinds], n })); } catch (e) { }
+      try { localStorage.setItem(MIXKEY, JSON.stringify({ ids: [...sel], kinds: [...kinds], n, days: [...days].sort() })); } catch (e) { }
       box.innerHTML = ""; box.append(h("div.empty", h("span.spinner"), " Đang mở các bài…"));
       const ls = [];
       for (const x of list.filter(x => sel.has(x.id))) { try { const l = await Z.loadLesson(x.id); if (l.meta && l.meta.starter && B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { }); ls.push(l); } catch (e) { toast("Chưa mở được “" + x.title + "”: " + e.message, 4000); } }
       const b1 = ls.find(l => l.meta && l.meta.starter);
       const items = [];
-      ls.forEach(l => l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi)).forEach(w => { LOF.set(w, l); items.push(w); }));
-      const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || b1).filter(k => KINDS.find(x => x[0] === k)[3] === "b1" || items.length >= 4);
+      const inDay = (l, w) => !(l.meta && l.meta.starter) || days.has(w.day || 1);
+      ls.forEach(l => l.words.filter(w => !w.key && w.hz && w.vi && inDay(l, w)).concat(l.sentences.filter(s => s.hz && s.vi && inDay(l, s))).forEach(w => { LOF.set(w, l); items.push(w); }));
+      const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || b1 && kindOk(k)).filter(k => KINDS.find(x => x[0] === k)[3] === "b1" || items.length >= 4);
       box.innerHTML = "";
       if (!kk.length || !ls.length) { box.append(h("div.err", "Các bài đã chọn chưa đủ từ cho dạng bài này. Thử chọn thêm bài hoặc dạng khác nhé."), h("button.b1-btn", { onclick: setup }, "← Chọn lại")); return; }
-      B.quiz(box, b1 || ls[0], items, "mix", setup, { n, kinds: kk, title: ["🔀", "Luyện tổng hợp · " + ls.length + " bài"] });
+      B.quiz(box, b1 || ls[0], items, "mix", setup, { n, kinds: kk, title: ["🔀", "Luyện tổng hợp · " + ls.length + " bài" + (b1 && days.size < AD.length ? " · Ngày " + [...days].sort().join(", ") : "")] });
     }
     setup();
   };

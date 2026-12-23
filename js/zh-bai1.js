@@ -373,6 +373,8 @@
   Z.bai1View = async function (body, l, sub) {
     const B = Z.B1, m = /^hoc([1-9])$/.exec(sub || "");
     let day = m ? +m[1] : 0;
+    const mL = /^luyen([1-9])$/.exec(sub || ""), pday = mL && B.DAYS && B.DAYS.some(x => x.d === +mL[1]) ? +mL[1] : 0;
+    if (mL) sub = "luyen";
     sub = sub === "luyen" || sub === "hoi" || sub === "ghep" || (NEWTABS[sub] && Z.B1[NEWTABS[sub]]) ? sub : "hoc";
     if (sub === "hoc") { if (!day) { try { day = +localStorage.getItem(DAYKEY) || 2; } catch (e) { day = 2; } } try { localStorage.setItem(DAYKEY, day); } catch (e) { } }
     if ([B.addDays && B.addDays(l), B.link3 && B.link3(l), shareClips(l)].some(Boolean)) Z.store.save(l).catch(() => { });
@@ -380,18 +382,20 @@
     const prog = B.DAYS ? B.DAYS.map(d => B.dayProgress(l, d.d)) : [];
     const got = prog.reduce((a, p) => a + p.got, 0), all = prog.reduce((a, p) => a + p.all, 0);
     const vocab = l.words.filter(w => !w.key);
-    const tabHref = k => "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + (k === "hoc" ? "hoc" + (day || 1) : k);
+    const tabHref = k => "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + (k === "hoc" ? "hoc" + (day || pday || 1) : k);
     body.append(h("div.b1-head",
       h("a.b1-back", { href: "#/teacher/zh" }, "← Các bài"),
       h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Bài 1 · học trong " + (B.DAYS ? B.DAYS.length : 3) + " ngày"), h("h2", "Ngữ âm"), h("div.b1-sub", "23 thanh mẫu · 36 vận mẫu · 4 thanh điệu · " + vocab.length + " từ · " + l.sentences.length + " câu")),
         h("div.b1-meter", h("b", got + "/" + all), h("span", "âm đã đạt"))),
-      h("div.b1-tabs", TABS.map(([k, t]) => h("a" + (k === sub ? ".on" : ""), { href: tabHref(k) }, t)))));
+      h("div.b1-tabs", TABS.map(([k, t]) => h("a" + (k === (pday ? "hoc" : sub) ? ".on" : ""), { href: tabHref(k) }, t)))));
+    /** trong mỗi ngày: hai tab con Học / Luyện tập của riêng ngày đó */
+    const dayTabs = d => h("div.b1-daytabs", h("a" + (pday ? "" : ".on"), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/hoc" + d }, "📘 Học Ngày " + d), h("a" + (pday ? ".on" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/luyen" + d }, "🎯 Luyện tập Ngày " + d));
     const note = h("div"); body.append(note);
     const box = h("div"); body.append(box);
     if (sub === "hoi") { Z.askView(box, l); return; }
     const warmAll = () => { if (B.warm) B.warm(l); };
     if (NEWTABS[sub]) { B[NEWTABS[sub]](box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3), B.ensureDay(l, 4)]).then(warmAll).catch(() => { }); return; }
-    if (sub === "luyen") { practiceTab(box, l); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3), B.ensureDay(l, 4)]).then(warmAll); return; }
+    if (sub === "luyen") { if (pday) { body.insertBefore(dayNav(l, pday, prog, false, true), note); body.insertBefore(dayTabs(pday), note); } practiceTab(box, l, pday); Promise.all([ensureTeacher(l, note), B.ensureDay(l, 2), B.ensureDay(l, 3), B.ensureDay(l, 4)]).then(warmAll); return; }
     if (sub === "ghep") {
       body.insertBefore(dayNav(l, 0, prog, true), note);
       const drawG = () => { box.innerHTML = ""; B.ghepView(box, l); };
@@ -400,14 +404,15 @@
       return;
     }
     body.insertBefore(dayNav(l, day, prog), note);
+    body.insertBefore(dayTabs(day), note);
     const draw = () => { box.innerHTML = ""; if (day === 4 && B.learnDay4) { B.learnDay4(box, l); return; } box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
     draw();
     /* giọng thầy Ngày 3 có cả từ của Ngày 1, Ngày 2 nên lấy về luôn (chạy ngầm) */
     Promise.all([day === 1 ? ensureTeacher(l, note) : B.ensureDay(l, day, note), day === 3 ? false : B.ensureDay(l, 3), day === 4 ? false : B.ensureDay(l, 4)]).then(r => { if (r.some(Boolean)) draw(); warmAll(); });
   };
   /** thanh chọn ngày: 3 ngày nối nhau thành một bài */
-  function dayNav(l, day, prog, ghep) {
-    return h("nav.b1-days", Z.B1.DAYS.map((d, k) => h("a.b1-day" + (d.d === day ? ".on" : "") + (prog[k].got === prog[k].all ? ".done" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/hoc" + d.d },
+  function dayNav(l, day, prog, ghep, prac) {
+    return h("nav.b1-days", Z.B1.DAYS.map((d, k) => h("a.b1-day" + (d.d === day ? ".on" : "") + (prog[k].got === prog[k].all ? ".done" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/" + (prac ? "luyen" : "hoc") + d.d },
       h("span.b1-day-n", d.d), h("span.b1-day-t", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo)),
       h("span.b1-day-p", h("i", { style: "width:" + Math.round(100 * prog[k].got / prog[k].all) + "%" }), h("small", prog[k].got + "/" + prog[k].all)))).concat(
       Z.B1.ghepView ? [h("a.b1-day.ghep" + (ghep ? ".on" : ""), { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/ghep" },
@@ -503,19 +508,52 @@
     ["syl", "🔤", "Nghe ghép âm tiết", "Nghe một tiếng, chọn thanh mẫu, vận mẫu và thanh"],
     ["match", "🧩", "Ghép cặp", "Nối chữ với nghĩa"]
   ];
-  function practiceTab(box, l) {
-    const items = l.words.filter(w => !w.key && w.hz && w.vi).concat(l.sentences.filter(s => s.hz && s.vi), Z.B1.topicItems ? Z.B1.topicItems(l) : []);
-    box.append(Z.B1.drillSetup(box, l, () => { box.innerHTML = ""; practiceTab(box, l); }));
+  /* các ngày học của bài (lấy từ B.DAYS: thêm ngày mới là tự có) và từ, câu của từng ngày */
+  const PTDAYS = "lse_zh_pt_days";
+  const allDays = () => (Z.B1.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d);
+  const dayOfIt = w => w.day || 1;
+  const dayItems = (l, days) => { const ds = new Set(days); return l.words.filter(w => !w.key && w.hz && w.vi && ds.has(dayOfIt(w))).concat(l.sentences.filter(s => s.hz && s.vi && ds.has(dayOfIt(s)))); };
+  const allItems = l => dayItems(l, allDays());
+  /** dạng nghe âm chỉ có khi đã chọn ngày học phần đó: thanh mẫu (Ngày 1), vận mẫu (Ngày 2), ghép âm tiết (Ngày 3) */
+  const SOUNDDAY = { ini: 1, fin: 2, syl: 3 };
+  const modesFor = (days, items) => MODES.filter(([k]) => SOUNDDAY[k] ? days.includes(SOUNDDAY[k]) : items.length >= 2);
+  const mixKinds = (days, items) => modesFor(days, items).map(m => m[0]).filter(k => k !== "mix" && k !== "typel").concat(items.length >= 4 ? ["match"] : []);
+  const loadDays = () => { const ad = allDays(); let v = null; try { v = JSON.parse(localStorage.getItem(PTDAYS) || "null"); } catch (e) { } const ds = Array.isArray(v) ? v.filter(d => ad.includes(d)) : []; return ds.length ? ds : ad; };
+  const dayName = d => { const x = (Z.B1.DAYS || []).find(y => y.d === d); return x ? x.name : ""; };
+  /** tab Luyện tập: không có d = trộn các ngày bạn chọn; có d = chỉ luyện Ngày d */
+  function practiceTab(box, l, d) {
+    const back = () => { box.innerHTML = ""; practiceTab(box, l, d); };
+    const days = d ? [d] : loadDays(), ad = allDays();
+    const items = dayItems(l, days), pool = allItems(l);
+    const lid = encodeURIComponent(l.id), href = k => "#/teacher/zh/l/" + lid + "/" + k;
+    if (d) {
+      box.append(h("section.b1-card.pt-head",
+        h("div.b1-step", h("span.b1-num", String(d)), h("div", h("h3", "Luyện tập Ngày " + d + (dayName(d) ? " · " + dayName(d) : "")),
+          h("p.b1-sub", "Chỉ dùng từ, câu" + (SOUNDDAY.ini === d ? " và thanh mẫu" : SOUNDDAY.fin === d ? " và vận mẫu" : d === 3 ? " và thanh điệu" : "") + " của Ngày " + d + " (" + items.length + " từ và câu). Muốn trộn nhiều ngày thì bấm “🔀 Trộn nhiều ngày”."))),
+        h("div.pt-days", h("a.gh-chip.pt-mix", { href: href("luyen") }, "🔀 Trộn nhiều ngày"))));
+    } else {
+      const sel = new Set(days);
+      const chips = ad.map(x => h("button.gh-chip" + (sel.has(x) ? ".on" : ""), { onclick: () => { if (sel.has(x)) { if (sel.size > 1) sel.delete(x); } else sel.add(x); save(); } }, "Ngày " + x));
+      const save = () => { try { localStorage.setItem(PTDAYS, JSON.stringify([...sel].sort())); } catch (e) { } back(); };
+      box.append(h("section.b1-card.pt-head",
+        h("div.b1-step", h("span.b1-num", "🔀"), h("div", h("h3", "Trộn nhiều ngày"),
+          h("p.b1-sub", "Tick các ngày muốn ôn, mọi bài bên dưới chỉ lấy từ và câu của những ngày đó (" + items.length + " từ và câu). Luyện riêng một ngày thì bấm nút Ngày ở dòng dưới."))),
+        h("div.pt-days", chips, h("button.gh-chip.pt-all", { onclick: () => { ad.forEach(x => sel.add(x)); save(); } }, "Chọn cả " + ad.length + " ngày")),
+        h("div.pt-days.pt-one", h("span.b1-lab", "Luyện riêng:"), ad.map(x => h("a.b1-link", { href: href("luyen" + x) }, "🎯 Ngày " + x)))));
+    }
+    box.append(Z.B1.drillSetup(box, l, back, { days }));
+    const modes = modesFor(days, items);
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Mỗi lượt 10 câu, chỉ dùng phiên âm, không cần đọc chữ Hán. Sai câu nào, web hiện đáp án và đọc lại cho mình nghe."))),
-      h("div.b1-modes", MODES.map(([k, ico, t, d]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", d))))));
+      h("div.b1-modes", modes.map(([k, ico, t, dd]) => h("button.b1-mode", { onclick: () => run(k) }, h("span.b1-mode-ico", ico), h("b", t), h("small", dd))))));
+    if (d) { box.append(h("div.b1-foot", h("a.b1-btn.ghost", { href: href("hoc" + d) }, "← Về bài học Ngày " + d), d < ad.length ? h("a.b1-btn.ghost", { href: href("luyen" + (d + 1)) }, "Luyện Ngày " + (d + 1) + " →") : null, h("a.b1-btn", { href: href("luyen") }, "🔀 Trộn nhiều ngày"))); return; }
     const sets = Z.B1.topicSets ? Z.B1.topicSets(l) : [];
     if (sets.length && Z.B1.multiPick) {
       const key = Z.B1.CD_SHOWKEY, sel = Z.B1.loadSet(key); [...sel].forEach(k => { if (!sets.some(st => st.k === k)) sel.delete(k); });
       const go = h("button.b1-submit", { onclick: () => {
         const seen = new Set(), its = [], chosen = sets.filter(st => sel.has(st.k));
         chosen.forEach(st => st.items.forEach(x => { const id = String(x.hz).replace(/[！!。.？?，,、\s]/g, ""); if (!seen.has(id)) { seen.add(id); its.push(x); } }));
-        box.innerHTML = ""; quiz(box, l, its, "mix", () => { box.innerHTML = ""; practiceTab(box, l); }, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: chosen.length === 1 ? [chosen[0].ico, chosen[0].t] : ["🧩", "Luyện chủ đề: " + chosen.map(st => st.t).join(", ")] });
+        box.innerHTML = ""; quiz(box, l, its, "mix", back, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: chosen.length === 1 ? [chosen[0].ico, chosen[0].t] : ["🧩", "Luyện chủ đề: " + chosen.map(st => st.t).join(", ")] });
       } }, "🧩 Luyện chủ đề đã chọn");
       const refresh = () => { go.disabled = !sets.some(st => sel.has(st.k)); };
       box.append(h("section.b1-card",
@@ -525,7 +563,11 @@
         h("div.b1-acts", go)));
       refresh();
     }
-    function run(mode) { box.innerHTML = ""; quiz(box, l, items, mode, () => { box.innerHTML = ""; practiceTab(box, l); }); }
+    function run(mode) {
+      box.innerHTML = "";
+      const tt = MODES.find(m => m[0] === mode), lab = d ? " · Ngày " + d : days.length < ad.length ? " · Ngày " + days.join(", ") : "";
+      quiz(box, l, items, mode, back, Object.assign({ pool, title: [tt[1], tt[2] + lab] }, mode === "mix" ? { kinds: mixKinds(days, items) } : {}));
+    }
   }
   const NOTONE = "lse_zh_type_notone";
   const typeNoTone = () => { try { return localStorage.getItem(NOTONE) === "1"; } catch (e) { return false; } };
@@ -547,9 +589,10 @@
   const toMarks = v => String(v || "").replace(/([a-zA-ZüÜv]+)([1-5])/g, (m, b, t) => Z.markSyl(b.toLowerCase().replace(/v/g, "ü"), +t % 5));
   const pyToks = py => String(py || "").replace(/[!?.,，。！？]/g, " ").trim().split(/\s+/).filter(Boolean);
   const normT = t => String(t).normalize("NFC").toLowerCase();
-  function makeQ(l, items, mode, focus) {
+  function makeQ(l, items, mode, focus, pool) {
     const src = focus && focus.length ? focus : items, one = shuffle(src)[0];
-    const pick = (w, k, f) => shuffle(items.filter(x => x !== w && f(x) && f(x) !== f(w))).slice(0, k);
+    /* đáp án nhiễu: ưu tiên từ cùng phần đang luyện, thiếu thì lấy thêm từ cả bài */
+    const pick = (w, k, f) => { const ok = x => x !== w && f(x) && f(x) !== f(w), a = shuffle(items.filter(ok)).slice(0, k); if (a.length < k && pool) shuffle(pool.filter(x => ok(x) && !items.includes(x) && !a.some(y => f(y) === f(x)))).slice(0, k - a.length).forEach(x => a.push(x)); return a; };
     switch (mode) {
       case "hz2vi": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.vi)]), show: o => o.vi };
       case "vi2hz": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.py)]) };
@@ -559,7 +602,7 @@
       case "speak": return { k: mode, w: one };
       case "numl": case "nums": return { k: mode, w: Z.B1.numItem() };
       case "numt": { const w = Z.B1.numItem(["n", "n", "age", "price"][Math.floor(Math.random() * 4)]); return { k: "type", w, numt: true }; }
-      case "xep": { const w = shuffle(src.filter(x => pyToks(x.py).length >= 3))[0]; return w ? { k: mode, w } : makeQ(l, items, "vi2hz", focus); }
+      case "xep": { const w = shuffle(src.filter(x => pyToks(x.py).length >= 3))[0]; return w ? { k: mode, w } : makeQ(l, items, "vi2hz", focus, pool); }
       case "ini": { const s = shuffle(SOUNDS)[0], d = shuffle(s.mix.length ? s.mix : SOUNDS.filter(x => x !== s).map(x => x.i)).slice(0, 3); while (d.length < 3) { const x = shuffle(SOUNDS)[0].i; if (x !== s.i && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.i, ...d]) }; }
       case "fin": { const F = Z.B1.FINALS.filter(x => x.clip), s = shuffle(F)[0], d = shuffle(s.mix.filter(m => m !== s.f)).slice(0, 3); while (d.length < 3) { const x = shuffle(F)[0].f; if (x !== s.f && !d.includes(x)) d.push(x); } return { k: mode, s, opts: shuffle([s.f, ...d]) }; }
       case "syl": return Z.B1.sylQ(l);
@@ -570,8 +613,8 @@
   function quiz(box, l, items, mode, back, opt) {
     opt = opt || {};
     const N = opt.n || 10, kinds = (opt.kinds || ["hz2vi", "vi2hz", "listen", "py", "type", "ini", "fin", "syl"]).filter(k => k !== "match" || !opt.kinds);
-    const qs = []; for (let i = 0; i < N; i++) qs.push(makeQ(l, items, mode === "mix" ? kinds[i % kinds.length] : mode, opt.focus));
-    if (mode === "mix") { qs.sort(() => Math.random() - .5); if (!opt.kinds || opt.kinds.includes("match")) qs.push(makeQ(l, items, "match")); }
+    const qs = []; for (let i = 0; i < N; i++) qs.push(makeQ(l, items, mode === "mix" ? kinds[i % kinds.length] : mode, opt.focus, opt.pool));
+    if (mode === "mix") { qs.sort(() => Math.random() - .5); if (!opt.kinds || opt.kinds.includes("match")) qs.push(makeQ(l, items, "match", null, opt.pool)); }
     if (mode === "match") qs.splice(5);
     if (Z.B1.prefetch) Z.B1.prefetch(l, qs);
     let i = 0, right = 0, tries = 0, cur = null;

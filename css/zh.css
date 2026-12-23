@@ -1009,3 +1009,16 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .cd-more > summary::before { content: "▸ "; }
 .cd-more[open] > summary::before { content: "▾ "; }
 .cg-sub .mp-box { max-width: 380px; }
+
+/* ngày học tự thêm cột khi có ngày mới */
+.b1-days { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+@media (max-width: 760px) { .b1-days { grid-template-columns: 1fr 1fr; } }
+/* tab con trong mỗi ngày: Học / Luyện tập */
+.b1-daytabs { display: flex; gap: 6px; margin: 0 0 14px; padding: 4px; background: var(--bg2, #F7F8FB); border: 1px solid var(--bd, #E7E9F0); border-radius: 14px; width: fit-content; max-width: 100%; }
+.b1-daytabs a { padding: 9px 16px; border-radius: 10px; font-weight: 600; color: var(--mut, #6B7489); text-decoration: none; white-space: nowrap; }
+.b1-daytabs a.on { background: #fff; color: var(--ac, #D9465F); box-shadow: 0 1px 4px rgba(30, 40, 70, .12); }
+@media (max-width: 520px) { .b1-daytabs { width: 100%; } .b1-daytabs a { flex: 1; text-align: center; padding: 9px 8px; font-size: 14px; } }
+.pt-days { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
+.pt-days.pt-one { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--bd, #E7E9F0); }
+.pt-days .b1-lab { margin-right: 4px; }
+.mx-days { margin-top: 6px; }

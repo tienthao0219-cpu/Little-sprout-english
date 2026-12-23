@@ -436,7 +436,8 @@
     return h("div.b1-foot",
       d > 1 ? h("a.b1-btn.ghost", { href: lessonHref(l, "hoc" + (d - 1)) }, "← Ôn Ngày " + (d - 1)) : null,
       d < DAYS.length ? h("a.b1-btn.ghost", { href: lessonHref(l, "hoc" + (d + 1)) }, "Sang Ngày " + (d + 1) + " →") : null,
-      h("a.b1-btn", { href: lessonHref(l, "luyen") }, "🎯 Luyện tập"),
+      h("a.b1-btn", { href: lessonHref(l, "luyen" + d) }, "🎯 Luyện tập Ngày " + d),
+      h("a.b1-btn.ghost", { href: lessonHref(l, "luyen") }, "🔀 Trộn nhiều ngày"),
       h("a.b1-link", { href: "#/teacher/zh/edit/" + encodeURIComponent(l.id) }, "⚙️ Sửa bài"));
   }
 
@@ -591,12 +592,15 @@
   /* ===== Luyện tập: Đọc xáo trộn ===== */
   const PASS = 75, LASTKEY = "lse_zh_drill_last";
   const POOLS = [["ini", "Thanh mẫu", "Ngày 1"], ["fin", "Vận mẫu", "Ngày 2"], ["ton", "Thanh điệu", "Ngày 3"], ["word", "Từ vựng", "các ngày"]];
-  function drillPool(l, kinds) {
-    const out = [];
+  /** phần âm theo ngày: thanh mẫu học Ngày 1, vận mẫu Ngày 2, thanh điệu Ngày 3; từ vựng thì theo ngày của từng từ */
+  const POOLDAY = { ini: 1, fin: 2, ton: 3 };
+  const poolsFor = days => POOLS.filter(([k]) => !POOLDAY[k] || !days || days.includes(POOLDAY[k]));
+  function drillPool(l, kinds, days) {
+    const out = [], inDay = w => !days || days.includes(w.day || 1);
     if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.i, small: "thanh mẫu", tip: "Thầy đọc là " + s.py, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
     if (kinds.includes("fin")) FINALS.forEach(x => out.push({ k: "fin", id: "fin_" + x.f, big: x.f, small: "vận mẫu", tip: "Đứng một mình đọc là " + x.solo, t: finT(x), ref: () => finalClip(l, x), play: () => playFinal(l, x) }));
     if (kinds.includes("ton")) TONE4.forEach(t => out.push({ k: "ton", id: "ton_" + t.n, big: t.m, small: t.name.toLowerCase(), t: tonT(t), ref: () => cut(l, t.clip), play: () => playTone(l, t) }));
-    if (kinds.includes("word")) l.words.filter(w => !w.key && w.py).concat(l.sentences.filter(s => s.py)).forEach(w => out.push({ k: "word", id: w.id, word: w, big: w.py, small: w.vi, t: { hz: w.hz, py: w.py, vi: w.vi }, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) }));
+    if (kinds.includes("word")) l.words.filter(w => !w.key && w.py && inDay(w)).concat(l.sentences.filter(s => s.py && inDay(s))).forEach(w => out.push({ k: "word", id: w.id, word: w, big: w.py, small: w.vi, t: { hz: w.hz, py: w.py, vi: w.vi }, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) }));
     return out;
   }
   /** chọn lượt mới: ưu tiên âm chưa luyện hoặc còn điểm thấp, xáo trộn, không trùng thứ tự lượt trước */
@@ -614,18 +618,23 @@
     try { localStorage.setItem(LASTKEY, JSON.stringify(best.map(x => x.id))); } catch (e) { }
     return best;
   }
-  function drillSetup(box, l, back) {
-    let kinds = ["fin"], n = 10, mode = "rand", sel = new Set();
-    try { const c = JSON.parse(localStorage.getItem("lse_zh_drill_cfg") || "null"); if (c) { kinds = c.kinds || kinds; n = c.n || n; mode = c.mode === "pick" ? "pick" : "rand"; sel = new Set(c.sel || []); } } catch (e) { }
+  function drillSetup(box, l, back, opt) {
+    opt = opt || {};
+    const days = opt.days || null, one = days && days.length === 1 ? days[0] : 0, pools = poolsFor(days);
+    const KEY = one ? "lse_zh_drill_cfg_d" + one : "lse_zh_drill_cfg";
+    let kinds = pools.map(p => p[0]), n = 10, mode = "rand", sel = new Set();
+    try { const c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c) { kinds = c.kinds || kinds; n = c.n || n; mode = c.mode === "pick" ? "pick" : "rand"; sel = new Set(c.sel || []); } } catch (e) { }
+    kinds = kinds.filter(k => pools.some(p => p[0] === k)); if (!kinds.length) kinds = pools.map(p => p[0]);
+    const wordSub = !days ? "các ngày" : "Ngày " + days.join(", ");
     const card = h("section.b1-card.b1-drillcard");
-    const save = () => { try { localStorage.setItem("lse_zh_drill_cfg", JSON.stringify({ kinds, n, mode, sel: [...sel] })); } catch (e) { } };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ kinds, n, mode, sel: [...sel] })); } catch (e) { } };
     const scoreOf = id => { const p = l.prog[id]; return p && p.pl != null ? p.pl : null; };
     function draw() {
       card.innerHTML = "";
-      const pool = drillPool(l, kinds), picked = pool.filter(x => sel.has(x.id));
+      const pool = drillPool(l, kinds, days), picked = pool.filter(x => sel.has(x.id));
       const rows = [
         h("div.b1-step", h("span.b1-num", "🎙"), h("div", h("h3", "Đọc xáo trộn"), h("p.b1-sub", "Cô tự đọc và thu âm từng phiên âm, Gemini chấm điểm. Cần thì bấm 🔊 Nghe mẫu trước khi thu. Âm nào chưa đạt sẽ quay lại sau vài âm khác, cho đến khi đọc đạt."))),
-        h("div.b1-drill-opt", h("span.b1-lab", "Luyện phần"), h("div.b1-chips", POOLS.map(([k, t, d]) => h("button.b1-pick" + (kinds.includes(k) ? ".on" : ""), { onclick: () => { kinds = kinds.includes(k) ? kinds.filter(x => x !== k) : kinds.concat(k); if (!kinds.length) kinds = [k]; save(); draw(); } }, h("b", t), h("small", d))))),
+        h("div.b1-drill-opt", h("span.b1-lab", "Luyện phần"), h("div.b1-chips", pools.map(([k, t, d]) => h("button.b1-pick" + (kinds.includes(k) ? ".on" : ""), { onclick: () => { kinds = kinds.includes(k) ? kinds.filter(x => x !== k) : kinds.concat(k); if (!kinds.length) kinds = [k]; save(); draw(); } }, h("b", t), h("small", k === "word" ? wordSub : d))))),
         h("div.b1-drill-opt", h("span.b1-lab", "Cách chọn âm"), h("div.b1-chips",
           h("button.b1-pick" + (mode === "rand" ? ".on" : ""), { onclick: () => { mode = "rand"; save(); draw(); } }, h("b", "🔀 Ngẫu nhiên"), h("small", "web chọn giúp, ưu tiên âm còn yếu")),
           h("button.b1-pick" + (mode === "pick" ? ".on" : ""), { onclick: () => { mode = "pick"; save(); draw(); } }, h("b", "✅ Tự chọn âm"), h("small", "tick đúng những âm muốn luyện"))))
@@ -638,7 +647,7 @@
           h("button.b1-link", { onclick: () => { pool.forEach(x => sel.add(x.id)); save(); draw(); } }, "Chọn hết"),
           h("button.b1-link", { onclick: () => { pool.forEach(x => sel.delete(x.id)); save(); draw(); } }, "Bỏ chọn hết"),
           h("button.b1-link", { onclick: () => { pool.forEach(x => { const sc = scoreOf(x.id); if (sc == null || sc < PASS) sel.add(x.id); else sel.delete(x.id); }); save(); draw(); } }, "Chỉ chọn âm chưa đạt"));
-        const groups = POOLS.filter(([k]) => kinds.includes(k)).map(([k, t]) => {
+        const groups = pools.filter(([k]) => kinds.includes(k)).map(([k, t]) => {
           const items = pool.filter(x => x.k === k); if (!items.length) return null;
           return h("div.b1-sel-grp", h("div.b1-sel-h", t),
             h("div.b1-sel-grid", items.map(x => {
@@ -651,7 +660,7 @@
         });
         rows.push(h("div.b1-selbox", quick, groups));
       }
-      const startB = h("button.b1-submit", { onclick: () => { save(); box.innerHTML = ""; drill(box, l, kinds, n, back, mode === "pick" ? new Set(picked.map(x => x.id)) : null); } });
+      const startB = h("button.b1-submit", { onclick: () => { save(); box.innerHTML = ""; drill(box, l, kinds, n, back, mode === "pick" ? new Set(picked.map(x => x.id)) : null, days); } });
       const info = h("span.b1-sub");
       function count() {
         const c = pool.filter(x => sel.has(x.id)).length;
@@ -665,14 +674,14 @@
     draw();
     return card;
   }
-  function drill(box, l, kinds, n, back, only) {
-    const pool = drillPool(l, kinds);
+  function drill(box, l, kinds, n, back, only, days) {
+    const pool = drillPool(l, kinds, days);
     const round = only && only.size ? shuffle(pool.filter(x => only.has(x.id))) : pickRound(l, pool, Math.min(n, pool.length));
     const queue = round.slice(), log = new Map(); round.forEach(x => log.set(x.id, { x, tries: [], skipped: false }));
     const passed = new Set(), seen = [], pulled = new Set();   // seen: các âm đã hiện, để bấm ◀ quay lại
     const stage = h("div.b1-drill"), top = h("div.b1-qtop",
       h("button.b1-link", { onclick: back }, "← Các dạng bài"), h("b", "🎙 Đọc xáo trộn"),
-      h("button.b1-btn.ghost.sm", { onclick: () => { Z.stopAudio(); if (Z.recording()) Z.recStop(); box.innerHTML = ""; drill(box, l, kinds, n, back, only); } }, "🔀 Xáo lại"));
+      h("button.b1-btn.ghost.sm", { onclick: () => { Z.stopAudio(); if (Z.recording()) Z.recStop(); box.innerHTML = ""; drill(box, l, kinds, n, back, only, days); } }, "🔀 Xáo lại"));
     box.append(top, h("section.b1-card", stage));
     /** chèn lại âm chưa đạt: cách 2 đến 4 âm, không bao giờ ngay sau */
     function requeue(it) {
@@ -816,7 +825,7 @@
         h("div.b1-dsum", rows.map(r => h("div.b1-dsum-row" + (r.skipped && !passed.has(r.x.id) ? ".skip" : ""),
           h("button.b1-play.sm", { onclick: () => r.x.play() }, "🔊"), h("b", r.x.big), h("span.b1-sub", r.x.small + (r.x.tip ? " · đọc " + r.x.tip.split(" ").pop() : "")),
           h("span.b1-dtries", r.tries.length ? r.tries.map(s => h("i.b1-score." + B.scoreTone(s), String(s))) : r.later ? null : h("i.b1-sub", "bỏ qua"), r.later ? h("i.b1-dlater", "🔁 chưa nhớ" + (r.later > 1 ? " ×" + r.later : "")) : null)))),
-        h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { box.innerHTML = ""; drill(box, l, kinds, n, back, only); } }, "🔀 Lượt mới, thứ tự khác"), h("button.b1-btn", { onclick: back }, "Chọn dạng khác"))));
+        h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { box.innerHTML = ""; drill(box, l, kinds, n, back, only, days); } }, "🔀 Lượt mới, thứ tự khác"), h("button.b1-btn", { onclick: back }, "Chọn dạng khác"))));
     }
     draw();
   }
