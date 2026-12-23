@@ -634,6 +634,7 @@
     function leave() { Z.stopAudio(); if (cur && cur._leave) cur._leave(); cur = null; }
     function draw() {
       leave(); stage.innerHTML = "";
+      [qs[i], qs[i + 1]].forEach(q => { if (q && q.w && q.w.clip && q.w.clip.f && Z.fileBuf) Z.fileBuf(q.w.clip.f).catch(() => { }); });   // tải trước giọng thầy câu này và câu sau
       if (i >= qs.length) {
         const pct = tries ? Math.round(100 * right / tries) : 0; if (pct >= 80 && L.confetti) L.confetti(70); Z.flush();
         const st = Z.B1.starBtn, canSave = st && Z.B1.toggleSave && Z.B1.isSaved;
@@ -782,5 +783,5 @@
     }
     draw();
   }
-  Z.B1 = { quiz, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic, voiceMissing };
+  Z.B1 = { quiz, ensureTeacher, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic, voiceMissing };
 })(window.LSE);

@@ -229,12 +229,28 @@
     try { const vs = speechSynthesis.getVoices(), cn = vs.filter(v => /zh[-_]CN/i.test(v.lang)), fem = /ting|mei-?jia|xiaoxiao|xiaoyi|huihui|yaoyao|google|female|nữ/i;
       zhVoice = cn.find(v => fem.test(v.name) && !/li-?mu|yunxi|yunyang|kangkang|male/i.test(v.name)) || cn[0] || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
   try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { }
+  /* máy đọc. iPad/Safari: gọi speak() ngay sau cancel() thì câu mới hay bị bỏ mất (không ra tiếng).
+     Nên: máy đang rảnh thì đọc luôn; đang đọc dở thì dừng rồi chờ một nhịp mới đọc; không thấy bắt đầu thì đọc lại một lần. */
+  let ttsSeq = 0;
   function tts(text, rate) {
     return new Promise(res => {
       try {
-        stopAudio(); waitOff(); if (!zhVoice) pickVoice();
-        const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = (rate || 0.8) * (+L.zh.rate || 1);
-        u.onend = res; u.onerror = res; speechSynthesis.speak(u);
+        const busy = window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending);
+        if (playing) { try { playing.stop(); } catch (e) { } playing = null; }
+        if (busy) { try { speechSynthesis.cancel(); } catch (e) { } }
+        waitOff(); if (!zhVoice) pickVoice();
+        const my = ++ttsSeq;
+        const mk = () => { const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = (rate || 0.8) * (+L.zh.rate || 1); return u; };
+        let started = false, finished = false;
+        const fin = () => { if (!finished) { finished = true; res(); } };
+        const go = (again) => {
+          if (my !== ttsSeq) return fin();
+          const u = mk(); u.onstart = () => { started = true; }; u.onend = fin; u.onerror = e => { if (!again && !started && e && e.error !== "interrupted" && e.error !== "canceled") go(true); else fin(); };
+          try { speechSynthesis.speak(u); } catch (e) { return fin(); }
+          if (!again) setTimeout(() => { if (!started && !finished && my === ttsSeq && !speechSynthesis.speaking) { try { speechSynthesis.cancel(); } catch (e) { } setTimeout(() => go(true), 60); } }, 1300);
+          else setTimeout(fin, 6000);
+        };
+        if (busy) setTimeout(() => go(false), 80); else go(false);
         if (!zhVoice) toast("Máy này chưa có giọng đọc tiếng Trung, có thể sẽ không nghe được 🙏", 3500);
       } catch (e) { res(); }
     });
@@ -256,8 +272,16 @@
     } catch (e) { }
     voicedCache.set(buf, r); return r;
   }
+  /** chờ tải giọng tối đa ms; tải chậm (lần đầu trên máy mới) thì trả null để đọc tạm bằng giọng máy, file vẫn tải tiếp cho lần sau */
+  const quick = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
   async function sayWord(w, rate) {
-    try { if (w && w.clip && w.clip.f) return await playClip(w.clip); } catch (e) { toast(e.message, 3500); }
+    try {
+      if (w && w.clip && w.clip.f) {
+        const fresh = !bufCache.has(w.clip.f), b = fresh ? await quick(fileBuf(w.clip.f), 2500) : await fileBuf(w.clip.f);
+        if (b) { const r = clipRange(w.clip, b.duration); return await playBuf(b, r.s, r.e); }
+        return tts(w.hz || w.py, rate);
+      }
+    } catch (e) { toast(e.message, 3500); }
     try { if (w && w.ai) { const b = await fileBuf(w.ai), r = voiced(b); return await playBuf(b, r[0], r[1]); } } catch (e) { console.warn(e); }
     return tts(w.hz || w.py, rate);
   }

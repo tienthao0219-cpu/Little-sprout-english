@@ -100,11 +100,28 @@
       const aiIds = [...new Set(l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.aiv || {})).filter(Boolean))];
       for (const id of aiIds.slice(0, 150)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
       for (const s of B.SOUNDS) { if (seen.has(s.clip)) continue; seen.add(s.clip); await idle(); try { await B.soundClip(l, s); } catch (e) { } }
-      for (const n of DRIVE[2].files.concat(DRIVE[3].files, DRIVE[4].files)) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
+      for (const n of [].concat(...Object.values(DRIVE).map(x => x.files))) { const f = fileOf(l, n); if (!f) continue; await idle(); try { await Z.fileBuf(f.id); } catch (e) { } }
       const ids = l.words.map(w => w.ai).concat(l.sentences.map(s => s.ai), Object.values(l.syl || {})).filter(Boolean);
       for (const id of ids.slice(0, 120)) { if (Z.bufCache.has(id)) continue; await idle(); try { await Z.fileBuf(id); } catch (e) { } }
     })().finally(() => warming.delete(l));
     warming.set(l, p);
+    return p;
+  }
+  /** mở bài từ chỗ khác (Luyện tổng hợp, Cô giáo): lấy đủ giọng thầy của mọi ngày, gắn vào từ, câu rồi tải sẵn (chạy ngầm) */
+  const preparing = new WeakMap();
+  function prepAudio(l) {
+    if (!(l.meta && l.meta.starter)) return Promise.resolve(false);
+    if (preparing.has(l)) return preparing.get(l);
+    const p = (async () => {
+      let changed = link3(l);
+      try { if (B.ensureTeacher) await B.ensureTeacher(l); } catch (e) { }
+      for (const d of Object.keys(DRIVE).map(Number)) { try { if (await ensureDay(l, d)) changed = true; } catch (e) { } }
+      if (link3(l)) changed = true;
+      if (changed) await Z.store.save(l).catch(() => { });
+      warm(l);
+      return changed;
+    })();
+    preparing.set(l, p);
     return p;
   }
   async function cut(l, c) {
@@ -843,5 +860,5 @@
     { d: 4, name: "Rất ngon, rất đẹp", what: "từ và câu", demo: "hěn hǎochī" }
   ];
 
-  Object.assign(B, { link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);

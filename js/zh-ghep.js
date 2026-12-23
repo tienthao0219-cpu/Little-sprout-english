@@ -290,6 +290,7 @@
       const ls = [];
       for (const x of list.filter(x => sel.has(x.id))) { try { const l = await Z.loadLesson(x.id); if (l.meta && l.meta.starter && B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { }); ls.push(l); } catch (e) { toast("Chưa mở được “" + x.title + "”: " + e.message, 4000); } }
       const b1 = ls.find(l => l.meta && l.meta.starter);
+      if (b1 && B.prepAudio) B.prepAudio(b1);   // giọng thầy mọi ngày (Ngày 4 trở đi) cho câu hỏi có loa
       const items = [];
       const inDay = (l, w) => !(l.meta && l.meta.starter) || days.has(w.day || 1);
       ls.forEach(l => l.words.filter(w => !w.key && w.hz && w.vi && inDay(l, w)).concat(l.sentences.filter(s => s.hz && s.vi && inDay(l, s))).forEach(w => { LOF.set(w, l); items.push(w); }));

@@ -72,7 +72,7 @@
     try { list = (await Z.store.list()).filter(x => !isOld(x)); } catch (e) { box.innerHTML = ""; box.append(h("div.err", e.message)); return; }
     list.sort((a, b) => (b.meta && b.meta.starter ? 1 : 0) - (a.meta && a.meta.starter ? 1 : 0) || String(a.title).localeCompare(String(b.title), "vi", { numeric: true }));
     const ls = [];
-    for (const x of list) { try { const l = await Z.loadLesson(x.id); if (l.meta && l.meta.starter && B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { }); ls.push(l); } catch (e) { } }
+    for (const x of list) { try { const l = await Z.loadLesson(x.id); if (l.meta && l.meta.starter && B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { }); if (B.prepAudio) B.prepAudio(l); ls.push(l); } catch (e) { } }
     if (!ls.length) { box.innerHTML = ""; box.append(h("div.err", "Chưa có bài nào để luyện. Mở Bài 1 trước nhé.")); return; }
     setup(box, ls);
   };
