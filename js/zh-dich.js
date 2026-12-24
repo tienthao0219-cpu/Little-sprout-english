@@ -56,6 +56,18 @@
       S("wǒ juéde huǒguō hěn hǎochī!", "我觉得火锅很好吃！", "Tôi thấy lẩu rất ngon!", "juede"), S("nǐ juéde huǒguō hǎochī ma?", "你觉得火锅好吃吗？", "Bạn thấy lẩu ngon không?", "juede"),
       S("nǐ juéde wǒ de shǒujī piàoliang ma?", "你觉得我的手机漂亮吗？", "Bạn thấy điện thoại của tôi đẹp không?", "juede"), S("wǒ juéde nǐ de shǒujī hěn piàoliang!", "我觉得你的手机很漂亮！", "Tôi thấy điện thoại của bạn rất đẹp!", "juede"),
       S("nǐ de shǒujī hěn piàoliang!", "你的手机很漂亮！", "Điện thoại của bạn rất đẹp!", "pl"), S("yīfu hěn hǎokàn.", "衣服很好看。", "Quần áo rất đẹp.", "pl"), S("nǐ juéde kǎoyā hǎochī ma?", "你觉得烤鸭好吃吗？", "Bạn thấy vịt quay ngon không?", "juede"), S("wǒ juéde kǎoyā hěn hǎochī.", "我觉得烤鸭很好吃。", "Tôi thấy vịt quay rất ngon.", "juede"));
+    /* Ngày 5: xưng hô, kěyǐ, xiǎng, … le ma, mời và trả lời */
+    a.push(
+      S("tā chīfàn le ma?", "他吃饭了吗？", "Anh ấy ăn cơm chưa?", "ta"), S("tā chīfàn le.", "他吃饭了。", "Anh ấy ăn cơm rồi.", "ta"), S("tā méi chīfàn.", "她没吃饭。", "Cô ấy chưa ăn cơm.", "ta"),
+      S("tā hěn piàoliang!", "她很漂亮！", "Cô ấy rất đẹp!", "ta"), S("tā hěn shuài!", "他很帅！", "Anh ấy rất đẹp trai!", "ta"), S("tā xǐhuan hē kāfēi.", "他喜欢喝咖啡。", "Anh ấy thích uống cà phê.", "ta"),
+      S("wǒmen xǐhuan chī huǒguō.", "我们喜欢吃火锅。", "Chúng tôi thích ăn lẩu.", "ta"), S("nǐmen hē kāfēi ma?", "你们喝咖啡吗？", "Các bạn uống cà phê không?", "moi"), S("tāmen xǐhuan chī yú.", "他们喜欢吃鱼。", "Họ thích ăn cá.", "ta"),
+      S("nǐmen chīfàn le ma?", "你们吃饭了吗？", "Các bạn ăn cơm chưa?", "ta"), S("wǒmen chīfàn le!", "我们吃饭了！", "Chúng tôi ăn cơm rồi!", "ta"),
+      S("nǐ kěyǐ chī là ma?", "你可以吃辣吗？", "Bạn ăn cay được không?", "keyi"), S("wǒ kěyǐ chī là!", "我可以吃辣！", "Tôi ăn cay được!", "keyi"), S("yìdiǎndiǎn!", "一点点！", "Một chút chút!", "keyi"),
+      S("wǒ bù chī là.", "我不吃辣。", "Tôi không ăn cay.", "keyi"), S("tā kěyǐ chī là ma?", "他可以吃辣吗？", "Anh ấy ăn cay được không?", "keyi"),
+      S("wǒ xiǎng nǐ.", "我想你。", "Tôi nhớ bạn.", "xiang"), S("wǒ xiǎng māma.", "我想妈妈。", "Tôi nhớ mẹ.", "xiang"), S("wǒ xiǎng hē kāfēi.", "我想喝咖啡。", "Tôi muốn uống cà phê.", "xiang"),
+      S("wǒ xiǎng chī huǒguō.", "我想吃火锅。", "Tôi muốn ăn lẩu.", "xiang"), S("nǐ xiǎng hē kāfēi ma?", "你想喝咖啡吗？", "Bạn muốn uống cà phê không?", "xiang"), S("wǒ xiǎngxiang.", "我想想。", "Để tôi nghĩ đã.", "xiang"),
+      S("hǎo de!", "好的！", "Được! (đồng ý)", "moi"), S("kěyǐ!", "可以！", "Được! (đồng ý)", "moi"), S("wǒ bù hē, xièxie!", "我不喝，谢谢！", "Tôi không uống, cảm ơn!", "moi"),
+      S("wǒ xǐhuan hē kāfēi.", "我喜欢喝咖啡。", "Tôi thích uống cà phê.", "hao"));
     const seen = new Set(); return a.filter(x => !seen.has(x.id) && seen.add(x.id));
   }
   const BANK = bank();
@@ -79,6 +91,11 @@
       Q("你喜欢吃火锅吗", ["我喜欢吃火锅", "我不喜欢吃火锅"], ["xǐhuan", "bù xǐhuan"]), Q("你喜欢喝咖啡吗", ["我喜欢喝咖啡", "我不喜欢喝咖啡"], ["xǐhuan", "bù xǐhuan"]),
       Q("你觉得火锅好吃吗", ["我觉得火锅很好吃", "很好吃"], ["hěn hǎochī", "hǎochī"]), Q("你觉得我的手机漂亮吗", ["我觉得你的手机很漂亮", "你的手机很漂亮"], ["hěn piàoliang", "piàoliang"]),
       Q("你觉得烤鸭好吃吗", ["我觉得烤鸭很好吃", "很好吃"], ["hěn hǎochī", "hǎochī"]));
+    a.push(Q("你可以吃辣吗", ["我可以吃辣", "一点点", "我不吃辣"], ["kěyǐ", "yìdiǎndiǎn", "bù chī là", "wǒ kěyǐ"]),
+      Q("你们喝咖啡吗", ["好的", "可以", "我不喝谢谢"], ["hǎo de", "kěyǐ", "bù hē", "wǒ bù hē"]),
+      Q("你想喝咖啡吗", ["我想喝咖啡", "我不喝谢谢", "好的"], ["xiǎng", "hǎo de", "bù hē", "kěyǐ"]),
+      Q("他吃饭了吗", ["他吃饭了", "她没吃饭"], ["chī le", "méi chī", "tā chīfàn le", "tā méi chīfàn"]),
+      Q("你们吃饭了吗", ["我们吃饭了", "我没吃饭"], ["chī le", "méi chī", "wǒmen chīfàn le"]));
     return a.filter(x => x.q && x.ans.every(Boolean));
   }
   const QS = questions();
@@ -399,7 +416,7 @@
     "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng",
     "mǎi": "mua", "kàn": "xem, đọc", "kànshū": "đọc sách", "hěn": "rất", "juéde": "cảm thấy", "hē": "uống", "hǎochī": "ngon", "hǎohē": "ngon (uống)", "hǎokàn": "đẹp",
     "piàoliang": "đẹp", "huǒguō": "lẩu", "shǒujī": "điện thoại", "kāfēi": "cà phê", "kǎoyú": "cá nướng", "kǎoyā": "vịt quay", "běijīng": "Bắc Kinh", "shuài": "đẹp trai",
-    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình",
+    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy, nó", "wǒmen": "chúng tôi", "nǐmen": "các bạn", "tāmen": "họ", "kěyǐ": "được, có thể", "là": "cay", "yìdiǎndiǎn": "một chút chút", "xiǎng": "nhớ, muốn, nghĩ", "xiǎngxiang": "nghĩ một chút", "chī là": "ăn cay", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình",
     "hē": "uống", "shuǐ": "nước", "chá": "trà", "bú": "không", "kèqi": "khách sáo", "zàijiàn": "tạm biệt", "duìbuqǐ": "xin lỗi", "zhōngguórén": "người Trung Quốc",
     "niǎo": "chim", "tùzi": "thỏ", "xióngmāo": "gấu trúc", "shǒujī": "điện thoại", "bǐ": "bút", "bēizi": "cốc" };
   const glossOf = (l, t) => { const k = normTok(t); if (GL[k]) return GL[k]; const w = l.words.find(w => !w.key && normTok(w.py) === k); return w ? String(w.vi).split(/[,(;]/)[0].trim().toLowerCase() : ""; };
@@ -535,6 +552,33 @@
       f: [[SL("Câu kể (nhấn vào từ muốn hỏi)"), OP("+"), W("ma", "thanh nhẹ, hơi lên giọng")]],
       p: ["ma đọc thanh nhẹ: ngắn, nhẹ, cuối câu hơi lên giọng.", "Muốn hỏi điều gì thì nhấn vào từ đó: nǐ dǒng ma? nhấn vào dǒng (hiểu)."],
       ex: [["你懂吗"], ["你喜欢吃火锅吗", "nǐ xǐhuan chī huǒguō ma?", "Bạn thích ăn lẩu không?"]] },
+    { pat: "ta", day: 5, nav: "wǒ, nǐ, tā và -men", t: "Xưng hô: wǒ, nǐ, tā và số nhiều -men",
+      use: "Dùng để nói tôi, bạn, anh ấy, cô ấy, nó, và chúng tôi, các bạn, họ.",
+      f: [[W("wǒ", "tôi"), OP("+ men →"), W("wǒmen", "chúng tôi")], [W("nǐ", "bạn"), OP("+ men →"), W("nǐmen", "các bạn")], [W("tā", "anh ấy, cô ấy, nó"), OP("+ men →"), W("tāmen", "họ")]],
+      p: ["tā có ba chữ khác nhau (anh ấy, cô ấy, con vật hay đồ vật) nhưng đọc y hệt nhau. Nói chuyện thì nghe ngữ cảnh là biết.", "Thêm men để chỉ nhiều người. men đọc nhẹ, ngắn.", "Đổi người trong câu là nói được về người khác: nǐ chīfàn le ma? → tā chīfàn le ma?"],
+      steps: [[["Hỏi bạn", C("你吃饭了吗", "nǐ chīfàn le ma?", "Bạn ăn cơm chưa?")], ["Đổi thành anh ấy", C("他吃饭了吗", "tā chīfàn le ma?", "Anh ấy ăn cơm chưa?")], ["Hỏi nhiều người", C("你们吃饭了吗", "nǐmen chīfàn le ma?", "Các bạn ăn cơm chưa?")]]],
+      ex: [["她很漂亮", "tā hěn piàoliang!", "Cô ấy rất đẹp!"], ["我们喜欢吃火锅", "wǒmen xǐhuan chī huǒguō.", "Chúng tôi thích ăn lẩu."], ["他们喜欢吃鱼", "tāmen xǐhuan chī yú.", "Họ thích ăn cá."]] },
+    { pat: "xhv", day: 5, nav: "xǐhuan + làm gì (theo cụm)", t: "xǐhuan + động từ + món: nói theo cụm",
+      use: "Kể mình thích ăn, uống gì. Thầy cho nói và gõ theo hai cụm.",
+      f: [[W("wǒ xǐhuan", "tôi thích"), OP("/"), W("chī", "ăn"), OP("/"), W("hē", "uống"), OP("+"), SL("món")]],
+      p: ["Cụm 1: wǒ xǐhuan (tôi thích). Cụm 2: việc + món, như chī yú (ăn cá), hē kāfēi (uống cà phê). Nói cụm 1, ngắt nhẹ, rồi nói cụm 2.", "Cà phê là kāfēi (kā + fēi, hai thanh 1)."],
+      ex: [["我喜欢吃鱼", "wǒ xǐhuan chī yú.", "Tôi thích ăn cá."], ["我喜欢喝咖啡", "wǒ xǐhuan hē kāfēi.", "Tôi thích uống cà phê."], ["我不喜欢喝咖啡", "wǒ bù xǐhuan hē kāfēi.", "Tôi không thích uống cà phê."]] },
+    { pat: "keyi", day: 5, nav: "kěyǐ: được, có thể", t: "kěyǐ: được, có thể, OK",
+      use: "Hỏi ai đó có làm được việc gì không, hoặc đồng ý.",
+      f: [[SL("Người"), OP("+"), W("kěyǐ", "được, có thể"), OP("+"), SL("việc"), OP("+"), W("ma", "không? (hỏi)")], [W("kěyǐ", "được!"), OP("/"), W("yìdiǎndiǎn", "một chút chút")]],
+      p: ["Trả lời được: wǒ kěyǐ chī là! hoặc gọn hơn kěyǐ!  Được chút chút: yìdiǎndiǎn!", "kě và yǐ đều thanh 3 nên đọc ké yǐ. Thầy đánh dấu nǐ kěyǐ đọc 3-2-3.", "Không ăn được cay thì nói wǒ bù chī là (tôi không ăn cay)."],
+      steps: [[["Hỏi", C("你可以吃辣吗", "nǐ kěyǐ chī là ma?", "Bạn ăn cay được không?")], ["Được", C("我可以吃辣", "wǒ kěyǐ chī là!", "Tôi ăn cay được!")], ["Chút chút thôi", C("一点点", "yìdiǎndiǎn!", "Một chút chút!")]]],
+      ex: [["我不吃辣", "wǒ bù chī là.", "Tôi không ăn cay."], ["可以", "kěyǐ!", "Được!"]] },
+    { pat: "xiang", day: 5, nav: "xiǎng: nhớ, muốn, nghĩ", t: "xiǎng: một từ ba nghĩa",
+      use: "xiǎng có ba nghĩa. Nhìn từ đứng sau để biết nghĩa nào.",
+      f: [[W("xiǎng", "nhớ"), OP("+"), SL("người: nǐ, māma")], [W("xiǎng", "muốn"), OP("+"), SL("việc: hē kāfēi, chī huǒguō")], [W("xiǎngxiang", "nghĩ một chút")]],
+      p: ["Sau xiǎng là một người: nghĩa là nhớ. wǒ xiǎng nǐ = tôi nhớ bạn.", "Sau xiǎng là một việc: nghĩa là muốn. wǒ xiǎng hē kāfēi = tôi muốn uống cà phê.", "Nghĩa nghĩ: wǒ xiǎngxiang (để tôi nghĩ đã), chữ xiang sau đọc nhẹ."],
+      ex: [["我想你", "wǒ xiǎng nǐ.", "Tôi nhớ bạn."], ["我想喝咖啡", "wǒ xiǎng hē kāfēi.", "Tôi muốn uống cà phê."], ["你想喝咖啡吗", "nǐ xiǎng hē kāfēi ma?", "Bạn muốn uống cà phê không?"], ["我想想", "wǒ xiǎngxiang.", "Để tôi nghĩ đã."]] },
+    { pat: "moi", day: 5, nav: "Mời và trả lời", t: "Mời và trả lời: đồng ý, từ chối",
+      use: "Khi được mời ăn, uống: đồng ý hoặc từ chối cho lịch sự.",
+      f: [[W("nǐmen", "các bạn"), W("hē", "uống"), W("kāfēi", "cà phê"), W("ma", "không? (hỏi)")], [OP("Đồng ý:"), W("hǎo de", "được"), OP("/"), W("kěyǐ", "được")], [OP("Từ chối:"), W("wǒ bù hē", "tôi không uống"), OP(","), W("xièxie", "cảm ơn")]],
+      p: ["Đồng ý: hǎo de! (de đọc nhẹ) hoặc kěyǐ!", "Từ chối lịch sự: nói mình không uống rồi cảm ơn: wǒ bù hē, xièxie!"],
+      ex: [["你们喝咖啡吗", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?"], ["好的", "hǎo de!", "Được!"], ["我不喝谢谢", "wǒ bù hē, xièxie!", "Tôi không uống, cảm ơn!"]] },
     { pat: "tone", nav: "Hai thanh 3 liền nhau", t: "Hai thanh 3 liền nhau",
       use: "Khi nói, chữ thanh 3 đứng trước một chữ thanh 3 khác đọc thành thanh 2.",
       f: [[SL("thanh 3"), OP("+"), SL("thanh 3"), OP("→ đọc"), SL("thanh 2"), OP("+"), SL("thanh 3")]],
@@ -728,7 +772,7 @@
         { t: "Hỏi đồ này của ai", f: [W("zhè", "đây"), W("shì", "là"), W("shéi", "ai"), W("de", "của"), OP("+"), SL("đồ vật"), OP("?  →"), W("wǒ", "tôi"), W("de", "của")], p: "Trả lời: zhè shì wǒ de … (đây là … của tôi).",
           ex: [mk("这是谁的" + b.hz, "zhè shì shéi de " + b.py + "?", "Đây là " + cleanVi(b.vi) + " của ai?"), mk("这是我的" + b.hz, "zhè shì wǒ de " + b.py + ".", "Đây là " + cleanVi(b.vi) + " của tôi.")] }]; } },
     { k: "anuong", ico: "🍚", t: "Ăn uống", use: "Hỏi ăn chưa, nói mình thích ăn, uống gì.",
-      keys: "吃 喝 吃饭 饭 米饭 水 茶 咖啡 牛奶 面条 火锅 烤鸭 烤鱼 北京烤鸭 菜 好吃 好喝", vi: /^(ăn|uống|ăn cơm|cơm|nước|trà|cà phê|sữa|mì|lẩu|vịt quay|cá nướng|món ăn)$/,
+      keys: "吃 喝 吃饭 饭 米饭 水 茶 咖啡 牛奶 面条 火锅 烤鸭 烤鱼 北京烤鸭 菜 好吃 好喝 辣 吃辣 吃鱼 喝咖啡", vi: /^(ăn|uống|ăn cơm|cơm|nước|trà|cà phê|sữa|mì|lẩu|vịt quay|cá nướng|món ăn|cay|ăn cay|ăn cá|uống cà phê)$/,
       added: [T("喝", "hē", "uống"), T("水", "shuǐ", "nước"), T("茶", "chá", "trà")],
       pats: c => { const food = c.items.concat(c.lessonAll).filter(w => /^(cơm|cá|con cá|mì|thịt|rau)$/.test(cleanVi(w.vi)) && bareHz(w.hz) !== "吃饭"), f = food[0] || T("鱼", "yú", "cá"), drink = c.items.find(w => /^(nước|trà|cà phê|sữa)$/.test(cleanVi(w.vi))) || T("茶", "chá", "trà"); return [
         { t: "Hỏi ăn cơm chưa", f: [W("nǐ", "bạn"), W("chīfàn", "ăn cơm"), W("le", "rồi"), W("ma", "không? (hỏi)")], p: "Câu chào thân mật. Trả lời: wǒ chīfàn le (rồi) hoặc wǒ méi chīfàn (chưa).",
@@ -744,6 +788,14 @@
         { t: "Cảm ơn và đáp lại", f: [W("xièxie", "cảm ơn"), OP("→"), W("bú", "không"), W("kèqi", "khách sáo")], p: "bù đứng trước kè (thanh 4) nên đọc thành bú.",
           ex: [mk("谢谢老师", "xièxie lǎoshī!", "Cảm ơn thầy!"), mk("不客气", "bú kèqi.", "Không có gì.")] },
         { t: "Chào tạm biệt", f: [W("zàijiàn", "tạm biệt")], p: "Dùng khi chia tay, cuối buổi học.", ex: [mk("老师再见", "lǎoshī zàijiàn!", "Chào thầy ạ (tạm biệt)!")] }] },
+    { k: "xungho", ico: "🧑‍🤝‍🧑", t: "Xưng hô", use: "Tôi, bạn, anh ấy, cô ấy, nó và số nhiều -men.",
+      keys: "我 你 他 她 它 我们 你们 他们 她们", vi: /^(tôi|bạn( \(ngôi thứ hai\))?|anh ấy.*|cô ấy.*|nó.*|chúng tôi.*|các bạn|họ.*)$/,
+      added: [T("她们", "tāmen", "các cô ấy, họ (nữ)")],
+      pats: () => [
+        { t: "Thêm men: số nhiều", f: [SL("wǒ / nǐ / tā"), OP("+"), W("men", "các, những (đọc nhẹ)")], p: "wǒmen (chúng tôi), nǐmen (các bạn), tāmen (họ).",
+          ex: [mk("我们喜欢吃火锅", "wǒmen xǐhuan chī huǒguō.", "Chúng tôi thích ăn lẩu."), mk("你们喝咖啡吗", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?")] },
+        { t: "Đổi người trong câu", f: [SL("wǒ / nǐ / tā"), OP("+"), W("chīfàn", "ăn cơm"), W("le", "rồi"), W("ma", "không? (hỏi)")], p: "Cùng một câu, đổi người là hỏi về người khác. Ba chữ tā đọc giống nhau.",
+          ex: [mk("他吃饭了吗", "tā chīfàn le ma?", "Anh ấy ăn cơm chưa?"), mk("她很漂亮", "tā hěn piàoliang!", "Cô ấy rất đẹp!")] }] },
     { k: "banthan", ico: "🙋", t: "Giới thiệu bản thân", use: "Nói mình là người nước nào.",
       keys: "越南人 越南 中国人 中国 人", vi: /^(người việt nam|việt nam|người|người trung quốc|trung quốc)$/,
       added: [T("中国人", "Zhōngguórén", "người Trung Quốc")],

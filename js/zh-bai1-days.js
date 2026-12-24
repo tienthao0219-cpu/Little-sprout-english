@@ -13,7 +13,8 @@
   const DRIVE = {
     2: { folder: "1wdjLvnRUOR9tn6NEVTj8zs7SfEMA0wEA", files: [FA, FB, FE] },
     3: { folder: "1I5P6caRnM03j10HSQn_wtZXAOFA7rJcI", files: [FT, "1KA0VE9F5_83FUT9.aac", "1KA0VETL4_83FUT9.aac", "1KA0VFK8Q_83FUT9.aac", "1KA0VGM4A_83FUT9.aac", "1KA0VK0PD_83FUT9.aac", "1KA0VKFBD_83FUT9.aac", "1KA0VLBML_83FUT9.aac"] },
-    4: { folder: "1HsXQ6hgnU9K0Yjxoe6Qeibn86MP8--QG", files: ["3D6F", "3VSV", "4B86", "4Q99", "58SU", "5L51"].map(n => "1KADR" + n + "_83FUT9.aac") }
+    4: { folder: "1HsXQ6hgnU9K0Yjxoe6Qeibn86MP8--QG", files: ["3D6F", "3VSV", "4B86", "4Q99", "58SU", "5L51"].map(n => "1KADR" + n + "_83FUT9.aac") },
+    5: { folder: "1WzjU7DOR0rMfP0cFxcl5HqHAVbcmYNFe", files: ["AUU", "G1P"].map(n => "1KAJ08" + n + "_83FUT9.aac") }
   };
   /* giọng thầy Ngày 3 cho từng từ, câu (cả từ của Ngày 1, Ngày 2): [file, chữ Hán, giây đầu, giây cuối].
      Mốc giây đo bằng máy nhận giọng tiếng Trung, mỗi đoạn cắt ra đã nghe lại đúng chữ. */
@@ -41,6 +42,13 @@
     [D4("58SU"), "北京烤鸭", 0.50, 2.36], [D4("58SU"), "烤鸭", 2.96, 4.04], [D4("58SU"), "烤", 4.52, 5.02], [D4("58SU"), "鸭", 5.62, 6.38], [D4("58SU"), "烤鱼", 6.76, 7.88], [D4("58SU"), "烤鱼很好吃", 8.54, 10.78],
     [D4("5L51"), "咖啡", 0.58, 1.62], [D4("5L51"), "手机", 3.32, 4.54], [D4("5L51"), "菜", 6.56, 7.06]
   ];
+  /* giọng thầy Ngày 5 (24/12): xưng hô. Mỗi file ba tiếng, cắt theo khoảng lặng và đối chiếu thanh điệu, phổ nguyên âm:
+     AUU = wǒ · nǐ · tā, G1P = wǒmen · nǐmen · tāmen. wǒ, nǐ đã có giọng thầy Ngày 3 nên giữ nguyên; ba chữ tā dùng chung một đoạn. */
+  const D5 = n => "1KAJ08" + n + "_83FUT9.aac";
+  const CL5 = [
+    [D5("AUU"), "他", 2.64, 3.37], [D5("AUU"), "她", 2.64, 3.37], [D5("AUU"), "它", 2.64, 3.37],
+    [D5("G1P"), "我们", 0.62, 1.24], [D5("G1P"), "你们", 1.66, 2.28], [D5("G1P"), "他们", 2.60, 3.16]
+  ];
   /* thầy đánh vần từng âm tiết của 庄青草 (khẩu hình rồi thanh điệu), và đọc a1 a2 a3 a4 liền nhau */
   const SPELL3 = { zhuang1: { n: D3("FK8Q"), s: 7.52, e: 10.00 }, qing1: { n: D3("FK8Q"), s: 10.44, e: 13.35 }, cao3: { n: D3("FK8Q"), s: 13.62, e: 16.36 } };
   const A1234 = { n: D3("K0PD"), s: 0.97, e: 4.50 };
@@ -51,7 +59,7 @@
   function link3(l) {
     let changed = false;
     const by = new Map();
-    CL3.concat(CL4).forEach(([n, hz, s, e]) => { const f = fileOf(l, n); if (f) by.set(hz, { f: f.id, s, e, t3: 1 }); });
+    CL3.concat(CL4, CL5).forEach(([n, hz, s, e]) => { const f = fileOf(l, n); if (f) by.set(hz, { f: f.id, s, e, t3: 1 }); });
     if (!by.size) return false;
     [].concat(l.words || [], l.sentences || []).forEach(w => {
       if (w.key || (w.clip && !w.clip.t3)) return;
@@ -407,6 +415,78 @@
     { hz: "我觉得你的手机很漂亮！", py: "wǒ juéde nǐ de shǒujī hěn piàoliang!", vi: "Tôi thấy điện thoại của bạn rất đẹp!" },
     { hz: "烤鱼很好吃！", py: "kǎoyú hěn hǎochī!", vi: "Cá nướng rất ngon!" }
   ];
+  /* buổi học Ngày 5 (24/12): quy tắc viết phiên âm #1-#7, xưng hô (wǒ nǐ tā, -men), kěyǐ, xiǎng, hỏi … le ma, mời và trả lời */
+  const W5 = [
+    { hz: "他", py: "tā", vi: "anh ấy (người nam)", note: "Ba chữ tā khác nhau nhưng đọc giống nhau" },
+    { hz: "她", py: "tā", vi: "cô ấy (người nữ)", note: "Đọc giống tā (anh ấy)" },
+    { hz: "它", py: "tā", vi: "nó (con vật, đồ vật)", note: "Đọc giống tā (anh ấy)" },
+    { hz: "我们", py: "wǒmen", vi: "chúng tôi, chúng ta", note: "men đọc nhẹ" },
+    { hz: "你们", py: "nǐmen", vi: "các bạn", note: "men đọc nhẹ" },
+    { hz: "他们", py: "tāmen", vi: "họ, bọn họ", note: "men đọc nhẹ" },
+    { hz: "可以", py: "kěyǐ", vi: "được, có thể, OK", note: "Hai thanh 3 liền nhau: đọc ké yǐ" },
+    { hz: "辣", py: "là", vi: "cay", note: "" },
+    { hz: "吃辣", py: "chī là", vi: "ăn cay", note: "" },
+    { hz: "一点点", py: "yìdiǎndiǎn", vi: "một chút chút", note: "yī đứng trước diǎn (thanh 3) đọc thành yì" },
+    { hz: "想", py: "xiǎng", vi: "nhớ; muốn; nghĩ", note: "Một từ ba nghĩa, xem mẫu câu ở phần ngữ pháp" },
+    { hz: "好的", py: "hǎo de", vi: "được, OK (đồng ý)", note: "de đọc nhẹ" },
+    { hz: "吃鱼", py: "chī yú", vi: "ăn cá", note: "Cụm thầy cho gõ" },
+    { hz: "喝咖啡", py: "hē kāfēi", vi: "uống cà phê", note: "kāfēi, không phải kāifēng" }
+  ];
+  const S5 = [
+    { hz: "我喜欢吃鱼。", py: "wǒ xǐhuan chī yú.", vi: "Tôi thích ăn cá.", ck: "wǒ xǐhuan|chī yú" },
+    { hz: "我喜欢喝咖啡。", py: "wǒ xǐhuan hē kāfēi.", vi: "Tôi thích uống cà phê.", ck: "wǒ xǐhuan|hē kāfēi" },
+    { hz: "你可以吃辣吗？", py: "nǐ kěyǐ chī là ma?", vi: "Bạn ăn cay được không?", ck: "nǐ kěyǐ|chī là ma" },
+    { hz: "我可以吃辣！", py: "wǒ kěyǐ chī là!", vi: "Tôi ăn cay được!", ck: "wǒ kěyǐ|chī là" },
+    { hz: "一点点！", py: "yìdiǎndiǎn!", vi: "Một chút chút!" },
+    { hz: "我想你。", py: "wǒ xiǎng nǐ.", vi: "Tôi nhớ bạn.", ck: "wǒ xiǎng|nǐ" },
+    { hz: "我想喝咖啡。", py: "wǒ xiǎng hē kāfēi.", vi: "Tôi muốn uống cà phê.", ck: "wǒ xiǎng|hē kāfēi" },
+    { hz: "我想想。", py: "wǒ xiǎngxiang.", vi: "Để tôi nghĩ đã." },
+    { hz: "你吃饭了吗？", py: "nǐ chīfàn le ma?", vi: "Bạn ăn cơm chưa?", ck: "nǐ chīfàn|le ma" },
+    { hz: "他吃饭了吗？", py: "tā chīfàn le ma?", vi: "Anh ấy ăn cơm chưa?", ck: "tā chīfàn|le ma" },
+    { hz: "你们喝咖啡吗？", py: "nǐmen hē kāfēi ma?", vi: "Các bạn uống cà phê không?", ck: "nǐmen|hē kāfēi ma" },
+    { hz: "好的！", py: "hǎo de!", vi: "Được! (đồng ý)" },
+    { hz: "可以！", py: "kěyǐ!", vi: "Được! (đồng ý)" },
+    { hz: "我不喝，谢谢！", py: "wǒ bù hē, xièxie!", vi: "Tôi không uống, cảm ơn!", ck: "wǒ bù hē|xièxie" },
+    { hz: "她很漂亮！", py: "tā hěn piàoliang!", vi: "Cô ấy rất đẹp!", ck: "tā|hěn piàoliang" },
+    { hz: "我们喜欢吃火锅。", py: "wǒmen xǐhuan chī huǒguō.", vi: "Chúng tôi thích ăn lẩu.", ck: "wǒmen xǐhuan|chī huǒguō" }
+  ];
+  /* 7 quy tắc viết phiên âm (slide của thầy, Ngày 5). ex: [ghép từ, viết đúng]; q: [đề, đáp án, 3 cách viết sai] */
+  const RULES = [
+    { n: 1, t: "i, in, ing đứng một mình: thêm y", p: "Vần i, in, ing không có phụ âm đầu thì viết thêm y phía trước.",
+      ex: [["i", "yi"], ["in", "yin"], ["ing", "ying"]],
+      q: [["i", "yi", "i", "yii", "wi"], ["in", "yin", "in", "yen", "yiin"], ["ing", "ying", "ing", "yng", "wing"]] },
+    { n: 2, t: "ia, ie, iao, iou, iong, ian, iang: đổi i thành y", p: "Không có phụ âm đầu thì chữ i ở đầu đổi thành y. Pinyin không có âm tiết nào bắt đầu bằng i.",
+      ex: [["ia", "ya"], ["ie", "ye"], ["iao", "yao"], ["iou", "you"], ["iong", "yong"], ["ian", "yan"], ["iang", "yang"]],
+      q: [["ia", "ya", "ia", "yia", "wa"], ["ie", "ye", "ie", "yie", "yi"], ["iao", "yao", "iao", "yiao", "yau"], ["iou", "you", "iou", "yiou", "yiu"],
+        ["iong", "yong", "iong", "yiong", "wong"], ["ian", "yan", "ian", "yian", "yen"], ["iang", "yang", "iang", "yiang", "wang"]] },
+    { n: 3, t: "ü, üe, üan, ün đứng một mình: bỏ hai chấm, thêm y", p: "ü bỏ hai chấm và thêm y phía trước. Đọc vẫn là ü.",
+      ex: [["ü", "yu"], ["üe", "yue"], ["üan", "yuan"], ["ün", "yun"]],
+      q: [["ü", "yu", "ü", "yü", "wu"], ["üe", "yue", "üe", "yüe", "ye"], ["üan", "yuan", "üan", "yüan", "wan"], ["ün", "yun", "ün", "yün", "yin"]] },
+    { n: 4, t: "Sau j, q, x: ü bỏ hai chấm", p: "Ghép với j, q, x thì bỏ hai chấm trên u, nhưng vẫn đọc là ü (môi tròn).",
+      ex: [["j + ü", "ju"], ["q + üe", "que"], ["x + üan", "xuan"], ["j + ün", "jun"]],
+      q: [["j + ü", "ju", "jü", "jiu", "zhu"], ["q + ü", "qu", "qü", "qiu", "chu"], ["x + ü", "xu", "xü", "xiu", "shu"], ["j + üe", "jue", "jüe", "jie", "zhue"],
+        ["q + üe", "que", "qüe", "qie", "chue"], ["x + üe", "xue", "xüe", "xie", "shue"], ["j + üan", "juan", "jüan", "jian", "zhuan"], ["q + üan", "quan", "qüan", "qian", "chuan"],
+        ["x + üan", "xuan", "xüan", "xian", "shuan"], ["j + ün", "jun", "jün", "jin", "zhun"], ["q + ün", "qun", "qün", "qin", "chun"], ["x + ün", "xun", "xün", "xin", "shun"]] },
+    { n: 5, t: "Sau n, l: giữ hai chấm", p: "Ghép với n và l thì giữ nguyên hai chấm, vì nu, lu (vần u) là âm khác.",
+      ex: [["n + ü", "nü"], ["l + ü", "lü"], ["l + üe", "lüe"]],
+      q: [["n + ü", "nü", "nu", "nyu", "niu"], ["l + ü", "lü", "lu", "lyu", "liu"], ["n + üe", "nüe", "nue", "nie", "nyue"], ["l + üe", "lüe", "lue", "lie", "lyue"]] },
+    { n: 6, t: "ua, uo, uai, uan, uang, uei, uen, ueng: đổi u thành w", p: "Không có phụ âm đầu thì u ở đầu đổi thành w. Riêng u đứng một mình thì thêm w: wu.",
+      ex: [["ua", "wa"], ["uo", "wo"], ["uai", "wai"], ["uan", "wan"], ["uang", "wang"], ["uei", "wei"], ["uen", "wen"], ["ueng", "weng"], ["u", "wu"]],
+      q: [["ua", "wa", "ua", "wua", "ya"], ["uo", "wo", "uo", "wuo", "yo"], ["uai", "wai", "uai", "wuai", "yai"], ["uan", "wan", "uan", "wuan", "yuan"],
+        ["uang", "wang", "uang", "wuang", "yang"], ["uei", "wei", "uei", "wuei", "wui"], ["uen", "wen", "uen", "wuen", "wun"], ["ueng", "weng", "ueng", "wueng", "wong"], ["u", "wu", "u", "w", "yu"]] },
+    { n: 7, t: "zhi, chi, shi, ri, zi, ci, si: i câm", p: "Sau zh, ch, sh, r, z, c, s thì i chỉ để viết, không đọc thành i như trong bi, xi. Giữ nguyên miệng của phụ âm và kéo dài.",
+      ex: [["zh + i", "zhi"], ["ch + i", "chi"], ["sh + i", "shi"], ["r + i", "ri"], ["z + i", "zi"], ["c + i", "ci"], ["s + i", "si"]],
+      q: ["zhi", "chi", "shi", "ri", "zi", "ci", "si"].map(s => ["silent", s].concat(shuffle(["bi", "pi", "mi", "di", "ti", "ni", "li", "ji", "qi", "xi", "yi"]).slice(0, 3))) }
+  ];
+  /** câu hỏi quy tắc viết: {k:"rule", r (quy tắc), show, ans, opts} */
+  function ruleQ() {
+    const r = shuffle(RULES.slice())[0], x = shuffle(r.q.slice())[0];
+    const silent = x[0] === "silent";
+    return { k: "rule", r, show: silent ? null : x[0], ans: x[1], opts: shuffle(x.slice(1)), silent };
+  }
+  /** nghe một âm tiết (chọn thanh có chữ trong bảng ghép âm): giọng thầy > giọng Gemini > máy đọc */
+  const sylTone = s => [1, 2, 3, 4].find(t => B.charOf && B.charOf(s, t)) || 1;
+  const sayRuleSyl = (l, s) => B.playSyl ? B.playSyl(l, s, sylTone(s)) : Z.tts(s);
   /** bài đã lưu từ trước: thêm từ của Ngày 2, Ngày 3 (một lần, không trùng) */
   function addDays(l) {
     let changed = false;
@@ -415,6 +495,7 @@
     if (!l.meta.d3) { add(W3, l.words, 3, "w"); add(S3, l.sentences, 3, "s"); l.meta.d3 = 1; changed = true; }
     if (!l.meta.d3b) { add(W3B, l.words, 3, "w"); add(S3B, l.sentences, 3, "s"); l.meta.d3b = 1; changed = true; }
     if (!l.meta.d4) { add(W4, l.words, 4, "w"); add(S4, l.sentences, 4, "s"); l.meta.d4 = 1; changed = true; }
+    if (!l.meta.d5) { add(W5, l.words, 5, "w"); add(S5, l.sentences, 5, "s"); l.meta.d5 = 1; changed = true; }
     if (l.title === "Bài 1 · Phiên âm và phát âm") { l.title = "Bài 1 · Ngữ âm"; changed = true; }   // tên mới (15/12)
     return changed;
   }
@@ -434,6 +515,11 @@
     Z.STARTER.words = Z.STARTER.words.concat(W4.map(w => Object.assign({ day: 4 }, w)));
     Z.STARTER.sentences = Z.STARTER.sentences.concat(S4.map(s => Object.assign({ day: 4 }, s)));
     Z.STARTER.meta.d4 = 1;
+  }
+  if (Z.STARTER && !Z.STARTER.meta.d5) {
+    Z.STARTER.words = Z.STARTER.words.concat(W5.map(w => Object.assign({ day: 5 }, w)));
+    Z.STARTER.sentences = Z.STARTER.sentences.concat(S5.map(s => Object.assign({ day: 5 }, s)));
+    Z.STARTER.meta.d5 = 1;
   }
   const dayOf = w => w.day || 1;
 
@@ -604,6 +690,35 @@
       ss.length ? B.practiceGroup("Câu", "Câu hỏi có ma: ma đọc nhẹ, nhấn vào từ muốn hỏi, cuối câu hơi lên giọng", ss.map(srow)) : null,
       h("div.b1-hint", "💡 Hai thanh 3 liền nhau thì chữ đầu đọc thanh 2: nǐ hěn shuài đọc ní hěn shuài, hěn hǎochī đọc hén hǎochī.")));
     box.append(dayFoot(l, 4));
+  }
+
+  /* ===== Ngày 5 ===== */
+  function learnDay5(box, l) {
+    const ws = l.words.filter(w => !w.key && dayOf(w) === 5), ss = l.sentences.filter(s => dayOf(s) === 5);
+    const srow = w => B.practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) },
+      h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi)), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm câu này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
+    const noTeacher = !ws.concat(ss).some(w => B.hasTeacher(l, w));
+    /* 1. quy tắc viết phiên âm */
+    const rcard = r => h("div.rl-card",
+      h("div.rl-h", h("span.rl-n", "#" + r.n), h("b", r.t)), h("p.rl-p", r.p),
+      h("div.rl-exs", r.ex.map(([a, b]) => h("button.rl-ex", { onclick: () => sayRuleSyl(l, b) }, h("span.rl-a", a), h("i", "→"), h("b", b), h("span.rl-ico", "🔊")))));
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "7 quy tắc viết phiên âm"), h("p.b1-sub", "Viết khác nhưng đọc không đổi: y, w thêm vào cho dễ nhìn ranh giới âm tiết. Bấm từng ví dụ để nghe."))),
+      h("div.rl-grid", RULES.map(rcard)),
+      h("div.b1-hint", "💡 Mẹo nhớ: chữ i và ü không bao giờ đứng đầu một âm tiết. Không có phụ âm đầu thì i → y, ü → yu, u → w."),
+      h("div.b1-acts", h("a.b1-btn.teach", { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/luyen5" }, "📏 Luyện viết đúng pinyin"))));
+    /* 2. từ vựng */
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Từ vựng Ngày 5"), h("p.b1-sub", "Xưng hô (tôi, bạn, anh ấy, cô ấy và số nhiều -men), được, cay, một chút, nhớ / muốn / nghĩ." + (noTeacher ? " Giọng thầy Ngày 5 sẽ gắn khi có file, giờ dùng giọng đọc chuẩn." : "")))),
+      ws.length ? B.vocabGroup(l, "Từ vựng", "Bấm 🔊 nghe, 🎙 thu âm cho Gemini chấm", ws) : null,
+      h("div.b1-hint", "💡 tā có ba chữ khác nhau (anh ấy, cô ấy, nó) nhưng đọc y hệt nhau. Khi nói chuyện, nghe ngữ cảnh là biết đang nói ai.")));
+    const gram = B.gramSections ? B.gramSections(l, 5) : [];
+    if (gram.length) box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Ngữ pháp Ngày 5"), h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt.")))), ...gram);
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", gram.length ? "4" : "3"), h("div", h("h3", "Câu mẫu của thầy"), h("p.b1-sub", "Đọc theo cụm như thầy dạy: wǒ xǐhuan / chī yú. Thầy đánh dấu nǐ kěyǐ đọc 3-2-3 (nǐ ké yǐ)."))),
+      ss.length ? B.practiceGroup("Câu", "Mời: nǐmen hē kāfēi ma? Đồng ý: hǎo de / kěyǐ. Từ chối lịch sự: wǒ bù hē, xièxie", ss.map(srow)) : null,
+      h("div.b1-hint", "💡 Bài tập thầy giao: gõ pinyin theo cụm. Vào 🎯 Luyện tập Ngày 5, chọn “Gõ câu theo cụm”.")));
+    box.append(dayFoot(l, 5));
   }
 
   /* ===== Luyện tập: Đọc xáo trộn ===== */
@@ -857,8 +972,9 @@
     { d: 1, name: "Thanh mẫu", what: "phụ âm đầu", demo: "b p m f…" },
     { d: 2, name: "Vận mẫu", what: "phần vần", demo: "a o e ai…" },
     { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" },
-    { d: 4, name: "Rất ngon, rất đẹp", what: "từ và câu", demo: "hěn hǎochī" }
+    { d: 4, name: "Rất ngon, rất đẹp", what: "từ và câu", demo: "hěn hǎochī" },
+    { d: 5, name: "Quy tắc viết, xưng hô", what: "quy tắc pinyin, đại từ", demo: "wǒmen, kěyǐ" }
   ];
 
-  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, learnDay5, RULES, ruleQ, sayRuleSyl, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);

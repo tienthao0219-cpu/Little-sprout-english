@@ -240,8 +240,8 @@
   const KINDS = [
     ["hz2vi", "🀄", "Trung → Việt", "words"], ["vi2hz", "🇻🇳", "Việt → Trung", "words"], ["listen", "🎧", "Nghe chọn từ", "words"],
     ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["typel", "✍️", "Nghe, gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
-    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"],
-    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"]
+    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"],
+    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Viết đúng pinyin", "b1"]
   ];
   const MIXKEY = "lse_zh_mix_cfg";
   const isOld = x => / \(bản cũ\)\s*$/.test(x.title || "");
@@ -259,7 +259,7 @@
     const kinds = new Set(cfg.kinds || ["hz2vi", "vi2hz", "listen", "py", "syl"]);
     let n = cfg.n || 20;
     /* ngày học của Bài 1 (lấy từ B.DAYS: thêm ngày mới là tự có) */
-    const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3 };
+    const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3, rule: 5 };
     const days = new Set((cfg.days || AD).filter(d => AD.includes(d))); if (!days.size) AD.forEach(d => days.add(d));
     const kindOk = k => !SDAY[k] || days.has(SDAY[k]);
     function setup() {
