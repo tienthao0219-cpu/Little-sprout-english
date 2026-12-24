@@ -504,7 +504,7 @@
     ["type", "⌨️", "Gõ pinyin", "Nhìn nghĩa, gõ cách đọc"],
     ["typel", "✍️", "Nghe, gõ pinyin", "Nghe từ, gõ cách đọc"],
     ["typec", "🧩", "Gõ câu theo cụm", "Nghe câu, gõ pinyin từng cụm như thầy giao"],
-    ["rule", "📏", "Viết đúng pinyin", "Quy tắc y, w, ü, i câm (Ngày 5)"],
+    ["rule", "📏", "Luyện quy tắc viết pinyin", "5 câu: ghép âm, bắt lỗi, đúng hay sai, nghe rồi viết"],
     ["ini", "👂", "Nghe đoán thanh mẫu", "Nghe thầy, chọn âm đầu"],
     ["fin", "🎵", "Nghe đoán vận mẫu", "Nghe thầy, chọn phần vần"],
     ["syl", "🔤", "Nghe ghép âm tiết", "Nghe một tiếng, chọn thanh mẫu, vận mẫu và thanh"],
@@ -568,7 +568,7 @@
     function run(mode) {
       box.innerHTML = "";
       const tt = MODES.find(m => m[0] === mode), lab = d ? " · Ngày " + d : days.length < ad.length ? " · Ngày " + days.join(", ") : "";
-      quiz(box, l, items, mode, back, Object.assign({ pool, title: [tt[1], tt[2] + lab] }, mode === "mix" ? { kinds: mixKinds(days, items) } : {}));
+      quiz(box, l, items, mode, back, Object.assign({ pool, title: [tt[1], tt[2] + lab] }, mode === "mix" ? { kinds: mixKinds(days, items) } : mode === "rule" ? { n: 5 } : {}));
     }
   }
   const NOTONE = "lse_zh_type_notone";
@@ -629,13 +629,14 @@
     if (mode === "match") qs.splice(5);
     if (Z.B1.prefetch) Z.B1.prefetch(l, qs);
     let i = 0, right = 0, tries = 0, cur = null;
-    const hist = [], missed = [];
+    const hist = [], missed = [], missedR = [];
     const title = opt.title || MODES.find(m => m[0] === mode).slice(1);
     /** chấm một câu (mỗi câu chỉ tính một lần). Sai: câu đó quay lại sau ít nhất 3 câu khác (tối đa 2 lần) */
     function result(q, ok) {
       if (q._done) return; q._done = true; tries++;
       if (ok) { right++; return; }
       if (q.w && !q.w.key && !missed.includes(q.w)) missed.push(q.w);
+      if (q.k === "rule" && !missedR.some(x => x.ans === q.ans)) missedR.push(q);
       if (q.k !== "match" && (q._again || 0) < 2) qs.splice(Math.min(qs.length, i + 4), 0, Object.assign({}, q, { _again: (q._again || 0) + 1, _done: false }));
     }
     const stage = h("div.b1-quiz");
@@ -652,6 +653,7 @@
         const saveAll = canSave && missed.length ? h("button.b1-btn", { onclick: e => { let n = 0; missed.forEach(w => { if (!Z.B1.isSaved(lo(w), w)) { Z.B1.toggleSave(lo(w), w); n++; } }); Z.flush(); e.currentTarget.disabled = true; e.currentTarget.textContent = "★ Đã lưu vào Từ điển"; stage.querySelectorAll(".b1-miss .tr-star").forEach(b => { b.textContent = "★"; b.classList.add("on"); }); toast(n ? "Đã lưu " + n + " từ vào ⭐ Từ điển" : "Các từ này đã có trong Từ điển", 2200); } }, "⭐ Lưu cả " + missed.length + " vào Từ điển") : null;
         stage.append(h("div.b1-done", h("div.b1-done-n", right + "/" + tries), h("p", pct >= 80 ? "Giỏi quá! 加油 jiāyóu!" : pct >= 50 ? "Ổn rồi, làm thêm một lượt cho chắc nhé." : "Không sao, mình ôn lại phần Học bài rồi thử lại nhé."),
           missed.length ? h("div.b1-miss", h("div.b1-qq", "Các từ, câu bạn còn sai (" + missed.length + ")"), missed.map(w => h("div.b1-missrow", h("button.b1-play", { onclick: () => say(w) }, "🔊"), h("div.grow", Z.tonePy(w.py), h("small", w.vi)), canSave && !w.key ? st(lo(w), w) : null)), saveAll) : null,
+          missedR.length ? h("div.b1-miss", h("div.b1-qq", "Âm viết sai, ôn lại câu thần chú (" + missedR.length + ")"), missedR.map(q => h("div.b1-missrow", h("button.b1-play", { onclick: () => Z.B1.sayRuleSyl(l, q.ans) }, "🔊"), h("div.grow", h("b", q.ans), h("small", q.it.show + " · Quy tắc #" + q.r.n + " · câu thần chú " + q.r.m))))) : null,
           h("div.b1-acts.center", h("button.b1-submit", { onclick: () => { box.innerHTML = ""; quiz(box, l, items, mode, back, Object.assign({}, opt, { focus: null })); } }, "🔁 Làm lượt mới"),
             missed.length ? h("button.b1-btn.teach", { onclick: () => { box.innerHTML = ""; quiz(box, l, items, mode, back, Object.assign({}, opt, { focus: missed.slice(), n: Math.max(5, Math.min(10, missed.length * 2)) })); } }, "🎯 Luyện lại các từ sai") : null,
             h("button.b1-btn", { onclick: back }, "Chọn dạng khác"))));
@@ -752,12 +754,8 @@
           slots, h("div.b1-typerow", inp, chk), keys, prev, msg, h("div.b1-sub", "Gõ số thanh sau mỗi âm (wo3 xi3huan), hoặc gõ chữ rồi bấm nút dấu. Gõ xong một cụm bấm Enter."), noTone, foot);
         setTimeout(() => say(w), 300); setTimeout(() => inp.focus(), 50);
       } else if (q.k === "rule") {
-        /* viết đúng pinyin theo 7 quy tắc (Ngày 5) */
-        const r = q.r, playS = () => Z.B1.sayRuleSyl(l, q.ans);
-        stage.append(h("div.b1-qq", q.silent ? "Âm nào có chữ i câm (không đọc như i trong bi)?" : "Ghép lại thì viết pinyin thế nào?"),
-          q.silent ? h("div.b1-qbig", h("small", "Quy tắc #7: zhi chi shi ri zi ci si")) : h("div.b1-qbig", h("div.rl-q", q.show), h("small", /\+/.test(q.show) ? "phụ âm đầu + vần" : "vần đứng một mình, không có phụ âm đầu")),
-          choose(q.opts, o => o, o => o === q.ans, ok => {
-            foot.append(h("div.b1-reveal", h("b", q.ans), h("span", "Quy tắc #" + r.n + ": " + r.t), h("small", r.p), h("button.b1-play", { onclick: playS }, "🔊 nghe " + q.ans)), next()); playS(); }, "rule"), foot);
+        /* quy tắc viết phiên âm (Ngày 5): 4 dạng ghép âm, bắt lỗi, đúng hay sai, nghe rồi viết */
+        Z.B1.ruleDraw(stage, q, l, foot, ok => { result(q, ok); foot.append(next()); });
       } else if (q.k === "ini") {
         stage.append(h("div.b1-qq", "Thầy đọc âm nào?"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => playSound(l, q.s) }, "🔊"), h("small", "Bấm để nghe lại")),
           choose(q.opts, o => o, o => o === q.s.i, ok => { const p = l.prog["ini_" + q.s.i] || (l.prog["ini_" + q.s.i] = { ok: 0, bad: 0 }); ok ? p.ok++ : p.bad++; Z.dirty(l);

@@ -450,43 +450,119 @@
     { hz: "她很漂亮！", py: "tā hěn piàoliang!", vi: "Cô ấy rất đẹp!", ck: "tā|hěn piàoliang" },
     { hz: "我们喜欢吃火锅。", py: "wǒmen xǐhuan chī huǒguō.", vi: "Chúng tôi thích ăn lẩu.", ck: "wǒmen xǐhuan|chī huǒguō" }
   ];
-  /* 7 quy tắc viết phiên âm (slide của thầy, Ngày 5). ex: [ghép từ, viết đúng]; q: [đề, đáp án, 3 cách viết sai] */
+  /* 7 quy tắc viết phiên âm (slide của thầy, Ngày 5). m: thuộc câu thần chú số mấy. ex: [ghép từ, viết đúng]; q: [đề, đáp án, 3 cách viết sai] */
   const RULES = [
-    { n: 1, t: "i, in, ing đứng một mình: thêm y", p: "Vần i, in, ing không có phụ âm đầu thì viết thêm y phía trước.",
+    { n: 1, m: 1, t: "i, in, ing đứng một mình: thêm y", p: "Vần i, in, ing không có phụ âm đầu thì viết thêm y phía trước.",
       ex: [["i", "yi"], ["in", "yin"], ["ing", "ying"]],
       q: [["i", "yi", "i", "yii", "wi"], ["in", "yin", "in", "yen", "yiin"], ["ing", "ying", "ing", "yng", "wing"]] },
-    { n: 2, t: "ia, ie, iao, iou, iong, ian, iang: đổi i thành y", p: "Không có phụ âm đầu thì chữ i ở đầu đổi thành y. Pinyin không có âm tiết nào bắt đầu bằng i.",
+    { n: 2, m: 1, t: "ia, ie, iao, iou, iong, ian, iang: đổi i thành y", p: "Không có phụ âm đầu thì chữ i ở đầu đổi thành y. Pinyin không có âm tiết nào bắt đầu bằng i.",
       ex: [["ia", "ya"], ["ie", "ye"], ["iao", "yao"], ["iou", "you"], ["iong", "yong"], ["ian", "yan"], ["iang", "yang"]],
       q: [["ia", "ya", "ia", "yia", "wa"], ["ie", "ye", "ie", "yie", "yi"], ["iao", "yao", "iao", "yiao", "yau"], ["iou", "you", "iou", "yiou", "yiu"],
         ["iong", "yong", "iong", "yiong", "wong"], ["ian", "yan", "ian", "yian", "yen"], ["iang", "yang", "iang", "yiang", "wang"]] },
-    { n: 3, t: "ü, üe, üan, ün đứng một mình: bỏ hai chấm, thêm y", p: "ü bỏ hai chấm và thêm y phía trước. Đọc vẫn là ü.",
+    { n: 3, m: 1, t: "ü, üe, üan, ün đứng một mình: bỏ hai chấm, thêm y", p: "ü bỏ hai chấm và thêm y phía trước. Đọc vẫn là ü.",
       ex: [["ü", "yu"], ["üe", "yue"], ["üan", "yuan"], ["ün", "yun"]],
       q: [["ü", "yu", "ü", "yü", "wu"], ["üe", "yue", "üe", "yüe", "ye"], ["üan", "yuan", "üan", "yüan", "wan"], ["ün", "yun", "ün", "yün", "yin"]] },
-    { n: 4, t: "Sau j, q, x: ü bỏ hai chấm", p: "Ghép với j, q, x thì bỏ hai chấm trên u, nhưng vẫn đọc là ü (môi tròn).",
+    { n: 4, m: 2, t: "Sau j, q, x: ü bỏ hai chấm", p: "Ghép với j, q, x thì bỏ hai chấm trên u, nhưng vẫn đọc là ü (môi tròn).",
       ex: [["j + ü", "ju"], ["q + üe", "que"], ["x + üan", "xuan"], ["j + ün", "jun"]],
       q: [["j + ü", "ju", "jü", "jiu", "zhu"], ["q + ü", "qu", "qü", "qiu", "chu"], ["x + ü", "xu", "xü", "xiu", "shu"], ["j + üe", "jue", "jüe", "jie", "zhue"],
         ["q + üe", "que", "qüe", "qie", "chue"], ["x + üe", "xue", "xüe", "xie", "shue"], ["j + üan", "juan", "jüan", "jian", "zhuan"], ["q + üan", "quan", "qüan", "qian", "chuan"],
         ["x + üan", "xuan", "xüan", "xian", "shuan"], ["j + ün", "jun", "jün", "jin", "zhun"], ["q + ün", "qun", "qün", "qin", "chun"], ["x + ün", "xun", "xün", "xin", "shun"]] },
-    { n: 5, t: "Sau n, l: giữ hai chấm", p: "Ghép với n và l thì giữ nguyên hai chấm, vì nu, lu (vần u) là âm khác.",
+    { n: 5, m: 2, t: "Sau n, l: giữ hai chấm", p: "Ghép với n và l thì giữ nguyên hai chấm, vì nu, lu (vần u) là âm khác: nǔ là cố gắng, nǚ là nữ.",
       ex: [["n + ü", "nü"], ["l + ü", "lü"], ["l + üe", "lüe"]],
       q: [["n + ü", "nü", "nu", "nyu", "niu"], ["l + ü", "lü", "lu", "lyu", "liu"], ["n + üe", "nüe", "nue", "nie", "nyue"], ["l + üe", "lüe", "lue", "lie", "lyue"]] },
-    { n: 6, t: "ua, uo, uai, uan, uang, uei, uen, ueng: đổi u thành w", p: "Không có phụ âm đầu thì u ở đầu đổi thành w. Riêng u đứng một mình thì thêm w: wu.",
+    { n: 6, m: 1, t: "ua, uo, uai, uan, uang, uei, uen, ueng: đổi u thành w", p: "Không có phụ âm đầu thì u ở đầu đổi thành w. Riêng u đứng một mình thì thêm w: wu.",
       ex: [["ua", "wa"], ["uo", "wo"], ["uai", "wai"], ["uan", "wan"], ["uang", "wang"], ["uei", "wei"], ["uen", "wen"], ["ueng", "weng"], ["u", "wu"]],
       q: [["ua", "wa", "ua", "wua", "ya"], ["uo", "wo", "uo", "wuo", "yo"], ["uai", "wai", "uai", "wuai", "yai"], ["uan", "wan", "uan", "wuan", "yuan"],
         ["uang", "wang", "uang", "wuang", "yang"], ["uei", "wei", "uei", "wuei", "wui"], ["uen", "wen", "uen", "wuen", "wun"], ["ueng", "weng", "ueng", "wueng", "wong"], ["u", "wu", "u", "w", "yu"]] },
-    { n: 7, t: "zhi, chi, shi, ri, zi, ci, si: i câm", p: "Sau zh, ch, sh, r, z, c, s thì i chỉ để viết, không đọc thành i như trong bi, xi. Giữ nguyên miệng của phụ âm và kéo dài.",
+    { n: 7, m: 3, t: "zhi, chi, shi, ri, zi, ci, si: i câm", p: "Sau zh, ch, sh, r, z, c, s thì i chỉ để viết, không đọc thành i như trong bi, xi. Giữ nguyên miệng của phụ âm và kéo dài.",
       ex: [["zh + i", "zhi"], ["ch + i", "chi"], ["sh + i", "shi"], ["r + i", "ri"], ["z + i", "zi"], ["c + i", "ci"], ["s + i", "si"]],
-      q: ["zhi", "chi", "shi", "ri", "zi", "ci", "si"].map(s => ["silent", s].concat(shuffle(["bi", "pi", "mi", "di", "ti", "ni", "li", "ji", "qi", "xi", "yi"]).slice(0, 3))) }
+      q: [["zh + i", "zhi", "zh", "zhe", "ji"], ["ch + i", "chi", "ch", "che", "qi"], ["sh + i", "shi", "sh", "she", "xi"], ["r + i", "ri", "r", "re", "li"],
+        ["z + i", "zi", "z", "ze", "ji"], ["c + i", "ci", "c", "ce", "qi"], ["s + i", "si", "s", "se", "xi"]] }
   ];
-  /** câu hỏi quy tắc viết: {k:"rule", r (quy tắc), show, ans, opts} */
-  function ruleQ() {
-    const r = shuffle(RULES.slice())[0], x = shuffle(r.q.slice())[0];
-    const silent = x[0] === "silent";
-    return { k: "rule", r, show: silent ? null : x[0], ans: x[1], opts: shuffle(x.slice(1)), silent };
+  /* 3 câu thần chú gom 7 quy tắc (cách nhớ đề xuất cho bạn) */
+  const MANTRAS = [
+    { n: 1, t: "Không ai đứng đầu trơ trọi", rules: [1, 2, 3, 6],
+      p: "Pinyin không bắt đầu bằng i, u, ü. i đứng một mình thì thêm y (yi, yin, ying), có vần theo sau thì đổi i thành y (ya, ye, yao). u y như vậy với w (wu, wa, wo). ü thì luôn thành yu (yu, yue, yuan).",
+      ex: ["yi", "ya", "wu", "wo", "yu", "yuan"] },
+    { n: 2, t: "j q x ghét dấu chấm", rules: [4, 5],
+      p: "j, q, x chỉ đi với ü, không bao giờ đi với u, nên bỏ chấm cũng không nhầm (ju, qu, xu). Còn n, l phải giữ chấm vì nu và nü là hai âm khác nhau (nǔ là cố gắng, nǚ là nữ).",
+      ex: ["ju", "que", "xuan", "nü", "lü"] },
+    { n: 3, t: "i là cái ghế trống", rules: [7],
+      p: "zh ch sh r z c s không đứng một mình được, nên kê thêm chữ i cho có chỗ ngồi. Đọc chỉ kéo dài phụ âm, không đọc thành i.",
+      ex: ["zhi", "chi", "shi", "ri", "zi", "ci", "si"] }
+  ];
+  const mantraOf = r => MANTRAS.find(m => m.rules.includes(r.n));
+  /** tất cả đề quy tắc: {r, show, ans, wrong[]} */
+  const RITEMS = [].concat(...RULES.map(r => r.q.map(x => ({ r, show: x[0], ans: x[1], wrong: x.slice(2) }))));
+  /** 4 dạng: ghep (ghép rồi gõ), loi (bắt lỗi: chọn cách sửa + câu thần chú), ds (đúng hay sai nhanh), nghe (nghe rồi gõ) */
+  const RSUBS = ["ghep", "loi", "ds", "nghe"];
+  function ruleQ(sub) {
+    sub = sub || shuffle(RSUBS.slice())[0];
+    const it = shuffle(RITEMS.slice())[0];
+    const q = { k: "rule", sub, it, r: it.r, ans: it.ans };
+    if (sub === "loi") { q.bad = it.wrong[0]; q.opts = shuffle([it.ans].concat(it.wrong.slice(1))); }   // wrong[0]: lỗi hay gặp nhất (ghép thẳng, quên y / w, giữ hoặc bỏ nhầm chấm)
+    if (sub === "ds") { q.right = Math.random() < 0.5; q.shown = q.right ? it.ans : shuffle(it.wrong.slice(0, 2))[0]; }
+    return q;
   }
+  /** chuẩn hoá cách gõ: bỏ dấu thanh và số, v hoặc u: thành ü, bỏ khoảng trắng */
+  const normR = s => String(s || "").toLowerCase().replace(/u:/g, "ü").replace(/v/g, "ü").normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "").normalize("NFC").replace(/[0-5\s]/g, "");
   /** nghe một âm tiết (chọn thanh có chữ trong bảng ghép âm): giọng thầy > giọng Gemini > máy đọc */
   const sylTone = s => [1, 2, 3, 4].find(t => B.charOf && B.charOf(s, t)) || 1;
   const sayRuleSyl = (l, s) => B.playSyl ? B.playSyl(l, s, sylTone(s)) : Z.tts(s);
+  const mantraBox = (m, open) => h("div.rl-mhint" + (open ? ".open" : ""), h("b", "Câu thần chú " + m.n + ": " + m.t), h("span", m.p));
+  /** vẽ một câu quy tắc trong bài luyện; done(ok) khi xong */
+  function ruleDraw(stage, q, l, foot, done) {
+    const r = q.r, m = mantraOf(r), play = () => sayRuleSyl(l, q.ans);
+    const fin = ok => {
+      foot.append(h("div.b1-msg" + (ok ? ".good" : ".bad"), ok ? "✓ Đúng rồi!" : "Chưa đúng. Viết đúng là: " + q.ans),
+        h("div.b1-reveal", h("div.tr-revrow", h("b", q.ans), h("button.b1-play", { onclick: play }, "🔊")), h("span", "Quy tắc #" + r.n + ": " + r.t)),
+        ok ? null : mantraBox(m, true));
+      play(); done(ok);
+    };
+    const typeBox = (ph, onCheck) => {
+      const inp = h("input.b1-type", { placeholder: ph, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: false });
+      let used = false;
+      const go = () => { if (used) return; const v = normR(inp.value); if (!v) { inp.focus(); return; } used = true; inp.disabled = true; chk.disabled = true; keys.remove(); onCheck(v); };
+      const chk = h("button.b1-submit", { onclick: go }, "Kiểm tra");
+      const keys = h("div.b1-tonekeys", h("button.b1-tk", { type: "button", onclick: () => { inp.value += "ü"; inp.focus(); } }, "ü", h("small", "gõ v cũng được")), h("button.b1-tk", { type: "button", onclick: () => { inp.value = inp.value.slice(0, -1); inp.focus(); } }, "⌫"));
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+      setTimeout(() => inp.focus(), 50);
+      return [h("div.b1-typerow", inp, chk), keys, h("div.b1-sub", "Không cần dấu thanh. Gõ v thay cho ü cũng được.")];
+    };
+    const optBtns = (opts, show, isOk, onPick) => {
+      let picked = false;
+      const wrap = h("div.b1-opts.rule", opts.map(o => h("button.b1-opt", { onclick: e => {
+        if (picked) return; picked = true; const ok = isOk(o); e.currentTarget.classList.add(ok ? "ok" : "no");
+        [...wrap.children].forEach((b, k) => { if (isOk(opts[k])) b.classList.add("ok"); b.disabled = true; }); onPick(ok);
+      } }, show(o))));
+      return wrap;
+    };
+    const tag = t => h("div.rl-sub", t);
+    if (q.sub === "ghep") {
+      stage.append(tag("1 · Ghép âm"), h("div.b1-qq", "Ghép lại thì viết pinyin thế nào?"),
+        h("div.b1-qbig", h("div.rl-q", q.it.show), h("small", /\+/.test(q.it.show) ? "phụ âm đầu + vần" : "vần đứng một mình, không có phụ âm đầu")),
+        ...typeBox("ví dụ: yan", v => fin(v === normR(q.ans))), foot);
+    } else if (q.sub === "loi") {
+      let step1 = null;
+      const mWrap = h("div");
+      stage.append(tag("2 · Bắt lỗi"), h("div.b1-qq", "Cách viết này sai. Sửa lại thế nào?"),
+        h("div.b1-qbig", h("div.rl-q.bad", q.bad), h("small", "ghép từ: " + q.it.show)),
+        optBtns(q.opts, o => o, o => o === q.ans, ok => {
+          step1 = ok;
+          mWrap.append(h("div.b1-qq.sm", "Lỗi này thuộc câu thần chú số mấy?"),
+            optBtns(MANTRAS, x => x.n + ". " + x.t, x => x === m, ok2 => fin(step1 && ok2)));
+        }), mWrap, foot);
+    } else if (q.sub === "ds") {
+      stage.append(tag("3 · Đúng hay sai nhanh"), h("div.b1-qq", "Viết như vầy đúng không?"),
+        h("div.b1-qbig", h("small", "ghép từ: " + q.it.show), h("div.rl-q", q.shown)),
+        optBtns([true, false], v => v ? "✓ Đúng" : "✗ Sai", v => v === q.right, ok => fin(ok)), foot);
+    } else {
+      stage.append(tag("4 · Nghe rồi viết"), h("div.b1-qq", "Nghe rồi gõ pinyin"),
+        h("div.b1-qbig", h("button.b1-play.big", { onclick: play }, "🔊"), h("small", "Bấm để nghe lại. Không cần dấu thanh")),
+        ...typeBox("gõ âm bạn nghe", v => fin(v === normR(q.ans))), foot);
+      setTimeout(play, 300);
+    }
+  }
   /** bài đã lưu từ trước: thêm từ của Ngày 2, Ngày 3 (một lần, không trùng) */
   function addDays(l) {
     let changed = false;
@@ -700,13 +776,18 @@
     const noTeacher = !ws.concat(ss).some(w => B.hasTeacher(l, w));
     /* 1. quy tắc viết phiên âm */
     const rcard = r => h("div.rl-card",
-      h("div.rl-h", h("span.rl-n", "#" + r.n), h("b", r.t)), h("p.rl-p", r.p),
+      h("div.rl-h", h("span.rl-n", "#" + r.n), h("b", r.t)), h("p.rl-p", r.p, h("em.rl-m", " · câu thần chú " + r.m)),
       h("div.rl-exs", r.ex.map(([a, b]) => h("button.rl-ex", { onclick: () => sayRuleSyl(l, b) }, h("span.rl-a", a), h("i", "→"), h("b", b), h("span.rl-ico", "🔊")))));
+    const mcard = m => h("div.rl-mcard",
+      h("div.rl-mh", h("span.rl-mn", m.n), h("div", h("b", "“" + m.t + "”"), h("small", "gom quy tắc " + m.rules.map(n => "#" + n).join(", ")))),
+      h("p.rl-p", m.p),
+      h("div.rl-exs", m.ex.map(s => h("button.rl-ex", { onclick: () => sayRuleSyl(l, s) }, h("b", s), h("span.rl-ico", "🔊")))));
+    const startRules = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "rule", () => { box.innerHTML = ""; learnDay5(box, l); }, { n: 5, title: ["📏", "Luyện quy tắc viết pinyin"] }); };
     box.append(h("section.b1-card",
-      h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "7 quy tắc viết phiên âm"), h("p.b1-sub", "Viết khác nhưng đọc không đổi: y, w thêm vào cho dễ nhìn ranh giới âm tiết. Bấm từng ví dụ để nghe."))),
-      h("div.rl-grid", RULES.map(rcard)),
-      h("div.b1-hint", "💡 Mẹo nhớ: chữ i và ü không bao giờ đứng đầu một âm tiết. Không có phụ âm đầu thì i → y, ü → yu, u → w."),
-      h("div.b1-acts", h("a.b1-btn.teach", { href: "#/teacher/zh/l/" + encodeURIComponent(l.id) + "/luyen5" }, "📏 Luyện viết đúng pinyin"))));
+      h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Quy tắc viết phiên âm: nhớ bằng 3 câu thần chú"), h("p.b1-sub", "7 quy tắc của thầy thật ra chỉ là 3 ý. Nhớ 3 câu này là đủ, bấm ví dụ để nghe."))),
+      h("div.rl-mgrid", MANTRAS.map(mcard)),
+      h("div.b1-acts", h("button.b1-submit", { onclick: startRules }, "📏 Luyện quy tắc (5 câu)"), h("span.b1-sub", "4 dạng trộn: ghép âm, bắt lỗi, đúng hay sai, nghe rồi viết. Sai câu nào thì hiện câu thần chú và quay lại sau.")),
+      h("details.cd-more", h("summary", "Xem đủ 7 quy tắc của thầy"), h("div.rl-grid", RULES.map(rcard)))));
     /* 2. từ vựng */
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Từ vựng Ngày 5"), h("p.b1-sub", "Xưng hô (tôi, bạn, anh ấy, cô ấy và số nhiều -men), được, cay, một chút, nhớ / muốn / nghĩ." + (noTeacher ? " Giọng thầy Ngày 5 sẽ gắn khi có file, giờ dùng giọng đọc chuẩn." : "")))),
@@ -976,5 +1057,5 @@
     { d: 5, name: "Quy tắc viết, xưng hô", what: "quy tắc pinyin, đại từ", demo: "wǒmen, kěyǐ" }
   ];
 
-  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, learnDay5, RULES, ruleQ, sayRuleSyl, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, learnDay5, RULES, MANTRAS, ruleQ, ruleDraw, sayRuleSyl, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);
