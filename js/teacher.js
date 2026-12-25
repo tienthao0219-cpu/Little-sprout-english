@@ -95,14 +95,23 @@
   /* ============================================================
      Khung các tab
      ============================================================ */
-  const TABS = [["home", "🌿 Tổng quan"], ["upload", "⬆️ Đăng app"], ["content", "🗂️ Giáo trình & unit"], ["hw", "📝 Bài tập"], ["images", "🖼️ Hình"], ["students", "👥 Học viên"], ["dd", "🌸 Điểm danh & thu chi"], ["report", "📊 Báo cáo học viên"], ["speak", "🎤 Chấm Speaking"], ["zh", "🀄 Tự học tiếng Trung"], ["settings", "⚙️ Cài đặt"]];
+  const TABS = [["home", "🌿 Tổng quan"], ["upload", "⬆️ Đăng app"], ["content", "🗂️ Giáo trình & unit"], ["hw", "📝 Bài tập"], ["images", "🖼️ Hình"], ["students", "👥 Học viên"], ["dd", "🌸 Điểm danh & thu chi"], ["report", "📊 Báo cáo học viên"], ["speak", "🎤 Chấm Speaking"], ["present", "📚 Trình chiếu"], ["zh", "🀄 Tự học tiếng Trung"], ["settings", "⚙️ Cài đặt"]];
+  /* ---------- Trình chiếu (bài giảng dạng slide, gói bài .zip mở ngay trên máy cô) ---------- */
+  function tPresent(body) {
+    body.append(h("div.card", { style: "padding:20px" },
+      h("h2", { style: "margin-top:0" }, "📚 Bài trình chiếu"),
+      h("p", "Mở bài trình chiếu Flyers (Listening, Reading & Writing, Speaking) trên máy chiếu: phím mũi tên chuyển slide, R hiện đáp án, S nghe lại từng câu và cho chạy chậm."),
+      h("p.small.muted", "Lần đầu, cô bấm ➕ Thêm gói bài và chọn file .zip của từng Test. Gói bài chỉ mở trong trình duyệt của máy này, không tải lên website, nên tranh sách và lời bài nghe không ai khác xem được. File MP3 cũng chọn trên máy như vậy."),
+      h("a.btn.mint", { href: "trinh-chieu.html", target: "_blank", rel: "noopener" }, "▶ Mở trình chiếu")));
+  }
+
   async function teacherView(tab, rest) {
     L.show(h("div.center.muted", h("span.spinner")));
     await L.loadManifest();
     const body = h("div");
     const tabs = h("div.tabs", TABS.map(([id, t]) => h("button" + (tab === id || (tab === "hw-edit" && id === "hw") ? ".on" : ""), { onclick: () => L.go("/teacher/" + id) }, t)));
     L.show(h("h1", { style: "font-size:30px;margin-bottom:12px" }, "Khu của cô " + CFG.teacherName), tabs, body);
-    const fn = { home: tHome, upload: tUpload, content: tContent, hw: tHwList, "hw-edit": tHwEdit, students: tStudents, images: tImages, report: tReport, speak: (b, r) => L.speakTab(b, r), zh: (b, r) => L.zhTab(b, r), dd: (b, r) => L.ddTab(b, r), settings: tSettings }[tab];
+    const fn = { home: tHome, upload: tUpload, content: tContent, hw: tHwList, "hw-edit": tHwEdit, students: tStudents, images: tImages, report: tReport, speak: (b, r) => L.speakTab(b, r), zh: (b, r) => L.zhTab(b, r), present: tPresent, dd: (b, r) => L.ddTab(b, r), settings: tSettings }[tab];
     if (!fn) { body.append(h("div.card.empty", "Không có mục này.")); return; }
     try { await fn(body, rest || []); } catch (e) { console.error(e); body.append(h("div.card", h("div.err", e.message))); }
   }

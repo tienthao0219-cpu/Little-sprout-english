@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trình chiếu · Little Sprout English</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+:root{--ink:#24304a;--muted:#6b7794;--line:#e3e8f2;--bg:#fff8ef;--pink:#ff6f91;--mint:#2fbf9b;--sky:#3d8bfd;--sun:#ffb830;--lilac:#8b6cf6;--red:#ef4b4b;
+  --pre:#3d8bfd;--while:#ff8a00;--post:#2fbf9b;--ppp:#8b6cf6;--spk:#ef4b80}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d2235;overflow:hidden;font-family:"Nunito","Segoe UI",Arial,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;background:var(--bg);position:relative;transform-origin:center;overflow:hidden;border-radius:6px}
+.slide{position:absolute;inset:0;padding:70px 60px 64px;display:none}
+.slide.on{display:block}
+.tag{position:absolute;left:60px;top:20px;font-weight:800;font-size:20px;color:#fff;padding:5px 16px;border-radius:999px;letter-spacing:.5px}
+.tag.PRE{background:var(--pre)}.tag.WHILE{background:var(--while)}.tag.POST{background:var(--post)}.tag.PPP{background:var(--ppp)}.tag.SPK{background:var(--spk)}.tag.INFO{background:#7a869f}.tag.WARM{background:var(--sun)}
+.ptitle{position:absolute;left:0;right:0;top:16px;text-align:center;font-size:22px;font-weight:800;color:var(--muted)}
+h1{font-size:64px;margin:0 0 10px;line-height:1.1}
+h2{font-size:46px;margin:0 0 18px;line-height:1.15}
+h3{font-size:32px;margin:0 0 10px}
+p,li{font-size:30px;line-height:1.35}
+.big{font-size:40px}.huge{font-size:72px;font-weight:800}
+.muted{color:var(--muted)}
+.row{display:flex;gap:34px;align-items:flex-start;height:100%}
+.col{flex:1;min-width:0}
+.pic{display:block;max-width:100%;max-height:100%;margin:0 auto;border-radius:12px;box-shadow:0 6px 0 rgba(36,48,74,.08)}
+.picbox{height:100%;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:14px}
+.chip{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px 20px;font-size:32px;font-weight:800}
+.chip.c1{border-color:#ffd0dc}.chip.c2{border-color:#c9e9ff}.chip.c3{border-color:#c8f1e5}.chip.c4{border-color:#ffe7b0}
+.card{background:#fff;border-radius:22px;padding:22px 28px;box-shadow:0 5px 0 rgba(36,48,74,.07),inset 0 0 0 3px var(--line)}
+.formula{font-size:36px;font-weight:800;background:#f3eeff;border-radius:18px;padding:14px 22px;margin:10px 0;display:inline-block}
+.formula b{color:var(--lilac)}
+.ex{font-size:32px;margin:8px 0}
+.ex u{text-decoration:none;background:#fff0b3;border-radius:6px;padding:0 4px}
+.step{visibility:hidden;opacity:0;transition:opacity .25s}
+.step.shown{visibility:visible;opacity:1}
+.ans{color:var(--mint);font-weight:800}
+.hideans .ans{color:transparent;background:#eef1f7;border-radius:8px}
+table.t{border-collapse:collapse;font-size:30px}
+table.t td,table.t th{border:3px solid var(--line);padding:8px 16px;text-align:left;background:#fff}
+table.t th{background:#f4f6fb}
+.grid{display:grid;gap:16px}
+.grid img{width:100%;border-radius:10px}
+.lab{font-size:28px;font-weight:800;text-align:center}
+.tip{background:#fff5d6;border-left:10px solid var(--sun);border-radius:14px;padding:14px 20px;font-size:28px;margin-top:16px}
+.trap{background:#ffe9ec;border-left:10px solid var(--pink);border-radius:14px;padding:12px 18px;font-size:26px;margin-top:12px}
+/* bottom bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;background:rgba(255,255,255,.75);border-top:2px solid var(--line);font-size:18px;z-index:5}
+#bar button,.abar button,.drawer button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:6px 12px;background:#eef2fa;color:var(--ink);cursor:pointer}
+#bar button:hover,.abar button:hover,.drawer button:hover{background:#dfe6f5}
+#bar .sp{flex:1}
+#num{font-weight:800;color:var(--muted)}
+/* audio bar on slide */
+.abar{position:absolute;right:60px;top:16px;display:flex;gap:8px;align-items:center;z-index:4}
+.abar button{font-size:22px;padding:8px 14px}
+.abar button.on{background:var(--while);color:#fff}
+.abar select{font:inherit;font-size:20px;font-weight:800;border-radius:12px;border:2px solid var(--line);padding:6px}
+/* timer */
+.timer{position:absolute;right:60px;top:14px;font-size:34px;font-weight:800;background:#fff;border-radius:16px;padding:4px 18px;box-shadow:inset 0 0 0 3px var(--line);cursor:pointer;z-index:4}
+.timer.run{box-shadow:inset 0 0 0 3px var(--while)}
+.timer.done{background:var(--red);color:#fff;animation:fl 1s infinite}
+@keyframes fl{50%{opacity:.5}}
+/* zoom */
+.zoomable{height:100%;overflow:hidden;border-radius:12px}
+.slide.zoom .zoomable{overflow-y:auto}
+.slide.zoom .zoomable .pic{max-height:none;width:100%}
+/* drawer: sentence list */
+.drawer{position:absolute;top:0;right:0;bottom:48px;width:720px;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:8;display:none;flex-direction:column}
+.drawer.open{display:flex}
+.drawer header{padding:14px 18px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drawer header h3{font-size:26px;margin:0;flex:1 1 100%}
+.drawer .st{font-size:17px;color:var(--muted);flex:1 1 100%}
+.drawer .list{overflow-y:auto;padding:8px 14px 30px;flex:1}
+.ln{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-radius:12px;font-size:22px;line-height:1.3}
+.ln .who{font-weight:800;color:var(--muted);min-width:64px;font-size:18px;padding-top:3px}
+.ln .tx{flex:1}
+.ln .bt{display:flex;gap:4px}
+.ln .bt button{padding:4px 8px;font-size:18px}
+.ln.N{color:#8a93a8;font-style:italic}
+.ln.cur{background:#fff3d9}
+.showA .ln.ans1,.showA .ln.ans2,.showA .ln.ans3,.showA .ln.ans4,.showA .ln.ans5{background:#dcf7ee}
+.showA .ln .q{display:inline-block}
+.ln .q{display:none;background:var(--mint);color:#fff;border-radius:8px;padding:0 7px;font-size:16px;font-weight:800;margin-right:6px}
+.showA .ln.trapl{background:#ffe9ec}
+.ln .tw{display:none;font-size:15px;color:var(--muted)}
+.edit .ln .tw{display:inline-flex;gap:3px;align-items:center}
+.edit .ln .tw button{padding:2px 6px;font-size:14px}
+/* notes */
+#notes{position:absolute;left:0;right:0;bottom:48px;background:#24304a;color:#fff;font-size:22px;padding:12px 20px;display:none;z-index:7;max-height:40%;overflow:auto}
+#notes.open{display:block}
+/* overview */
+#ov{position:absolute;inset:0;background:rgba(29,34,53,.96);z-index:9;display:none;overflow:auto;padding:30px}
+#ov.open{display:block}
+#ov .it{display:inline-block;width:300px;margin:6px;padding:12px;border-radius:12px;background:#fff;font-size:18px;cursor:pointer;vertical-align:top}
+#ov .it b{display:block;color:var(--muted);font-size:14px}
+#help{position:absolute;inset:80px 200px;background:#fff;border-radius:20px;z-index:10;padding:30px 40px;display:none;font-size:24px;box-shadow:0 10px 50px rgba(0,0,0,.4)}
+#help.open{display:block}
+#help td{padding:4px 14px}
+kbd{background:#eef2fa;border-radius:6px;padding:1px 8px;font-weight:800}
+.mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;background:#24304a;color:#fff;padding:30px 40px;border-radius:20px;font-size:28px;display:none;text-align:center;width:900px}
+.mark.open{display:block}
+#pk{position:absolute;inset:0;z-index:20;background:var(--bg);padding:60px 90px;overflow:auto;display:none}
+#pk.open{display:block}
+#pk .pk-item{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:16px 22px;margin:12px 0;box-shadow:inset 0 0 0 3px var(--line);font-size:28px;font-weight:800;cursor:pointer}
+#pk .pk-item:hover{box-shadow:inset 0 0 0 3px var(--sky)}
+#pk .pk-item .sp{flex:1}
+#pk button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 20px;background:#eef2fa;cursor:pointer;font-size:24px}
+#pk .main{background:var(--mint);color:#fff}
+#pk .del{background:#ffe9ec;font-size:20px;padding:8px 14px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="pk">
+    <h1>📚 Bài trình chiếu</h1>
+    <p class="muted" style="font-size:24px">Chọn gói bài (file .zip của từng Test) từ máy của cô. Gói bài chỉ mở trong trình duyệt của máy này, không tải lên website, nên tranh sách và lời bài nghe vẫn là của riêng cô. Lần sau mở lại, bài đã lưu nằm sẵn ở danh sách dưới.</p>
+    <p><button type="button" class="main" id="pkAdd">➕ Thêm gói bài (.zip)</button> <input type="file" id="pkFile" accept=".zip" hidden></p>
+    <div id="pkList"></div>
+    <p class="muted" id="pkMsg" style="font-size:22px"></p>
+  </div>
+  <div id="slides"></div>
+  <div class="drawer" id="drawer">
+    <header>
+      <h3 id="drTitle">Từng câu</h3>
+      <div class="st" id="drStatus"></div>
+      <label><button type="button" onclick="document.getElementById('pick').click()">🎵 Chọn file MP3</button></label>
+      <button type="button" id="drCut">✂️ Tự cắt câu</button>
+      <button type="button" id="drMark">⌨️ Đánh dấu tay</button>
+      <button type="button" id="drEdit">✏️ Chỉnh</button>
+      <button type="button" id="drAns">✨ Câu có đáp án</button>
+      <button type="button" id="drClose">✖</button>
+      <input type="file" id="pick" accept="audio/*" hidden>
+    </header>
+    <div class="list" id="drList"></div>
+  </div>
+  <div class="mark" id="markBox"></div>
+  <div id="notes"></div>
+  <div id="ov"></div>
+  <div id="help">
+    <h2>Phím tắt</h2>
+    <table>
+      <tr><td><kbd>→</kbd> <kbd>PageDown</kbd></td><td>Slide sau</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>PageUp</kbd></td><td>Slide trước</td></tr>
+      <tr><td><kbd>Space</kbd> / bấm chuột</td><td>Hiện từng ý tiếp theo (hết ý thì sang slide)</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Hiện / ẩn tất cả đáp án của slide</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Phát / dừng cả Part (slide nghe)</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Mở danh sách từng câu (nghe lại câu, chạy chậm)</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Bắt đầu / dừng đồng hồ (slide Reading &amp; Writing)</td></tr>
+      <tr><td><kbd>Z</kbd></td><td>Phóng to trang sách, rồi <kbd>↑</kbd> <kbd>↓</kbd> để cuộn</td></tr>
+      <tr><td><kbd>G</kbd></td><td>Xem danh sách slide để nhảy nhanh</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Ghi chú cho cô (học sinh không thấy nếu cô không bật)</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Toàn màn hình</td></tr>
+      <tr><td><kbd>H</kbd> / <kbd>Esc</kbd></td><td>Mở / đóng bảng này</td></tr>
+    </table>
+  </div>
+  <div id="bar">
+    <button type="button" id="bPrev">◀</button><span id="num"></span><button type="button" id="bNext">▶</button>
+    <button type="button" id="bReveal">👁 Đáp án (R)</button>
+    <button type="button" id="bList">📋 Từng câu (S)</button>
+    <span class="sp"></span>
+    <button type="button" id="bPack" onclick="location.href=location.pathname">📚 Đổi bài</button>
+    <button type="button" id="bNotes">📝 Ghi chú (N)</button>
+    <button type="button" id="bOv">🗂 Slide (G)</button>
+    <button type="button" id="bFull">⛶ (F)</button>
+    <button type="button" id="bHelp">? (H)</button>
+  </div>
+</div></div>
+<script src="vendor/jszip/jszip.min.js"></script>
+<script src="js/trinh-chieu.js?v=20261225a"></script>
+<script src="js/trinh-chieu-pack.js?v=20261225a"></script>
+</body>
+</html>
