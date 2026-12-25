@@ -11,24 +11,30 @@ function startDeck() {
   const host = $("slides");
   SL.forEach((s, i) => {
     const el = document.createElement("section");
-    el.className = "slide hideans"; el.dataset.i = i;
-    el.innerHTML = (s.tag ? `<div class="tag ${s.tag.split(/[ ·:]/)[0]}">${s.tag}</div>` : "") +
-      (s.part ? `<div class="ptitle">${s.ptitle || ""}</div>` : (s.ptitle ? `<div class="ptitle">${s.ptitle}</div>` : "")) +
-      (s.audio ? `<div class="abar">
+    const kind = (s.tag || "INFO").split(/[ ·:]/)[0];
+    el.className = "slide hideans k-" + kind; el.dataset.i = i;
+    el.innerHTML = `<div class="head">${s.tag ? `<span class="tag ${kind}">${s.tag}</span>` : ""}<span class="ptitle">${s.ptitle || ""}</span><span class="grow"></span>` +
+      (s.audio ? `<span class="abar">
           <button type="button" data-act="play">▶ Nghe cả Part</button>
           <select data-act="rate" title="Tốc độ"><option value="1">1×</option><option value="0.9">0.9×</option><option value="0.8">0.8×</option><option value="0.7">0.7×</option></select>
-          <button type="button" data-act="list">📋 Từng câu</button></div>` : "") +
-      (s.timer ? `<div class="timer" data-min="${s.timer}">${s.timer}:00</div>` : "") +
-      `<div class="body" style="height:100%">${s.html}</div>`;
+          <button type="button" data-act="list">📋 Từng câu</button></span>` : "") +
+      (s.timer ? `<span class="timer" data-min="${s.timer}">${s.timer}:00</span>` : "") +
+      `</div><div class="body" style="height:100%">${s.html}</div>`;
+    el.querySelectorAll(".say").forEach(sp => {
+      const p = sp.dataset.p || s.part, ii = +sp.dataset.i;
+      [["▶", 1], ["🐢", 0.75], ["🐌", 0.55]].forEach(([t, r]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.title = r === 1 ? "Nghe câu này" : "Nghe chậm"; b.onclick = e => { e.stopPropagation(); playLine(p, ii, r, b); }; sp.appendChild(b); });
+    });
     host.appendChild(el);
   });
   const slides = Array.from(host.children);
 
   function fit() {
-    const sc = Math.min(innerWidth / 1600, innerHeight / 900);
+    const sc = Math.min(innerWidth / 1280, innerHeight / 720);
     $("stage").style.transform = `scale(${sc})`;
   }
   addEventListener("resize", fit); fit();
+  let idleT = null; const wake = () => { $("stage").classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => $("stage").classList.add("idle"), 2500); };
+  addEventListener("mousemove", wake); addEventListener("touchstart", wake); wake();
 
   function steps(el) { return Array.from(el.querySelectorAll(".step")); }
   function go(i, back) {
