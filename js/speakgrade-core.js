@@ -290,9 +290,8 @@
   function deckPlain_(t) {
     return String(t).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
   }
-  function importDeck(html) {
-    let s = String(html || "");
-    s = s.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/gi, "").replace(/(['"`])[A-Za-z0-9+\/=]{1500,}\1/g, "$1$1");
+  /* Mẫu slide cũ (bài 7.x): slide dựng bằng lệnh add(...) và mảng JS (const V, const P, const R...). */
+  function deckOldFormat_(s) {
     const out = { found: {}, missing: [] };
     const miss = k => out.missing.push(k);
     const tm = s.match(/<title>([^<]*)<\/title>/i);
@@ -347,6 +346,193 @@
       deckPlain_(nm[2].replace(/\\(['"\\])/g, "$1")).split(/(?<=[.!?])\s+/).forEach(x => { if (/^Lỗi hay gặp|học viên thường/i.test(x)) errs.push(x); });
     }
     if (errs.length) out.soundErrors = errs;
+    return out;
+  }
+
+  /* Mẫu slide bất kỳ (bài 8.x, 9.x, 12.x và các bài sau): đọc từng <section class="slide"> theo
+     tên slide, tiêu đề, phần (Sound / Vocabulary / Grammar / Speaking...) và dữ liệu JSON có sẵn trong file.
+     Vẫn chỉ chép chữ có trong file. */
+  const DECK_VI_RE = /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;
+  function deckDecode_(t) {
+    return String(t).replace(/&nbsp;|&#160;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&apos;|&#x27;|&rsquo;|&#8217;/g, "'")
+      .replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&hellip;/g, "…").replace(/&middot;/g, "·").replace(/&ndash;/g, "–").replace(/&mdash;/g, "—")
+      .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, "&");
+  }
+  function deckAttr_(a, n) {
+    const m = a.match(new RegExp("(?:^|\\s)" + n + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')", "i"));
+    return m ? deckDecode_(m[1] != null ? m[1] : m[2]).replace(/\s+/g, " ").trim() : "";
+  }
+  /* HTML -> các dòng chữ (bỏ script, nút bấm, chữ tiếng Việt in nhỏ) */
+  const DECK_HEAD_CLS = "kicker|ttl|title|sub|subtitle|hd|hd2|head-k|gtitle";
+  function deckLines_(h, keepHead) {
+    h = String(h).replace(/<(script|style|button|svg|template|noscript)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<span class="slot">([^<]*)<\/span>/gi, "[$1]")
+      .replace(/<(span|small|div|p|em|i|b)\b[^>]*\bclass\s*=\s*"[^"]*(?:\s|-)?\b(?:vi|vn|viet)(?=[\s"])[^"]*"[^>]*>[^<]*<\/\1>/gi, "\n")
+      .replace(/<(span|small|div|p|em|i|b)\b[^>]*\bclass\s*=\s*"[^"]*\b(?:num|qn|cn2|tag|gl|tk-top|dn|emo|x|st|star|cov|mic|dots)\b[^"]*"[^>]*>[^<]*<\/\1>/gi, " ");
+    if (!keepHead) h = h.replace(new RegExp("<(div|span|h[1-6]|small|p)\\b[^>]*\\bclass\\s*=\\s*\"[^\"]*\\b(?:" + DECK_HEAD_CLS + ")\\b[^\"]*\"[^>]*>[^<]*<\\/\\1>", "gi"), "\n");
+    h = h.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?(?:div|p|li|ul|ol|h[1-6]|section|tr|td|th|table|header|footer|article|blockquote|figcaption|label|dt|dd)\b[^>]*>/gi, "\n")
+      .replace(/<[^>]+>/g, " ");
+    return deckDecode_(h).split(/\n+/).map(x => x.replace(/\s+/g, " ").replace(/ ([.,?!;:])(?=\s|$)/g, "$1").trim()).filter(x => x && /[\p{L}\p{N}_]/u.test(x));
+  }
+  function deckHead_(h) {
+    const out = []; const re = new RegExp("<(div|span|h[1-6]|small|p)\\b[^>]*\\bclass\\s*=\\s*\"[^\"]*\\b(" + DECK_HEAD_CLS + ")\\b[^\"]*\"[^>]*>([^<]*(?:<(?:br|b|i|em|span)[^>]*>[^<]*(?:<\\/(?:b|i|em|span)>)?[^<]*)*)<\\/\\1>", "gi"); let m;
+    while ((m = re.exec(h)) && out.length < 4) { const t = deckDecode_(m[3].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim(); if (t) out.push(t); }
+    const hm = h.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/i);
+    if (hm) { const t = deckDecode_(hm[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim(); if (t && out.indexOf(t) < 0) out.push(t); }
+    return out;
+  }
+  const DECK_PART = [
+    ["homework", /homework|bài tập về nhà|\bbtvn\b/i],
+    ["other", /^(?:cover|goals?|lesson goals|lesson map|mục lục|agenda|where will you use it|thank you|takeaways?|report card|wrap-?up)\b/i],
+    ["phrases", /useful (?:phrases|expressions|sentences)|key (?:phrases|expressions|sentences)|chunk drill|interview words|\bphrases?\b|\bexpressions?\b|cụm từ|mẫu câu/i],
+    ["sound", /\bsounds?\b|pronunciation|phát âm|intonation|word stress|ngữ điệu|trọng âm|\bipa\b|\/[^\/\s]{1,4}\//i],
+    ["grammar", /grammar|ngữ pháp|formula|cấu trúc|structure|\btenses?\b|past simple|present (?:simple|perfect|continuous)|future/i],
+    ["vocab", /vocab|từ vựng|new words?|^words?\s*\d+/i],
+    ["speaking", /speaking|model talk|your turn|frame|template|outline|khung|missions?|role ?-?play|real life|dialogue|hội thoại/i]
+  ];
+  const DECK_GAME = /review|game|quiz|practice|translate|pattern|remember|warm-?up|scratch|guess|listen\s*&?\s*choose|sort|wheel|spin|report card|check|ufo|flip|race|battle|catch|story|video|vlog|movie|ai chat/i;
+  function deckPartOf_(t) { for (const [k, re] of DECK_PART) if (re.test(t)) return k; return ""; }
+  function deckSlides_(s) {
+    const out = []; const re = /<section\b([^>]*)>([\s\S]*?)<\/section>/gi; let m;
+    while ((m = re.exec(s))) {
+      const a = m[1], cls = deckAttr_(a, "class");
+      const name = deckAttr_(a, "data-name") || deckAttr_(a, "data-t") || deckAttr_(a, "data-title") || deckAttr_(a, "aria-label");
+      if (!/\bslide\b/i.test(cls) && !name && !deckAttr_(a, "data-note")) continue;
+      const head = deckHead_(m[2]);
+      out.push({ name: name || head[1] || head[0] || "", note: deckAttr_(a, "data-note"), sec: deckAttr_(a, "data-sec"), cls: cls, html: m[2], head: head, lines: deckLines_(m[2]) });
+    }
+    let part = "";
+    out.forEach(sl => {
+      const label = sl.name + " " + sl.sec;
+      const isDiv = /\bdivider\b/i.test(sl.cls) || /^(?:part|phần)\s*0?\d+\b/i.test(sl.name) || !!sl.sec;
+      const own = deckPartOf_(sl.name) || deckPartOf_(sl.head.join(" · "));
+      if (isDiv) { part = deckPartOf_(label) || deckPartOf_(sl.head.join(" · ")) || part; sl.divider = true; }
+      else if (own === "other") part = /takeaway|report card|wrap/i.test(sl.name) ? "" : part;
+      sl.part = sl.divider ? part : (own && own !== "other" ? own : (own === "other" ? "other" : part));
+      sl.game = DECK_GAME.test(sl.name) && !/useful phrases|chunk/i.test(sl.name);
+    });
+    return out;
+  }
+  const deckEn_ = t => !DECK_VI_RE.test(t) && /[a-z]/i.test(t) && !/^\/[^\/]+\/$/.test(t) && !/^(?:e\.g\.|ex:|vd:)/i.test(t) && !/^(?:🔊|🐢|read all|normal|slow|enter|press enter)\b/i.test(t);
+  const deckUniq_ = a => a.filter((x, i) => x && a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i);
+  const deckClean_ = t => String(t).replace(/^[\s\d.)#:·\-–]+(?=[A-Za-z])/, "").replace(/\s*[🔊🐢]+.*$/u, "").replace(/[\s:;,]+$/, "").trim();
+  function deckGeneric_(s) {
+    const out = {}; const slides = deckSlides_(s);
+    out.slideCount = slides.length;
+    // tên bài: bìa (h1) khi file không có <title>
+    const cover = slides.find(x => /cover|bìa/i.test(x.name + " " + x.cls));
+    if (cover) { const hm = cover.html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i); if (hm) out.coverTitle = deckDecode_(hm[1].replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(); }
+    const real = slides.filter(x => !x.divider && !x.game);
+
+    // ---- từ vựng: slide "Word 3: quit" / "Vocab 3: menu" / "Từ vựng 3 · ..." ----
+    const VN = /^(?:vocab(?:ulary)?|new\s+words?|words?|từ(?:\s+vựng)?|từ\s+mới)\s*(?:#\s*)?\d+\s*(?:\/\s*\d+)?\s*[:·.\-–—]\s*(.+)$/i;
+    let vocab = [];
+    slides.forEach(x => { const m = x.name.match(VN); if (m) vocab.push(deckClean_(m[1])); });
+    if (!vocab.length) {
+      // slide từ vựng không ghi tên từ: lấy chữ đứng ngay trước phiên âm /.../
+      real.filter(x => x.part === "vocab").forEach(x => {
+        const L = deckLines_(x.html, true);
+        for (let i = 0; i < L.length; i++) {
+          const ipa = L[i].match(/^(.*?)\s*(\/[^\/\s][^\/]*\/)\s*$/);
+          if (!ipa) continue;
+          const w = ipa[1] ? ipa[1] : (i > 0 ? L[i - 1] : "");
+          if (w && deckEn_(w) && w.split(/\s+/).length <= 5) { vocab.push(deckClean_(w)); break; }
+        }
+      });
+    }
+    if (!vocab.length) {
+      // dữ liệu JSON trong file: {"w":"menu","ipa":"/ˈmen.juː/"...}
+      const re = /\{[^{}]*?"(?:w|word|term|en)"\s*:\s*"((?:\\.|[^"\\])*)"[^{}]*?"ipa"\s*:\s*"\//g; let m;
+      while ((m = re.exec(s))) vocab.push(deckClean_(m[1].replace(/\\(["\\\/])/g, "$1")));
+    }
+    out.vocab = deckUniq_(vocab).slice(0, 40);
+
+    // ---- âm IPA trọng tâm: /x/ ngắn trong tên/tiêu đề slide phần Sound ----
+    const snd = [];
+    const takeIpa = t => { const re = /\/([^\/\s,]{1,4})\//g; let m; while ((m = re.exec(t))) if (!/[ˈˌ.]/.test(m[1]) && /[^\x00-\x7F]|^[a-z]{1,2}$/i.test(m[1])) snd.push("/" + m[1] + "/"); };
+    slides.filter(x => x.part === "sound").forEach(x => takeIpa(x.name + " · " + x.head.join(" · ")));
+    if (!snd.length) slides.filter(x => /sound|phát âm|pronunciation/i.test(x.name + " " + x.lines.join(" "))).forEach(x => x.lines.filter(l => /sound|phát âm|pronunciation/i.test(l)).forEach(takeIpa));
+    out.targetSounds = deckUniq_(snd).slice(0, 6).join(", ");
+
+    // ---- ngữ pháp: công thức có dấu "+" ở phần Grammar, không có thì lấy tên slide ----
+    const gram = [];
+    slides.filter(x => x.part === "grammar" && !x.divider && !/quiz|practice|translate|pattern|remember|review|game|check|test/i.test(x.name)).forEach(x => {
+      const f = x.lines.concat(x.head).filter(l => /\S\s*\+\s*\S/.test(l) && deckEn_(l) && l.length <= 90 && /[a-z]{2}/i.test(l));
+      if (f.length) f.slice(0, 4).forEach(l => gram.push(deckClean_(l)));
+      else if (x.name && !/^grammar$/i.test(x.name)) gram.push(x.name.replace(/^(?:grammar|formula)\s*[:·\-–]?\s*/i, "") || x.name);
+    });
+    slides.forEach(x => { if (x.part !== "grammar" && /\S\s*\+\s*(?:V|verb|noun|N|O|adj|to)\b/.test(x.name) && deckEn_(x.name)) gram.push(x.name); });
+    out.grammar = deckUniq_(gram).slice(0, 12).join("; ");
+
+    // ---- cụm từ: slide Useful phrases / Chunk drill / Key expressions ----
+    const ph = [];
+    slides.filter(x => (x.part === "phrases" || /useful phrases|chunk|key (?:phrases|expressions)|expressions|cụm từ|mẫu câu/i.test(x.name)) && !x.divider && !/quiz|game|review/i.test(x.name)).forEach(x => {
+      x.lines.forEach(l => { const t = deckClean_(l); if (deckEn_(t) && (/[.?!…]["”')]?$/.test(t) || /_{3}/.test(t) || /^[a-z]/.test(t)) && t.split(/\s+/).length <= 16 && t !== x.name && x.head.indexOf(t) < 0 && !/^(?:useful phrases|phrases|chunk drill)$/i.test(t)) ph.push(t); });
+    });
+    out.phrases = deckUniq_(ph).slice(0, 40);
+
+    // ---- đề nói: mục Speak / Record trong Homework, hoặc slide "Speaking task" ----
+    let prompt = "";
+    const SP = /^(?:[🗣️🎙️🎤📹]+\s*)?(?:speak(?:ing)?(?:\s+task)?|record(?:ing)?|nói|ghi âm|đề nói)\b\s*[:：\-–]?\s*(.*)$/iu;
+    slides.filter(x => x.part === "homework").some(x => {
+      const bre = /<b\b[^>]*>([^<]*)<\/b>\s*(?:<span\b[^>]*>)?([^<]{8,})/gi; let bm;
+      while ((bm = bre.exec(x.html))) if (SP.test(deckDecode_(bm[1]).trim())) { prompt = deckDecode_(bm[2]).replace(/\s+/g, " ").trim(); return true; }
+      const L = deckLines_(x.html, true);
+      for (let i = 0; i < L.length; i++) { const m = L[i].match(SP); if (m) { prompt = m[1] || L[i + 1] || ""; if (prompt) return true; } }
+      return false;
+    });
+    if (!prompt) {
+      const t = slides.find(x => /speaking task|speaking topic|your task|đề (?:bài )?nói|speaking test/i.test(x.name));
+      if (t) prompt = t.lines.find(l => l !== t.name && l.length > 15) || "";
+    }
+    out.prompt = String(prompt).replace(/^[\s:：\-–]+/, "").replace(/\s*\([^)]*[à-ỹ][^)]*\)\s*$/i, "").trim();
+
+    // ---- khung sườn bài nói: dòng có chỗ trống ___ hoặc [slot] ----
+    const tp = [];
+    slides.filter(x => /speaking (?:template|frame)|template|frame|outline|khung|your turn|fill in/i.test(x.name) && !/chunk/i.test(x.name)).forEach(x => {
+      x.lines.forEach(l => { if (/_{3,}|\[[^\]]+\]/.test(l) && deckEn_(l)) tp.push(l.replace(/_{3,}/g, "___")); });
+    });
+    if (!tp.length) {
+      // không có slide "Speaking frame": lấy slide nói (Mission / Your story...) có từ 3 dòng chỗ trống
+      const cand = slides.filter(x => !x.divider && !/chunk|drill|practice|pattern|translate|quiz|game|review|remember|formula/i.test(x.name) && (x.part === "speaking" || /mission|your story|your turn|talk/i.test(x.name)))
+        .map(x => ({ x: x, L: x.lines.filter(l => /_{3,}/.test(l) && deckEn_(l)) })).filter(c => c.L.length >= 3);
+      cand.sort((p, q) => q.L.length - p.L.length);
+      if (cand[0]) cand[0].L.forEach(l => tp.push(deckClean_(l).replace(/_{3,}/g, "___")));
+    }
+    if (tp.length) out.template = deckUniq_(tp).slice(0, 12);
+
+    // ---- lỗi phát âm hay gặp: chỉ chép nguyên câu cô đã ghi trong ghi chú slide ----
+    const errs = [];
+    slides.forEach(x => (x.note || "").split(/(?<=[.!?])\s+/).forEach(t => { if (/^(?:lỗi hay gặp|người việt (?:hay|thường)|học viên (?:hay|thường))/i.test(t.trim())) errs.push(t.trim()); }));
+    if (errs.length) out.soundErrors = deckUniq_(errs).slice(0, 6);
+    return out;
+  }
+  function deckTitle_(s) {
+    const tm = s.match(/<title>([^<]*)<\/title>/i); if (!tm) return null;
+    let t = deckDecode_(tm[1]).replace(/\s+/g, " ").trim(), code = "";
+    const lead = t.match(/^(?:bài|lesson|unit)?\s*(\d+(?:\.\d+)?)\s*[·:\-–|]\s*(.+)$/i);
+    if (lead) { code = lead[1]; t = lead[2]; }
+    else { const cm = t.match(/^(.*?)[\s·\-–|:]*(?:(?:bài|lesson|unit)\s*)?(\d+(?:\.\d+)?)\s*$/i); if (cm && cm[1].trim()) { code = cm[2]; t = cm[1]; } }
+    t = t.replace(/[\s·\-–|:]+$/, "").replace(/[\s·\-–|:]*(?:bài|lesson|unit)$/i, "").trim();
+    return { code: code, name: t };
+  }
+  function importDeck(html) {
+    let s = String(html || "");
+    s = s.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+/gi, "").replace(/(['"`])[A-Za-z0-9+\/=]{1500,}\1/g, "$1$1");
+    const o = deckOldFormat_(s), g = deckGeneric_(s);
+    const out = { found: {}, missing: [] };
+    const ti = deckTitle_(s);
+    if (ti) { out.name = ti.name; if (ti.code) out.code = ti.code; }
+    else if (g.coverTitle) out.name = g.coverTitle;
+    if (out.name || out.code) out.title = out.code ? "Bài " + out.code + (out.name ? " · " + out.name : "") : out.name;
+    const has = v => Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim());
+    const pick = k => { out[k] = has(o[k]) ? o[k] : (has(g[k]) ? g[k] : (Array.isArray(o[k]) || Array.isArray(g[k]) ? [] : "")); };
+    ["targetSounds", "vocab", "phrases", "grammar", "prompt", "template", "soundErrors", "easy"].forEach(pick);
+    [["tên bài", out.title], ["âm IPA trọng tâm", out.targetSounds], ["từ vựng", out.vocab], ["cụm từ", out.phrases], ["ngữ pháp", out.grammar], ["đề nói", out.prompt], ["khung sườn bài nói", out.template]]
+      .forEach(([k, v]) => { if (!has(v)) out.missing.push(k); });
+    if (!has(out.template)) delete out.template;
+    if (!has(out.soundErrors)) delete out.soundErrors;
+    out.slideCount = g.slideCount;
     return out;
   }
 
