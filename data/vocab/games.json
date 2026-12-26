@@ -584,6 +584,22 @@
    "kind": "reading",
    "fixed": true,
    "v": "20261212"
+  },
+  {
+   "id": "bi-roi-than-toc",
+   "title": "Plinko Drop – Bi Rơi Thần Tốc",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG cả lớp trên tivi: đội trả lời đúng được thả bi, cả lớp hô STOP để chọn chỗ thả. Bi nảy qua cọc phát nhạc rồi rơi vào ô 50, 20, 10, ×2, cướp điểm, đổi điểm hoặc bom. Mỗi vòng một bảng mới: cọc kẹo, nấm nhún, chong chóng, ô chạy ngang, cổng dịch chuyển; vòng cuối bi khổng lồ phá cọc; có bi vàng ×3. Cô điều khiển bằng bàn phím hoặc chuột. Chơi theo đội.",
+   "file": "apps/vocab-games/bi-roi-than-toc.html",
+   "icon": "🎱",
+   "color": "blue",
+   "tags": [
+    "Cả lớp",
+    "Tivi",
+    "Từ vựng"
+   ],
+   "kind": "vocab",
+   "v": "20261225",
+   "posterImg": "apps/vocab-games/img/bi-roi-than-toc.webp"
   }
  ]
 }

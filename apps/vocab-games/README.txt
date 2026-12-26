@@ -73,3 +73,8 @@ GAME ĐỌC HIỂU (không dùng bộ từ):
   · san-chu-sieu-toc.html (Speed Scanner – Săn Chữ Siêu Tốc): tìm đúng chữ trong bài theo gợi ý, nhất/nhì/ba 3/2/1 điểm, có vòng chớp mắt.
   · co-may-thoi-gian.html (Time Machine – Cỗ Máy Thời Gian): xếp vé sự kiện theo đúng thứ tự, có vé trục trặc; mặc định phát bài đọc trên giấy.
   · no-bong-ngo.html (Popcorn Party – Nổ Bỏng Ngô): hạt nổ trúng nhóm nào thì nhóm đó trả lời; đúng được túi bỏng ngô giữ hoặc tặng; có chảo nóng, chuỗi thắng x2, túi vàng +10.
+
+GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", cô điều khiển bằng bàn phím/chuột, không cần màn cảm ứng:
+- bi-roi-than-toc.html (Plinko Drop – Bi Rơi Thần Tốc): chia 2–4 đội, câu hỏi hình / định nghĩa / nghĩa Việt, Space xem đáp án, 1–4 đội đúng, 0 không ai,
+  Space hoặc chạm bảng để thả bi đúng chỗ đang dừng. Mỗi vòng một kiểu bảng (cọc kẹo, nấm nhún, chong chóng, ô chạy ngang, cổng dịch chuyển), vòng cuối bi khổng lồ.
+  F toàn màn hình, L hiện tiếng Việt, M tắt tiếng. Mã nguồn tách phần ở thư mục làm việc của Claude; file ở đây là bản đã ghép, một file chạy được.
