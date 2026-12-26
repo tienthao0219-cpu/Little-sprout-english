@@ -81,3 +81,6 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 - ban-phao-dai.html (Castle Catapult – Bắn Pháo Đài): 2–4 đội, mỗi đội một lâu đài 42 viên gạch. Đội đúng chọn 1 bắn / 2 sửa (+4 viên), chọn đội để bắn bằng số 1–4,
   Space hai lần để dừng góc bắn rồi lực bắn (dừng ở ngôi sao là chuẩn), gió đổi mỗi lượt. Thùng quà thả dù: khiên, bom khổng lồ, bắn 3 tia, gạch miễn phí.
   Lâu đài sập hết bị hạ gục, trả lời đúng thì xây lại 8 viên. Bật/tắt gió, thùng quà, cầu lửa 3 lượt cuối và tốc độ kim ngắm ở màn cài đặt. Điểm = số gạch còn đứng.
+- dj-tu-vung.html (DJ Word Party – DJ Từ Vựng): 2–4 đội, máy đọc từ bằng các kiểu phối giọng; P phát / R nghe lại (mỗi lần nghe lại bớt điểm), Space xem đáp án, 1–4 đội đúng.
+  Nhạc nền chọn ở màn cài đặt: Pop, Disco, Tiệc thiếu nhi, 📁 Nhạc của cô (chọn file MP3 trên máy, chỉ lưu trong trình duyệt của máy đó, không đưa lên web) hoặc tắt.
+  Nút "Thử giọng đọc và loa" để kiểm tra trước giờ học. Trên iPhone/iPad nhớ tắt chế độ im lặng thì mới nghe giọng đọc.

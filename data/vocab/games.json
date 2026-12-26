@@ -616,6 +616,22 @@
    "kind": "vocab",
    "v": "20261226",
    "posterImg": "apps/vocab-games/img/ban-phao-dai.webp"
+  },
+  {
+   "id": "dj-tu-vung",
+   "title": "DJ Word Party – DJ Từ Vựng",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG cả lớp trên tivi: máy đọc từ bằng giọng lạ (sóc chuột, gấu khổng lồ, tên lửa, thì thầm), đánh vần, xáo chữ, đọc gợi ý hoặc đĩa hình quay tít; các đội nghe và hô to. Nghe lần đầu đúng 3 điểm, nghe lại ít điểm hơn; đội đúng được Beat drop bùng nổ; có đĩa vàng ×2 và bản cuối ×3. Nhạc nền Pop, Disco, Tiệc thiếu nhi hoặc nhạc MP3 của cô trên máy (tự vặn nhỏ khi đọc từ). Cô điều khiển bằng bàn phím hoặc chuột. Chơi theo đội.",
+   "file": "apps/vocab-games/dj-tu-vung.html",
+   "icon": "🎧",
+   "color": "violet",
+   "tags": [
+    "Cả lớp",
+    "Tivi",
+    "Nghe"
+   ],
+   "kind": "vocab",
+   "v": "20261226",
+   "posterImg": "apps/vocab-games/img/dj-tu-vung.webp"
   }
  ]
 }
