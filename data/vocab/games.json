@@ -600,6 +600,22 @@
    "kind": "vocab",
    "v": "20261225",
    "posterImg": "apps/vocab-games/img/bi-roi-than-toc.webp"
+  },
+  {
+   "id": "ban-phao-dai",
+   "title": "Castle Catapult – Bắn Pháo Đài",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG cả lớp trên tivi: 2–4 đội, mỗi đội một lâu đài. Đội trả lời đúng được bắn hoặc sửa lâu đài; cả lớp hô STOP hai lần để chọn góc bắn và lực bắn, có gió đổi mỗi lượt. Camera bay theo viên đạn, quay chậm lúc sắp trúng. Thùng quà thả dù cho khiên, bom khổng lồ, bắn 3 tia hoặc gạch miễn phí; trúng linh vật sập thêm gạch; lâu đài sập hết bị hạ gục và được xây lại khi trả lời đúng; 3 lượt cuối bắn cầu lửa. Cô điều khiển bằng bàn phím hoặc chuột. Lâu đài còn nhiều gạch nhất thắng.",
+   "file": "apps/vocab-games/ban-phao-dai.html",
+   "icon": "🏰",
+   "color": "pink",
+   "tags": [
+    "Cả lớp",
+    "Tivi",
+    "Từ vựng"
+   ],
+   "kind": "vocab",
+   "v": "20261226",
+   "posterImg": "apps/vocab-games/img/ban-phao-dai.webp"
   }
  ]
 }

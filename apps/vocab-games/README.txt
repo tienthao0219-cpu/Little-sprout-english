@@ -78,3 +78,6 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 - bi-roi-than-toc.html (Plinko Drop – Bi Rơi Thần Tốc): chia 2–4 đội, câu hỏi hình / định nghĩa / nghĩa Việt, Space xem đáp án, 1–4 đội đúng, 0 không ai,
   Space hoặc chạm bảng để thả bi đúng chỗ đang dừng. Mỗi vòng một kiểu bảng (cọc kẹo, nấm nhún, chong chóng, ô chạy ngang, cổng dịch chuyển), vòng cuối bi khổng lồ.
   F toàn màn hình, L hiện tiếng Việt, M tắt tiếng. Mã nguồn tách phần ở thư mục làm việc của Claude; file ở đây là bản đã ghép, một file chạy được.
+- ban-phao-dai.html (Castle Catapult – Bắn Pháo Đài): 2–4 đội, mỗi đội một lâu đài 42 viên gạch. Đội đúng chọn 1 bắn / 2 sửa (+4 viên), chọn đội để bắn bằng số 1–4,
+  Space hai lần để dừng góc bắn rồi lực bắn (dừng ở ngôi sao là chuẩn), gió đổi mỗi lượt. Thùng quà thả dù: khiên, bom khổng lồ, bắn 3 tia, gạch miễn phí.
+  Lâu đài sập hết bị hạ gục, trả lời đúng thì xây lại 8 viên. Bật/tắt gió, thùng quà, cầu lửa 3 lượt cuối và tốc độ kim ngắm ở màn cài đặt. Điểm = số gạch còn đứng.
