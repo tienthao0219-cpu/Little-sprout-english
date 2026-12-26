@@ -1221,7 +1221,7 @@ function finish(ok, given){
   ok ? sfxOk() : sfxBad();
   lastAnswerAt = Date.now();
   renderQ(false);
-  setTimeout(()=>speak(w.say), 450);
+  // Không tự đọc từ khi chấm bài (học sinh tự bấm 🔊 nếu muốn nghe)
 }
 function pick(i){
   if(!q || q.answered) return;
@@ -1249,7 +1249,7 @@ function matchTap(side, idx){
   q.sel = -1; q.selSide = '';
   if(a) a.classList.remove('sel'); if(b) b.classList.remove('sel');
   if(l===r){
-    q.done.add(l.id); sfxOk(); speak(l.say);
+    q.done.add(l.id); sfxOk();
     [a,b].forEach(el=>{ if(el){ el.disabled = true; el.classList.add('gone'); } });
     if(q.done.size===q.items.length){ const cur = q; setTimeout(()=>{ if(q===cur && !cur.answered) finish(cur.wrong<=1, ''); }, 380); }
   } else {

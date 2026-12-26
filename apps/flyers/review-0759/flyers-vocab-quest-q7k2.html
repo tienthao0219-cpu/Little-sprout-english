@@ -1545,7 +1545,7 @@ function finish(ok, given){
   ok ? sfxOk() : sfxBad();
   lastAnswerAt = Date.now();
   renderQ(false);
-  setTimeout(()=>speak(w.w), 450);
+  // Không tự đọc từ khi chấm bài (học sinh tự bấm 🔊 nếu muốn nghe)
 }
 function pick(i){
   if(!q || q.answered || q.mode!=='mc') return;
