@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dạy trên lớp · Global Success 4</title>
+<meta name="claude:search" content="App dạy tiếng Anh lớp 4 trên tivi cho Global Success 4, Unit 1 đến 7. Mỗi unit là một hành trình bảy chặng: khởi động, từ mới, bảng từ, game, mẫu câu, luyện tập, kết bài. Giao diện hoạt hình pastel với thú cưng, điều khiển bằng phím Enter.">
+<link rel="stylesheet" href="app.css?v=20261227b">
+</head>
+<body class="wait0">
+<div id="app">
+<div id="bg"></div>
+<header id="top"><button class="ic" id="home" aria-label="Về bản đồ các unit"></button><div class="t" id="nm"></div><nav id="road" aria-label="Các chặng của buổi học"></nav><span id="sp"></span><button id="stars" title="Bấm để thưởng một ngôi sao (phím +)"><b>0</b></button>
+<button class="ic t" id="vi" aria-pressed="false" title="Nghĩa tiếng Việt (V)" style="font-size:calc(var(--u)*1.5)">Việt</button><button class="ic" id="snd" title="Tắt / bật tiếng (M)" aria-label="Tắt hoặc bật tiếng"></button><button class="ic" id="full" title="Toàn màn hình (F)" aria-label="Toàn màn hình"></button></header>
+<main id="main"><div class="load"><p id="ld" class="t">Đang mở lớp học…</p></div></main>
+<footer id="bot"><div id="keys"></div><span class="sp"></span><span id="prog"></span><button class="go alt" id="prev">Lùi</button><button class="go" id="go"></button></footer>
+</div>
+<script>
+// lỗi khi khởi động thì báo chữ, không để trang trống
+addEventListener('error',e=>{const l=document.getElementById('ld');if(l)l.textContent='Trang chưa mở được. Cô đóng rồi mở lại giúp em nhé. ('+(e.message||'lỗi tải file')+')'},true);
+</script>
+<script src="data.js?v=20261227b"></script>
+<script src="hub.js?v=20261227b"></script>
+<script src="app.js?v=20261227b"></script>
+</body>
+</html>

@@ -932,6 +932,7 @@ const WORDS = [
   {id:'dinner', key:'dinner', type:'act', ext:true, en:'have dinner', vi:'ăn tối', ipa:'/hæv ˈdɪnə/', time:T(6, 30), ex:'I have dinner at six thirty.', exVi:'Tôi ăn tối lúc 6 giờ 30.'},
   {id:'face', key:'face', type:'act', ext:true, en:'wash my face', vi:'rửa mặt', ipa:'/wɒʃ maɪ feɪs/', time:T(6, 15), ex:'I wash my face at six fifteen.', exVi:'Tôi rửa mặt lúc 6 giờ 15.'}
 ];
+const yr = s => s.replace(/\bmy\b/, 'your');   // câu hỏi What time do you...: my đổi thành your
 const TIMEW = WORDS.filter(w => w.type === 'time'), ACTS = WORDS.filter(w => w.type === 'act'), CORE_ACTS = ACTS.filter(a => !a.ext);
 const actBy = k => ACTS.find(a => a.key === k);
 const VERB = {getup:{v:'get', tail:'up', w:['gets', 'getting']}, breakfast:{v:'have', tail:'breakfast', w:['has', 'having']}, school:{v:'go', tail:'to school', w:['goes', 'going']},
@@ -1105,7 +1106,7 @@ function labPaint(){
   dig.innerHTML = `<span>${dg(L.h, L.m)}</span>`;
   q.innerHTML = L.mode === 'time'
     ? `<div class="bub"><b>What time is it?</b></div><div class="bub a">It's <em>${t}</em>.</div><div class="labvi">Bây giờ là ${viT(L.h, L.m)}.</div>`
-    : `<div class="bub"><b>What time do you ${a.en}?</b></div><div class="bub a">I ${a.en} <u>at</u> <em>${t}</em>.</div><div class="labvi">Tôi ${a.vi} lúc ${viT(L.h, L.m)}.</div>`;
+    : `<div class="bub"><b>What time do you ${yr(a.en)}?</b></div><div class="bub a">I ${a.en} <u>at</u> <em>${t}</em>.</div><div class="labvi">Tôi ${a.vi} lúc ${viT(L.h, L.m)}.</div>`;
   document.querySelectorAll('#labcard [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === L.mode));
   document.querySelectorAll('#labcard .labact').forEach(b => b.classList.toggle('on', b.dataset.k === L.act));
   document.querySelectorAll('#labcard .labm').forEach(b => b.classList.toggle('on', +b.dataset.v === L.m));
@@ -1142,7 +1143,7 @@ function viewGrammar(){
   <div class="gcard l2 pop"><h3>Lesson 2 · Hỏi và trả lời về việc làm hằng ngày</h3>
     <div class="frow"><span class="tag q">Hỏi</span><span class="formula q">What time do you + <em>get up</em>?</span></div>
     <div class="frow"><span class="tag a">Đáp</span><span class="formula a">I + <em>get up</em> + <u>at</u> + <em>six o'clock</em>.</span></div>
-    <div class="exs wex">${CORE_ACTS.map(a => `<div class="exbox">${artHTML(['actclk', a.key, a.time.h, a.time.m])}<p>What time do you ${a.en}?<br><span>I ${a.en} at ${tw(a.time.h, a.time.m)}.</span><small>${a.exVi}</small></p></div>`).join('')}</div></div>
+    <div class="exs wex">${CORE_ACTS.map(a => `<div class="exbox">${artHTML(['actclk', a.key, a.time.h, a.time.m])}<p>What time do you ${yr(a.en)}?<br><span>I ${a.en} at ${tw(a.time.h, a.time.m)}.</span><small>${a.exVi}</small></p></div>`).join('')}</div></div>
 
   <div class="gcard tip pop"><h3>Nhớ nhé!</h3>
     <div class="frow"><span class="tag n">Quan trọng</span><span>Trước mốc thời gian luôn dùng <b>at</b> (không dùng in hay on).</span></div>
@@ -1180,9 +1181,9 @@ const tWords = (t, n = 2) => otherTimes(t, n).map(x => tw(x.h, x.m));
 const GF_T = [
   () => ({s:'___ time is it?', o:['What', 'Where', 'When'], why:'Hỏi giờ dùng <b>What time is it?</b>'}),
   () => ({s:'What time ___ it?', o:['is', 'are', 'do'], why:'Hỏi giờ là <b>What time is it?</b> (is, không phải do hay are).'}),
-  () => { const a = rA(); return {s:`What time ___ you ${a.en}?`, o:['do', 'is', 'are'], why:`Hỏi việc làm: <b>What time do you ${a.en}?</b>`}; },
+  () => { const a = rA(); return {s:`What time ___ you ${yr(a.en)}?`, o:['do', 'is', 'are'], why:`Hỏi việc làm: <b>What time do you ${yr(a.en)}?</b>`}; },
   () => { const a = rA(), t = actT(a); return {s:`I ${a.en} ___ ${tw(t.h, t.m)}.`, o:['at', 'in', 'on'], why:`Trước mốc thời gian luôn dùng <b>at</b>: I ${a.en} at ${tw(t.h, t.m)}.`}; },
-  () => { const a = rA(), v = VERB[a.key]; return {s:`What time do you ___ ${v.tail}?`, o:[v.v, ...v.w], why:`Sau <b>do you</b> dùng động từ nguyên mẫu: <b>${v.v}</b>.`}; },
+  () => { const a = rA(), v = VERB[a.key]; return {s:`What time do you ___ ${yr(v.tail)}?`, o:[v.v, ...v.w], why:`Sau <b>do you</b> dùng động từ nguyên mẫu: <b>${v.v}</b>.`}; },
   () => { const a = rA(), v = VERB[a.key], t = actT(a); return {s:`I ___ ${v.tail} at ${tw(t.h, t.m)}.`, o:[v.v, ...v.w], why:`Sau <b>I</b> dùng <b>${v.v}</b> (không thêm s hay ing).`}; },
   () => { const t = rand([T(6, 0), T(9, 0), T(12, 0), T(3, 0), T(7, 0)]); return {s:`It's ${NUM[t.h]} ___.`, o:["o'clock", 'fifteen', 'forty-five'], art:['clk', t.h, t.m], why:`Kim dài chỉ số 12 nên là <b>${tw(t.h, t.m)}</b>.`}; },
   () => { const h = 1 + Math.floor(Math.random() * 12), t = T(h, rand([15, 30, 45])); return {s:`It's ${NUM[t.h]} ___.`, o:[MW[t.m], ...shuffle(MINS.filter(m => m !== t.m && m !== 0).map(m => MW[m])).slice(0, 1), "o'clock"], art:['clk', t.h, t.m], why:`Nhìn kim dài chỉ số ${t.m / 5}: <b>${tw(t.h, t.m)}</b>.`}; },
@@ -1192,7 +1193,7 @@ const GF_T = [
 const GC_T = [
   () => ({g:'What time is it?', b:['What time it is?', 'What is time it?'], why:'Câu hỏi giờ: <b>What time is it?</b>'}),
   () => { const t = randT(); return {g:`It's ${tw(t.h, t.m)}.`, b:[`It ${tw(t.h, t.m)} is.`, `Is it ${tw(t.h, t.m)}.`], why:"Trả lời giờ: <b>It's + giờ + phút</b>."}; },
-  () => { const a = rA(), v = VERB[a.key]; return {g:`What time do you ${a.en}?`, b:[`What time you ${a.en}?`, `What time do you ${v.w[0]} ${v.tail}?`], why:'Câu hỏi: <b>What time do you + hoạt động?</b>'}; },
+  () => { const a = rA(), v = VERB[a.key]; return {g:`What time do you ${yr(a.en)}?`, b:[`What time you ${yr(a.en)}?`, `What time do you ${v.w[0]} ${yr(v.tail)}?`], why:'Câu hỏi: <b>What time do you + hoạt động?</b>'}; },
   () => { const a = rA(), t = actT(a), s = x => `I ${a.en} ${x} ${tw(t.h, t.m)}.`; return {g:s('at'), b:[s('in'), s('on')], why:'Trước mốc thời gian dùng <b>at</b>.'}; },
   () => { const a = rA(), v = VERB[a.key], t = actT(a); return {g:`I ${a.en} at ${tw(t.h, t.m)}.`, b:[`I ${v.w[0]} ${v.tail} at ${tw(t.h, t.m)}.`, `I am ${v.v} ${v.tail} at ${tw(t.h, t.m)}.`], why:`Sau <b>I</b> dùng <b>${v.v}</b>.`}; }
 ];
@@ -1200,7 +1201,7 @@ const GC_T = [
 const RO_T = [
   () => ({s:'What time is it?', vi:'Mấy giờ rồi?'}),
   () => { const t = randT(); return {s:`It's ${tw(t.h, t.m)}.`, vi:`Bây giờ là ${viT(t.h, t.m)}.`}; },
-  () => { const a = rA(); return {s:`What time do you ${a.en}?`, vi:`Bạn ${a.vi} lúc mấy giờ?`}; },
+  () => { const a = rA(); return {s:`What time do you ${yr(a.en)}?`, vi:`Bạn ${a.vi} lúc mấy giờ?`}; },
   () => { const a = rA(), t = actT(a); return {s:`I ${a.en} at ${tw(t.h, t.m)}.`, vi:`Tôi ${a.vi} lúc ${viT(t.h, t.m)}.`}; }
 ];
 const MATCHES = [
@@ -1213,12 +1214,12 @@ const MATCHES = [
 const NAMES = ['Mai', 'Nam', 'Lan', 'Minh', 'Linda', 'Tom'];
 function makeDlg(){
   const t = take('dlgT', [0, 1, 2]), [n1, n2] = shuffle(NAMES).slice(0, 2), t1 = randT(), a = rA(), t2 = actT(a), v = VERB[a.key];
-  if (t === 0) return {key:`${n1}-${n2}-${tkey(t1)}-${a.key}-0`, lines:[[n1, `Hi ${n2}! What {0} is it?`], [n2, `It's ${tw(t1.h, t1.m)}.`], [n1, `What time do you ${a.en}?`], [n2, `I ${a.en} {1} ${tw(t2.h, t2.m)}.`]],
+  if (t === 0) return {key:`${n1}-${n2}-${tkey(t1)}-${a.key}-0`, lines:[[n1, `Hi ${n2}! What {0} is it?`], [n2, `It's ${tw(t1.h, t1.m)}.`], [n1, `What time do you ${yr(a.en)}?`], [n2, `I ${a.en} {1} ${tw(t2.h, t2.m)}.`]],
     blanks:[{a:'time', o:['time', 'day', 'name']}, {a:'at', o:['at', 'in', 'on']}]};
-  if (t === 1) return {key:`${n1}-${n2}-${tkey(t1)}-${a.key}-1`, lines:[[n1, `What time {0} it, ${n2}?`], [n2, `It's {1}.`], [n1, `What time do you ${a.en}?`], [n2, `I {2} ${v.tail} at ${tw(t2.h, t2.m)}.`]],
+  if (t === 1) return {key:`${n1}-${n2}-${tkey(t1)}-${a.key}-1`, lines:[[n1, `What time {0} it, ${n2}?`], [n2, `It's {1}.`], [n1, `What time do you ${yr(a.en)}?`], [n2, `I {2} ${v.tail} at ${tw(t2.h, t2.m)}.`]],
     blanks:[{a:'is', o:['is', 'are', 'do']}, {a:tw(t1.h, t1.m), o:[tw(t1.h, t1.m), ...tWords(t1)]}, {a:v.v, o:[v.v, ...v.w]}]};
   return {key:`${n1}-${n2}-${tkey(t1)}-${a.key}-2`, lines:[[n1, `Hello ${n2}! {0} time is it?`], [n2, `It's ${tw(t1.h, t1.m)}.`], [n1, `What time do you {1}?`], [n2, `I ${a.en} at {2}.`]],
-    blanks:[{a:'What', o:['What', 'Where', 'When']}, {a:a.en, o:[a.en, ...shuffle(ACTS.filter(x => x.key !== a.key)).slice(0, 2).map(x => x.en)]}, {a:tw(t2.h, t2.m), o:[tw(t2.h, t2.m), ...tWords(t2)]}]};
+    blanks:[{a:'What', o:['What', 'Where', 'When']}, {a:yr(a.en), o:[a.en, ...shuffle(ACTS.filter(x => x.key !== a.key)).slice(0, 2).map(x => x.en)].map(yr)}, {a:tw(t2.h, t2.m), o:[tw(t2.h, t2.m), ...tWords(t2)]}]};
 }
 function dlgHTML(dlg, n){
   const f = i => i === n ? '<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>' : `<span class="hl">${dlg.blanks[i].a}</span>`;
@@ -1642,7 +1643,7 @@ function buildR3(n){
 }
 const missText = q => { const a = actBy(q.key); return q.mode === 'en' ? `I ${a.en} at ${tw(q.t.h, q.t.m)}.` : `Tôi ${a.vi} lúc ${viT(q.t.h, q.t.m)}.`; };
 const r2ok = (q, i) => q.k === 'when' ? sameT(q.opts[i], q.t) : q.opts[i] === q.ans;
-const r2Full = q => q.k === 'ask' ? `What time do you ${q.a.en}?` : `I ${q.a.en} at ${tw(q.t.h, q.t.m)}.`;
+const r2Full = q => q.k === 'ask' ? `What time do you ${yr(q.a.en)}?` : `I ${q.a.en} at ${tw(q.t.h, q.t.m)}.`;
 function r2Why(q){
   const a = q.a, v = VERB[a.key];
   return q.k === 'prep' ? 'Trước mốc thời gian luôn dùng <b>at</b>.' : q.k === 'ask' ? 'Câu hỏi về việc làm dùng <b>do</b> (không dùng is hay are).' : q.k === 'verb' ? `Sau <b>I</b> dùng <b>${v.v}</b> (không thêm s hay ing).`
@@ -1652,7 +1653,7 @@ function nbR2(q){
   const a = q.a, v = VERB[a.key], tm = tw(q.t.h, q.t.m), base = {id:q.id, tag:'Ngữ pháp', why:r2Why(q)};
   if (q.k === 'when') return G.gtrueClk(q.t);
   if (q.k === 'prep') return mkMC(Object.assign(base, {prompt:fillStem(`I ${a.en} ___ ${tm}.`), art:['actclk', a.key, q.t.h, q.t.m], sum:`I ${a.en} … ${tm}.`, ansText:'at'}), 'at', ['in', 'on']);
-  if (q.k === 'ask') return mkMC(Object.assign(base, {prompt:fillStem(`What time ___ you ${a.en}?`), art:['act', a.key], sum:`What time … you ${a.en}?`, ansText:'do'}), 'do', ['is', 'are']);
+  if (q.k === 'ask') return mkMC(Object.assign(base, {prompt:fillStem(`What time ___ you ${yr(a.en)}?`), art:['act', a.key], sum:`What time … you ${yr(a.en)}?`, ansText:'do'}), 'do', ['is', 'are']);
   if (q.k === 'verb') return mkMC(Object.assign(base, {prompt:fillStem(`I ___ ${v.tail} at ${tm}.`), art:['actclk', a.key, q.t.h, q.t.m], sum:`I … ${v.tail} at ${tm}.`, ansText:v.v}), v.v, [v.w[0], v.w[1]]);
   return mkMC(Object.assign(base, {prompt:fillStem(`I ___ at ${tm}.`), art:['actclk', a.key, q.t.h, q.t.m], sum:`I … at ${tm}.`, ansText:a.en}), a.en, q.opts.filter(x => x !== a.en));
 }
@@ -1751,7 +1752,7 @@ function skyBg(p){
 const cloudSVG = (cls, w) => `<svg class="cloud ${cls}" viewBox="0 0 80 40" width="${w}"><path d="M14 34a12 12 0 0 1 2-23 16 16 0 0 1 30-3 14 14 0 0 1 22 13 9 9 0 0 1-2 13z" fill="#fff" opacity=".92"/></svg>`;
 function r2Sentence(q, res){
   const bl = t => `<span class="blank">${res ? t : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</span>`, tm = tw(q.t.h, q.t.m), a = q.a, v = VERB[a.key];
-  return q.k === 'act' ? `I ${bl(q.ans)} at ${tm}.` : q.k === 'prep' ? `I ${a.en} ${bl(q.ans)} ${tm}.` : q.k === 'ask' ? `What time ${bl(q.ans)} you ${a.en}?` : q.k === 'verb' ? `I ${bl(q.ans)} ${v.tail} at ${tm}.` : `I ${a.en} at ${tm}.`;
+  return q.k === 'act' ? `I ${bl(q.ans)} at ${tm}.` : q.k === 'prep' ? `I ${a.en} ${bl(q.ans)} ${tm}.` : q.k === 'ask' ? `What time ${bl(q.ans)} you ${yr(a.en)}?` : q.k === 'verb' ? `I ${bl(q.ans)} ${v.tail} at ${tm}.` : `I ${a.en} at ${tm}.`;
 }
 const R2LAB = {act:'Chọn việc làm đúng', prep:'Chọn từ đúng', ask:'Chọn từ đúng', verb:'Chọn dạng động từ đúng', when:'Chọn đồng hồ đúng với câu'};
 function r2View(q){

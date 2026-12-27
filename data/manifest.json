@@ -164,6 +164,10 @@
       "tint": 1,
       "units": [
         {
+          "id": "day-hoc-gs4",
+          "name": "DẠY TRÊN LỚP"
+        },
+        {
           "id": "review-g400",
           "name": "REVIEW"
         },
@@ -876,7 +880,8 @@
       "file": "apps/gs4/unit-2-t2hb/time-hub-unit-2-k3mx.html",
       "kind": "app",
       "desc": "",
-      "added": "2026-11-08T12:02:42.000Z"
+      "added": "2026-11-08T12:02:42.000Z",
+      "updated": "2026-12-27T14:45:00.000Z"
     },
     {
       "id": "my-week-hub-unit-3-ppmx",
@@ -1412,6 +1417,16 @@
       "kind": "app",
       "desc": "291 từ + 120 cụm, bài 1.1 → 12.1: audio, IPA, nghĩa, loại từ, tải Excel",
       "added": "2026-12-16T13:30:00.000Z"
+    },
+    {
+      "id": "day-hoc-gs4-d7hc",
+      "title": "Dạy trên lớp – Global Success 4",
+      "cur": "gs4",
+      "unit": "day-hoc-gs4",
+      "file": "apps/gs4/day-hoc-gs4/index.html",
+      "kind": "app",
+      "desc": "Flashcard, bảng từ, game, mẫu câu, luyện tập theo từng unit · tự thêm unit mới",
+      "added": "2026-12-27T14:45:00.000Z"
     }
   ]
 }
