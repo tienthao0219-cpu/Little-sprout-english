@@ -1241,7 +1241,6 @@ function matchTap(side, idx){
     if(same){ q.sel = -1; q.selSide = ''; return; }
     q.sel = idx; q.selSide = side;
     const el = mEl(side,idx); if(el) el.classList.add('sel');
-    if(side==='L') speak(item.say);
     return;
   }
   const li = side==='L' ? idx : q.sel, ri = side==='R' ? idx : q.sel;

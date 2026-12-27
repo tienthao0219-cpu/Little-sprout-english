@@ -283,10 +283,10 @@ function drawMatch(){ const q=S.cur;
   $('#mb').innerHTML=`<div class="pr-match"><div class="pr-col">${q.items.map((x,i)=>`<button class="pr-mb ${q.done.has(x.id)?'gone':''}" data-a="mt" data-side="L" data-i="${i}">${esc(label(x))}</button>`).join('')}</div><div class="pr-col">${q.R.map((x,j)=>`<button class="pr-mb ${q.done.has(x.id)?'gone':''}" data-a="mt" data-side="R" data-i="${j}">${q.useImg?`<img src="${x.image}" alt="">`:esc(x.vi)}</button>`).join('')}</div></div>`; }
 function mEl(side,i){ return root.querySelector(`.pr-mb[data-side="${side}"][data-i="${i}"]`); }
 function matchTap(side,i){ const q=S.cur; if(S.answered) return; const item=(side==='L'?q.items:q.R)[i]; if(!item||q.done.has(item.id)) return;
-  if(q.sel<0||q.selSide===side){ const prev=q.sel>=0?mEl(q.selSide,q.sel):null; if(prev) prev.classList.remove('sel'); if(q.sel===i&&q.selSide===side){ q.sel=-1; q.selSide=''; return; } q.sel=i; q.selSide=side; {const e1=mEl(side,i); if(e1) e1.classList.add('sel');} if(side==='L') say(item.word); return; }
+  if(q.sel<0||q.selSide===side){ const prev=q.sel>=0?mEl(q.selSide,q.sel):null; if(prev) prev.classList.remove('sel'); if(q.sel===i&&q.selSide===side){ q.sel=-1; q.selSide=''; return; } q.sel=i; q.selSide=side; {const e1=mEl(side,i); if(e1) e1.classList.add('sel');} return; }
   const li=side==='L'?i:q.sel, ri=side==='R'?i:q.sel, a=mEl('L',li), b=mEl('R',ri), l=q.items[li], r=q.R[ri];
   q.sel=-1; q.selSide=''; if(!a||!b) return; a.classList.remove('sel'); b.classList.remove('sel');
-  if(l===r){ q.done.add(l.id); sfxOk(); say(l.word); a.classList.add('gone'); b.classList.add('gone'); report({kind:'answer',qid:l.id,topic:'Từ vựng – '+document.title,ok:true,q:'[Nối cặp] '+l.word+' = '+l.vi});
+  if(l===r){ q.done.add(l.id); sfxOk(); a.classList.add('gone'); b.classList.add('gone'); report({kind:'answer',qid:l.id,topic:'Từ vựng – '+document.title,ok:true,q:'[Nối cặp] '+l.word+' = '+l.vi});
     if(q.done.size===q.items.length) setTimeout(()=>{ if(S.cur===q&&!S.answered) finishQ(q.wrong<=1,'',q.c); },380); }
   else { q.wrong++; sfxBad(); a.classList.add('bad'); b.classList.add('bad'); report({kind:'answer',qid:l.id,topic:'Từ vựng – '+document.title,ok:false,q:'[Nối cặp] '+l.word+' ≠ '+r.vi}); setTimeout(()=>{ a.classList.remove('bad'); b.classList.remove('bad'); },380); } }
 function hint(){ const q=S.cur,c=q.c; if(S.hints>=3) return; S.hints++; const n=norm(c.word).length; const out=[];

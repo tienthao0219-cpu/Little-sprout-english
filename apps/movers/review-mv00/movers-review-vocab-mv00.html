@@ -1198,7 +1198,6 @@ function matchTap(side, idx){
     if(same){ q.sel = -1; q.selSide = ''; return; }
     q.sel = idx; q.selSide = side;
     const el = mEl(side,idx); if(el) el.classList.add('sel');
-    if(side==='L') speak(item.say);
     return;
   }
   const li = side==='L' ? idx : q.sel, ri = side==='R' ? idx : q.sel;
@@ -1206,7 +1205,7 @@ function matchTap(side, idx){
   q.sel = -1; q.selSide = '';
   if(a) a.classList.remove('sel'); if(b) b.classList.remove('sel');
   if(l===r){
-    q.done.add(l.id); sfxOk(); speak(l.say);
+    q.done.add(l.id); sfxOk();
     [a,b].forEach(el=>{ if(el){ el.disabled = true; el.classList.add('gone'); } });
     if(q.done.size===q.items.length){ const cur = q; setTimeout(()=>{ if(q===cur && !cur.answered) finish(cur.wrong<=1, ''); }, 380); }
   } else {
