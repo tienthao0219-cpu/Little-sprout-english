@@ -198,6 +198,10 @@
         {
           "id": "unit-8-fs8q",
           "name": "UNIT 8"
+        },
+        {
+          "id": "unit-9-s9dm",
+          "name": "UNIT 9"
         }
       ]
     },
@@ -935,6 +939,16 @@
       "desc": "",
       "added": "2026-11-22T13:30:00.000Z",
       "updated": "2026-12-27T13:00:00.000Z"
+    },
+    {
+      "id": "global-success-4-unit-9-d9sp",
+      "title": "Global Success 4 – Unit 9 · Our sports day",
+      "cur": "gs4",
+      "unit": "unit-9-s9dm",
+      "file": "apps/gs4/unit-9-s9dm/global-success-4-unit-9-d9sp.html",
+      "kind": "app",
+      "desc": "",
+      "added": "2026-12-27T14:45:00.000Z"
     },
     {
       "id": "global-5-review-vocab-g500",
