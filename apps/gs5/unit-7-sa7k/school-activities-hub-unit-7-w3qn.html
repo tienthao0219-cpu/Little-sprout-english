@@ -194,6 +194,41 @@ table.t th{background:var(--lav);font-family:'Baloo 2',sans-serif}
 .bigscore{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:56px;line-height:1}
 .wrongrow{background:#fff;border-radius:14px;padding:8px 12px;text-align:left;margin:6px 0;font-size:16px}
 
+/* ===== Practice từ vựng: tab, xếp nhóm, nối cặp ===== */
+.ptabs{justify-content:center;margin:4px 0 14px}
+.pm .best{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--ink-soft)}
+.pm .big img{width:100%;height:100%;object-fit:contain}
+.pm.l{background:linear-gradient(180deg,#fff,var(--lemon))}.pm.p{background:linear-gradient(180deg,#fff,var(--peach))}.pm.u{background:linear-gradient(180deg,#fff,var(--lav))}
+.oart{width:48px;height:48px;flex:none}.oart img,.oart svg{width:100%;height:100%;object-fit:contain;display:block}
+.sortcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.scol{border-radius:20px;border:3px dashed var(--lav-d);background:#fbf9ff;min-height:180px;cursor:pointer}
+.scol.ready{background:var(--lemon);border-color:var(--lemon-d)}
+.shead{text-align:center;padding:8px 6px;border-bottom:3px dashed var(--lav);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;line-height:1.1}
+.shead small{display:block;font-family:'Quicksand',sans-serif;font-weight:600;font-size:13px;color:var(--ink-soft)}
+.sdrop{display:grid;gap:6px;padding:8px}
+.sph{font-size:13px;color:var(--ink-soft);text-align:center;padding:10px 0}
+.chip2{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:5px 8px;border-radius:14px;border:3px solid #fff;background:var(--sky);box-shadow:0 3px 0 rgba(70,60,107,.15);font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;line-height:1.1;cursor:pointer}
+.chip2 .cart{width:38px;height:38px;flex:none}.cart img,.cart svg,.mart img,.mart svg{width:100%;height:100%;object-fit:contain;display:block}
+.chip2.sel{background:var(--lemon);border-color:var(--pink-d)}
+.chip2.ok{background:#d5f7e8;border-color:var(--good)}.chip2.bad{background:#ffe0e6;border-color:var(--bad)}
+.spool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.mtgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px 12px;grid-auto-rows:minmax(72px,1fr);margin-top:8px}
+.mt{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:18px;border:3px solid var(--lav);background:#fff;text-align:left;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:18px;line-height:1.15;cursor:pointer}
+.mt .mn{width:28px;height:28px;flex:none;border-radius:50%;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:15px}
+.mart{width:58px;height:58px;flex:none}
+.mt.sel{border-color:var(--pink-d);background:#fff0f6;box-shadow:0 0 0 3px var(--pink)}
+.mt.bad{border-color:var(--bad);background:#ffe0e6;animation:shake .4s}
+.mt.gone{visibility:hidden}
+.mt.vanish{animation:vanish .6s ease-in forwards;pointer-events:none}
+@keyframes vanish{35%{transform:scale(1.08);background:#d5f7e8;border-color:var(--good);opacity:1}100%{transform:scale(.2);opacity:0}}
+.locked .scol,.locked .chip2,.locked .mt{pointer-events:none}
+@media (max-width:600px){
+  .sortcols{gap:6px}.scol{min-height:140px}.shead{font-size:16px}.shead small{font-size:11px}.sdrop{padding:5px}.chip2{font-size:13.5px;padding:4px 5px}.sdrop .cart{display:none}
+  .spool{grid-template-columns:repeat(2,minmax(0,1fr))}.mt{font-size:15px;padding:5px 7px}.mart{width:46px;height:46px}.mtgrid{gap:6px}
+}
+.pmodes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pm{display:flex;flex-direction:column;align-items:center}.pm h3{font-size:22px;line-height:1.15}
+
 /* ===== Game ===== */
 .gmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .gcard{border-radius:24px;padding:16px;text-align:center;border:3px solid #fff;box-shadow:var(--sh);cursor:pointer}
@@ -574,14 +609,106 @@ function vTF(v){
 }
 function vOddAct(){const a=pick(ACT);return mcq(a.en,sample(WHY.concat(EXTRA.filter(x=>x.id!=='activity')),3).map(x=>x.en),{key:'v:odd-act',vid:'odd-act',mode:'v',stem:'Từ nào là một hoạt động ở trường (school activity)?',main:'',short:true,speak:a.en,why:'"'+a.en+'" là hoạt động ở trường. Các từ còn lại không phải hoạt động.'})}
 function vOddWhy(){const w=pick(WHY);return mcq(w.en,sample(ACT,3).map(x=>x.en),{key:'v:odd-why',vid:'odd-why',mode:'v',stem:'Từ nào dùng để nói LÝ DO thích (đứng sau "it\'s")?',main:'',short:true,speak:w.en,why:'"'+w.en+'" dùng sau "it\'s" để nói lý do: it\'s '+w.en+'.'})}
-function vocabPool(){
-  const out=[];
-  VOCAB.forEach(v=>{out.push(()=>vPic(v),()=>vVi(v),()=>vEn(v),()=>vFill(v),()=>vTF(v))});
-  out.push(vOddAct,vOddWhy);
+/* ----- TỪ VỰNG · các bài luyện riêng (cùng khuôn với Unit 1–6) ----- */
+const PEOPLE=EXTRA.filter(v=>v.id!=='activity');
+/* các cặp hình dễ gây hiểu nhầm: không cho xuất hiện cùng nhau trong một câu */
+const CLASH=[['activity','projects'],['activity','books'],['activity','games'],['activity','maths'],['activity','group'],['activity','friend'],['activity','footballer'],['activity','fun'],['fun','group'],['fun','games'],['fun','friend'],['fun','interesting'],['interesting','useful'],['group','friend'],['group','projects']];
+const clash=(a,b)=>CLASH.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
+const apart=v=>VOCAB.filter(x=>x.id!==v.id&&!clash(x.id,v.id));
+const meanOf=v=>'"'+v.en+'" nghĩa là "'+v.vi+'".';
+function pPic(v){return mcq(v.en,sample(apart(v),3).map(x=>x.en),{key:'v:pic:'+v.id,vid:v.id,mode:'v',stem:'Picture Match: hình này là gì?',img:v.id,main:'',speak:v.en,why:meanOf(v)})}
+function pTF(v){
+  const same=Math.random()<.5,shown=same?v:pick(apart(v));
+  return {type:'mc',opts:['True','False'],ans:same?0:1,key:'v:tf:'+v.id,vid:v.id,mode:'v',stem:'True or False: hình và từ này có khớp nhau không?',img:v.id,main:shown.en,speak:v.en,
+    why:same?'Đúng! '+meanOf(v):'Hình này là "'+v.en+'" ('+v.vi+'), không phải "'+shown.en+'".'};
+}
+/* điền từ vào câu: [câu, đáp án, 3 lựa chọn sai, giải thích, hình] */
+const CTX=[
+ ['I like ____ projects.','doing',['reading','playing','solving'],'do projects = làm các bài tập dự án → doing projects.','projects'],
+ ['She likes ____ books.','reading',['doing','playing','solving'],'read books = đọc sách → reading books.','books'],
+ ['They like ____ games.','playing',['reading','solving','doing'],'play games = chơi trò chơi → playing games.','games'],
+ ['He likes ____ maths problems.','solving',['reading','playing','singing'],'solve maths problems = giải các bài toán → solving maths problems.','maths'],
+ ['What school ____ do you like?','activity',['scientist','footballer','close friend'],'school activity = hoạt động ở trường.','activity'],
+ ['Mai and I play together every day. She is my ____.','close friend',['activity','useful','group work'],'close friend = bạn thân.','friend'],
+ ['He plays football very well. He is a ____.','footballer',['scientist','world chess champion','close friend'],'footballer = cầu thủ bóng đá.','footballer'],
+ ['She is the best chess player in the world. She is a ____.','world chess champion',['footballer','scientist','close friend'],'world chess champion = nhà vô địch cờ vua thế giới.','chess'],
+ ['He works in a science lab. He is a ____.','scientist',['footballer','world chess champion','close friend'],'scientist = nhà khoa học.','scientist'],
+ ["We can work together. I think it's good for ____.",'group work',['maths problems','a scientist','a footballer'],'good for group work = tốt cho hoạt động nhóm.','group'],
+ ["This book helps me learn many things. I think it's ____.",'useful',['activity','scientist','group work'],'useful = hữu ích, có ích.','useful'],
+ ["Playing games makes me happy. I think it's ____.",'fun',['activity','footballer','group work'],'fun = vui.','fun'],
+ ["I want to read this book again. I think it's ____.",'interesting',['activity','scientist','close friend'],'interesting = thú vị.','interesting']
+];
+/* ghép từ đi cùng: [cụm, nghĩa, đáp án, lựa chọn sai, hình] */
+const COL=[
+ ['____ projects','làm các bài tập dự án','do',['read','play','solve'],'projects'],
+ ['____ books','đọc sách','read',['do','play','solve'],'books'],
+ ['____ games','chơi trò chơi','play',['do','read','solve'],'games'],
+ ['____ maths problems','giải các bài toán','solve',['play','read','sing'],'maths'],
+ ['good ____ group work','tốt cho hoạt động nhóm','for',['in','on','to'],'group'],
+ ['____ friend','bạn thân','close',['useful','world','maths'],'friend'],
+ ['world chess ____','nhà vô địch cờ vua thế giới','champion',['friend','activity','problem'],'chess'],
+ ['school ____','hoạt động ở trường','activity',['champion','footballer','useful'],'activity']
+];
+function pCtx(i){const c=CTX[i];return mcq(c[1],c[2],{key:'v:ctx:'+i,vid:c[4],mode:'v',stem:'Context Fill-in: chọn từ hoặc cụm từ đúng điền vào câu.',main:c[0],speak:c[0].replace('____',c[1]),why:c[3]})}
+function pCol(i){const c=COL[i],full=c[0].replace('____',c[2]);return mcq(c[2],c[3],{key:'v:col:'+i,vid:c[4],mode:'v',stem:'Collocation Match: ghép từ đi cùng để có nghĩa "'+c[1]+'".',main:c[0],speak:full,why:full+' = '+c[1]+'.'})}
+function maskWord(t){
+  return t.split(' ').map(w=>{const hide=sample(w.split('').map((c,i)=>i).filter(i=>i>0),Math.ceil(w.length/2));
+    return w.split('').map((c,i)=>hide.indexOf(i)>-1?'_':c).join(' ')}).join('\u00a0\u00a0\u00a0');
+}
+function pMiss(v){return {type:'fill',key:'v:miss:'+v.id,vid:v.id,mode:'v',stem:'Missing Letters: điền các chữ cái còn thiếu, gõ cả từ. ('+v.vi+')',img:v.id,main:maskWord(v.en),accept:[v.en],hintBase:v.en,speak:v.en,why:meanOf(v)}}
+const SCR_L=['interesting','useful','activity','scientist','footballer'],SCR_W=['maths','group','chess'];
+function pScr(v){
+  const byWord=SCR_W.indexOf(v.id)>-1,j=byWord?' ':'',L=v.en.split(j);let t=shuffle(L),c=0;while(t.join(j)===v.en&&++c<20)t=shuffle(L);
+  return {type:'order',key:'v:scr:'+v.id,vid:v.id,mode:'v',stem:'Unscramble: sắp xếp '+(byWord?'các từ thành cụm':'các chữ cái thành từ')+' đúng. ('+v.vi+')',img:v.id,main:'',target:v.en,tiles:t,join:j,speak:v.en,why:meanOf(v)};
+}
+function pTyPic(v){return {type:'fill',key:'v:ty:'+v.id,vid:v.id,mode:'v',stem:'Type the Word: nhìn hình và gõ từ tiếng Anh.',img:v.id,main:v.vi,accept:[v.en],hintBase:v.en,speak:v.en,why:meanOf(v)}}
+function pTyVi(v){return {type:'fill',key:'v:tv:'+v.id,vid:v.id,mode:'v',stem:'Type the Word: gõ từ tiếng Anh có nghĩa này.',main:v.vi,accept:[v.en],hintBase:v.en,speak:v.en,why:meanOf(v)}}
+/* 3 nhóm từ */
+const VGR=[{word:'Activities',vi:'hoạt động ở trường',l:ACT},{word:'Reasons',vi:'lý do yêu thích',l:WHY},{word:'People',vi:'người',l:PEOPLE}];
+function pOdd(gi,o){
+  const G=VGR[gi],og=VGR.filter(g=>g.l.indexOf(o)>-1)[0];
+  return mcq(o.en,sample(G.l,3).map(x=>x.en),{key:'v:odd:'+gi+':'+o.id,vid:'odd:'+o.id,mode:'v',pics:true,stem:'Odd One Out: từ nào khác nhóm?',main:'',speak:o.en,why:'"'+o.en+'" thuộc nhóm '+og.word+' ('+og.vi+'). Ba từ còn lại thuộc nhóm '+G.word+' ('+G.vi+').'});
+}
+function oddGens(){const out=[];VGR.forEach((G,gi)=>VGR.forEach((g,k)=>{if(k!==gi)g.l.forEach(o=>out.push(()=>pOdd(gi,o)))}));return out}
+function pSort(){
+  const its=shuffle([].concat.apply([],VGR.map((G,c)=>G.l.map(v=>({t:v.en,id:v.id,c:c})))));
+  return {type:'sort',key:'v:sort',vid:'sort',mode:'v',stem:'Sort: chạm một từ rồi chạm cột đúng nhóm ('+its.length+' từ).',main:'',cols:VGR,items:its,
+    show:VGR.map(G=>G.word+': '+G.l.map(v=>v.en).join(', ')).join(' · '),why:'Activities = hoạt động ở trường · Reasons = lý do yêu thích · People = người.'};
+}
+function pMatch(k){
+  let L,c=0;do{L=sample(VOCAB,5)}while(L.some(a=>L.some(b=>clash(a.id,b.id)))&&++c<500);
+  const R=shuffle(L);
+  return {type:'match',key:'v:match:'+k,vid:'match:'+k,mode:'v',stem:'Matching: nối hình hoặc từ tiếng Anh với nghĩa tiếng Việt. Nối đúng thì ô biến mất!',main:'',
+    L:L.map((v,i)=>(i+k)%2===0?{img:v.id}:{word:v.en}),R:R.map(v=>v.vi),pair:L.map(v=>R.indexOf(v)),show:L.map(v=>v.en+' = '+v.vi).join(' · '),why:'Xem lại Flashcard nếu còn nhầm nhé.'};
+}
+const each=(f,l)=>(l||VOCAB).map(v=>()=>f(v));
+const byIds=ids=>ids.map(id=>VBY[id]);
+const VTYPES={
+  pic:()=>each(pPic),tf:()=>each(pTF),vi:()=>each(vVi),en:()=>each(vEn),ctx:()=>CTX.map((c,i)=>()=>pCtx(i)),col:()=>COL.map((c,i)=>()=>pCol(i)),
+  miss:()=>each(pMiss),scr:()=>each(pScr,byIds(SCR_L.concat(SCR_W))),ty:()=>each(pTyPic),tv:()=>each(pTyVi),odd:oddGens
+};
+const VMODES={
+  vpic:{types:['pic','tf']},vctx:{types:['ctx','col']},vtype:{types:['miss','scr']},vtyp:{types:['ty','tv']},vodd:{types:['odd']},
+  venvi:{n:VOCAB.length*2},vsort:{n:1},vmatch:{n:4}
+};
+const modeLen=m=>(VMODES[m]&&VMODES[m].n)||CFG.qPerRound;
+/* Từ vựng tổng hợp: xoay vòng đủ các dạng, không lặp từ */
+function vocabSet(n){
+  const order=shuffle(Object.keys(VTYPES)),used={},out=[];
+  for(let i=0;out.length<n&&i<n*4;i++){
+    const gens=shuffle(VTYPES[order[i%order.length]]());
+    for(let k=0;k<gens.length;k++){const q=gens[k]();if(used[q.vid])continue;used[q.vid]=1;out.push(q);break}
+  }
   return out;
 }
-function vocabSet(n){
-  const gens=shuffle(vocabPool()),used={},out=[];
+function vocabModeSet(m){
+  if(m==='vsort')return [pSort()];
+  if(m==='vmatch')return [0,1,2,3].map(pMatch);
+  if(m==='venvi'){
+    const all=each(vVi).concat(each(vEn)).map(f=>f()),near=L=>L.some((q,i)=>i&&q.vid===L[i-1].vid);
+    let L=shuffle(all);for(let t=0;t<300&&near(L);t++)L=shuffle(all);return L;
+  }
+  const n=modeLen(m),gens=shuffle([].concat.apply([],VMODES[m].types.map(t=>VTYPES[t]()))),used={},out=[];
   for(let i=0;i<gens.length&&out.length<n;i++){const q=gens[i]();if(used[q.vid])continue;used[q.vid]=1;out.push(q)}
   return out;
 }
@@ -647,6 +774,7 @@ function grammarSet(n){
 }
 function buildSet(mode,n){
   if(mode==='v')return vocabSet(n);
+  if(VMODES[mode])return vocabModeSet(mode);
   if(mode==='g')return grammarSet(n);
   const h=Math.floor(n/2),v=vocabSet(h),g=grammarSet(n-h),out=[];
   for(let i=0;i<Math.max(v.length,g.length);i++){if(v[i])out.push(v[i]);if(g[i])out.push(g[i])}
@@ -819,22 +947,36 @@ H.b2act=el=>setPick('b2','act',el.getAttribute('data-k'));
 H.b2why=el=>setPick('b2','why',el.getAttribute('data-k'));
 
 /* ======================= PRACTICE ======================= */
-const P={screen:'menu',mode:'v',qs:[],i:0,res:[],sel:null,fillVal:'',hints:[],built:[],auto:null,fix:false,gained:0};
+const P={screen:'menu',mode:'v',qs:[],i:0,res:[],tab:'v',sel:null,fillVal:'',hints:[],built:[],map:{},pk:null,miss:0,auto:null,fix:false,gained:0};
 const PRAISE=['Đúng rồi! Giỏi quá! 🌟','Chính xác! 🎉','Tuyệt vời! 👏','Quá đỉnh! ✨','Làm tốt lắm! 💪'];
 const CHEER=['Không sao đâu, cố lên nhé! 💪','Sai một chút thôi, lần sau em làm được!','Mình học từ lỗi sai mà. Cố lên nào!','Gần đúng rồi, thử lại câu sau nhé!'];
 const isAns=k=>!!(P.res[k]&&!P.res[k].skip);
-function answerText(q){return q.type==='mc'?q.opts[q.ans]:q.type==='fill'?q.accept[0]:q.target}
+function answerText(q){return q.type==='mc'?q.opts[q.ans]:q.type==='fill'?q.accept[0]:q.show||q.target}
 function clearAuto(){if(P.auto){clearTimeout(P.auto);P.auto=null}}
 function stars(pct){return pct>=.9?'★★★':pct>=.7?'★★☆':pct>=.4?'★☆☆':'☆☆☆'}
 function viewPractice(){return P.screen==='menu'?pMenu():P.screen==='quiz'?pQuiz():pResult()}
+const PTABS=[
+  {id:'v',name:'Từ vựng',cards:[
+    ['v','v','Từ vựng tổng hợp','Trộn tất cả dạng bài từ vựng.',()=>pic('books')],
+    ['vpic','g','Picture Match · True/False','Nhìn hình đoán từ, có cả câu đúng/sai.',()=>pic('projects')],
+    ['venvi','u','Anh ⇔ Việt','Đủ cả '+VOCAB.length+' từ, mỗi từ hỏi hai chiều Anh → Việt và Việt → Anh.',()=>pic('interesting')],
+    ['vctx','p','Context Fill-in · Collocation','Điền từ vào câu và ghép từ đi cùng: do projects, solve maths problems…',()=>pic('maths')],
+    ['vtype','x','Missing Letters · Unscramble','Gõ từ thiếu chữ, sắp xếp chữ cái và từ. Có nút Gợi ý.',()=>pic('chess')],
+    ['vtyp','u','Type the Word','Nhìn hình hoặc đọc nghĩa rồi gõ từ tiếng Anh. Có nút Gợi ý.',()=>pic('scientist')],
+    ['vodd','l','Odd One Out','Tìm từ khác nhóm: hoạt động, lý do hay người?',()=>pic('useful')],
+    ['vsort','x','Sort: Activities · Reasons · People','Xếp 12 từ có hình vào đúng 3 nhóm.',()=>pic('group')],
+    ['vmatch','g','Matching: Hình · Từ ⇔ Nghĩa','Nối hình và từ với nghĩa tiếng Việt. Nối đúng thì ô biến mất.',()=>pic('friend')]]},
+  {id:'g',name:'Ngữ pháp',cards:[['g','g','Ngữ pháp','do / does, like / likes, think / thinks',()=>mascot('think')]]},
+  {id:'x',name:'Mix',cards:[['x','x','Mix','Trộn cả từ vựng và ngữ pháp',()=>pic('fun')]]}
+];
 function pMenu(){
-  const m=(k,cls,title,sub,art_)=>{const b=S.best['p'+k];return '<button class="pm '+cls+'" data-act="pstart" data-m="'+k+'"><span class="big">'+art_+'</span><h3>'+title+'</h3><div class="sub">'+sub+'</div><div class="stars">'+(b!=null?stars(b):'☆☆☆')+'</div></button>'};
-  return '<section class="card pop"><h2>Practice</h2><p class="sub">Mỗi bài có '+CFG.qPerRound+' câu. Chọn đáp án rồi nhấn "Kiểm tra" (hoặc Enter). Có thể bấm số câu để nhảy tới câu bất kỳ. Làm đúng nhận xu để chơi game!</p></section>'+
-    '<div class="pmodes pop">'+
-    m('v','v','Từ vựng','Hình, nghĩa, gõ từ',art('books'))+
-    m('g','g','Ngữ pháp','do / does, like / likes, think / thinks',mascot('think'))+
-    m('x','x','Mix','Trộn cả từ vựng và ngữ pháp',art('fun'))+'</div>';
+  const tab=PTABS.filter(t=>t.id===P.tab)[0]||PTABS[0];
+  const m=c=>{const b=S.best['p'+c[0]],n=modeLen(c[0]);return '<button class="pm '+c[1]+'" data-act="pstart" data-m="'+c[0]+'"><span class="big">'+c[4]()+'</span><h3>'+c[2]+'</h3><div class="sub">'+c[3]+'</div><div class="stars">'+(b!=null?stars(b):'☆☆☆')+'</div><div class="best">'+(b!=null?'Điểm cao nhất: '+Math.round(b*n)+'/'+n:'Chưa làm lượt nào')+'</div></button>'};
+  return '<section class="card pop"><h2>Practice</h2><p class="sub">Mỗi lượt khoảng '+CFG.qPerRound+' câu (riêng Anh ⇔ Việt: '+modeLen('venvi')+' câu, đủ mọi từ). Chọn đáp án rồi nhấn "Kiểm tra" (hoặc Enter). Có thể bấm số câu để nhảy tới câu bất kỳ. Làm đúng nhận xu để chơi game!</p></section>'+
+    '<div class="tabs ptabs">'+PTABS.map(t=>'<button class="tab '+(t.id===tab.id?'on':'')+'" data-act="ptab" data-t="'+t.id+'">'+t.name+'</button>').join('')+'</div>'+
+    '<div class="pmodes pop">'+tab.cards.map(m).join('')+'</div>';
 }
+H.ptab=el=>{P.tab=el.getAttribute('data-t');sfx('click');render()};
 H.pstart=el=>{startPractice(el.getAttribute('data-m'))};
 function startPractice(mode,qs,fix){
   clearAuto();
@@ -843,8 +985,9 @@ function startPractice(mode,qs,fix){
 }
 function loadQ(k){
   P.i=k;const r=P.res[k];
-  if(r&&!r.skip){P.sel=r.sel;P.fillVal=r.fillVal||'';P.built=(r.built||[]).slice()}
-  else{P.sel=null;P.fillVal='';P.built=[]}
+  if(r&&!r.skip){P.sel=r.sel;P.fillVal=r.fillVal||'';P.built=(r.built||[]).slice();P.map=Object.assign({},r.map);P.miss=r.miss||0}
+  else{P.sel=null;P.fillVal='';P.built=[];P.map={};P.miss=0}
+  P.pk=null;P.fresh=null;P.badm=null;
 }
 function firstUnans(except){for(let k=0;k<P.qs.length;k++){if(k!==except&&!isAns(k))return k}return -1}
 function mainHtml(q){return esc(q.main).replace('____','<u class="bl"></u>')}
@@ -861,14 +1004,26 @@ function pQuiz(){
   if(q.type==='mc'){
     body='<div class="opts">'+q.opts.map((o,k)=>{
       let c='opt';if(ans){if(k===q.ans)c+=' ok';else if(k===P.sel)c+=' bad'}else if(k===P.sel)c+=' sel';
-      return '<button class="'+c+'" data-act="qsel" data-k="'+k+'"><span class="ltr">'+'ABCD'.charAt(k)+'</span><span>'+esc(o)+'</span></button>';
+      return '<button class="'+c+'" data-act="qsel" data-k="'+k+'"><span class="ltr">'+'ABCD'.charAt(k)+'</span>'+(q.pics?'<span class="oart">'+pic(VOCAB.filter(v=>v.en===o)[0].id)+'</span>':'')+'<span>'+esc(o)+'</span></button>';
     }).join('')+'</div>';
   }else if(q.type==='fill'){
     const h=P.hints[P.i]||0;
     body='<div class="fillbox"><input id="fillIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ đáp án..." value="'+esc(P.fillVal)+'" '+(ans?'disabled class="'+(r.ok?'ok':'bad')+'"':'')+'>'+
       (ans?'':'<button class="btn sm lemon" data-act="qhint">💡 Gợi ý</button>')+'</div>'+(h>0&&!ans?'<div class="hintline">'+esc(hintText(q.hintBase,h))+'</div>':'');
+  }else if(q.type==='sort'){
+    const chip=(it,k,act,c)=>'<button class="chip2 '+c+'" data-act="'+act+'" data-k="'+k+'"><span class="cart">'+pic(it.id)+'</span>'+esc(it.t)+'</button>';
+    body='<div class="sortcols">'+q.cols.map((c,ci)=>'<div class="scol '+(P.pk!=null?'ready':'')+'" data-act="scol" data-c="'+ci+'"><div class="shead">'+c.word+'<small>'+c.vi+'</small></div><div class="sdrop">'+
+      (q.items.map((it,k)=>P.map[k]===ci?chip(it,k,'sback',ans?(it.c===ci?'ok':'bad'):''):'').join('')||'<span class="sph">Chạm vào đây để thả</span>')+'</div></div>').join('')+'</div>'+
+      (ans?'':'<div class="spool">'+(q.items.map((it,k)=>P.map[k]!=null?'':chip(it,k,'spick',P.pk===k?'sel':'')).join('')||'<span class="sub">Đã xếp hết các ô. Bấm Kiểm tra nhé!</span>')+'</div>');
+  }else if(q.type==='match'){
+    const own=r=>q.L.findIndex((_,i)=>P.map[i]===r),fr=P.fresh,bm=P.badm;P.fresh=null;P.badm=null;
+    body='<div class="mtgrid">'+q.L.map((L,i)=>{
+      const o=own(i),cl=P.map[i]!=null?(fr===i?'vanish':'gone'):bm&&bm[0]===i?'bad':P.pk===i?'sel':'',cr=o>-1?(fr===o?'vanish':'gone'):bm&&bm[1]===i?'bad':'';
+      return '<button class="mt '+cl+'" data-act="mtl" data-k="'+i+'"><span class="mn">'+(i+1)+'</span>'+(L.img?'<span class="mart">'+pic(L.img)+'</span>':'<span>'+esc(L.word)+'</span>')+'</button>'+
+        '<button class="mt '+cr+'" data-act="mtr" data-k="'+i+'"><span>'+esc(q.R[i])+'</span></button>'}).join('')+'</div>'+
+      (P.miss?'<p class="sub">Số lần nối sai: '+P.miss+' (sai tối đa 1 lần vẫn tính đúng)</p>':'');
   }else{
-    body='<div class="slots">'+(P.built.length?P.built.map((k,pos)=>'<button class="tk" data-act="qunt" data-pos="'+pos+'">'+esc(q.tiles[k])+'</button>').join(''):'<span class="sub" style="margin:6px">Chạm vào các từ bên dưới để xếp câu...</span>')+'</div>'+
+    body='<div class="slots">'+(P.built.length?P.built.map((k,pos)=>'<button class="tk" data-act="qunt" data-pos="'+pos+'">'+esc(q.tiles[k])+'</button>').join(''):'<span class="sub" style="margin:6px">'+(q.mode==='v'?'Chạm vào các ô bên dưới để xếp từ...':'Chạm vào các từ bên dưới để xếp câu...')+'</span>')+'</div>'+
       '<div class="bank">'+q.tiles.map((t,k)=>'<button class="tk '+(P.built.indexOf(k)>-1?'used':'')+'" data-act="qtile" data-k="'+k+'">'+esc(t)+'</button>').join('')+'</div>'+
       (ans?'':'<div style="margin-top:8px"><button class="btn sm ghost" data-act="qclear">Xếp lại</button></div>');
   }
@@ -897,6 +1052,18 @@ H.qsel=el=>{if(isAns(P.i))return;P.sel=parseInt(el.getAttribute('data-k'),10);sf
 H.qhint=()=>{const k=P.i;P.hints[k]=Math.min(2,(P.hints[k]||0)+1);sfx('click');render(true)};
 H.qtile=el=>{if(isAns(P.i))return;const k=parseInt(el.getAttribute('data-k'),10);if(P.built.indexOf(k)<0)P.built.push(k);sfx('pop');render(true)};
 H.qunt=el=>{if(isAns(P.i))return;P.built.splice(parseInt(el.getAttribute('data-pos'),10),1);sfx('pop');render(true)};
+H.spick=el=>{if(isAns(P.i))return;const k=+el.getAttribute('data-k');P.pk=P.pk===k?null:k;sfx('click');render(true)};
+H.scol=el=>{if(isAns(P.i)||P.pk==null)return;P.map[P.pk]=+el.getAttribute('data-c');P.pk=null;sfx('pop');render(true)};
+H.sback=el=>{if(isAns(P.i))return;const k=+el.getAttribute('data-k');if(P.pk!=null){P.map[P.pk]=P.map[k];P.pk=null}else delete P.map[k];sfx('pop');render(true)};
+H.mtl=el=>{const k=+el.getAttribute('data-k');if(isAns(P.i)||P.map[k]!=null)return;P.pk=P.pk===k?null:k;sfx('click');render(true)};
+H.mtr=el=>{
+  if(isAns(P.i))return;const q=P.qs[P.i],r=+el.getAttribute('data-k'),i=P.pk;
+  if(i==null){toast('Chạm một ô bên trái trước nhé!');return}
+  P.pk=null;
+  if(q.pair[i]===r){P.map[i]=r;P.fresh=i;sfx('correct')}else{P.miss++;P.badm=[i,r];sfx('wrong')}
+  render(true);
+  if(Object.keys(P.map).length===q.L.length)setTimeout(()=>{if(ui.tab==='practice'&&P.screen==='quiz'&&P.qs[P.i]===q&&Object.keys(P.map).length===q.L.length)qcheck()},700);
+};
 H.qclear=()=>{P.built=[];render(true)};
 H.qcheck=()=>qcheck();
 H.qsay=()=>{const q=P.qs[P.i];if(q&&q.speak)speak(q.speak)};
@@ -905,8 +1072,10 @@ function qcheck(){
   let ok=false,given='';
   if(q.type==='mc'){if(P.sel==null){toast('Chọn một đáp án trước nhé!');return}ok=P.sel===q.ans;given=q.opts[P.sel]}
   else if(q.type==='fill'){if(!norm(P.fillVal)){toast('Gõ đáp án trước nhé!');return}ok=q.accept.some(a=>norm(a)===norm(P.fillVal));given=P.fillVal}
-  else{if(P.built.length<q.tiles.length){toast('Hãy xếp hết các từ nhé!');return}given=P.built.map(k=>q.tiles[k]).join(' ');ok=norm(given)===norm(q.target)}
-  P.res[P.i]={ok:ok,given:given,sel:P.sel,fillVal:P.fillVal,built:P.built.slice()};
+  else if(q.type==='sort'){if(Object.keys(P.map).length<q.items.length){toast('Xếp hết các ô vào cột trước nhé!');return}ok=q.items.every((it,k)=>P.map[k]===it.c)}
+  else if(q.type==='match'){if(Object.keys(P.map).length<q.L.length){toast('Nối hết các cặp trước nhé!');return}ok=P.miss<=1}
+  else{if(P.built.length<q.tiles.length){toast(q.join===''?'Hãy xếp hết các chữ cái nhé!':'Hãy xếp hết các từ nhé!');return}given=P.built.map(k=>q.tiles[k]).join(q.join==null?' ':q.join);ok=norm(given)===norm(q.target)}
+  P.res[P.i]={ok:ok,given:given,map:Object.assign({},P.map),miss:P.miss,sel:P.sel,fillVal:P.fillVal,built:P.built.slice()};
   sfx(ok?'correct':'wrong');
   if(q.speak)setTimeout(()=>{speak(q.speak)},ok?450:350);
   clearAuto();
@@ -950,7 +1119,7 @@ function finishPractice(){
   P.gained=right;addCoins(right);
   if(!P.fix){
     const b=S.best['p'+P.mode];if(b==null||pct>b)S.best['p'+P.mode]=pct;save();
-    if(pct>=.7)markDone('practice','Luyện tập xong rồi, giỏi quá! 🎉');
+    if(pct>=.7&&n>=CFG.qPerRound)markDone('practice','Luyện tập xong rồi, giỏi quá! 🎉');
   }
   P.screen='result';sfx(pct>=.7?'win':'lose');if(pct>=.7)confetti();
   render();window.scrollTo(0,0);
