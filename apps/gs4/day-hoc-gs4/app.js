@@ -216,7 +216,7 @@ function note(s){const n=s.t==='fix'?s.items.length*2:s.rows?s.rows.length:s.ite
 const TY={choose:'Chọn đáp án',picture:'Nhìn hình',correct:'Chọn câu đúng',fill:'Điền từ',order:'Xếp câu',error:'Tìm lỗi sai',dialogue:'Hội thoại',match:'Nối câu'};
 const decks={};
 function take(id,p,n){const d=decks[unit.n+id]=decks[unit.n+id]||[],o=[];n=Math.min(n,p.length);while(o.length<n){if(!d.length)d.push(...mix(p.filter(q=>!o.includes(q))));o.push(d.pop())}return o}
-const pool=(g,more)=>{const o=[...new Set(g)].slice(0,4);   /* g[0] là đáp án, luôn được giữ */ mix(more.filter(w=>!w.ng&&!o.includes(w))).forEach(w=>o.length<4&&o.push(w));mix(unit.words.filter(w=>!w.ng&&!o.includes(w))).forEach(w=>o.length<4&&o.push(w));return mix(o)};
+const pool=(g,more)=>{const no=g[0].no||[],ok=w=>!no.includes(w.w),o=[...new Set(g)].filter(ok).slice(0,4);   /* g[0] là đáp án, luôn được giữ; bỏ từ có hình dễ nhầm với đáp án */ mix(more.filter(ok).filter(w=>!w.ng&&!o.includes(w))).forEach(w=>o.length<4&&o.push(w));mix(unit.words.filter(w=>ok(w)&&!w.ng&&!o.includes(w))).forEach(w=>o.length<4&&o.push(w));return mix(o)};
 const vh=q=>q.vm?`<span class="vh">${q.vm}</span>`:'';   /* nghĩa tiếng Việt của câu, chỉ hiện khi bật phím V */
 const listenQ=w=>({k:'listen',w,o:pool([w],unit.words)});
 /* vẽ một câu vào khung; trả về R {done, ok, reveal, key, enter}; cb chạy khi câu xong */

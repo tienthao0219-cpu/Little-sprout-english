@@ -22,7 +22,7 @@ function data(html){const m=/\b(?:let|const|var)\s+DATA\s*=\s*\{/.exec(html);if(
 function kid(words,specs){
   const S=e=>{if(!e)return null;const m=e.tagName==='IMG'?e:e.querySelector('img');if(m)return m.src;const s=e.tagName==='svg'?e:e.querySelector('svg');if(!s)return null;const c=s.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');const b=(c.getAttribute('viewBox')||'0 0 200 200').split(/[\s,]+/);c.setAttribute('width',b[2]*3);c.setAttribute('height',b[3]*3);c.setAttribute('style','font-family:Baloo 2,Quicksand,Arial,sans-serif');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))};
   const T=f=>{try{return f()||null}catch(e){return null}};
-  const word=w=>T(()=>S(picEl(w))),out={w:words.map(word),s:{}};
+  const word=w=>T(()=>S(picEl(w))),out={w:words.map(word),s:{},no:words.map(a=>T(()=>words.filter(b=>b!==a&&(lookalike(a,b)||lookalike(b,a)))))};   /* no: từ có hình dễ nhầm, theo hàm lookalike() của file (nếu có) */
   specs.forEach(x=>{const p=x.split(':');out.s[x]=/^(data:|https?:)/.test(x)?x:p[0]==='pic'?word(p.slice(1).join(':')):T(()=>heroSrc(x))||T(()=>S(heroEl(x)))});
   parent.postMessage({lseHub:out},'*')}
 function pics(html,words,specs){return new Promise(ok=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-3000px;top:0;width:900px;height:700px;border:0;visibility:hidden';
@@ -49,7 +49,7 @@ function quiz(r,im){const o={t:r.type,pr:curl(r.prompt||''),why:curl(r.explain||
 async function read(html,n){const D=data(html);if(!D)return null;const V=D.vocab,G=(D.gq||[]),sp=[...new Set(G.map(q=>q.image).filter(Boolean))];
   const P=await pics(html,V.map(w=>w.word),sp),IM={},im={},id=k=>'h'+n+'-'+k;
   const words=V.map((w,i)=>{const k=id(w.key||i),e=curl(w.word),ex=curl(w.example||''),q=ex.split(' – ')[0],has=s=>new RegExp('(^|[^a-z])'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)','i').test(s);IM[k]=P.w[i]||card(w.meaning);
-    return{w:e,ipa:(w.ipa||'').replace(' hoặc ',' · '),vi:w.meaning,ex,exv:w.exampleVi||'',img:k,cue:/\?$/.test(q)&&!has(q)?q:curl(w.cloze||'')||'What’s this?'}});
+    return{w:e,no:((P.no||[])[i]||[]).map(curl),ipa:(w.ipa||'').replace(' hoặc ',' · '),vi:w.meaning,ex,exv:w.exampleVi||'',img:k,cue:/\?$/.test(q)&&!has(q)?q:curl(w.cloze||'')||'What’s this?'}});
   sp.forEach((s,i)=>{if(!P.s[s])return;const j=/^pic:/.test(s)?V.findIndex(w=>w.word===s.slice(4)):-1;if(j>=0)im[s]=words[j].img;else IM[im[s]=id('q'+i)]=P.s[s]});
   const src=[],q=[];G.forEach(r=>{const x=quiz(r,im);if(x){q.push(x);src.push(r)}});
   const L=D.lessons||[],tag=new Map(),try_=L.map(l=>l.tryit);let cur=0;G.forEach(r=>{const t=r.tag;if(tag.has(t))return;const i=try_.indexOf(t);if(i>=0)cur=i;tag.set(t,i>=0?i:/mix/.test(t||'')?-1:cur)});
