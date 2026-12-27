@@ -98,6 +98,11 @@
   const TABS = [["home", "🌿 Tổng quan"], ["upload", "⬆️ Đăng app"], ["content", "🗂️ Giáo trình & unit"], ["hw", "📝 Bài tập"], ["images", "🖼️ Hình"], ["students", "👥 Học viên"], ["dd", "🌸 Điểm danh & thu chi"], ["report", "📊 Báo cáo học viên"], ["speak", "🎤 Chấm Speaking"], ["present", "📚 Trình chiếu"], ["zh", "🀄 Tự học tiếng Trung"], ["settings", "⚙️ Cài đặt"]];
   /* ---------- Trình chiếu (bài giảng dạng slide, gói bài .zip mở ngay trên máy cô) ---------- */
   function tPresent(body) {
+    body.append(h("div.card", { style: "padding:20px;margin-bottom:16px" },
+      h("h2", { style: "margin-top:0" }, "🎓 Lớp học"),
+      h("p", "Dạy và sửa bài ngay trên web: chọn bài theo Starters, Movers, Flyers, bấm Dạy để chiếu lên TV, bấm Sửa bài để đổi chữ, đổi hình, ẩn hoặc thêm hoạt động. Bài sửa tự lưu vào Drive của cô."),
+      h("p.small.muted", "Nội dung bài (tranh sách, lời bài nghe, audio) nằm trong thư mục LittleSprout_LopHoc trong Drive của cô, chỉ mở được bằng mật khẩu cô."),
+      h("a.btn", { href: "lop-hoc.html", target: "_blank", rel: "noopener" }, "▶ Mở Lớp học")));
     body.append(h("div.card", { style: "padding:20px" },
       h("h2", { style: "margin-top:0" }, "📚 Bài trình chiếu"),
       h("p", "Mở bài trình chiếu Flyers (Listening, Reading & Writing, Speaking) trên máy chiếu: phím mũi tên chuyển slide, R hiện đáp án, S nghe lại từng câu và cho chạy chậm."),

@@ -61,6 +61,10 @@ function doPost(e) {
   if (body.action === 'zhAi' || body.action === 'zhFilePut' || body.action === 'zhFileGet' || body.action === 'zhSpeak' || body.action === 'zhImportDrive') {
     try { return json_(body.action === 'zhAi' ? zhAi_(body) : body.action === 'zhFilePut' ? zhFilePut_(body) : body.action === 'zhSpeak' ? zhSpeak_(body) : body.action === 'zhImportDrive' ? zhImportDrive_(body) : zhFileGet_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
   }
+  // LỚP HỌC (bài giảng dạy trực tiếp trên web): đọc/ghi file trong thư mục LittleSprout_LopHoc của cô, chỉ dành cho cô, không giữ khoá chung
+  if (/^lesson[A-Za-z]+$/.test(String(body.action || ''))) {
+    try { return json_(lesson_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+  }
   // Thao tác CHỈ ĐỌC (đăng nhập, xem danh sách, báo cáo...) không giữ khoá chung -> không phải xếp hàng sau các lượt ghi
   if (READ_ONLY[body.action] === 1) {
     try { return json_(route_(body)); } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
@@ -1119,6 +1123,133 @@ function upsertRow_(key, col, val, obj) {
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ============================================================
+   LỚP HỌC · mỗi bài là 1 thư mục con trong LittleSprout_LopHoc (Drive của cô)
+   meta.json = tên bài, cấp độ (Starters/Movers/Flyers), sách; edit.json = bài cô đã sửa;
+   các file còn lại (content.js, slides.js, gói ảnh .json, audio .mp3, video .mp4) là nội dung bài.
+   Bài "nhân bản" chỉ có meta.json (+ edit.json): dùng file nội dung của bài gốc (meta.base).
+   ============================================================ */
+const LOP_FOLDER_NAME = 'LittleSprout_LopHoc';
+const LOP_MAX_B64 = 28 * 1024 * 1024;
+function lopRoot_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('LOP_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const it = DriveApp.getFoldersByName(LOP_FOLDER_NAME);
+  let f = null;
+  while (it.hasNext()) { const x = it.next(); if (!x.isTrashed()) { f = x; break; } }
+  if (!f) f = DriveApp.createFolder(LOP_FOLDER_NAME);
+  props.setProperty('LOP_FOLDER', f.getId());
+  return f;
+}
+function lopId_(v) { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{1,40}$/.test(s)) throw new Error('Mã bài không hợp lệ'); return s; }
+function lopName_(v) { const s = String(v || ''); if (!/^[A-Za-z0-9_.-]{1,80}$/.test(s) || /^\./.test(s)) throw new Error('Tên file không hợp lệ'); return s; }
+function lopLesson_(id) {
+  const it = lopRoot_().getFoldersByName(lopId_(id));
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }
+  throw new Error('Không tìm thấy bài "' + id + '" trong thư mục ' + LOP_FOLDER_NAME);
+}
+function lopFile_(folder, name) {
+  const it = folder.getFilesByName(name);
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }
+  return null;
+}
+function lopReadJson_(folder, name) {
+  const f = lopFile_(folder, name); if (!f) return null;
+  try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return null; }
+}
+function lopWrite_(folder, name, text, mime) {
+  const f = lopFile_(folder, name);
+  if (f) { f.setContent(text); return f; }
+  return folder.createFile(name, text, mime || 'application/json');
+}
+function lopCleanMeta_(m, old) {
+  const out = old || {};
+  ['title', 'level', 'book', 'sub'].forEach(function (k) { if (m[k] !== undefined) out[k] = cut_(String(m[k] || '').trim(), 120); });
+  if (m.hidden !== undefined) out.hidden = !!m.hidden;
+  return out;
+}
+function lesson_(b) {
+  const a = auth_(b);
+  if (!a || a.role !== 'teacher') throw new Error('Chỉ dành cho cô giáo');
+  switch (b.action) {
+    case 'lessonList': {
+      const out = [], it = lopRoot_().getFolders();
+      while (it.hasNext()) {
+        const f = it.next(); if (f.isTrashed()) continue;
+        const files = {}, fi = f.getFiles(); let meta = null, editedAt = 0;
+        while (fi.hasNext()) {
+          const x = fi.next(); if (x.isTrashed()) continue;
+          const n = x.getName(), t = x.getLastUpdated().getTime();
+          files[n] = { s: x.getSize(), t: t };
+          if (n === 'edit.json') editedAt = t;
+        }
+        if (!files['meta.json']) continue;
+        meta = lopReadJson_(f, 'meta.json') || {};
+        let cover = '';
+        if (meta.cover && files[meta.cover] && files[meta.cover].s < 400000) {
+          const cf = lopFile_(f, meta.cover); if (cf) { const bl = cf.getBlob(); cover = 'data:' + bl.getContentType() + ';base64,' + Utilities.base64Encode(bl.getBytes()); }
+        }
+        out.push({ id: f.getName(), meta: meta, files: files, cover: cover, editedAt: editedAt });
+      }
+      return { ok: true, list: out };
+    }
+    case 'lessonFile': {
+      const name = lopName_(b.file), f = lopFile_(lopLesson_(b.id), name);
+      if (!f) throw new Error('Thiếu file ' + name + ' trong bài ' + b.id);
+      const blob = f.getBlob();
+      if (/\.(js|json|txt|html|css)$/i.test(name)) return { ok: true, text: blob.getDataAsString('UTF-8') };
+      if (f.getSize() > 21 * 1024 * 1024) throw new Error('File ' + name + ' quá nặng (tối đa khoảng 20 MB)');
+      return { ok: true, mimeType: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
+    }
+    case 'lessonGet': {
+      return { ok: true, lesson: lopReadJson_(lopLesson_(b.id), 'edit.json') };
+    }
+    case 'lessonSave': {
+      const folder = lopLesson_(b.id);
+      if (!b.lesson || typeof b.lesson !== 'object') throw new Error('Không có dữ liệu bài');
+      const text = JSON.stringify(b.lesson);
+      if (text.length > LOP_MAX_B64) throw new Error('Bài sửa quá nặng (nhiều hình lớn). Cô bớt vài hình rồi lưu lại.');
+      const f = lopWrite_(folder, 'edit.json', text, 'application/json');
+      return { ok: true, at: f.getLastUpdated().getTime() };
+    }
+    case 'lessonMeta': {
+      const folder = lopLesson_(b.id), old = lopReadJson_(folder, 'meta.json') || {};
+      const meta = lopCleanMeta_(b.meta || {}, old);
+      lopWrite_(folder, 'meta.json', JSON.stringify(meta, null, 1), 'application/json');
+      return { ok: true, meta: meta };
+    }
+    case 'lessonNew': {
+      const m = b.meta || {}, base = lopId_(m.base);
+      const src = lopLesson_(b.from ? lopId_(b.from) : base);
+      lopLesson_(base);
+      const meta = lopCleanMeta_(m, {});
+      if (!meta.title) throw new Error('Cô đặt tên bài nhé');
+      meta.base = base; meta.created = new Date().toISOString();
+      const baseMeta = lopReadJson_(lopLesson_(base), 'meta.json') || {};
+      if (baseMeta.theme) meta.theme = baseMeta.theme;
+      const id = 'b' + Date.now().toString(36);
+      const folder = lopRoot_().createFolder(id);
+      folder.createFile('meta.json', JSON.stringify(meta, null, 1), 'application/json');
+      const ed = lopFile_(src, 'edit.json');
+      if (ed) folder.createFile('edit.json', ed.getBlob().getDataAsString('UTF-8'), 'application/json');
+      return { ok: true, id: id };
+    }
+    case 'lessonFilePut': {
+      const folder = lopLesson_(b.id), name = lopName_(b.file), data = String(b.data || ''), mime = String(b.mimeType || '');
+      if (/^(meta|edit)\.json$|\.(js|json)$/i.test(name)) throw new Error('Không ghi đè được file này');
+      if (!/^(video\/(mp4|webm|quicktime)|audio\/[\w.+-]+|image\/(jpeg|png|webp))$/.test(mime)) throw new Error('Chỉ nhận video, âm thanh hoặc ảnh');
+      if (data.length < 100) throw new Error('Không nhận được dữ liệu file');
+      if (data.length > LOP_MAX_B64) throw new Error('File quá nặng (tối đa khoảng 20 MB)');
+      const old = folder.getFilesByName(name);
+      while (old.hasNext()) old.next().setTrashed(true);
+      const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), mime, name));
+      return { ok: true, t: f.getLastUpdated().getTime(), s: f.getSize() };
+    }
+  }
+  throw new Error('Thao tác không hợp lệ: ' + b.action);
 }
 
 /** Chạy hàm này 1 lần trong trình soạn Apps Script để cấp quyền và tạo sẵn các trang tính. */
