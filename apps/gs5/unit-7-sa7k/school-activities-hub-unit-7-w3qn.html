@@ -229,6 +229,12 @@ table.t th{background:var(--lav);font-family:'Baloo 2',sans-serif}
 .pmodes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .pm{display:flex;flex-direction:column;align-items:center}.pm h3{font-size:22px;line-height:1.15}
 
+.passage{display:flex;gap:14px;align-items:center;background:var(--lemon);border-radius:18px;padding:12px 16px;margin:6px 0 14px;font-size:18px;line-height:1.6}
+.passage .ppic{width:96px;height:96px;flex:none}.passage .ppic img,.passage .ppic svg{width:100%;height:100%;object-fit:contain}
+.passage b{display:block;font-family:'Baloo 2',sans-serif;font-size:20px}
+.fillbox input.long{flex:1 1 100%;min-width:0;width:100%}
+@media (max-width:600px){.passage{flex-direction:column;align-items:flex-start;font-size:16px}.passage .ppic{width:72px;height:72px;align-self:center}}
+
 /* ===== Game ===== */
 .gmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .gcard{border-radius:24px;padding:16px;text-align:center;border:3px solid #fff;box-shadow:var(--sh);cursor:pointer}
@@ -691,7 +697,7 @@ const VMODES={
   vpic:{types:['pic','tf']},vctx:{types:['ctx','col']},vtype:{types:['miss','scr']},vtyp:{types:['ty','tv']},vodd:{types:['odd']},
   venvi:{n:VOCAB.length*2},vsort:{n:1},vmatch:{n:4}
 };
-const modeLen=m=>(VMODES[m]&&VMODES[m].n)||CFG.qPerRound;
+const modeLen=m=>(VMODES[m]&&VMODES[m].n)||(GMODES[m]&&GMODES[m].n)||CFG.qPerRound;
 /* Từ vựng tổng hợp: xoay vòng đủ các dạng, không lặp từ */
 function vocabSet(n){
   const order=shuffle(Object.keys(VTYPES)),used={},out=[];
@@ -766,19 +772,152 @@ function gTF(){
   return {type:'mc',opts:['Đúng ✔','Sai ✘'],ans:ok?0:1,key:'g:tf',mode:'g',stem:'Câu này ĐÚNG hay SAI ngữ pháp?',main:ok?good:bad,short:true,speak:good,
     why:ok?'Đúng rồi! '+why:'Câu sai. Câu đúng là: "'+good+'" — '+why};
 }
-function grammarPool(){return [gAux,gLikes,gIng,gReply,gWhyAux,gThink,gWhyReply,gFillAux,gFillWhy,gFillThink,gFillIng,orderQ,orderQ,gTF,gTF]}
-function grammarSet(n){
-  const gens=shuffle(grammarPool()),out=[],seen={};
-  for(let i=0;i<gens.length&&out.length<n;i++){const q=gens[i]();const k=q.key+'|'+q.main+'|'+(q.target||'');if(seen[k])continue;seen[k]=1;out.push(q)}
+/* ----- NGỮ PHÁP · các bài luyện riêng (cùng khuôn với Unit 6) ----- */
+const VN_S={I:'tôi',you:'bạn',we:'chúng tôi',they:'họ',he:'anh ấy',she:'cô ấy',Nam:'Nam',Mai:'Mai'};
+const VN_W={fun:'vui',interesting:'thú vị',useful:'hữu ích',group:'tốt cho hoạt động nhóm'};
+const vnS=s=>VN_S[s]||VN_S[s.toLowerCase()];
+const S1=['I','you','we','they','he','she','Nam','Mai'];
+/* một câu hoàn chỉnh: tiếng Anh, tiếng Việt */
+const mkWhat=s=>({en:'What school activity '+(isThird(s)?'does':'do')+' '+s+' like?',vi:cap(vnS(s))+' thích hoạt động nào ở trường?'});
+const mkLike=(s,a)=>({en:cap(s)+' '+(isThird(s)?'likes':'like')+' '+a.ing+'.',vi:cap(vnS(s))+' thích '+a.vi+'.'});
+const mkWhy=(s,a)=>({en:'Why '+(isThird(s)?'does':'do')+' '+s+' like '+a.ing+'?',vi:'Tại sao '+vnS(s)+' thích '+a.vi+'?'});
+const mkBec=(s,w)=>({en:'Because '+s+' '+(isThird(s)?'thinks':'think')+" it's "+w.en+'.',vi:'Bởi vì '+vnS(s)+' nghĩ nó '+VN_W[w.id]+'.'});
+const ruleOf=s=>isThird(s)?'"'+s+'" là ngôi thứ ba số ít: does, likes, thinks.':'"'+s+'" đi với do, like, think.';
+/* Fill in the Blank thêm */
+function gFillLike(){const s=pick(S1),a=pick(ACT),c=isThird(s)?'likes':'like';return {type:'fill',key:'g:filllike',mode:'g',stem:'Fill in the Blank: điền dạng đúng của động từ trong ngoặc.',main:cap(s)+' ____ '+a.ing+'. (like)',accept:[c],hintBase:c,speak:mkLike(s,a).en,why:ruleOf(s)}}
+function gFillBec(){const s=pick(QSUB.slice(1)),a=pick(ACT),w=pick(WHY),A=low(ansOf(s)),b=mkBec(A,w).en;return {type:'fill',key:'g:fillbec',mode:'g',stem:'Fill in the Blank: gõ từ mở đầu câu trả lời cho "Why".',main:mkWhy(s,a).en+' ____ '+b.slice(8),accept:['because'],hintBase:'because',speak:b,why:'Hỏi "Why ...?" thì trả lời bắt đầu bằng "Because ...".'}}
+function gFillIts(){const s=pick(['I','we','they','he','she']),w=pick(WHY),b=mkBec(s,w).en;return {type:'fill',key:'g:fillits',mode:'g',stem:'Fill in the Blank: gõ phần còn thiếu (nghĩa là "nó thì").',main:b.replace("it's",'____'),accept:["it's",'it is'],hintBase:"it's",speak:b,why:'Mẫu câu: think / thinks + it\'s + tính từ. (it\'s = it is)'}}
+/* Dialogue: chọn câu hỏi cho câu trả lời */
+function gAsk(){
+  const s=pick(['they','he','she']),o=s==='he'?'she':'he',a=pick(ACT),w=pick(WHY),t=isThird(s),wx=t?'do':'does',bec=Math.random()<.5;
+  const good=bec?mkWhy(s,a).en:mkWhat(s).en;
+  const bad=bec?[mkWhat(s).en,'Why '+wx+' '+s+' like '+a.ing+'?',mkWhy(o,a).en]:[mkWhy(s,a).en,'What school activity '+wx+' '+s+' like?',mkWhat(o).en];
+  return mcq(good,bad,{key:'g:ask',mode:'g',stem:'Dialogue: chọn CÂU HỎI đúng cho câu trả lời này.',main:bec?mkBec(s,w).en:mkLike(s,a).en,speak:good,
+    why:(bec?'"Because ..." trả lời cho câu hỏi "Why ...?". ':'Câu trả lời nói về hoạt động nên hỏi "What school activity ...?". ')+ruleOf(s)});
+}
+/* Error Detective: tìm phần sai */
+function gErr(){
+  const s=pick(QSUB),t=isThird(s),a=pick(ACT),f=ACTV[a.id],w=pick(WHY),k=pick(['what','like','ing','why','think','its']),l=t?'likes':'like';let seg,bad,r,why;
+  if(k==='what'){r=mkWhat(s);seg=['What school activity',t?'do':'does',s,'like?'];bad=1;why=ruleOf(s)}
+  else if(k==='like'){r=mkLike(s,a);seg=[cap(s),t?'like':'likes',f.ing,f.o+'.'];bad=1;why=ruleOf(s)}
+  else if(k==='ing'){r=mkLike(s,a);seg=[cap(s),l,f.v,f.o+'.'];bad=2;why='Sau "like" dùng V-ing: '+f.v+' → '+f.ing+'.'}
+  else if(k==='why'){r=mkWhy(s,a);seg=['Why',t?'do':'does',s,'like '+a.ing+'?'];bad=1;why=ruleOf(s)}
+  else if(k==='think'){r=mkBec(s,w);seg=['Because',s,t?'think':'thinks',"it's "+w.en+'.'];bad=2;why=ruleOf(s)}
+  else{r=mkBec(s,w);seg=['Because',s,t?'thinks':'think',w.en+'.'];bad=3;why='Thiếu "it\'s" trước tính từ.'}
+  return {type:'mc',keep:true,opts:seg,ans:bad,key:'g:err:'+k,mode:'g',stem:'Error Detective: phần nào SAI? (Nghĩa của câu: '+r.vi+')',main:seg.join(' '),speak:r.en,why:why+' Câu đúng: "'+r.en+'"'};
+}
+/* Picture Sentence: hình nào câu nấy */
+const PIC_S={projects:'he',books:'she',games:'he',maths:'she',fun:'he',interesting:'she',useful:'he',group:'they'};
+function gPicA(a){
+  const s=PIC_S[a.id],good=mkLike(s,a).en,o=sample(ACT.filter(x=>x!==a),2),f=ACTV[a.id];
+  return mcq(good,[mkLike(s,o[0]).en,mkLike(s,o[1]).en,cap(s)+' like '+a.ing+'.'],{key:'g:pic:'+a.id,mode:'g',stem:'Picture Sentence: nhìn hình, chọn câu đúng.',img:a.id,main:'',speak:good,why:'Hình là "'+a.en+'". '+ruleOf(s)});
+}
+function gPicTF(a){
+  const s=PIC_S[a.id],ok=Math.random()<.5,x=ok?a:pick(ACT.filter(y=>y!==a)),r=mkLike(s,a).en;
+  return {type:'mc',opts:['True','False'],ans:ok?0:1,key:'g:pictf:'+a.id,mode:'g',stem:'True or False: câu này có đúng với hình không?',img:a.id,main:mkLike(s,x).en,speak:r,why:'Câu đúng với hình: "'+r+'"'};
+}
+function gPicW(w){
+  const s=PIC_S[w.id],t=isThird(s),good=mkBec(s,w).en;
+  return mcq(good,['Because '+s+' '+(t?'think':'thinks')+" it's "+w.en+'.','Because '+s+' '+(t?'thinks':'think')+' '+w.en+'.','Because '+s+' '+(t?'likes':'like')+" it's "+w.en+'.'],{key:'g:picw:'+w.id,mode:'g',stem:'Picture Sentence: chọn câu nêu lý do viết ĐÚNG.',img:w.id,main:'',speak:good,why:'Mẫu câu: Because + S + think / thinks + it\'s + tính từ. '+ruleOf(s)});
+}
+/* Type the Sentence */
+function typQ(k,r,cue){
+  const acc=[r.en];if(/it's/.test(r.en))acc.push(r.en.replace("it's",'it is'),r.en.replace("it's","that it's"),r.en.replace("it's",'that it is'));
+  return {type:'fill',long:true,key:'g:typ:'+k,mode:'g',stem:cue?'Type the Sentence: viết thành câu hoàn chỉnh.':'Type the Sentence: viết câu này bằng tiếng Anh.',main:cue||r.vi,accept:acc,hintBase:r.en,speak:r.en,why:'Câu đúng: "'+r.en+'"'+(cue?' ('+r.vi+')':'')};
+}
+function gTyp(){
+  const s=pick(S1.slice(1)),a=pick(ACT),w=pick(WHY),k=pick(['what','like','why','bec','clike','cbec']);
+  if(k==='what')return typQ(k,mkWhat(s));if(k==='like')return typQ(k,mkLike(s,a));if(k==='why')return typQ(k,mkWhy(s,a));if(k==='bec')return typQ(k,mkBec(s,w));
+  if(k==='clike')return typQ(k,mkLike(s,a),cap(s)+' / like / '+a.en);
+  return typQ(k,mkBec(s,w),'Because / '+s+' / think / it\'s / '+w.en);
+}
+/* Match the Halves: mỗi chủ ngữ và loại câu hỏi chỉ có một câu trả lời hợp lý */
+function gHalf(k){
+  const subs=['you','they',pick(['he','Nam']),pick(['she','Mai'])],all=[];
+  subs.forEach(s=>{const A=ansOf(s),a=pick(ACT);all.push([mkWhat(s).en,mkLike(A,a).en],[mkWhy(s,pick(ACT)).en,mkBec(low(A),pick(WHY)).en])});
+  const L=sample(all,5),R=shuffle(L);
+  return {type:'match',key:'g:half:'+k,mode:'g',stem:'Match the Halves: nối câu hỏi với câu trả lời. Nối đúng thì ô biến mất!',main:'',L:L.map(p=>({word:p[0]})),R:R.map(p=>p[1]),pair:L.map(p=>R.indexOf(p)),show:L.map(p=>p[0]+' → '+p[1]).join(' | '),why:'What school activity ...? → S + like(s) + V-ing. · Why ...? → Because ... (Nam → He, Mai → She, you → I)'};
+}
+function sortQ(key,stem,cols,its,why){its=shuffle(its);return {type:'sort',key:key,mode:'g',stem:stem,main:'',cols:cols,items:its,show:cols.map((c,i)=>c.word+': '+its.filter(x=>x.c===i).map(x=>x.t).join(' / ')).join(' · '),why:why}}
+function gStruct(){
+  const Q=sample(S1.slice(1),5),its=[];
+  its.push({t:mkWhat(Q[0]).en,c:0},{t:mkWhy(Q[1],pick(ACT)).en,c:0},{t:mkWhat(Q[2]).en,c:0});
+  sample(S1,3).forEach((s,i)=>its.push({t:mkLike(s,sample(ACT,1)[0]).en,c:1}));
+  sample(WHY,3).forEach((w,i)=>its.push({t:mkBec(low(['I','he','she'][i]),w).en,c:2}));
+  return sortQ('g:struct','Sort by Structure: chạm một câu rồi chạm cột đúng (9 câu).',[{word:'Câu hỏi',vi:'What ...? · Why ...?'},{word:'Hoạt động',vi:'S + like(s) + V-ing'},{word:'Lý do',vi:"Because ... it's ..."}],its,'Câu hỏi có dấu "?". Nói hoạt động: like / likes + V-ing. Nêu lý do: Because ...');
+}
+function gDo(){
+  return sortQ('g:do','Sort: chủ ngữ nào đi với do, chủ ngữ nào đi với does? (10 ô)',[{word:'do',vi:'like · think'},{word:'does',vi:'likes · thinks'}],
+    ['I','you','we','they','Nam and Mai'].map(t=>({t:t,c:0})).concat(['he','she','Nam','Mai','my close friend'].map(t=>({t:t,c:1}))),'do: I, you, we, they, hai người trở lên. does: he, she, một người.');
+}
+/* Reading Corner */
+const READ=[
+ {pt:'Mai and Nam',img:'books',p:"Hi, I'm Mai. I'm in Class 5B. At school, I like reading books. I read books in the school library every day. I like it because I think it's interesting. Nam is my close friend. He likes solving maths problems because he thinks it's useful.",q:[
+  ['What school activity does Mai like?','She likes reading books.',['She likes playing games.','She likes doing projects.','She likes solving maths problems.'],'"At school, I like reading books."'],
+  ['Why does Mai like it?',"Because she thinks it's interesting.",["Because she thinks it's useful.","Because she thinks it's fun.","Because she thinks it's good for group work."],'"... because I think it\'s interesting."'],
+  ['Nam is Mai\'s close friend.','True',['False'],'"Nam is my close friend."'],
+  ['What school activity does Nam like?','He likes solving maths problems.',['He likes reading books.','He likes playing games.','He likes doing projects.'],'"He likes solving maths problems ..."'],
+  ['Nam thinks solving maths problems is fun.','False',['True'],'Nam nghĩ nó hữu ích: "he thinks it\'s useful".']]},
+ {pt:'My class',img:'group',p:"My name's Linda. My friends and I like doing projects at school. We work together every week. We like doing projects because we think it's good for group work. Tom is in my class. He likes playing games because he thinks it's fun.",q:[
+  ['What school activity do Linda and her friends like?','They like doing projects.',['They like playing games.','They like reading books.','They like solving maths problems.'],'"My friends and I like doing projects at school."'],
+  ['Why do they like it?',"Because they think it's good for group work.",["Because they think it's fun.","Because they think it's interesting.","Because they think it's useful."],'"... because we think it\'s good for group work."'],
+  ['Linda and her friends work together every week.','True',['False'],'"We work together every week."'],
+  ['What school activity does Tom like?','He likes playing games.',['He likes doing projects.','He likes reading books.','He likes solving maths problems.'],'"He likes playing games ..."'],
+  ['Tom likes playing games because he thinks it\'s useful.','False',['True'],'Tom nghĩ nó vui: "he thinks it\'s fun".']]},
+ {pt:'Ben and Lan',img:'footballer',p:"This is Ben. He is ten years old. He likes playing games at school because he thinks it's fun. He wants to be a footballer. Lan is Ben's close friend. She likes solving maths problems because she thinks it's interesting. She wants to be a scientist.",q:[
+  ['Why does Ben like playing games?',"Because he thinks it's fun.",["Because he thinks it's useful.","Because he thinks it's interesting.","Because he thinks it's good for group work."],'"... because he thinks it\'s fun."'],
+  ['What does Ben want to be?','a footballer',['a scientist','a teacher','a world chess champion'],'"He wants to be a footballer."'],
+  ['Lan likes reading books.','False',['True'],'"She likes solving maths problems ..."'],
+  ['Why does Lan like solving maths problems?',"Because she thinks it's interesting.",["Because she thinks it's fun.","Because she thinks it's useful.","Because she thinks it's good for group work."],'"... because she thinks it\'s interesting."'],
+  ['Lan wants to be a scientist.','True',['False'],'"She wants to be a scientist."']]}
+];
+let lastRead=-1;
+function gRead(r,i){const R=READ[r],q=R.q[i],o={key:'g:read:'+r+':'+i,mode:'g',stem:'Reading Corner: đọc đoạn văn rồi '+(q[2].length===1?'chọn True hoặc False.':'chọn câu trả lời đúng.'),passage:R.p,pt:R.pt,pimg:R.img,main:q[0],why:'Trong bài: '+q[3]};
+  return q[2].length===1?Object.assign({type:'mc',keep:true,opts:['True','False'],ans:q[1]==='True'?0:1},o):mcq(q[1],q[2],o)}
+const readAll=()=>[].concat.apply([],READ.map((R,r)=>R.q.map((q,i)=>()=>gRead(r,i))));
+/* câu sắp xếp theo loại: q1, a1 (Bài 1) · q2, a2 (Bài 2) */
+const ordOf=ts=>()=>{let q;do{q=orderQ()}while(ts.indexOf(q.key.split(':')[2])<0);return q};
+const GTYPES={
+  form:()=>[gAux,gLikes,gIng,gWhyAux,gThink,gTF],fill:()=>[gFillAux,gFillWhy,gFillThink,gFillIng,gFillLike,gFillBec,gFillIts],
+  ord:()=>[orderQ],dlg:()=>[gReply,gWhyReply,gAsk],err:()=>[gErr],pic:()=>each(gPicA,ACT).concat(each(gPicTF,ACT),each(gPicW,WHY)),typ:()=>[gTyp],read:readAll
+};
+const GMODES={
+  gform:{types:['form']},gfill:{types:['fill']},gord:{types:['ord','dlg']},gerr:{types:['err']},gpic:{types:['pic']},gtyp:{types:['typ']},
+  gwhy:{gens:()=>[gWhyAux,gThink,gWhyReply,gFillWhy,gFillThink,gFillBec,gFillIts,ordOf(['q2','a2'])]},
+  ghalf:{n:3},gstruct:{n:1},gdo:{n:1},gread:{n:5},m20:{n:20},m1:{},m2:{}
+};
+const qKey=q=>q.key+'|'+q.main+'|'+(q.target||'')+'|'+(q.img||'');
+/* xoay vòng qua các nhóm câu hỏi, không lặp câu */
+function rotate(groups,n,seen){
+  const out=[];seen=seen||{};let gs=shuffle(groups);
+  for(let i=0;out.length<n&&i<n*30;i++){const q=pick(gs[i%gs.length])(),k=qKey(q);if(seen[k])continue;seen[k]=1;out.push(q)}
   return out;
+}
+function grammarSet(n){return rotate(Object.keys(GTYPES).map(t=>GTYPES[t]()),n)}
+const weave=(a,b)=>{const o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o};
+/* câu từ vựng chỉ xoay quanh một nhóm từ */
+function vocabOf(list,n){const seen={},out=[];const fs=[pPic,vVi,vEn,pMiss,pTyVi,pTF];const ws=shuffle(list),ft=shuffle(fs);
+  for(let i=0;out.length<n&&i<60;i++){const q=ft[i%ft.length](ws[i%ws.length]),k=q.vid+q.stem;if(seen[k])continue;seen[k]=1;out.push(q)}return out}
+function grammarModeSet(m){
+  if(m==='ghalf')return [0,1,2].map(gHalf);
+  if(m==='gstruct')return [gStruct()];
+  if(m==='gdo')return [gDo()];
+  if(m==='gread'){let r;do{r=Math.floor(Math.random()*READ.length)}while(r===lastRead);lastRead=r;return READ[r].q.map((q,i)=>gRead(r,i))}
+  if(m==='m1')return weave(vocabOf(ACT.concat(EXTRA),5),rotate([[gAux,gFillAux],[gLikes,gFillLike],[gIng,gFillIng],[gReply],[ordOf(['q1','a1'])]],5));
+  if(m==='m2')return weave(vocabOf(WHY,5),rotate([[gWhyAux,gFillWhy],[gThink,gFillThink],[gWhyReply],[gFillBec,gFillIts],[ordOf(['q2','a2'])]],5));
+  if(m==='m20')return weave(vocabSet(8).concat([pMatch(0),pSort()]),grammarSet(8).concat([gHalf(0),gStruct()]));
+  const M=GMODES[m],n=modeLen(m);
+  if(m==='gpic')return shuffle(GTYPES.pic()).slice(0,n).map(f=>f());
+  return rotate(M.gens?M.gens().map(f=>[f]):[].concat.apply([],M.types.map(t=>GTYPES[t]().map(f=>[f]))),n);
 }
 function buildSet(mode,n){
   if(mode==='v')return vocabSet(n);
   if(VMODES[mode])return vocabModeSet(mode);
   if(mode==='g')return grammarSet(n);
-  const h=Math.floor(n/2),v=vocabSet(h),g=grammarSet(n-h),out=[];
-  for(let i=0;i<Math.max(v.length,g.length);i++){if(v[i])out.push(v[i]);if(g[i])out.push(g[i])}
-  return out;
+  if(GMODES[mode])return grammarModeSet(mode);
+  /* Mix: xen kẽ từ vựng và ngữ pháp, có thêm một câu nối từ và một câu nối hỏi đáp */
+  const h=Math.floor(n/2);
+  return weave(vocabSet(h-1).concat([pMatch(0)]),grammarSet(n-h-1).concat([gHalf(0)]));
 }
 /* câu hỏi cho GAME: chỉ lấy dạng trắc nghiệm có đáp án ngắn (hiện trên bảng chuột) */
 function gameSet(round,n){
@@ -966,13 +1105,29 @@ const PTABS=[
     ['vodd','l','Odd One Out','Tìm từ khác nhóm: hoạt động, lý do hay người?',()=>pic('useful')],
     ['vsort','x','Sort: Activities · Reasons · People','Xếp 12 từ có hình vào đúng 3 nhóm.',()=>pic('group')],
     ['vmatch','g','Matching: Hình · Từ ⇔ Nghĩa','Nối hình và từ với nghĩa tiếng Việt. Nối đúng thì ô biến mất.',()=>pic('friend')]]},
-  {id:'g',name:'Ngữ pháp',cards:[['g','g','Ngữ pháp','do / does, like / likes, think / thinks',()=>mascot('think')]]},
-  {id:'x',name:'Mix',cards:[['x','x','Mix','Trộn cả từ vựng và ngữ pháp',()=>pic('fun')]]}
+  {id:'g',name:'Ngữ pháp',cards:[
+    ['g','g','Ngữ pháp tổng hợp','Trộn tất cả dạng bài ngữ pháp.',()=>mascot('think')],
+    ['gform','v','Choose the Correct Form','do / does, like / likes, V-ing, think / thinks.',()=>pic('projects')],
+    ['gwhy','l','Why? — Because…','Hỏi và nêu lý do: Because he thinks it\'s useful.',()=>pic('useful')],
+    ['gfill','p','Fill in the Blank','Gõ từ còn thiếu: do, does, likes, reading, because…',()=>pic('maths')],
+    ['gord','x','Word Order · Dialogue','Sắp xếp từ thành câu, chọn câu hỏi và câu đáp phù hợp.',()=>pic('friend')],
+    ['gerr','g','Error Detective','Tìm phần sai trong câu và xem cách sửa.',()=>pic('interesting')],
+    ['gpic','u','Picture Sentence · True/False','Nhìn hình, chọn câu đúng, hoặc đúng/sai.',()=>pic('games')],
+    ['gtyp','p','Type the Sentence','Gõ cả câu hỏi, câu trả lời và câu dịch. Có nút Gợi ý.',()=>pic('scientist')],
+    ['ghalf','v','Match the Halves','Nối câu hỏi với câu trả lời. Nối đúng thì ô biến mất.',()=>pic('group')],
+    ['gstruct','x','Sort by Structure','Xếp 9 câu vào cột Câu hỏi · Hoạt động · Lý do.',()=>pic('activity')],
+    ['gdo','l','Sort: do hay does?','Xếp 10 chủ ngữ vào đúng cột do hoặc does.',()=>pic('footballer')],
+    ['gread','u','Reading Corner','Đọc một đoạn văn ngắn có hình rồi trả lời 5 câu.',()=>pic('books')]]},
+  {id:'x',name:'Mix',cards:[
+    ['x','x','Mixed Practice','Trộn xen kẽ từ vựng và ngữ pháp, có cả nối cặp.',()=>pic('fun')],
+    ['m1','v','Mix Bài 1: Hoạt động yêu thích','Từ về hoạt động + What school activity do / does…?',()=>pic('games')],
+    ['m2','l','Mix Bài 2: Lý do thích','Từ về lý do + Why…? Because…',()=>pic('useful')],
+    ['m20','g','Thử thách 20 câu','Đủ mọi dạng: chọn, gõ, xếp nhóm, nối cặp, tìm lỗi.',()=>pic('chess')]]}
 ];
 function pMenu(){
   const tab=PTABS.filter(t=>t.id===P.tab)[0]||PTABS[0];
   const m=c=>{const b=S.best['p'+c[0]],n=modeLen(c[0]);return '<button class="pm '+c[1]+'" data-act="pstart" data-m="'+c[0]+'"><span class="big">'+c[4]()+'</span><h3>'+c[2]+'</h3><div class="sub">'+c[3]+'</div><div class="stars">'+(b!=null?stars(b):'☆☆☆')+'</div><div class="best">'+(b!=null?'Điểm cao nhất: '+Math.round(b*n)+'/'+n:'Chưa làm lượt nào')+'</div></button>'};
-  return '<section class="card pop"><h2>Practice</h2><p class="sub">Mỗi lượt khoảng '+CFG.qPerRound+' câu (riêng Anh ⇔ Việt: '+modeLen('venvi')+' câu, đủ mọi từ). Chọn đáp án rồi nhấn "Kiểm tra" (hoặc Enter). Có thể bấm số câu để nhảy tới câu bất kỳ. Làm đúng nhận xu để chơi game!</p></section>'+
+  return '<section class="card pop"><h2>Practice</h2><p class="sub">Mỗi lượt khoảng '+CFG.qPerRound+' câu (riêng Anh ⇔ Việt '+modeLen('venvi')+' câu, Thử thách 20 câu). Chọn đáp án rồi nhấn "Kiểm tra" (hoặc Enter). Có thể bấm số câu để nhảy tới câu bất kỳ. Làm đúng nhận xu để chơi game!</p></section>'+
     '<div class="tabs ptabs">'+PTABS.map(t=>'<button class="tab '+(t.id===tab.id?'on':'')+'" data-act="ptab" data-t="'+t.id+'">'+t.name+'</button>').join('')+'</div>'+
     '<div class="pmodes pop">'+tab.cards.map(m).join('')+'</div>';
 }
@@ -1008,11 +1163,11 @@ function pQuiz(){
     }).join('')+'</div>';
   }else if(q.type==='fill'){
     const h=P.hints[P.i]||0;
-    body='<div class="fillbox"><input id="fillIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ đáp án..." value="'+esc(P.fillVal)+'" '+(ans?'disabled class="'+(r.ok?'ok':'bad')+'"':'')+'>'+
+    body='<div class="fillbox"><input id="fillIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ đáp án..." value="'+esc(P.fillVal)+'" '+(ans?'disabled ':'')+'class="'+(q.long?'long ':'')+(ans?(r.ok?'ok':'bad'):'')+'">'+
       (ans?'':'<button class="btn sm lemon" data-act="qhint">💡 Gợi ý</button>')+'</div>'+(h>0&&!ans?'<div class="hintline">'+esc(hintText(q.hintBase,h))+'</div>':'');
   }else if(q.type==='sort'){
-    const chip=(it,k,act,c)=>'<button class="chip2 '+c+'" data-act="'+act+'" data-k="'+k+'"><span class="cart">'+pic(it.id)+'</span>'+esc(it.t)+'</button>';
-    body='<div class="sortcols">'+q.cols.map((c,ci)=>'<div class="scol '+(P.pk!=null?'ready':'')+'" data-act="scol" data-c="'+ci+'"><div class="shead">'+c.word+'<small>'+c.vi+'</small></div><div class="sdrop">'+
+    const chip=(it,k,act,c)=>'<button class="chip2 '+c+'" data-act="'+act+'" data-k="'+k+'">'+(it.id?'<span class="cart">'+pic(it.id)+'</span>':'')+esc(it.t)+'</button>';
+    body='<div class="sortcols" style="grid-template-columns:repeat('+q.cols.length+',minmax(0,1fr))">'+q.cols.map((c,ci)=>'<div class="scol '+(P.pk!=null?'ready':'')+'" data-act="scol" data-c="'+ci+'"><div class="shead">'+c.word+'<small>'+c.vi+'</small></div><div class="sdrop">'+
       (q.items.map((it,k)=>P.map[k]===ci?chip(it,k,'sback',ans?(it.c===ci?'ok':'bad'):''):'').join('')||'<span class="sph">Chạm vào đây để thả</span>')+'</div></div>').join('')+'</div>'+
       (ans?'':'<div class="spool">'+(q.items.map((it,k)=>P.map[k]!=null?'':chip(it,k,'spick',P.pk===k?'sel':'')).join('')||'<span class="sub">Đã xếp hết các ô. Bấm Kiểm tra nhé!</span>')+'</div>');
   }else if(q.type==='match'){
@@ -1036,6 +1191,7 @@ function pQuiz(){
   }
   const act=ans?'':'<div style="margin-top:14px" class="row"><button class="btn mint" data-act="qcheck">Kiểm tra ✔</button><span class="sub" style="margin:0">hoặc nhấn Enter</span></div>';
   const card='<section class="card qcard pop '+(ans?'locked':'')+'"><div class="qstem">'+esc(q.stem)+'</div>'+
+    (q.passage?'<div class="passage"><span class="ppic">'+pic(q.pimg)+'</span><div><b>'+esc(q.pt)+'</b>'+esc(q.passage)+'</div></div>':'')+
     (q.img?'<div class="qpic">'+pic(q.img)+'</div>':'')+(q.main?'<div class="qmain">'+mainHtml(q)+'</div>':'')+body+act+fb+'</section>';
   return top+card;
 }
@@ -1140,7 +1296,7 @@ function pResult(){
 H.pagain=()=>startPractice(P.mode);
 H.pfix=()=>{
   const wrong=P.qs.filter((q,k)=>!(P.res[k]&&P.res[k].ok)).map(q=>{
-    const c=Object.assign({},q);if(c.type==='mc'){const t=c.opts[c.ans];c.opts=shuffle(c.opts);c.ans=c.opts.indexOf(t)}if(c.type==='order')c.tiles=shuffle(c.tiles);return c});
+    const c=Object.assign({},q);if(c.type==='mc'&&!c.keep){const t=c.opts[c.ans];c.opts=shuffle(c.opts);c.ans=c.opts.indexOf(t)}if(c.type==='order')c.tiles=shuffle(c.tiles);return c});
   startPractice(P.mode,wrong,true);
 };
 
