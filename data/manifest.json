@@ -206,6 +206,14 @@
         {
           "id": "unit-9-s9dm",
           "name": "UNIT 9"
+        },
+        {
+          "id": "unit-10-h4sh",
+          "name": "UNIT 10"
+        },
+        {
+          "id": "unit-11-m7hm",
+          "name": "UNIT 11"
         }
       ]
     },
@@ -954,6 +962,26 @@
       "kind": "app",
       "desc": "",
       "added": "2026-12-27T14:45:00.000Z"
+    },
+    {
+      "id": "global-success-4-unit-10-k3wz",
+      "title": "Global Success 4 – Unit 10 · Our summer holidays",
+      "cur": "gs4",
+      "unit": "unit-10-h4sh",
+      "file": "apps/gs4/unit-10-h4sh/global-success-4-unit-10-k3wz.html",
+      "kind": "app",
+      "desc": "",
+      "added": "2026-12-27T14:49:00.000Z"
+    },
+    {
+      "id": "global-success-4-unit-11-p6ye",
+      "title": "Global Success 4 – Unit 11 · My home",
+      "cur": "gs4",
+      "unit": "unit-11-m7hm",
+      "file": "apps/gs4/unit-11-m7hm/global-success-4-unit-11-p6ye.html",
+      "kind": "app",
+      "desc": "",
+      "added": "2026-12-27T14:49:00.000Z"
     },
     {
       "id": "global-5-review-vocab-g500",
