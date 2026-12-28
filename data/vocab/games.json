@@ -374,6 +374,57 @@
    "v": "20261228a"
   },
   {
+   "id": "magic-bakery",
+   "title": "Magic Bakery – Tiệm Bánh Thần Kỳ",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Khách tới đặt bánh mà quên mất từ cần nói. Trả lời đúng câu hỏi từ vựng thì được chạm vào bánh để nướng, hình bí ẩn hiện rõ dần; trả lời sai thì lớp bánh bị cháy. Đoán càng sớm càng nhiều sao. Có 16 kiểu làm bánh khác nhau (cán bột, rắc kẹo, sô-cô-la chảy, chuột đói…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/magic-bakery.html",
+   "posterImg": "apps/vocab-games/img/magic-bakery.webp",
+   "icon": "🧁",
+   "color": "peach",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228b"
+  },
+  {
+   "id": "deep-sea-submarine",
+   "title": "Deep Sea Submarine – Tàu Ngầm Đáy Biển",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Lái tàu ngầm lặn xuống biển, chọn một hang rồi trả lời đúng câu hỏi từ vựng để sạc từng ngọn đèn và soi ra hình bí mật. Dùng càng ít đèn mà đoán được càng nhiều sao. Có 16 vùng biển, mỗi vùng một cách hiện hình khác nhau (vườn ngọc trai, bạch tuộc ôm hình, xoáy nước, rương kho báu…). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/deep-sea-submarine.html",
+   "posterImg": "apps/vocab-games/img/deep-sea-submarine.webp",
+   "icon": "🤿",
+   "color": "ocean",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228b"
+  },
+  {
+   "id": "time-machine",
+   "title": "Time Machine – Máy Thời Gian",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Hình bí ẩn bị lạc về một năm xa xôi. Trả lời đúng câu hỏi từ vựng để cỗ máy nhảy dần về hôm nay và hình rõ dần; chọn Super jump thì câu khó hơn nhưng nhảy được 2 bước. Dùng càng ít pin càng nhiều sao. Có 18 thời đại khác nhau (khủng long, Ai Cập, cướp biển, disco, tương lai…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/time-machine.html",
+   "posterImg": "apps/vocab-games/img/time-machine.webp",
+   "icon": "🕰️",
+   "color": "plum",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228b"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",

@@ -91,3 +91,10 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 - haunted-house-candles.html (Haunted House Candles – Nhà Ma Soi Đèn): trả lời đúng thì thắp một cây nến, 15 căn phòng, 3 mức chơi.
   Câu hỏi phụ (mở cửa / lau mực / thắp nến) tự lấy từ của bài đang chơi và không hỏi trúng từ đang giấu; ⚙️ Options có "Words in the questions" để đổi sang danh sách cô tự viết.
   File ở đây là bản đã nối kho từ; bản gốc ở thư mục làm việc của Claude, vá bằng website-vocab/patch_vocab.py. Sửa game thì sửa bản gốc rồi vá lại.
+
+3 GAME TỪ VỰNG ĐOÁN HÌNH, đợt 2 (28/12/2026), "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
+- magic-bakery.html (Magic Bakery – Tiệm Bánh Thần Kỳ): trả lời đúng thì chạm bánh để nướng, hình rõ dần, 16 kiểu vòng, 5/8/10/12 bước.
+- deep-sea-submarine.html (Deep Sea Submarine – Tàu Ngầm Đáy Biển): trả lời đúng thì sạc một ngọn đèn, 16 vùng biển, 3 mức chơi.
+- time-machine.html (Time Machine – Máy Thời Gian): trả lời đúng thì máy nhảy về gần hôm nay, 18 thời đại, 5/8/10/12 cục pin, có Super jump.
+  Câu hỏi phụ lấy từ của bài đang chơi, không hỏi trúng từ đang giấu; đổi sang danh sách của cô ở ⚙️ Options → "Words in the questions".
+  Bản gốc ở thư mục làm việc của Claude, vá bằng website-vocab/patch_vocab.py (tiem-banh | tau-ngam | may-thoi-gian). Sửa game thì sửa bản gốc rồi vá lại.

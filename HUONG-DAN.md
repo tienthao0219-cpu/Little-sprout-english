@@ -490,3 +490,9 @@ Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình
 - Câu hỏi để mở cửa / lau mực / thắp nến cũng tự lấy từ của bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
 - Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix) và chơi theo đội (2–6 đội).
 - Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen**.
+
+## Cập nhật: thêm 3 game từ vựng vào GAME VOCAB, đợt 2 (28/12)
+- **Magic Bakery – Tiệm Bánh Thần Kỳ**, **Deep Sea Submarine – Tàu Ngầm Đáy Biển**, **Time Machine – Máy Thời Gian**: ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại.
+- Câu hỏi để nướng bánh / sạc đèn / nhảy thời gian tự lấy từ của bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
+- Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix) và chơi theo đội (2–6 đội).
+- Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen**.
