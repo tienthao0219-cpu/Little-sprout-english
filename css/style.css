@@ -758,6 +758,9 @@ textarea.lned{position:relative;z-index:1;background:transparent;padding-left:52
 .gh-tip>span{flex:1}
 .gh-tip-x{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.8);color:#8A6A10;font-size:18px;line-height:1;font-weight:800;cursor:pointer}
 .gh-tip-x:hover{background:#fff}
+.gh-group{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px;margin:22px 2px 12px;color:#7A64D4}
+.gh-group:first-child{margin-top:4px}
+.gh-group .pill{font-size:14px}
 .gh-paste textarea{width:100%;border:3px solid #E9D9F5;border-radius:16px;padding:10px 12px;background:#fff;font-weight:700;resize:vertical}
 .gh-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 2px 12px}
 .gh-bar h2{margin:0}

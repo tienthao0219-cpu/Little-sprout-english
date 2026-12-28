@@ -363,7 +363,7 @@ window.LSE = window.LSE || {};
     let src = pre || (pickSummary().playable >= 3 ? "picked" : "");
     if (!Array.from(sel.options).some(o => o.value === src)) src = "";
     sel.value = src;
-    const info = h("div.gh-info"), grid = h("div.gh-grid");
+    const info = h("div.gh-info"), grid = h("div.gh-groups");
     const draw = () => {
       info.innerHTML = ""; grid.innerHTML = "";
       let ok = false;
@@ -383,11 +383,20 @@ window.LSE = window.LSE || {};
         info.append(ok ? h("div.gh-ok", "📚 ", h("b", d.title), " · " + n + " từ" + (d.strict ? " (có hình)" : "") + (d.mcq && d.mcq.length ? " · 📝 " + d.mcq.length + " câu ngữ pháp" : "")) : h("div.gh-hint", "Chưa đủ từ để chơi (cần ít nhất 3 từ " + (d.strict ? "có hình" : "trong danh sách") + ")."));
       }
       if (!games.length) { grid.append(h("div.card.empty", h("div", { style: "font-size:17px;font-weight:800" }, "Chưa có game nào ở GAME VOCAB"), h("p.small", t ? "Cô gửi file game mới cho mình để up vào phần này nhé (bỏ vào apps/vocab-games/ và khai báo trong data/vocab/games.json)." : "Cô đang chuẩn bị game mới, em quay lại sau nhé 🌱"))); return; }
-      games.forEach(g => grid.append(h("div.gh-card.c-" + (g.color || "pink"),
-        h("div.gh-poster", g.posterImg ? h("img", { src: g.posterImg, alt: "", loading: "lazy" }) : { style: "display:flex;align-items:center;justify-content:center;font-size:72px;background:linear-gradient(135deg,#FFE3EF,#E6DAFF)" }, g.posterImg ? null : (g.icon || "🎮")),
-        h("div.gh-body", h("h3", g.title), h("p", g.desc || ""), h("div.gh-tags", (g.tags || []).map(x => h("span.pill", x))),
-          g.fixed ? h("button.btn.rose.gh-play", { type: "button", onclick: () => L.go("/games/vocab-play/" + encodeURIComponent(g.id)) }, "Chơi ▶")
-            : h("button.btn.rose.gh-play" + (ok ? "" : ".ghost"), { type: "button", onclick: () => ok ? playGame(g, src) : (toast("Chọn bộ từ (ít nhất 3 từ) trước nhé!"), sel.scrollIntoView({ behavior: "smooth", block: "center" })) }, ok ? "Chơi ▶" : "Chọn bài trước ☝️")))));
+      /* chia 2 nhóm: game READING (kind "reading" hoặc nhãn đọc hiểu) và game VOCAB (còn lại), giữ nguyên thứ tự trong games.json */
+      const isReading = g => g.kind === "reading" || (g.tags || []).some(x => /READING|Đọc hiểu/i.test(x));
+      const groups = [["🔤 VOCAB", "Game từ vựng", games.filter(g => !isReading(g))], ["📖 READING", "Game đọc hiểu", games.filter(isReading)]];
+      const card = g => (h("div.gh-card.c-" + (g.color || "pink"),
+          h("div.gh-poster", g.posterImg ? h("img", { src: g.posterImg, alt: "", loading: "lazy" }) : { style: "display:flex;align-items:center;justify-content:center;font-size:72px;background:linear-gradient(135deg,#FFE3EF,#E6DAFF)" }, g.posterImg ? null : (g.icon || "🎮")),
+          h("div.gh-body", h("h3", g.title), h("p", g.desc || ""), h("div.gh-tags", (g.tags || []).map(x => h("span.pill", x))),
+            g.fixed ? h("button.btn.rose.gh-play", { type: "button", onclick: () => L.go("/games/vocab-play/" + encodeURIComponent(g.id)) }, "Chơi ▶")
+              : h("button.btn.rose.gh-play" + (ok ? "" : ".ghost"), { type: "button", onclick: () => ok ? playGame(g, src) : (toast("Chọn bộ từ (ít nhất 3 từ) trước nhé!"), sel.scrollIntoView({ behavior: "smooth", block: "center" })) }, ok ? "Chơi ▶" : "Chọn bài trước ☝️"))));
+      groups.forEach(([tag, name, list]) => {
+        if (!list.length) return;
+        const box = h("div.gh-grid");
+        grid.append(h("h3.gh-group", h("span.pill", tag), " " + name + " ", h("span.small.muted", "(" + list.length + " game)")), box);
+        list.forEach(g => box.append(card(g)));
+      });
     };
     sel.addEventListener("change", () => { src = sel.value; draw(); });
     const strict = h("label.gh-strict", 
