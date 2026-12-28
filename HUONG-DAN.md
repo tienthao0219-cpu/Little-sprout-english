@@ -484,3 +484,9 @@ Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình
 - **Washing Machine – Máy Giặt Từ Vựng**, **Ant Parade – Kiến Tha Mồi**, **Broken Copier – Máy Photocopy Hỏng**: ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại. ⚙️ Options chỉ còn phần cài đặt game.
 - Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix). Câu định nghĩa: màn hình chỉ hiện định nghĩa (từ được che thành ___), học sinh nói, cô bấm **👀 Answer** hoặc **✅ Correct!/Got it!** thì từ + hình hiện ra.
 - Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen again**.
+
+## Cập nhật: thêm 3 game từ vựng vào GAME VOCAB (28/12)
+- **Mystery Elevator – Thang Máy Bí Ẩn**, **Ink Spill – Đổ Mực Lên Hình**, **Haunted House Candles – Nhà Ma Soi Đèn**: ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa lấy từ kho từ vựng của bài, không cần nhập lại.
+- Câu hỏi để mở cửa / lau mực / thắp nến cũng tự lấy từ của bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
+- Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix) và chơi theo đội (2–6 đội).
+- Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen**.

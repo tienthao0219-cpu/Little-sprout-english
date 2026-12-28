@@ -323,6 +323,57 @@
    "v": "20261221a"
   },
   {
+   "id": "mystery-elevator",
+   "title": "Mystery Elevator – Thang Máy Bí Ẩn",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Thang máy đi lên từng tầng, trả lời đúng câu hỏi từ vựng thì cửa hé mở thêm một chút để nhìn hình bí ẩn. Đoán ra từ ở tầng càng thấp càng được nhiều sao. Có 15 kiểu vòng khác nhau (mất điện, vị khách lạ, tầng đóng băng, không trọng lực…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/mystery-elevator.html",
+   "posterImg": "apps/vocab-games/img/mystery-elevator.webp",
+   "icon": "🛎️",
+   "color": "gold",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228a"
+  },
+  {
+   "id": "ink-spill",
+   "title": "Ink Spill – Đổ Mực Lên Hình",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Mực đổ lênh láng che mất hình, trả lời đúng câu hỏi từ vựng để lau bớt mực rồi đoán từ. Đoán khi còn nhiều mực thì được nhiều sao, trả lời sai thì mực tràn lại. Có 16 loại mực khác nhau (quái vật mực, mưa mực, bong bóng, xoáy mực…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/ink-spill.html",
+   "posterImg": "apps/vocab-games/img/ink-spill.webp",
+   "icon": "🫙",
+   "color": "sky",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228a"
+  },
+  {
+   "id": "haunted-house-candles",
+   "title": "Haunted House Candles – Nhà Ma Soi Đèn",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Chọn một ô cửa sổ tối trong nhà ma, trả lời đúng câu hỏi từ vựng để thắp từng cây nến và soi ra hình bí mật. Thắp càng ít nến mà đoán được càng nhiều sao. Có 15 căn phòng, mỗi phòng một cách soi khác nhau (gió lùa, tia chớp, gương vỡ, nồi phù thủy…). Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/haunted-house-candles.html",
+   "posterImg": "apps/vocab-games/img/haunted-house-candles.webp",
+   "icon": "🕯️",
+   "color": "violet",
+   "tags": [
+    "🔤 VOCAB",
+    "Hình + từ vựng",
+    "Đoán từ",
+    "Chơi theo đội"
+   ],
+   "kind": "vocab",
+   "v": "20261228a"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",

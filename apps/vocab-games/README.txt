@@ -84,3 +84,10 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 - dj-tu-vung.html (DJ Word Party – DJ Từ Vựng): 2–4 đội, máy đọc từ bằng các kiểu phối giọng; P phát / R nghe lại (mỗi lần nghe lại bớt điểm), Space xem đáp án, 1–4 đội đúng.
   Nhạc nền chọn ở màn cài đặt: Pop, Disco, Tiệc thiếu nhi, 📁 Nhạc của cô (chọn file MP3 trên máy, chỉ lưu trong trình duyệt của máy đó, không đưa lên web) hoặc tắt.
   Nút "Thử giọng đọc và loa" để kiểm tra trước giờ học. Trên iPhone/iPad nhớ tắt chế độ im lặng thì mới nghe giọng đọc.
+
+3 GAME TỪ VỰNG ĐOÁN HÌNH (28/12/2026), "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
+- mystery-elevator.html (Mystery Elevator – Thang Máy Bí Ẩn): trả lời đúng thì cửa thang máy hé hình, 15 kiểu vòng, 5/8/10/12 tầng.
+- ink-spill.html (Ink Spill – Đổ Mực Lên Hình): trả lời đúng thì lau bớt mực, 16 loại mực, 4/6/8 bước.
+- haunted-house-candles.html (Haunted House Candles – Nhà Ma Soi Đèn): trả lời đúng thì thắp một cây nến, 15 căn phòng, 3 mức chơi.
+  Câu hỏi phụ (mở cửa / lau mực / thắp nến) tự lấy từ của bài đang chơi và không hỏi trúng từ đang giấu; ⚙️ Options có "Words in the questions" để đổi sang danh sách cô tự viết.
+  File ở đây là bản đã nối kho từ; bản gốc ở thư mục làm việc của Claude, vá bằng website-vocab/patch_vocab.py. Sửa game thì sửa bản gốc rồi vá lại.
