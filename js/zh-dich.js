@@ -948,7 +948,7 @@
     const saveCfg = () => { try { localStorage.setItem(CDKEY, JSON.stringify({ kinds: [...kinds], n })); } catch (e) { } };
     const card = h("section.b1-card.cd-prac",
       h("div.b1-step", h("span.b1-num", "🎯"), h("div", h("h3", "Luyện các chủ đề đã chọn"), h("p.b1-sub", "Web trộn từ và mẫu câu thành một lượt. Câu sai sẽ quay lại sau vài câu khác. Chỉ dùng pinyin."))),
-      h("div.cd-row", kindPick, h("div.gh-chips", [10, 20].map(v => h("button.gh-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; saveCfg(); e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu")))),
+      h("div.cd-row", kindPick, h("div.zg-chips", [10, 20].map(v => h("button.zg-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; saveCfg(); e.currentTarget.parentNode.querySelectorAll(".zg-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu")))),
       note, h("div.b1-acts", start));
     card.refresh = refresh;
     refresh();

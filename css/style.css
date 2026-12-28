@@ -750,6 +750,14 @@ textarea.lned{position:relative;z-index:1;background:transparent;padding-left:52
 .gh-hint{background:#FFF4D6;border-radius:14px;padding:9px 13px;font-weight:700;color:#8A6A10}
 .gh-ok{background:#DDF6EA;border-radius:14px;padding:9px 13px;font-weight:700;color:#1F7A5A}
 .gh-paste{margin-top:10px}
+.card.gh-pick{display:block}
+.gh-row{align-items:center}
+.gh-info:empty{display:none}
+.gh-strict{display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;font-weight:700;padding:6px 4px}
+.gh-tip{display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 8px 7px 13px}
+.gh-tip>span{flex:1}
+.gh-tip-x{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.8);color:#8A6A10;font-size:18px;line-height:1;font-weight:800;cursor:pointer}
+.gh-tip-x:hover{background:#fff}
 .gh-paste textarea{width:100%;border:3px solid #E9D9F5;border-radius:16px;padding:10px 12px;background:#fff;font-weight:700;resize:vertical}
 .gh-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 2px 12px}
 .gh-bar h2{margin:0}

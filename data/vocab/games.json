@@ -9,10 +9,9 @@
    "posterImg": "apps/vocab-games/img/lucky-ludo.webp",
    "icon": "🎲",
    "color": "sky",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Chơi theo đội",
-    "6 hoặc 20 phút"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -24,10 +23,9 @@
    "posterImg": "apps/vocab-games/img/keep-or-give.webp",
    "icon": "🎁",
    "color": "sky",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Chơi theo đội",
-    "Hộp quà bí ẩn"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -39,10 +37,9 @@
    "posterImg": "apps/vocab-games/img/vit-luoi-ne-bom.webp",
    "icon": "🦆",
    "color": "gold",
+   "kind": "vocab",
    "tags": [
-    "Từ vựng",
-    "Chơi theo đội",
-    "Rút bài mạo hiểm"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -54,10 +51,9 @@
    "posterImg": "apps/vocab-games/img/san-xu-vang.webp",
    "icon": "🪙",
    "color": "green",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Chơi theo đội",
-    "Xu may rủi"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -69,10 +65,9 @@
    "posterImg": "apps/vocab-games/img/be-ca-duc.webp",
    "icon": "🐟",
    "color": "teal",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Định nghĩa Anh"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -84,10 +79,9 @@
    "posterImg": "apps/vocab-games/img/sinh-to-tu-vung.webp",
    "icon": "🍓",
    "color": "pink",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Định nghĩa Anh",
-    "5 mức khó"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -99,10 +93,9 @@
    "posterImg": "apps/vocab-games/img/den-pin-soi-hinh.webp",
    "icon": "🔦",
    "color": "brown",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Tự soi đèn"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -114,10 +107,9 @@
    "posterImg": "apps/vocab-games/img/lo-nuong-banh-quy.webp",
    "icon": "🍪",
    "color": "peach",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Phủi bánh"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -129,10 +121,9 @@
    "posterImg": "apps/vocab-games/img/bao-manh-ghep.webp",
    "icon": "🧩",
    "color": "rose",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Mảnh ghép"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -144,10 +135,9 @@
    "posterImg": "apps/vocab-games/img/cao-the-dua-gio.webp",
    "icon": "🎟️",
    "color": "coral",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Đua giờ"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -159,10 +149,9 @@
    "posterImg": "apps/vocab-games/img/whats-behind-the-ufo.webp",
    "icon": "🛸",
    "color": "orange",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Vẽ đường bay"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -174,10 +163,9 @@
    "posterImg": "apps/vocab-games/img/treasure-island.webp",
    "icon": "🏝️",
    "color": "aqua",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "6 hoặc 15 phút"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -189,10 +177,9 @@
    "posterImg": "apps/vocab-games/img/buzzer-battle.webp",
    "icon": "🔔",
    "color": "rose",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -204,10 +191,9 @@
    "posterImg": "apps/vocab-games/img/vocab-auction.webp",
    "icon": "🔨",
    "color": "yellow",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -219,10 +205,9 @@
    "posterImg": "apps/vocab-games/img/lucky-claw.webp",
    "icon": "🧸",
    "color": "pink",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -234,10 +219,9 @@
    "posterImg": "apps/vocab-games/img/kaleidoscope.webp",
    "icon": "🔭",
    "color": "pink",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -249,10 +233,9 @@
    "posterImg": "apps/vocab-games/img/safe-cracker.webp",
    "icon": "🔐",
    "color": "gold",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -264,10 +247,9 @@
    "posterImg": "apps/vocab-games/img/secret-fireworks.webp",
    "icon": "🎆",
    "color": "sky",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -280,10 +262,7 @@
    "icon": "🫧",
    "color": "sky",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261221a"
@@ -297,10 +276,7 @@
    "icon": "🐜",
    "color": "green",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261221a"
@@ -314,10 +290,7 @@
    "icon": "🖨️",
    "color": "pink",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261221a"
@@ -331,10 +304,7 @@
    "icon": "🛎️",
    "color": "gold",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228c"
@@ -348,10 +318,7 @@
    "icon": "🫙",
    "color": "sky",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228b"
@@ -365,10 +332,7 @@
    "icon": "🕯️",
    "color": "violet",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228a"
@@ -382,10 +346,7 @@
    "icon": "🧁",
    "color": "peach",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228b"
@@ -399,10 +360,7 @@
    "icon": "🤿",
    "color": "ocean",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228b"
@@ -416,10 +374,7 @@
    "icon": "🕰️",
    "color": "plum",
    "tags": [
-    "🔤 VOCAB",
-    "Hình + từ vựng",
-    "Đoán từ",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261228b"
@@ -432,10 +387,9 @@
    "posterImg": "apps/vocab-games/img/tia-chop-doi-dau.webp",
    "icon": "⚡",
    "color": "rose",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "2 đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -447,10 +401,9 @@
    "posterImg": "apps/vocab-games/img/mat-thu-dac-vu.webp",
    "icon": "🕵️",
    "color": "gold",
+   "kind": "vocab",
    "tags": [
-    "Hình + từ vựng",
-    "Ngữ pháp",
-    "Chơi theo đội"
+    "🔤 VOCAB"
    ],
    "v": "20261220a"
   },
@@ -463,9 +416,7 @@
    "icon": "🏴‍☠️",
    "color": "teal",
    "tags": [
-    "📖 Đọc hiểu",
-    "2 đội đối đầu",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -480,10 +431,7 @@
    "icon": "🔐",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -498,10 +446,7 @@
    "icon": "🗺️",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -516,10 +461,7 @@
    "icon": "🔨",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -534,10 +476,7 @@
    "icon": "📰",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -552,10 +491,7 @@
    "icon": "🔦",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -570,10 +506,7 @@
    "icon": "🔍",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -588,10 +521,7 @@
    "icon": "🐦",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -606,10 +536,7 @@
    "icon": "🏷️",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -624,10 +551,7 @@
    "icon": "💣",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -642,10 +566,7 @@
    "icon": "📡",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -660,10 +581,7 @@
    "icon": "⏳",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -678,10 +596,7 @@
    "icon": "🍿",
    "color": "teal",
    "tags": [
-    "📖 READING",
-    "Đọc hiểu",
-    "Chơi theo nhóm",
-    "Lớp đông, máy chiếu"
+    "📖 READING"
    ],
    "kind": "reading",
    "fixed": true,
@@ -695,9 +610,7 @@
    "icon": "🎱",
    "color": "blue",
    "tags": [
-    "Cả lớp",
-    "Tivi",
-    "Từ vựng"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261225",
@@ -711,9 +624,7 @@
    "icon": "🏰",
    "color": "pink",
    "tags": [
-    "Cả lớp",
-    "Tivi",
-    "Từ vựng"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261226",
@@ -727,9 +638,7 @@
    "icon": "🎧",
    "color": "violet",
    "tags": [
-    "Cả lớp",
-    "Tivi",
-    "Nghe"
+    "🔤 VOCAB"
    ],
    "kind": "vocab",
    "v": "20261226",

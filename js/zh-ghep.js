@@ -93,11 +93,11 @@
     let grp = "0"; try { grp = localStorage.getItem(GKEY) || "0"; } catch (e) { }
     if (grp !== "all" && !groups[+grp]) grp = "0";
     let cur = null, curT = 1;
-    const chips = h("div.gh-chips"), wrap = h("div.gh-wrap"), panel = h("div.gh-panel");
+    const chips = h("div.zg-chips"), wrap = h("div.gh-wrap"), panel = h("div.gh-panel");
     function drawChips() {
       chips.innerHTML = "";
-      chips.append(...groups.map((g, k) => h("button.gh-chip" + (String(k) === grp ? ".on" : ""), { onclick: () => pick(String(k)) }, g.name)),
-        h("button.gh-chip" + (grp === "all" ? ".on" : ""), { onclick: () => pick("all") }, "Cả 36 vần"));
+      chips.append(...groups.map((g, k) => h("button.zg-chip" + (String(k) === grp ? ".on" : ""), { onclick: () => pick(String(k)) }, g.name)),
+        h("button.zg-chip" + (grp === "all" ? ".on" : ""), { onclick: () => pick("all") }, "Cả 36 vần"));
     }
     function pick(g) { grp = g; try { localStorage.setItem(GKEY, g); } catch (e) { } drawChips(); drawTable(); }
     function drawTable() {
@@ -210,8 +210,8 @@
     const play = () => playSyl(l, q.s, q.t);
     const chk = h("button.b1-submit", { disabled: true, onclick: check }, "Kiểm tra");
     const row = (key, lab, opts, show) => {
-      const w = h("div.gh-pick-o", opts.map(o => h("button.b1-opt", { "data-v": o, onclick: e => { if (chk.dataset.done) return; pick[key] = o; [...w.children].forEach(b => b.classList.toggle("sel", b === e.currentTarget)); chk.disabled = !(pick.i && pick.f && pick.t); } }, show(o))));
-      return h("div.gh-pick", h("span.b1-lab", lab), w);
+      const w = h("div.zg-pick-o", opts.map(o => h("button.b1-opt", { "data-v": o, onclick: e => { if (chk.dataset.done) return; pick[key] = o; [...w.children].forEach(b => b.classList.toggle("sel", b === e.currentTarget)); chk.disabled = !(pick.i && pick.f && pick.t); } }, show(o))));
+      return h("div.zg-pick", h("span.b1-lab", lab), w);
     };
     const rI = row("i", "Thanh mẫu", q.oi, o => o === "-" ? "không có" : o), rF = row("f", "Vận mẫu", q.of, o => o), rT = row("t", "Thanh điệu", [1, 2, 3, 4], o => h("span.zt" + o, markT("a", o) + " · " + o));
     const loading = h("small", "Đang chuẩn bị âm…");
@@ -272,7 +272,7 @@
         box.querySelectorAll("[data-b1]").forEach(e => { e.classList.toggle("dim", !hasB1() || !kindOk(e.dataset.b1)); });
         dayBox.style.display = hasB1() ? "" : "none";
       };
-      const dayBox = h("div.mx-days", h("div.gp-lab.top", "Ngày học của Bài 1 · Ngữ âm"), h("div.gh-chips", AD.map(d => h("button.gh-chip" + (days.has(d) ? ".on" : ""), { onclick: e => { if (days.has(d)) { if (days.size > 1) days.delete(d); } else days.add(d); e.currentTarget.classList.toggle("on", days.has(d)); refresh(); } }, "Ngày " + d))));
+      const dayBox = h("div.mx-days", h("div.gp-lab.top", "Ngày học của Bài 1 · Ngữ âm"), h("div.zg-chips", AD.map(d => h("button.zg-chip" + (days.has(d) ? ".on" : ""), { onclick: e => { if (days.has(d)) { if (days.size > 1) days.delete(d); } else days.add(d); e.currentTarget.classList.toggle("on", days.has(d)); refresh(); } }, "Ngày " + d))));
       const tick = (on, label, sub, onch, attrs) => h("label.mx-tick" + (on ? ".on" : ""), attrs || {}, h("input", { type: "checkbox", checked: on, onchange: e => { e.target.parentNode.classList.toggle("on", e.target.checked); onch(e.target.checked); refresh(); } }), h("span", h("b", label), sub ? h("small", sub) : null));
       box.append(
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Chọn bài"), h("p.b1-sub", "Bài 1 · Ngữ âm thêm được các dạng nghe âm (thanh mẫu, vận mẫu, ghép âm tiết)."))),
@@ -280,7 +280,7 @@
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Chọn càng nhiều dạng, lượt ôn càng đa dạng. Chỉ dùng phiên âm, không cần đọc chữ Hán."))),
           h("div.mx-grid", KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need === "b1" ? "cần Bài 1, Ngày " + SDAY[k] : "", on => { on ? kinds.add(k) : kinds.delete(k); }, need === "b1" ? { "data-b1": k } : null)))),
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Số câu mỗi lượt"))),
-          h("div.gh-chips", [10, 20, 30].map(v => h("button.gh-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
+          h("div.zg-chips", [10, 20, 30].map(v => h("button.zg-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".zg-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
           h("div.b1-acts", start)));
       refresh();
     }

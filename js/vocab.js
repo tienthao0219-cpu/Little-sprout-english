@@ -367,7 +367,16 @@ window.LSE = window.LSE || {};
     const draw = () => {
       info.innerHTML = ""; grid.innerHTML = "";
       let ok = false;
-      if (!src) info.append(h("div.gh-hint", LIB.books.length ? "👆 Chọn “Các từ đã tick” hoặc một unit để chơi." : "📚 Các game đã sẵn sàng. Thêm sách, unit và từ vựng có hình ở trên, rồi quay lại đây để chọn bài và chơi."));
+      if (!src) {
+        /* gợi ý nhỏ nằm ngay dưới ô chọn, bấm × là ẩn (nhớ trong máy) */
+        const key = "lse_vc_hint_off_" + (LIB.books.length ? "pick" : "empty");
+        let off = false; try { off = localStorage.getItem(key) === "1"; } catch (e) { }
+        if (!off) {
+          const tip = h("div.gh-hint.gh-tip", h("span", LIB.books.length ? "👆 Chọn “Các từ đã tick” hoặc một unit để chơi." : (t ? "📚 Thêm sách, unit và từ vựng có hình ở trên rồi chọn bài ở đây để chơi." : "📚 Cô đang chuẩn bị từ vựng, em quay lại sau nhé 🌱")),
+            h("button.gh-tip-x", { type: "button", "aria-label": "Ẩn gợi ý", title: "Ẩn gợi ý", onclick: () => { try { localStorage.setItem(key, "1"); } catch (e) { } tip.remove(); } }, "×"));
+          info.append(tip);
+        }
+      }
       else {
         const d = itemsFor(src), n = d.items.length; ok = n >= 3;
         if (d.skipped) info.append(h("div.small", { style: "margin-bottom:6px;color:#8A6A10;font-weight:800" }, "⚠️ " + d.skipped + " từ chưa có hình nên chưa dùng được."));
@@ -381,11 +390,11 @@ window.LSE = window.LSE || {};
             : h("button.btn.rose.gh-play" + (ok ? "" : ".ghost"), { type: "button", onclick: () => ok ? playGame(g, src) : (toast("Chọn bộ từ (ít nhất 3 từ) trước nhé!"), sel.scrollIntoView({ behavior: "smooth", block: "center" })) }, ok ? "Chơi ▶" : "Chọn bài trước ☝️")))));
     };
     sel.addEventListener("change", () => { src = sel.value; draw(); });
-    const strict = h("label.row", { style: "gap:8px;cursor:pointer;margin-top:8px" },
+    const strict = h("label.gh-strict", 
       h("input", { type: "checkbox", style: "width:20px;height:20px", checked: isStrict(), onchange: e => { setStrict(e.target.checked); sel.innerHTML = ""; srcOptions(sel); sel.value = src; draw(); } }),
       h("span.small", "Chỉ dùng từ có hình"));
     draw();
-    return h("div", { id: "vc-games" }, h("h2", { style: "margin:22px 2px 12px;font-size:22px" }, "🎮 Chơi game"), h("div.card.gh-pick", h("div.gh-row", sel), info, strict), h("div", { style: "margin-top:14px" }, grid));
+    return h("div", { id: "vc-games" }, h("h2", { style: "margin:22px 2px 12px;font-size:22px" }, "🎮 Chơi game"), h("div.card.gh-pick", h("div.gh-row", sel, strict), info), h("div", { style: "margin-top:14px" }, grid));
   }
 
   /* ============================================================

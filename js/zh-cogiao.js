@@ -110,12 +110,12 @@
     const count = h("p.b1-sub"), start = h("button.b1-submit", "👩‍🏫 Bắt đầu nói chuyện");
     const refresh = () => { const it = collect(ls, cfg); count.textContent = "Cô sẽ dùng " + it.length + " từ và câu trong phần bạn chọn."; start.disabled = it.length < 4; if (it.length < 4) count.textContent += " Chọn thêm để đủ nói chuyện nhé."; };
     const tick = (on, label, sub, onch) => h("label.mx-tick" + (on ? ".on" : ""), h("input", { type: "checkbox", checked: on, onchange: e => { e.target.parentNode.classList.toggle("on", e.target.checked); onch(e.target.checked); save(); refresh(); } }), h("span", h("b", label), sub ? h("small", sub) : null));
-    const chip = (on, label, onclick) => h("button.gh-chip" + (on ? ".on" : ""), { onclick: e => { onclick(); e.currentTarget.classList.toggle("on"); save(); refresh(); } }, label);
+    const chip = (on, label, onclick) => h("button.zg-chip" + (on ? ".on" : ""), { onclick: e => { onclick(); e.currentTarget.classList.toggle("on"); save(); refresh(); } }, label);
     const lessonsEl = h("div.cg-lessons", ls.map(l => {
       const c = cfg.ls[l.id], p = lessonParts(l), sub = h("div.cg-sub");
       const paintSub = () => { sub.style.display = c.on ? "" : "none"; };
       const name = (l.meta && l.meta.emoji ? l.meta.emoji + " " : "") + (l.title === "Bài 1 · Phiên âm và phát âm" ? "Bài 1 · Ngữ âm" : l.title || "Bài chưa đặt tên");
-      if (p.days.length > 1) sub.append(h("div.cg-subl", "Ngày học"), h("div.gh-chips", p.days.map(d => chip(c.days.includes(d), "Ngày " + d, () => { const i = c.days.indexOf(d); if (i >= 0) c.days.splice(i, 1); else c.days.push(d); }))));
+      if (p.days.length > 1) sub.append(h("div.cg-subl", "Ngày học"), h("div.zg-chips", p.days.map(d => chip(c.days.includes(d), "Ngày " + d, () => { const i = c.days.indexOf(d); if (i >= 0) c.days.splice(i, 1); else c.days.push(d); }))));
       if (p.tps.length && B.multiPick) { const tsel = new Set(c.tps);
         sub.append(h("div.cg-subl", "Thêm chủ đề (từ và mẫu câu của tab 👪 Theo chủ đề)"), B.multiPick({ items: p.tps.map(tp => ({ k: tp.t, label: tp.ico + " " + tp.t, sub: tp.items.length + " từ và câu" })), sel: tsel, ico: "📂", title: "Chủ đề", placeholder: "Chọn chủ đề (không bắt buộc)", noun: "chủ đề",
           onchange: () => { c.tps = [...tsel]; save(); refresh(); } })); }
@@ -133,7 +133,7 @@
       h("section.b1-card", h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Chọn bài để cô hỏi"), count)), lessonsEl),
       h("section.b1-card", h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Cô nghe bạn trả lời thế nào?"))), howEl),
       h("section.b1-card", h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Số lượt nói"))),
-        h("div.gh-chips", [6, 8].map(v => h("button.gh-chip" + (v === cfg.turns ? ".on" : ""), { onclick: e => { cfg.turns = v; save(); e.currentTarget.parentNode.querySelectorAll(".gh-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " lượt"))),
+        h("div.zg-chips", [6, 8].map(v => h("button.zg-chip" + (v === cfg.turns ? ".on" : ""), { onclick: e => { cfg.turns = v; save(); e.currentTarget.parentNode.querySelectorAll(".zg-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " lượt"))),
         h("div.b1-acts", start)));
     refresh();
   }
@@ -249,13 +249,13 @@
     const lessonOf = x => x._l || l0;
     const sayLine = (x, st2) => { Z.rate = B.pandaRate ? B.pandaRate() : 0.85; const p = B.trSay(lessonOf(x), x, st2, { noMake: true }); Promise.resolve(p).finally(() => { Z.rate = 1; }); return p; };
     const log = h("div.cg-log"), stage = h("div.cg-now");
-    const pyChip = h("button.gh-chip" + (vis.py ? ".on" : ""), { onclick: () => { vis.py = !vis.py; pyChip.classList.toggle("on", vis.py); saveShow(); draw(true); } }, "Luôn hiện pinyin");
-    const viChip = h("button.gh-chip" + (vis.vi ? ".on" : ""), { onclick: () => { vis.vi = !vis.vi; viChip.classList.toggle("on", vis.vi); saveShow(); draw(true); } }, "Luôn hiện nghĩa");
+    const pyChip = h("button.zg-chip" + (vis.py ? ".on" : ""), { onclick: () => { vis.py = !vis.py; pyChip.classList.toggle("on", vis.py); saveShow(); draw(true); } }, "Luôn hiện pinyin");
+    const viChip = h("button.zg-chip" + (vis.vi ? ".on" : ""), { onclick: () => { vis.vi = !vis.vi; viChip.classList.toggle("on", vis.vi); saveShow(); draw(true); } }, "Luôn hiện nghĩa");
     const saveShow = () => { try { localStorage.setItem(SHOWKEY, JSON.stringify(vis)); } catch (e) { } };
     const count = h("span.b1-qcount");
     box.append(h("div.b1-qtop", h("button.b1-link", { onclick: () => { leave(); setup(box, ls); } }, "← Chọn bài khác"), h("b", "👩‍🏫 " + st.title)),
       h("section.b1-card.cg-card",
-        h("div.cg-tools", h("div.gh-chips", pyChip, viChip), B.speedPick ? B.speedPick(() => turns[i] && sayLine(turns[i].q)) : null),
+        h("div.cg-tools", h("div.zg-chips", pyChip, viChip), B.speedPick ? B.speedPick(() => turns[i] && sayLine(turns[i].q)) : null),
         h("div.b1-qbar", h("i")), log, stage,
         h("div.tr-nav", h("button.b1-link.cg-prev", { onclick: () => { if (hist.length > 1) { hist.pop(); i = hist[hist.length - 1]; draw(); } } }, "◀ Lượt trước"), count, h("button.b1-link", { onclick: () => skip() }, "Bỏ qua ▶"))),
       st.local ? h("p.b1-sub.center", "Đang dùng câu chuyện dựng sẵn từ các câu đã học.") : null);

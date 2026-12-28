@@ -582,9 +582,9 @@
 .gh-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .gh-k { display: inline-block; width: 18px; height: 14px; border-radius: 4px; border: 1.5px solid var(--bd); background: #fff; }
 .gh-k.sp { border-color: #F0A23B; background: #FFF6E8; }
-.gh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.gh-chip { border: 1.5px solid var(--bd); background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
-.gh-chip.on { border-color: var(--ac); background: var(--ac); color: #fff; }
+.zg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.zg-chip { border: 1.5px solid var(--bd); background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.zg-chip.on { border-color: var(--ac); background: var(--ac); color: #fff; }
 .gh-wrap { overflow: auto; max-height: 62vh; border: 1.5px solid var(--bd); border-radius: 14px; background: #fff; -webkit-overflow-scrolling: touch; }
 .gh-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; }
 .gh-table.wide { width: max-content; }
@@ -632,10 +632,10 @@
 .gh-status { font-size: 13px; color: var(--mut); margin: 6px 0; min-height: 1em; }
 .gh-status:empty { display: none; }
 .gh-prac { margin-top: 10px; }
-.gh-pick { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; margin: 10px 0; }
-.gh-pick-o { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.gh-pick-o .b1-opt { text-align: center; font-size: 17px; min-height: 46px; padding: 8px 6px; }
-.gh-pick-o .zt1 { color: var(--zt1); } .gh-pick-o .zt2 { color: var(--zt2); } .gh-pick-o .zt3 { color: var(--zt3); } .gh-pick-o .zt4 { color: var(--zt4); }
+.zg-pick { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; margin: 10px 0; }
+.zg-pick-o { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.zg-pick-o .b1-opt { text-align: center; font-size: 17px; min-height: 46px; padding: 8px 6px; }
+.zg-pick-o .zt1 { color: var(--zt1); } .zg-pick-o .zt2 { color: var(--zt2); } .zg-pick-o .zt3 { color: var(--zt3); } .zg-pick-o .zt4 { color: var(--zt4); }
 /* Luyện tổng hợp */
 .mx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .mx-tick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--bd); border-radius: 12px; background: #fff; cursor: pointer; }
@@ -647,8 +647,8 @@
 @media (max-width: 900px) { .b1-days { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 680px) {
   .b1-days { grid-template-columns: 1fr 1fr; }
-  .gh-pick { grid-template-columns: 1fr; gap: 4px; }
-  .gh-pick-o { grid-template-columns: repeat(2, 1fr); }
+  .zg-pick { grid-template-columns: 1fr; gap: 4px; }
+  .zg-pick-o { grid-template-columns: repeat(2, 1fr); }
   .gh-c { min-width: 46px; padding: 7px 4px; font-size: 14px; }
   .gh-tones { grid-template-columns: repeat(2, 1fr); }
 }
@@ -999,7 +999,7 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .mp-chip button:hover { background: #fff; color: var(--ac, #D9465F); }
 .cd-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
 .cd-row .mp { flex: 1 1 280px; margin-top: 0; }
-.cd-row .gh-chips { margin-top: 2px; }
+.cd-row .zg-chips { margin-top: 2px; }
 .cd-note { margin: 8px 0 0; }
 .cd-empty { text-align: center; }
 .cd-empty p:first-child { font-weight: 600; margin: 0 0 4px; }

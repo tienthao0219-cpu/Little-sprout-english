@@ -532,15 +532,15 @@
       box.append(h("section.b1-card.pt-head",
         h("div.b1-step", h("span.b1-num", String(d)), h("div", h("h3", "Luyện tập Ngày " + d + (dayName(d) ? " · " + dayName(d) : "")),
           h("p.b1-sub", "Chỉ dùng từ, câu" + (SOUNDDAY.ini === d ? " và thanh mẫu" : SOUNDDAY.fin === d ? " và vận mẫu" : d === 3 ? " và thanh điệu" : SOUNDDAY.rule === d ? " và quy tắc viết pinyin" : "") + " của Ngày " + d + " (" + items.length + " từ và câu). Muốn trộn nhiều ngày thì bấm “🔀 Trộn nhiều ngày”."))),
-        h("div.pt-days", h("a.gh-chip.pt-mix", { href: href("luyen") }, "🔀 Trộn nhiều ngày"))));
+        h("div.pt-days", h("a.zg-chip.pt-mix", { href: href("luyen") }, "🔀 Trộn nhiều ngày"))));
     } else {
       const sel = new Set(days);
-      const chips = ad.map(x => h("button.gh-chip" + (sel.has(x) ? ".on" : ""), { onclick: () => { if (sel.has(x)) { if (sel.size > 1) sel.delete(x); } else sel.add(x); save(); } }, "Ngày " + x));
+      const chips = ad.map(x => h("button.zg-chip" + (sel.has(x) ? ".on" : ""), { onclick: () => { if (sel.has(x)) { if (sel.size > 1) sel.delete(x); } else sel.add(x); save(); } }, "Ngày " + x));
       const save = () => { try { localStorage.setItem(PTDAYS, JSON.stringify([...sel].sort())); } catch (e) { } back(); };
       box.append(h("section.b1-card.pt-head",
         h("div.b1-step", h("span.b1-num", "🔀"), h("div", h("h3", "Trộn nhiều ngày"),
           h("p.b1-sub", "Tick các ngày muốn ôn, mọi bài bên dưới chỉ lấy từ và câu của những ngày đó (" + items.length + " từ và câu). Luyện riêng một ngày thì bấm nút Ngày ở dòng dưới."))),
-        h("div.pt-days", chips, h("button.gh-chip.pt-all", { onclick: () => { ad.forEach(x => sel.add(x)); save(); } }, "Chọn cả " + ad.length + " ngày")),
+        h("div.pt-days", chips, h("button.zg-chip.pt-all", { onclick: () => { ad.forEach(x => sel.add(x)); save(); } }, "Chọn cả " + ad.length + " ngày")),
         h("div.pt-days.pt-one", h("span.b1-lab", "Luyện riêng:"), ad.map(x => h("a.b1-link", { href: href("luyen" + x) }, "🎯 Ngày " + x)))));
     }
     box.append(Z.B1.drillSetup(box, l, back, { days }));
