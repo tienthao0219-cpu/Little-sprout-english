@@ -496,3 +496,6 @@ Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình
 - Câu hỏi để nướng bánh / sạc đèn / nhảy thời gian tự lấy từ của bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
 - Cả 3 game có mục **📖 Question type** (Picture only / Definition / Mix) và chơi theo đội (2–6 đội).
 - Không tự đọc từ sau khi trả lời; muốn nghe thì bấm **🔈 Listen**.
+
+## Cập nhật: giao diện mới cho Mystery Elevator – Thang Máy Bí Ẩn (28/12)
+- Màn mở đầu và sảnh khách sạn dùng tranh bìa của cô, tường và thảm đổi màu theo từng kiểu vòng. Luật chơi, câu hỏi và ⚙️ Options giữ nguyên.
