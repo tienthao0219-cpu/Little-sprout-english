@@ -499,3 +499,8 @@ Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình
 
 ## Cập nhật: giao diện mới cho Mystery Elevator – Thang Máy Bí Ẩn (28/12)
 - Màn mở đầu và sảnh khách sạn dùng tranh bìa của cô, tường và thảm đổi màu theo từng kiểu vòng. Luật chơi, câu hỏi và ⚙️ Options giữ nguyên.
+
+## Cập nhật: thêm Candy Factory – Nhà Máy Kẹo vào GAME VOCAB (28/12)
+- Ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa và câu hỏi phụ tự lấy từ bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
+- Trả lời đúng thì học sinh kéo (hoặc chạm) cần gạt đỏ. Muốn máy tự chạy: ⚙️ **Options** → **The lever** → **By itself**.
+- Có **📖 Question type** (Picture only / Definition / Mix), chơi theo đội 2–6 đội, không tự đọc từ sau khi trả lời (bấm **Listen** để nghe).

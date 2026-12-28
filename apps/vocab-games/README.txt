@@ -98,3 +98,7 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 - time-machine.html (Time Machine – Máy Thời Gian): trả lời đúng thì máy nhảy về gần hôm nay, 18 thời đại, 5/8/10/12 cục pin, có Super jump.
   Câu hỏi phụ lấy từ của bài đang chơi, không hỏi trúng từ đang giấu; đổi sang danh sách của cô ở ⚙️ Options → "Words in the questions".
   Bản gốc ở thư mục làm việc của Claude, vá bằng website-vocab/patch_vocab.py (tiem-banh | tau-ngam | may-thoi-gian). Sửa game thì sửa bản gốc rồi vá lại.
+
+GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 28/12/2026, "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
+- candy-factory.html (Candy Factory – Nhà Máy Kẹo): trả lời đúng thì kéo cần gạt cho máy kẹo chạy, hình lộ dần, 16 cỗ máy, 5/8/10/12 bước, có kẹo vàng x2.
+  Bản gốc ở thư mục làm việc của Claude (nha-may-keo), vá bằng website-vocab/patch_vocab.py nha-may-keo. Sửa game thì sửa bản gốc rồi vá lại.

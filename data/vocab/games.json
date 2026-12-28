@@ -380,6 +380,20 @@
    "v": "20261228b"
   },
   {
+   "id": "candy-factory",
+   "title": "Candy Factory – Nhà Máy Kẹo",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Trả lời đúng câu hỏi từ vựng thì được kéo cần gạt cho máy kẹo chạy, hình bí ẩn hiện rõ dần và một viên kẹo lăn ra băng chuyền; trả lời sai thì ra viên kẹo hỏng. Đoán càng sớm càng nhiều sao, có kẹo vàng ×2. Có 16 cỗ máy khác nhau (ép kẹo, kẹo gum, kẹo bông, khuôn sô-cô-la, nước ngọt có ga…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/candy-factory.html",
+   "posterImg": "apps/vocab-games/img/candy-factory.webp",
+   "icon": "🍬",
+   "color": "rose",
+   "tags": [
+    "🔤 VOCAB"
+   ],
+   "kind": "vocab",
+   "v": "20261228c"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",
