@@ -655,7 +655,8 @@
   const BMQ = [["我不喜欢鱼", "bù", "thích là sở thích, nên dùng bù"], ["我没吃饭", "méi", "chưa ăn là việc chưa xảy ra, nên dùng méi"], ["我没有钱", "méi", "“không có” luôn là méiyǒu"],
     ["我不知道", "bù", "biết là việc bây giờ, nên dùng bù"], ["我不忙", "bù", "bận là trạng thái bây giờ, nên dùng bù"], ["我没有狗", "méi", "“không có” luôn là méiyǒu"]];
   function cmpBlock(l) {
-    const cards = h("div.gp-cmp", BM.map(c => h("div.gp-side", h("div.gp-sideh", Z.tonePy(c.k), h("span", c.vi)), h("div.gp-lab", "Dùng cho"),
+    const HZK = { "bù": "不", "méi": "没" };
+    const cards = h("div.gp-cmp", BM.map(c => h("div.gp-side", h("div.gp-sideh", Z.tonePy(c.k), h("span", c.vi), HZK[c.k] ? h("button.b1-play.gp-hsay", { "aria-label": "Nghe", onclick: () => say(l, { id: "gp_" + HZK[c.k], hz: HZK[c.k], py: c.k, vi: c.vi }) }, "🔊") : null), h("div.gp-lab", "Dùng cho"),
       h("ul.gp-uses", c.use.map(u => h("li", u))), h("div.gp-lab", "Công thức"), formula(c.f, l, c.ex.map(z => X(z))), h("div.gp-lab", "Ví dụ"), c.ex.map(z => exRow(l, X(z))))));
     const rule = h("div.gp-rule", h("b", "Tự hỏi: "), "việc này chưa xảy ra, hay mình đang nói “không có”? Đúng thì dùng ", Z.tonePy("méi"), ". Còn lại dùng ", Z.tonePy("bù"), ".");
     // bài chọn nhanh
@@ -699,10 +700,10 @@
     /* yǒudiǎnr hay yìdiǎnr */
     const ex = (hz, py, vi) => exRow(l, C(hz, py, vi));
     const cmp = h("div.gp-cmp",
-      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yǒudiǎnr"), h("span", "hơi …")), h("div.gp-lab", "Đứng TRƯỚC tính từ, động từ cảm xúc"),
+      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yǒudiǎnr"), h("span", "hơi …"), h("button.b1-play.gp-hsay", { "aria-label": "Nghe", onclick: () => sayX({ hz: "有点儿", py: "yǒudiǎnr", vi: "hơi" }) }, "🔊")), h("div.gp-lab", "Đứng TRƯỚC tính từ, động từ cảm xúc"),
         h("ul.gp-uses", h("li", "Thường nói điều mình hơi không thích, hơi khó chịu"), h("li", "Đọc yóudiǎnr (hai thanh 3)")),
         ex("火锅有点儿辣", "huǒguō yǒudiǎnr là.", "Lẩu hơi cay."), ex("我有点儿忙", "wǒ yǒudiǎnr máng.", "Tôi hơi bận."), ex("我也有点儿喜欢", "wǒ yě yǒudiǎnr xǐhuan.", "Tôi cũng hơi thích.")),
-      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yìdiǎnr"), h("span", "một chút")), h("div.gp-lab", "Đứng SAU động từ, chỉ số lượng"),
+      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yìdiǎnr"), h("span", "một chút"), h("button.b1-play.gp-hsay", { "aria-label": "Nghe", onclick: () => sayX({ hz: "一点儿", py: "yìdiǎnr", vi: "một chút" }) }, "🔊")), h("div.gp-lab", "Đứng SAU động từ, chỉ số lượng"),
         h("ul.gp-uses", h("li", "yìdiǎndiǎn: một chút chút (Ngày 5), nhỏ hơn nữa"), h("li", "yìdiǎnr yě bù …: không … chút nào")),
         ex("我可以吃一点点", "wǒ kěyǐ chī yìdiǎndiǎn.", "Tôi ăn được một chút chút."), ex("她可以说一点点中文", "tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "Cô ấy nói được một chút tiếng Trung."), ex("我一点儿也不喜欢吃辣", "wǒ yìdiǎnr yě bù xǐhuan chī là.", "Tôi không thích ăn cay chút nào.")));
     /* chọn nhanh: câu tiếng Việt -> chọn câu đúng mức độ */

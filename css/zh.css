@@ -1200,3 +1200,5 @@ table.ga-ex { width: 100%; border-collapse: separate; border-spacing: 0; border:
 .dv-mode button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font: inherit; font-weight: 700; color: #6B7489; cursor: pointer; }
 .dv-mode button.on { background: #fff; color: #2C6E98; box-shadow: 0 1px 4px rgba(30,40,70,.12); }
 .dv-ans { margin-top: 4px; }
+.gp-sideh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gp-sideh .gp-hsay { margin-left: auto; }
