@@ -745,20 +745,97 @@
         exs.length ? [h("div.gp-lab.top", "Thêm ví dụ"), h("div.gp-exs", exs.map(x => exRow(l, x)))] : null],
       h("div.b1-acts", h("button.b1-btn.teach", { onclick: e => practise(g, "xep", e) }, "🧱 Dịch theo mẫu này"), h("button.b1-btn", { onclick: e => practise(g, "noi", e) }, "🗣 Nói theo mẫu này")));
   }
+  /* ---------- 📖 Ngữ pháp dạng app: mỗi điểm một màn, chip chọn điểm, Trước / Sau, nhớ chỗ đang học, luyện ngay trong từng điểm ---------- */
+  const GA_KEY = "lse_zh_ga_", GA_DONE = "lse_zh_ga_done";
+  const gaGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
+  const gaSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  /** câu ví dụ của một điểm: các bước rồi ví dụ thêm (không trùng) */
+  function gaItems(g) {
+    const out = [], seen = new Set(), add = x => { if (x && x.py && !seen.has(bareHz(x.hz))) { seen.add(bareHz(x.hz)); out.push(x); } };
+    (g.steps || []).forEach(ch => ch.forEach(([, x]) => add(x)));
+    (g.ex || []).forEach(e => add(Array.isArray(e) ? (e.length >= 3 ? C(e[0], e[1], e[2], e[3]) : X(e[0], e[1])) : typeof e === "object" ? e : X(e)));
+    if (g.pat && !out.length) BANK.filter(x => x.pat === g.pat).slice(0, 4).forEach(add);
+    return out;
+  }
+  /** câu luyện của một điểm: ví dụ + câu trong kho cùng mẫu */
+  const gaPool = (g, ex) => { const seen = new Set(ex.map(x => bareHz(x.hz))); return ex.concat(BANK.filter(x => x.pat === g.pat && !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)))); };
+  function grammarApp(l, list, scope) {
+    const wrap = h("section.b1-card.ga");
+    if (!list.length) { wrap.append(h("p.b1-sub", "Chưa có điểm ngữ pháp nào.")); return wrap; }
+    const key = GA_KEY + scope, done = new Set(gaGet(GA_DONE, []));
+    let i = Math.min(list.length - 1, Math.max(0, +gaGet(key, 0) || 0));
+    const chipRow = h("div.ga-chips"), body = h("div.ga-body"), count = h("span.ga-count");
+    function chips() {
+      chipRow.innerHTML = "";
+      list.forEach((g, k) => chipRow.append(h("button.ga-chip" + (k === i ? ".on" : "") + (done.has(g.pat) ? ".done" : ""), { onclick: () => show(k) },
+        h("span.ga-n", done.has(g.pat) ? "✓" : k + 1), h("span", g.nav))));
+      const on = chipRow.children[i]; if (on && on.scrollIntoView) setTimeout(() => { try { on.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { } }, 30);
+      count.textContent = "Điểm " + (i + 1) + "/" + list.length;
+    }
+    function markDone(g) { if (!done.has(g.pat)) { done.add(g.pat); gaSet(GA_DONE, [...done]); chips(); } }
+    function show(k) {
+      Z.stopAudio(); i = k; gaSet(key, i); chips(); body.innerHTML = "";
+      const g = list[i], ex = gaItems(g), pool = gaPool(g, ex);
+      const notes = (g.p || []), shortN = notes.slice(0, 2), more = notes.slice(2);
+      const exTable = ex.length ? h("table.ga-ex", h("thead", h("tr", h("th", "Câu"), h("th", "Nghĩa"), h("th", ""))),
+        h("tbody", ex.map(x => { const st = h("small.tr-src"); return h("tr",
+          h("td.ga-py", h("button.ga-say", { onclick: () => say(l, x, st) }, Z.tonePy(x.py)), x.say ? h("small.ga-sandhi", "đọc: " + x.say) : null, st),
+          h("td.ga-vi", x.vi), h("td.ga-act", h("button.b1-play", { "aria-label": "Nghe", onclick: () => say(l, x, st) }, "🔊"), starBtn(l, x))); }))) : null;
+      /* luyện ngay */
+      const prac = h("div.ga-prac"), host = h("div.ga-host");
+      const back = () => { Z.stopAudio(); host.innerHTML = ""; menu(); };
+      const DR = [
+        ["dich", "✍️", "Dịch Việt → pinyin", "Gõ cả dấu thanh, bấm từ để xem gợi ý", 2],
+        ["xep", "🧱", "Xếp câu", "Xếp thẻ pinyin thành câu", 3],
+        ["noi", "🗣", "Nói câu", "Đọc tiếng Việt, nói tiếng Trung, Gemini chấm", 1],
+        ["nghe", "👂", "Nghe hiểu", "Nghe câu, chọn nghĩa", 1]];
+      function menu() {
+        host.innerHTML = "";
+        host.append(h("div.ga-drills", DR.filter(d => pool.filter(x => toks(x.py).length >= d[4]).length).map(([m, ico, t, dd]) => h("button.ga-drill", { onclick: () => start(m) }, h("span.ga-dico", ico), h("b", t), h("small", dd)))));
+      }
+      function start(m) {
+        host.innerHTML = ""; markDone(g);
+        const title = ["📖", g.nav];
+        if (m === "dich" && B.quiz) B.quiz(host, l, pool.map(x => Object.assign({}, x)), "dichvi", back, { n: Math.min(6, Math.max(3, pool.length)), title: ["✍️", "Dịch theo mẫu: " + g.nav], say: x => say(l, x) });
+        else run(host, l, m, pool.filter(x => m !== "xep" || toks(x.py).length >= 3), back, title[0] + " " + g.nav);
+      }
+      menu();
+      prac.append(h("div.ga-h", "🎯 Luyện ngay"), host);
+      body.append(
+        h("div.ga-head", h("h3", g.t), h("p.ga-use", g.use)),
+        g.md ? mucdoBlock(l) : g.cmp ? cmpBlock(l) : [
+          h("div.ga-box", h("div.ga-lab", "Công thức"), g.f.map(f => formula(f, l, ex))),
+          shortN.length ? h("ul.ga-notes", shortN.map(t => h("li", t))) : null,
+          more.length ? h("details.ga-more", h("summary", "Xem thêm " + more.length + " ghi chú"), h("ul.ga-notes", more.map(t => h("li", t)))) : null,
+          exTable ? [h("div.ga-lab.top", "Ví dụ (bấm câu để nghe)"), exTable] : null],
+        prac);
+      if (ex.length) setTimeout(() => warmList(l, ex, body), 600);
+      navP.disabled = i === 0; navN.textContent = i < list.length - 1 ? "Điểm sau ▶" : "✓ Xong phần ngữ pháp";
+    }
+    const navP = h("button.b1-btn.ghost", { onclick: () => { if (i > 0) { show(i - 1); window.scrollTo(0, wrap.offsetTop - 60); } } }, "◀ Điểm trước");
+    const navN = h("button.b1-btn", { onclick: () => { if (i < list.length - 1) { show(i + 1); window.scrollTo(0, wrap.offsetTop - 60); } else { markDone(list[i]); toast("Xong phần ngữ pháp rồi! Qua phần Câu mẫu hoặc Luyện tập nhé.", 2500); } } }, "Điểm sau ▶");
+    wrap.append(h("div.ga-top", h("b", "📖 Ngữ pháp"), count), chipRow, body, h("div.ga-nav", navP, navN));
+    show(i);
+    return wrap;
+  }
   function nguphapView(box, l) {
     box.innerHTML = "";
-    const nav = h("div.tr-gnav", G.map((g, k) => h("a", { href: "javascript:void 0", onclick: () => { const el = box.querySelector("#tr-g" + k); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, (g.day ? "Ngày " + g.day + " · " : "") + g.nav)));
-    box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", "📖"), h("div", h("h3", "Ngữ pháp đã học"),
-      h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt. Bấm 🔊 để nghe."))), nav));
-    const all = [];
-    function practise(g, mode) { window.scrollTo(0, 0); run(box, l, mode, g.pat, () => nguphapView(box, l), "📖 " + g.t); }
-    G.forEach((g, k) => box.append(gramCard(l, g, k, all, practise)));
-    BM.forEach(c => c.ex.forEach(z => all.push(X(z))));
-    // tải sẵn giọng đọc các ví dụ trên trang (giọng đã có thì tải file; chưa có thì Gemini đọc từng câu một)
-    setTimeout(() => warmList(l, all, box), 1200);
+    const days = [...new Set(G.map(g => g.day || 0))].sort((a, b) => a - b), FK = "lse_zh_ga_filter";
+    let f = gaGet(FK, "all"); if (f !== "all" && !days.includes(f)) f = "all";
+    const lab = d => d ? "Ngày " + d : "Ngày 1–3";
+    const host = h("div");
+    const chipsEl = h("div.ga-filter", h("span.b1-lab", "Xem:"), [["all", "Tất cả"]].concat(days.map(d => [d, lab(d)])).map(([k, t]) => h("button.zg-chip" + (k === f ? ".on" : ""), { onclick: e => { f = k; gaSet(FK, f); chipsEl.querySelectorAll("button").forEach(b => b.classList.remove("on")); e.currentTarget.classList.add("on"); draw(); } }, t)));
+    function draw() { host.innerHTML = ""; const list = G.filter(g => f === "all" || (g.day || 0) === f); host.append(grammarApp(l, list, "tab_" + f)); }
+    box.append(h("section.b1-card.ga-intro", h("div.b1-step", h("span.b1-num", "📖"), h("div", h("h3", "Ngữ pháp đã học"), h("p.b1-sub", "Mỗi điểm một màn: công thức, ví dụ có loa, rồi luyện ngay. Bấm chip để chọn điểm."))), chipsEl), host);
+    draw();
   }
+
   /** các thẻ ngữ pháp của một ngày học (trang Học bài) */
   function gramSections(l, day) {
+    const list = G.filter(g => g.day === day);
+    return list.length ? [grammarApp(l, list, "d" + day)] : [];
+  }
+  function gramSectionsOld(l, day) {
     const all = [], cards = [];
     const practise = (g, mode, e) => { const host = e.currentTarget.closest(".b1-card").parentElement, keep = [...host.childNodes]; host.innerHTML = ""; window.scrollTo(0, 0); run(host, l, mode, g.pat, () => { host.innerHTML = ""; keep.forEach(n => host.append(n)); }, "📖 " + g.t); };
     G.forEach((g, k) => { if (g.day === day) cards.push(gramCard(l, g, k, all, practise)); });
@@ -1100,28 +1177,34 @@
       const chosen = tps.filter(tp => sel.has(tp.k));
       if (tps.length && !chosen.length) area.append(h("section.b1-card.cd-empty", h("p", "📂 Chưa chọn chủ đề nào."), h("p.b1-sub", "Bấm “Chọn chủ đề muốn học” ở trên rồi tick chủ đề bạn muốn xem.")));
       const all = [];
-      chosen.forEach(tp => {
-        const word = (x, neu) => { all.push(x);
-          return h("div.cd-w" + (neu ? ".new" : ""), h("button.cd-wb", { onclick: () => say(l, x) }, Z.tonePy(x.py), h("small", cleanVi(x.vi))), neu ? h("em.cd-tag", "mới") : isTeacher(l, x) ? h("em.cd-tag.t", { title: "Giọng thầy" }, "🎓") : null, starBtn(l, x)); };
-        const pats = tp.pats.map(pt => { pt.ex.forEach(x => all.push(x));
-          return h("div.cd-pat", h("div.cd-pt", pt.t), h("div.gp-box", formula(pt.f, l, pt.ex)), h("p.gp-use", pt.p), h("div.gp-exs", pt.ex.map(x => exRow(l, x)))); });
-        const pool = sentsOf(tp).concat(BANK.filter(x => tp.learned.some(w => x.hz.includes(bareHz(w.hz)))));
-        const practise = mode => { window.scrollTo(0, 0); run(box, l, mode, pool, () => chudeView(box, l), tp.ico + " " + tp.t); };
-        area.append(h("section.b1-card.gp", { id: "cd-" + tp.k },
-          h("h3", tp.ico + " " + tp.t), h("p.gp-use", tp.use),
-          tp.learned.length ? [h("div.gp-lab", "Từ đã học trong bài"), h("div.cd-ws", tp.learned.map(w => word(w, false)))] : null,
-          tp.added.length ? [h("div.gp-lab" + (tp.learned.length ? ".top" : ""), tp.learned.length ? "Từ mới thêm" : "Từ vựng"), h("div.cd-ws", tp.added.map(w => word(w, true)))] : null,
-          h("div.gp-lab.top", "Mẫu câu"), pats,
-          h("details.cd-more", h("summary", "🎙 Đọc theo và thu âm từng từ, câu (" + readList(tp).length + ")"),
-            B.practiceGroup("🎙 Đọc theo: từ và câu của chủ đề", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm, nghe lại giọng mình và nộp cho Gemini chấm",
-              readList(tp).map(x => B.practiceRow(l, { id: x.id, hz: x.hz, py: x.py, vi: x.vi, ref: () => refOf(l, x), play: () => say(l, x) },
-                h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(x.py), h("span.b1-vi", x.vi))))))),
-          h("div.b1-acts", h("button.b1-btn.teach", { onclick: () => practise("xep") }, "🧱 Xếp câu chủ đề này"), h("button.b1-btn", { onclick: () => practise("noi") }, "🗣 Nói câu chủ đề này"))));
-      });
+      if (!chosen.length) return;
+      /* mỗi chủ đề một tab; trong chủ đề: Từ vựng / Mẫu câu / Đọc theo */
+      let curK = gaGet("lse_zh_cd_cur", chosen[0].k); if (!chosen.some(tp => tp.k === curK)) curK = chosen[0].k;
+      const tbar = h("div.ap-tabs.cd-tabs"), pane = h("div");
+      chosen.forEach(tp => tbar.append(h("button.ap-tab" + (tp.k === curK ? ".on" : ""), { onclick: () => { gaSet("lse_zh_cd_cur", tp.k); paint(); } }, h("span.ap-ico", tp.ico), h("span.ap-lab", tp.t))));
+      const tp = chosen.find(x => x.k === curK);
+      const word = (x, neu) => { all.push(x);
+        return h("tr", h("td.ga-py", h("button.ga-say", { onclick: () => say(l, x) }, Z.tonePy(x.py))), h("td.ga-vi", cleanVi(x.vi)), h("td.ga-act", neu ? h("em.cd-tag", "mới") : isTeacher(l, x) ? h("em.cd-tag.t", { title: "Giọng thầy" }, "🎓") : null, h("button.b1-play", { onclick: () => say(l, x) }, "🔊"), starBtn(l, x))); };
+      const vocab = h("div",
+        tp.learned.length ? [h("div.ga-lab", "Từ đã học trong bài"), h("table.ga-ex", h("tbody", tp.learned.map(w => word(w, false))))] : null,
+        tp.added.length ? [h("div.ga-lab" + (tp.learned.length ? ".top" : ""), tp.learned.length ? "Từ mới thêm" : "Từ vựng"), h("table.ga-ex", h("tbody", tp.added.map(w => word(w, true))))] : null);
+      tp.pats.forEach(pt => pt.ex.forEach(x => all.push(x)));
+      const gl = tp.pats.map((pt, k) => ({ pat: "cd_" + tp.k + "_" + k, nav: pt.t, t: pt.t, use: pt.p, f: [pt.f], p: [], ex: pt.ex }));
+      const read = B.practiceGroup("🎙 Đọc theo: từ và câu của chủ đề", "Bấm 🔊 nghe mẫu, rồi 🎙 thu âm, nghe lại giọng mình và nộp cho Gemini chấm",
+        readList(tp).map(x => B.practiceRow(l, { id: x.id, hz: x.hz, py: x.py, vi: x.vi, ref: () => refOf(l, x), play: () => say(l, x) },
+          h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(x.py), h("span.b1-vi", x.vi))))));
+      const SUB = [["tu", "📚", "Từ vựng", () => vocab], ["mau", "📖", "Mẫu câu", () => grammarApp(l, gl, "cd_" + tp.k)], ["doc", "🎙", "Đọc theo", () => read]];
+      let sub = gaGet("lse_zh_cd_sub", "tu"); if (!SUB.some(x => x[0] === sub)) sub = "tu";
+      const sbar = h("div.cd-sub"), sbody = h("div.cd-subbody");
+      const showSub = k => { sub = k; gaSet("lse_zh_cd_sub", k); Z.stopAudio(); sbar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k)); sbody.innerHTML = ""; const it = SUB.find(x => x[0] === k); sbody.append(it[3]()); };
+      SUB.forEach(([k, ico, t]) => sbar.append(h("button.zg-chip", { "data-k": k, onclick: () => showSub(k) }, ico + " " + t)));
+      pane.append(h("section.b1-card.cd-one", { id: "cd-" + tp.k }, h("div.cd-head", h("h3", tp.ico + " " + tp.t), h("p.gp-use", tp.use)), sbar, sbody));
+      area.append(tbar, pane);
+      showSub(sub);
       clearTimeout(warmT); warmT = setTimeout(() => warmList(l, all, area), 1200);
     }
     paint();
   }
 
-  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, glossOf, speakBox, speedPick, pandaRate, toksPy: toks });
+  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, grammarApp, grammarFor: (l, pats, scope) => grammarApp(l, G.filter(g => pats.includes(g.pat)), scope), dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, glossOf, speakBox, speedPick, pandaRate, toksPy: toks });
 })(window.LSE);

@@ -852,15 +852,12 @@
       h("div.b1-item.word", Z.toneHz(w.hz, w.py, w.hz.length > 4 ? "sent" : ""), h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi), w.note ? h("span.b1-wnote", w.note) : null), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm từ này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
     const g = (t, ex, d) => h("div.b1-rule", h("b", t), h("span", d), h("span.b1-rule-w", ex.map(([hz, py]) => { const w = l.sentences.concat(l.words).find(x => x.hz === hz); return h("button.b1-chip", { onclick: () => w && B.sayItem(l, w) }, "🔊 " + py); })));
     if (newW.length || newS.length) box.append(h("section.b1-card",
-      h("div.b1-step", h("span.b1-num", "5"), h("div", h("h3", "Từ, câu và ngữ pháp"), h("p.b1-sub", "Ba chữ nhỏ mà dùng rất nhiều: 吗 để hỏi, 不 và 没 để nói “không”."))),
-      h("div.b1-rules",
-        g("吗 ma · câu hỏi có/không", [["你喜欢衣服吗？", "nǐ xǐhuan yīfu ma?"], ["你懂吗？", "nǐ dǒng ma?"]], "Thêm 吗 vào cuối câu kể là thành câu hỏi có/không."),
-        g("不 bù · không", [["我不喜欢衣服！", "wǒ bù xǐhuan yīfu!"], ["我听不懂。", "wǒ tīng bu dǒng."]], "Phủ định sở thích, sự thật hiển nhiên, việc ở hiện tại và tương lai. Đứng trước thanh 4 thì đọc thành bú; ở giữa 听不懂 thì đọc nhẹ."),
-        g("没 méi · không, chưa", [["没有", "méiyǒu"]], "Phủ định việc đã qua. 没有 méiyǒu: không có."),
-        g("了 le · rồi", [["我懂了！", "wǒ dǒng le!"]], "Cuối câu: việc đã xảy ra.")),
+      h("div.b1-step", h("span.b1-num", "5"), h("div", h("h3", "Từ mới và câu"), h("p.b1-sub", "Từ và câu của buổi Ngày 3. Bấm 🔊 nghe giọng thầy, 🎙 thu âm cho Gemini chấm."))),
       newW.length ? B.vocabGroup(l, "Từ mới", "Thu âm từng từ cho Gemini chấm", newW) : null,
       newS.length ? B.practiceGroup("Câu", "Đọc cả câu, nhớ đổi thanh 3 + thanh 3", newS.map(wrow)) : null,
       h("div.b1-hint", "💡 我 wǒ đứng trước 喜欢 xǐhuan hay 懂 dǒng (cũng thanh 3) thì đọc thành wó: wó xǐhuan, wó dǒng.")));
+    const g3 = B.grammarFor ? B.grammarFor(l, ["ma", "bu", "mei", "bumei", "le", "tbd"], "d3") : null;
+    if (g3) box.append(h("section.b1-card.ga-wrap", h("div.b1-step", h("span.b1-num", "6"), h("div", h("h3", "Ngữ pháp"), h("p.b1-sub", "Ba chữ nhỏ mà dùng rất nhiều: ma để hỏi, bù và méi để nói “không”, le để nói “rồi”."))), g3));
     box.append(dayFoot(l, 3));
   }
 
@@ -896,7 +893,7 @@
       h("div.rl-mh", h("span.rl-mn", m.n), h("div", h("b", "“" + m.t + "”"), h("small", "gom quy tắc " + m.rules.map(n => "#" + n).join(", ")))),
       h("p.rl-p", m.p),
       h("div.rl-exs", m.ex.map(s => h("button.rl-ex", { onclick: () => sayRuleSyl(l, s) }, h("b", s), h("span.rl-ico", "🔊")))));
-    const startRules = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "rule", () => { box.innerHTML = ""; learnDay5(box, l); }, { n: 5, title: ["📏", "Luyện quy tắc viết pinyin"] }); };
+    const startRules = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "rule", () => { box.innerHTML = ""; learnDay5(box, l); if (B.tabify) B.tabify(box, 5); }, { n: 5, title: ["📏", "Luyện quy tắc viết pinyin"] }); };
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Quy tắc viết phiên âm: nhớ bằng 3 câu thần chú"), h("p.b1-sub", "7 quy tắc của thầy thật ra chỉ là 3 ý. Nhớ 3 câu này là đủ, bấm ví dụ để nghe."))),
       h("div.rl-mgrid", MANTRAS.map(mcard)),
@@ -935,7 +932,7 @@
     let n = 2;
     if (gram.length) box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", String(n++)), h("div", h("h3", "Ngữ pháp Ngày 6"), h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt.")))), ...gram);
     /* 3. trả lời đúng, sai hay đồng ý */
-    const startTl = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "traloi", () => { box.innerHTML = ""; learnDay6(box, l); }, { n: 6, title: ["💬", "Trả lời: đúng, sai hay đồng ý?"] }); };
+    const startTl = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "traloi", () => { box.innerHTML = ""; learnDay6(box, l); if (B.tabify) B.tabify(box, 6); }, { n: 6, title: ["💬", "Trả lời: đúng, sai hay đồng ý?"] }); };
     box.append(h("section.b1-card",
       h("div.b1-step", h("span.b1-num", String(n++)), h("div", h("h3", "Trả lời: đúng, sai hay đồng ý?"), h("p.b1-sub", "Tiếng Việt đều nói “được, đúng, phải”, nhưng tiếng Trung chia ba trường hợp. Bấm từng câu để nghe."))),
       traloiCard(l),

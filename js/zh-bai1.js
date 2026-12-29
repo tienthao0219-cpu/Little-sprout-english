@@ -405,7 +405,7 @@
     }
     body.insertBefore(dayNav(l, day, prog), note);
     body.insertBefore(dayTabs(day), note);
-    const draw = () => { box.innerHTML = ""; if (day >= 4 && B["learnDay" + day]) { B["learnDay" + day](box, l); return; } box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); };
+    const draw = () => { box.innerHTML = ""; if (day >= 4 && B["learnDay" + day]) B["learnDay" + day](box, l); else { box.append(intro(day)); if (day === 2) B.learnDay2(box, l); else if (day === 3) B.learnDay3(box, l); else learnTab(box, l); } tabify(box, day); };
     draw();
     /* giọng thầy Ngày 3 có cả từ của Ngày 1, Ngày 2 nên lấy về luôn (chạy ngầm) */
     Promise.all([day === 1 ? ensureTeacher(l, note) : B.ensureDay(l, day, note)].concat((B.DAYS || []).map(x => x.d).filter(d => d >= 3 && d !== day).map(d => B.ensureDay(l, d)))).then(r => { if (r.some(Boolean)) draw(); warmAll(); });
@@ -419,6 +419,45 @@
         h("span.b1-day-n", "🧩"), h("span.b1-day-t", h("small", "Tổng hợp"), h("b", "Bảng ghép âm"), h("i", "b + a → bā bá bǎ bà")))] : []));
   }
   /** mở đầu chung của cả bài: một âm tiết = thanh mẫu + vận mẫu + thanh điệu; ngày nào học phần nào thì phần đó sáng lên */
+  /* ===== Trang học dạng app: mỗi phần (từ vựng, ngữ pháp, câu mẫu…) là một tab, Phần trước / Phần sau, nhớ tab đang học ===== */
+  const TABKEY = "lse_zh_tab_d";
+  const TABICO = [[/từ vựng|từ mới|từ có thanh nhẹ|từ mở rộng/i, "📚"], [/quy tắc/i, "📏"], [/luyện/i, "🎙"], [/viết/i, "✍️"], [/ngữ pháp|từ, câu và ngữ pháp/i, "📖"], [/trả lời/i, "✅"], [/câu mẫu|câu/i, "💬"], [/quy tắc/i, "📏"], [/thanh mẫu|vận mẫu|bảng/i, "🔤"], [/thanh điệu|thanh nhẹ|thanh/i, "🎵"], [/đánh vần|ghép/i, "🧩"]];
+  const shortLab = t => String(t || "").replace(/\s*Ngày \d+\s*/g, " ").replace(/:.*$/, "").replace(/\s+/g, " ").trim();
+  function tabify(box, day) {
+    const kids = [...box.children];
+    const intro = kids.find(el => el.classList.contains("b1-intro")), foot = kids.find(el => el.classList.contains("b1-foot"));
+    const secs = [];
+    kids.forEach(el => {
+      if (el === intro || el === foot || !el.matches("section")) return;
+      const last = secs[secs.length - 1];
+      if (last && last.headOnly) { last.els.push(el); last.headOnly = false; return; }
+      const h3 = el.querySelector("h3"), onlyHead = el.children.length === 1 && el.firstElementChild.classList.contains("b1-step");
+      secs.push({ els: [el], t: shortLab(h3 && h3.textContent) || "Phần " + (secs.length + 1), headOnly: onlyHead });
+    });
+    if (secs.length < 2) return;
+    const key = TABKEY + day;
+    let cur = 0; try { cur = Math.min(secs.length - 1, Math.max(0, +localStorage.getItem(key) || 0)); } catch (e) { }
+    const bar = h("div.ap-tabs", { role: "tablist" }), stage = h("div.ap-stage"), nav = h("div.ap-nav");
+    secs.forEach((s, k) => {
+      const ico = (TABICO.find(([re]) => re.test(s.t)) || [0, "•"])[1];
+      s.btn = h("button.ap-tab", { role: "tab", onclick: () => show(k, true) }, h("span.ap-ico", ico), h("span.ap-lab", s.t));
+      bar.append(s.btn);
+      s.pane = h("div.ap-pane", s.els); stage.append(s.pane);
+    });
+    const prev = h("button.b1-btn.ghost", { onclick: () => show(cur - 1, true) }, "◀ Phần trước"), next = h("button.b1-btn", { onclick: () => show(cur + 1, true) }, "Phần sau ▶"), pos = h("span.ap-pos");
+    nav.append(prev, pos, next);
+    function show(k, scroll) {
+      if (k < 0 || k >= secs.length) return;
+      Z.stopAudio(); cur = k; try { localStorage.setItem(key, String(k)); } catch (e) { }
+      secs.forEach((s, j) => { s.pane.hidden = j !== k; s.btn.classList.toggle("on", j === k); s.btn.setAttribute("aria-selected", j === k ? "true" : "false"); });
+      prev.disabled = k === 0; next.disabled = k === secs.length - 1; pos.textContent = (k + 1) + " / " + secs.length;
+      if (scroll) { const y = bar.getBoundingClientRect().top + (window.scrollY || 0) - 140; if (y < (window.scrollY || 0)) window.scrollTo(0, Math.max(0, y)); }
+    }
+    const head = intro ? h("details.ap-intro", h("summary", "💡 Một chữ = một âm tiết (bấm để xem)"), intro) : null;
+    box.innerHTML = "";
+    box.append(...[head, bar, stage, nav, foot].filter(Boolean));
+    show(cur);
+  }
   function intro(day) {
     const part = (cls, d, big, lab) => h("span." + cls + (d === day ? ".now" : ""), h("b", big), h("small", lab), h("em", "Ngày " + d));
     const say = { 1: ["Ngày 1 học phần đầu: ", "thanh mẫu", " (phụ âm đầu)."], 2: ["Ngày 2 học phần giữa: ", "vận mẫu", " (phần vần), nối tiếp thanh mẫu của Ngày 1."], 3: ["Ngày 3 học phần cuối: ", "thanh điệu", ", ghép với thanh mẫu và vận mẫu là đọc được trọn một âm tiết."] }[day];
@@ -874,5 +913,5 @@
     }
     draw();
   }
-  Z.B1 = { quiz, ensureTeacher, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic, voiceMissing };
+  Z.B1 = { tabify, quiz, ensureTeacher, SOUNDS, ROWS, BY, splitVoiced, practiceRow, practiceGroup, feedback, scoreTone, sayItem, refOf, hasTeacher, playSound, soundClip, playF32, vocabGroup, picCell, drawPic, voiceMissing };
 })(window.LSE);
