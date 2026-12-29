@@ -240,8 +240,8 @@
   const KINDS = [
     ["hz2vi", "🀄", "Trung → Việt", "words"], ["vi2hz", "🇻🇳", "Việt → Trung", "words"], ["listen", "🎧", "Nghe chọn từ", "words"],
     ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["typel", "✍️", "Nghe, gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
-    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"],
-    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Quy tắc viết pinyin", "b1"]
+    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"], ["dichvi", "🇻🇳", "Dịch Việt → pinyin", "words"],
+    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Quy tắc viết pinyin", "b1"], ["traloi", "💬", "Trả lời đúng, sai, đồng ý", "b1"]
   ];
   const MIXKEY = "lse_zh_mix_cfg";
   const isOld = x => / \(bản cũ\)\s*$/.test(x.title || "");
@@ -259,7 +259,7 @@
     const kinds = new Set(cfg.kinds || ["hz2vi", "vi2hz", "listen", "py", "syl"]);
     let n = cfg.n || 20;
     /* ngày học của Bài 1 (lấy từ B.DAYS: thêm ngày mới là tự có) */
-    const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3, rule: 5 };
+    const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3, rule: 5, traloi: 6 };
     const days = new Set((cfg.days || AD).filter(d => AD.includes(d))); if (!days.size) AD.forEach(d => days.add(d));
     const kindOk = k => !SDAY[k] || days.has(SDAY[k]);
     function setup() {
@@ -292,7 +292,7 @@
       const b1 = ls.find(l => l.meta && l.meta.starter);
       if (b1 && B.prepAudio) B.prepAudio(b1);   // giọng thầy mọi ngày (Ngày 4 trở đi) cho câu hỏi có loa
       const items = [];
-      const inDay = (l, w) => !(l.meta && l.meta.starter) || days.has(w.day || 1);
+      const inDay = (l, w) => !(l.meta && l.meta.starter) || days.has(w.day || 1) || (w.also || []).some(d => days.has(d));
       ls.forEach(l => l.words.filter(w => !w.key && w.hz && w.vi && inDay(l, w)).concat(l.sentences.filter(s => s.hz && s.vi && inDay(l, s))).forEach(w => { LOF.set(w, l); items.push(w); }));
       const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || b1 && kindOk(k)).filter(k => KINDS.find(x => x[0] === k)[3] === "b1" || items.length >= 4);
       box.innerHTML = "";

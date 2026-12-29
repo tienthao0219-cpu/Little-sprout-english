@@ -1056,3 +1056,47 @@ ul.gp-uses { margin: 0 0 4px; padding-left: 18px; list-style: disc; color: var(-
 .b1-qq.sm { font-size: 15px; margin-top: 14px; }
 .b1-opts.rule .b1-opt { font-size: 18px; }
 .rl-mhint { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F3D9A4; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; }
+
+/* Ngày 6: trả lời đúng, sai hay đồng ý */
+.tl-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 12px 0; }
+.tl-side { border: 1.5px solid var(--bd, #E7E9F0); border-radius: 14px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.tl-side:nth-child(1) { border-top: 4px solid #3BA776; }
+.tl-side:nth-child(2) { border-top: 4px solid #D9465F; }
+.tl-side:nth-child(3) { border-top: 4px solid #E8A23A; }
+.tl-k { font-weight: 800; letter-spacing: .3px; }
+.tl-w { display: flex; gap: 8px; flex-wrap: wrap; font-size: 20px; font-weight: 700; }
+.tl-w span + span::before { content: "/"; margin-right: 8px; color: var(--mut, #6B7489); font-weight: 400; }
+.tl-side > small { color: var(--mut, #6B7489); }
+.tl-ex { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.tl-exrow { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; border: 1px solid var(--bd, #E7E9F0); border-radius: 10px; background: #FAFBFD; font: inherit; cursor: pointer; }
+.tl-exrow em { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: #fff; background: var(--mut, #6B7489); border-radius: 6px; padding: 1px 6px; }
+.tl-exrow span { flex: 1; display: flex; flex-direction: column; }
+.tl-exrow small { color: var(--mut, #6B7489); font-size: 13px; }
+.tl-ctx { margin: 0 auto 10px; max-width: 520px; padding: 10px 14px; border-radius: 12px; background: #FFF7E8; border: 1px solid #F3DDB0; text-align: center; font-weight: 600; }
+.tl-q { font-size: 22px; font-weight: 700; margin-top: 6px; }
+.b1-opts.tl { grid-template-columns: 1fr; }
+.tl-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.tl-opt .tl-py { font-size: 18px; font-weight: 700; }
+.tl-opt small { color: var(--mut, #6B7489); font-weight: 600; }
+/* dịch Việt → pinyin: chip gợi ý từng từ */
+.dv-hint { text-align: center; color: var(--mut, #6B7489); font-size: 14px; margin: 2px 0 8px; }
+.dv-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.dv-chip { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 6px 10px; border: 1.5px dashed var(--bd, #E7E9F0); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; }
+.dv-chip .dv-vi { font-weight: 700; font-size: 14px; }
+.dv-chip .dv-py { color: var(--mut, #6B7489); font-size: 13px; }
+.dv-chip.open { border-style: solid; border-color: #F3DDB0; background: #FFF7E8; }
+.dv-chip.open .dv-py { color: inherit; font-weight: 700; font-size: 15px; }
+.dv-chip.late { border-color: var(--bd, #E7E9F0); background: #FAFBFD; }
+/* mức độ cảm xúc */
+.md-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.md-tabs .zg-chip.on { background: var(--ac, #D9465F); color: #fff; border-color: var(--ac, #D9465F); }
+.md-scale { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.md-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px 10px 12px; border-radius: 12px; border: 1.5px solid var(--bd, #E7E9F0); font: inherit; text-align: left; cursor: pointer;
+  background: linear-gradient(0deg, rgba(255,255,255,.86), rgba(255,255,255,.86)), hsl(calc(0 + 140 * var(--md)), 70%, 55%); border-left: 5px solid hsl(calc(0 + 140 * var(--md)), 65%, 50%); }
+.md-step .md-n { font-size: 12px; font-weight: 800; color: var(--mut, #6B7489); }
+.md-step .md-py { font-size: 17px; font-weight: 700; }
+.md-step .md-vi { font-weight: 600; }
+.md-step small { color: var(--mut, #6B7489); font-size: 12px; line-height: 1.35; }
+.md-step .md-ico { position: absolute; top: 8px; right: 10px; font-size: 13px; }
+.gp-vi.big { font-size: 20px; font-weight: 700; margin: 6px 0 10px; }
+.gp-qbtns.md-q { flex-direction: column; align-items: stretch; }

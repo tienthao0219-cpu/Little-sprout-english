@@ -68,6 +68,25 @@
       S("wǒ xiǎng chī huǒguō.", "我想吃火锅。", "Tôi muốn ăn lẩu.", "xiang"), S("nǐ xiǎng hē kāfēi ma?", "你想喝咖啡吗？", "Bạn muốn uống cà phê không?", "xiang"), S("wǒ xiǎngxiang.", "我想想。", "Để tôi nghĩ đã.", "xiang"),
       S("hǎo de!", "好的！", "Được! (đồng ý)", "moi"), S("kěyǐ!", "可以！", "Được! (đồng ý)", "moi"), S("wǒ bù hē, xièxie!", "我不喝，谢谢！", "Tôi không uống, cảm ơn!", "moi"),
       S("wǒ xǐhuan hē kāfēi.", "我喜欢喝咖啡。", "Tôi thích uống cà phê.", "hao"));
+    /* Ngày 6: shì, trả lời đúng / sai, bú tài, qù … wán, chào, shuō / xué Zhōngwén */
+    a.push(
+      S("wǒ shì Qīngcǎo.", "我是青草。", "Tôi là Thanh Thảo.", "shi"), S("wǒ shì Yuènánrén.", "我是越南人。", "Tôi là người Việt Nam.", "shi"), S("tā shì Zhōngguórén.", "他是中国人。", "Anh ấy là người Trung Quốc.", "shi"),
+      S("tā shì lǎoshī.", "她是老师。", "Cô ấy là cô giáo.", "shi"), S("tā shì lǎobǎn.", "他是老板。", "Anh ấy là sếp.", "shi"), S("nǐ shì Zhōngguórén ma?", "你是中国人吗？", "Bạn là người Trung Quốc phải không?", "shi"),
+      S("wǒ bú shì Zhōngguórén.", "我不是中国人。", "Tôi không phải người Trung Quốc.", "shi"), S("tā shì Yuènánrén ma?", "她是越南人吗？", "Cô ấy là người Việt Nam phải không?", "dung"),
+      S("duì! tā shì Yuènánrén!", "对！她是越南人！", "Đúng! Cô ấy là người Việt Nam!", "dung"), S("shì! tā shì Yuènánrén!", "是！她是越南人！", "Phải! Cô ấy là người Việt Nam!", "dung"),
+      S("bú shì, tā shì Zhōngguórén.", "不是，她是中国人。", "Không phải, cô ấy là người Trung Quốc.", "dung"), S("bú duì, wǒ shì Yuènánrén.", "不对，我是越南人。", "Không đúng, tôi là người Việt Nam.", "dung"), S("duì, wǒ shì Yuènánrén.", "对，我是越南人。", "Đúng, tôi là người Việt Nam.", "dung"),
+      S("wǒ bú tài xǐhuan qù Táiwān.", "我不太喜欢去台湾。", "Tôi không thích đi Đài Loan lắm.", "butai"), S("wǒ bú tài xǐhuan hē kāfēi.", "我不太喜欢喝咖啡。", "Tôi không thích uống cà phê lắm.", "butai"),
+      S("wǒ bú tài xǐhuan chī là.", "我不太喜欢吃辣。", "Tôi không thích ăn cay lắm.", "butai"), S("huǒguō bú tài hǎochī.", "火锅不太好吃。", "Lẩu không ngon lắm.", "butai"),
+      S("nǐ xǐhuan qù Měiguó wán ma?", "你喜欢去美国玩吗？", "Bạn thích đi Mỹ chơi không?", "quwan"), S("wǒ xǐhuan qù Yīngguó wán!", "我喜欢去英国玩！", "Tôi thích đi Anh chơi!", "quwan"),
+      S("wǒ xiǎng qù Zhōngguó wán.", "我想去中国玩。", "Tôi muốn đi Trung Quốc chơi.", "quwan"), S("wǒ xiǎng qù Táiwān wán.", "我想去台湾玩。", "Tôi muốn đi Đài Loan chơi.", "quwan"), S("wǒmen qù Běijīng wán.", "我们去北京玩。", "Chúng tôi đi Bắc Kinh chơi.", "quwan"),
+      S("lǎoshī hǎo!", "老师好！", "Chào thầy (cô)!", "chao"), S("lǎobǎn hǎo!", "老板好！", "Chào sếp!", "chao"), S("dàjiā hǎo!", "大家好！", "Chào mọi người!", "chao"),
+      S("tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "她可以说一点点中文。", "Cô ấy nói được một chút tiếng Trung.", "zw"), S("wǒ hěn xǐhuan xué Zhōngwén!", "我很喜欢学中文！", "Tôi rất thích học tiếng Trung!", "zw"),
+      S("nǐ kěyǐ shuō Zhōngwén ma?", "你可以说中文吗？", "Bạn nói được tiếng Trung không?", "zw"), S("wǒ kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "我可以说一点点中文。", "Tôi nói được một chút tiếng Trung.", "zw"),
+      S("wǒ zhīdào tā!", "我知道她！", "Tôi biết cô ấy!", "zw"), S("wǒ juéde tā hěn lìhai!", "我觉得她很厉害！", "Tôi thấy cô ấy rất giỏi!", "juede"),
+      S("huǒguō yǒudiǎnr là.", "火锅有点儿辣。", "Lẩu hơi cay.", "mucdo"), S("wǒ yǒudiǎnr máng.", "我有点儿忙。", "Tôi hơi bận.", "mucdo"), S("wǒ yě yǒudiǎnr xǐhuan.", "我也有点儿喜欢。", "Tôi cũng hơi thích.", "mucdo"),
+      S("kǎoyā tǐng hǎochī de.", "烤鸭挺好吃的。", "Vịt quay khá ngon.", "mucdo"), S("huǒguō fēicháng hǎochī!", "火锅非常好吃！", "Lẩu cực kì ngon!", "mucdo"), S("tài hǎochī le!", "太好吃了！", "Ngon quá!", "mucdo"),
+      S("kāfēi hái kěyǐ.", "咖啡还可以。", "Cà phê cũng được.", "mucdo"), S("wǒ yìdiǎnr yě bù xǐhuan chī là.", "我一点儿也不喜欢吃辣。", "Tôi không thích ăn cay chút nào.", "mucdo"),
+      S("tā fēicháng lìhai!", "她非常厉害！", "Cô ấy cực kì giỏi!", "mucdo"), S("wǒ tài xǐhuan Zhōngwén le!", "我太喜欢中文了！", "Tôi thích tiếng Trung quá!", "mucdo"), S("wǒ yě hěn xǐhuan xué Zhōngwén.", "我也很喜欢学中文。", "Tôi cũng rất thích học tiếng Trung.", "mucdo"));
     const seen = new Set(); return a.filter(x => !seen.has(x.id) && seen.add(x.id));
   }
   const BANK = bank();
@@ -96,6 +115,11 @@
       Q("你想喝咖啡吗", ["我想喝咖啡", "我不喝谢谢", "好的"], ["xiǎng", "hǎo de", "bù hē", "kěyǐ"]),
       Q("他吃饭了吗", ["他吃饭了", "她没吃饭"], ["chī le", "méi chī", "tā chīfàn le", "tā méi chīfàn"]),
       Q("你们吃饭了吗", ["我们吃饭了", "我没吃饭"], ["chī le", "méi chī", "wǒmen chīfàn le"]));
+    a.push(Q("你是中国人吗", ["我不是中国人", "我是越南人", "不对，我是越南人"], ["bú shì", "bú duì", "wǒ shì Yuènánrén"]),
+      Q("你是越南人吗", ["我是越南人", "对，我是越南人"], ["shì", "duì", "wǒ shì Yuènánrén"]),
+      Q("你可以说中文吗", ["我可以说一点点中文"], ["kěyǐ", "yìdiǎndiǎn", "yìdiǎndiǎn Zhōngwén"]),
+      Q("你喜欢去美国玩吗", ["我喜欢去英国玩", "我不太喜欢去台湾", "我想去中国玩"], ["xǐhuan", "bú tài xǐhuan", "bù xǐhuan"]),
+      Q("她是越南人吗", ["对！她是越南人！", "是！她是越南人！", "不是，她是中国人。"], ["duì", "shì", "bú shì"]));
     return a.filter(x => x.q && x.ans.every(Boolean));
   }
   const QS = questions();
@@ -416,7 +440,7 @@
     "yéye": "ông nội", "nǎinai": "bà nội", "lǎogōng": "chồng", "hǎo": "tốt, khỏe", "lǎoshī": "thầy, cô", "xièxie": "cảm ơn", "wéi": "alô", "fēng": "điên", "bǎobèi": "cục cưng",
     "mǎi": "mua", "kàn": "xem, đọc", "kànshū": "đọc sách", "hěn": "rất", "juéde": "cảm thấy", "hē": "uống", "hǎochī": "ngon", "hǎohē": "ngon (uống)", "hǎokàn": "đẹp",
     "piàoliang": "đẹp", "huǒguō": "lẩu", "shǒujī": "điện thoại", "kāfēi": "cà phê", "kǎoyú": "cá nướng", "kǎoyā": "vịt quay", "běijīng": "Bắc Kinh", "shuài": "đẹp trai",
-    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy, nó", "wǒmen": "chúng tôi", "nǐmen": "các bạn", "tāmen": "họ", "kěyǐ": "được, có thể", "là": "cay", "yìdiǎndiǎn": "một chút chút", "xiǎng": "nhớ, muốn, nghĩ", "xiǎngxiang": "nghĩ một chút", "chī là": "ăn cay", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình",
+    "zhè": "đây", "shì": "là", "tā": "anh ấy, cô ấy, nó", "wǒmen": "chúng tôi", "nǐmen": "các bạn", "tāmen": "họ", "kěyǐ": "được, có thể", "duì": "đúng", "qù": "đi", "wán": "chơi", "xué": "học", "shuō": "nói", "zhōngwén": "tiếng Trung", "hànyǔ": "tiếng Hán", "lǎobǎn": "sếp", "dàjiā": "mọi người", "lìhai": "giỏi", "zhīdào": "biết", "tài": "lắm, quá", "yǒudiǎnr": "hơi", "yìdiǎnr": "một chút", "yě": "cũng", "tǐng": "khá", "fēicháng": "vô cùng", "hái": "còn, cũng", "mǎmǎhūhū": "tàm tạm", "lìhai!": "giỏi", "zhōngguó": "Trung Quốc", "měiguó": "Mỹ", "yīngguó": "Anh", "táiwān": "Đài Loan", "yuènánrén": "người Việt Nam", "qīngcǎo": "Thanh Thảo", "là": "cay", "yìdiǎndiǎn": "một chút chút", "xiǎng": "nhớ, muốn, nghĩ", "xiǎngxiang": "nghĩ một chút", "chī là": "ăn cay", "shéi": "ai", "jiějie": "chị gái", "dìdi": "em trai", "mèimei": "em gái", "lǎopó": "vợ", "érzi": "con trai", "nǚ'ér": "con gái", "jiā": "nhà, gia đình",
     "hē": "uống", "shuǐ": "nước", "chá": "trà", "bú": "không", "kèqi": "khách sáo", "zàijiàn": "tạm biệt", "duìbuqǐ": "xin lỗi", "zhōngguórén": "người Trung Quốc",
     "niǎo": "chim", "tùzi": "thỏ", "xióngmāo": "gấu trúc", "shǒujī": "điện thoại", "bǐ": "bút", "bēizi": "cốc" };
   const glossOf = (l, t) => { const k = normTok(t); if (GL[k]) return GL[k]; const w = l.words.find(w => !w.key && normTok(w.py) === k); return w ? String(w.vi).split(/[,(;]/)[0].trim().toLowerCase() : ""; };
@@ -436,7 +460,9 @@
   /** chữ Hán của các từ cố định trong công thức (để đọc được từng ô) */
   const PYHZ = { "zhè": "这", "shì": "是", "wǒ": "我", "tā": "他", "shéi": "谁", "nǐ": "你", "yǒu": "有", "ma": "吗", "xǐhuan": "喜欢", "bù": "不", "bu": "不",
     "méi": "没", "méiyǒu": "没有", "le": "了", "tīng": "听", "dǒng": "懂", "de": "的",
-    "bú": "不", "kèqi": "客气", "xièxie": "谢谢", "hǎo": "好", "zàijiàn": "再见", "chīfàn": "吃饭", "chī": "吃", "hē": "喝" };
+    "bú": "不", "kèqi": "客气", "xièxie": "谢谢", "hǎo": "好", "zàijiàn": "再见", "chīfàn": "吃饭", "chī": "吃", "hē": "喝",
+    "duì": "对", "bú shì": "不是", "bú duì": "不对", "bú tài": "不太", "qù": "去", "wán": "玩", "xué": "学", "shuō": "说", "Zhōngwén": "中文", "Hànyǔ": "汉语",
+    "lǎoshī": "老师", "lǎobǎn": "老板", "dàjiā": "大家", "kěyǐ": "可以", "hǎo de": "好的", "nǐ hǎo": "你好", "lǎoshī hǎo": "老师好", "dàjiā hǎo": "大家好" };
   const fx = ws => ({ id: "fx_" + ws.map(p => PYHZ[p.w]).join(""), hz: ws.map(p => PYHZ[p.w]).join(""), py: ws.map(p => p.w).join(" "), vi: ws.map(p => p.vi).join(" ") });
   /** công thức: ô xám = chỗ thay từ của mình, ô màu = từ cố định (pinyin + nghĩa).
       Có l thì bấm từng ô để nghe, và nút "Ghép" đọc dần: zhè → zhè shì → zhè shì wǒ → câu ví dụ đầy đủ */
@@ -579,6 +605,42 @@
       f: [[W("nǐmen", "các bạn"), W("hē", "uống"), W("kāfēi", "cà phê"), W("ma", "không? (hỏi)")], [OP("Đồng ý:"), W("hǎo de", "được"), OP("/"), W("kěyǐ", "được")], [OP("Từ chối:"), W("wǒ bù hē", "tôi không uống"), OP(","), W("xièxie", "cảm ơn")]],
       p: ["Đồng ý: hǎo de! (de đọc nhẹ) hoặc kěyǐ!", "Từ chối lịch sự: nói mình không uống rồi cảm ơn: wǒ bù hē, xièxie!"],
       ex: [["你们喝咖啡吗", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?"], ["好的", "hǎo de!", "Được!"], ["我不喝谢谢", "wǒ bù hē, xièxie!", "Tôi không uống, cảm ơn!"]] },
+    { pat: "shi", day: 6, nav: "shì: là", t: "shì: là (ai, người nước nào)",
+      use: "Nói mình là ai, người nước nào, làm nghề gì.",
+      f: [[SL("Người"), OP("+"), W("shì", "là"), OP("+"), SL("tên / người nước … / nghề")], [SL("Người"), OP("+"), W("bú shì", "không phải"), OP("+"), SL("…")], [SL("Người"), OP("+"), W("shì", "là"), OP("+"), SL("…"), OP("+"), W("ma", "phải không? (hỏi)")]],
+      p: ["shì nối người với tên, nước, nghề: wǒ shì Qīngcǎo (tôi là Thanh Thảo).", "Phủ định dùng bù, và bù đứng trước shì (thanh 4) đọc thành bú: wǒ bú shì Zhōngguórén.", "Người nước nào: tên nước + rén (người), viết liền: Yuènánrén, Zhōngguórén."],
+      steps: [[["Nói tên", C("我是青草", "wǒ shì Qīngcǎo.", "Tôi là Thanh Thảo.")], ["Nói người nước nào", C("我是越南人", "wǒ shì Yuènánrén.", "Tôi là người Việt Nam.")], ["Nói về người khác", C("他是中国人", "tā shì Zhōngguórén.", "Anh ấy là người Trung Quốc.")]]],
+      ex: [["我不是中国人", "wǒ bú shì Zhōngguórén.", "Tôi không phải người Trung Quốc."], ["她是老师", "tā shì lǎoshī.", "Cô ấy là cô giáo."], ["你是中国人吗", "nǐ shì Zhōngguórén ma?", "Bạn là người Trung Quốc phải không?"]] },
+    { pat: "dung", day: 6, nav: "Trả lời đúng hay sai", t: "Trả lời đúng hay sai: shì, duì / bú shì, bú duì",
+      use: "Khi ai hỏi một thông tin (… ma?), trả lời thông tin đó đúng hay sai.",
+      f: [[OP("Đúng:"), W("shì", "phải"), OP("/"), W("duì", "đúng"), OP("+"), SL("nhắc lại câu")], [OP("Sai:"), W("bú shì", "không phải"), OP("/"), W("bú duì", "không đúng"), OP("+"), SL("nói thông tin đúng")]],
+      p: ["Thông tin đúng: shì! hoặc duì! rồi nhắc lại cho rõ: duì! tā shì Yuènánrén!", "Thông tin sai: bú shì hoặc bú duì, rồi nói cái đúng: bú shì, tā shì Zhōngguórén.", "Lời mời, đề nghị (nǐmen hē kāfēi ma?) thì không dùng shì, duì mà dùng hǎo de hoặc kěyǐ như Ngày 5."],
+      steps: [[["Hỏi", C("她是越南人吗", "tā shì Yuènánrén ma?", "Cô ấy là người Việt Nam phải không?")], ["Đúng", C("对她是越南人", "duì! tā shì Yuènánrén!", "Đúng! Cô ấy là người Việt Nam!")], ["Sai", C("不是她是中国人", "bú shì, tā shì Zhōngguórén.", "Không phải, cô ấy là người Trung Quốc.")]]],
+      ex: [["是她是越南人", "shì! tā shì Yuènánrén!", "Phải! Cô ấy là người Việt Nam!"], ["不对我是越南人", "bú duì, wǒ shì Yuènánrén.", "Không đúng, tôi là người Việt Nam."], ["好的", "hǎo de!", "Được! (đồng ý lời mời)"]] },
+    { pat: "butai", day: 6, nav: "bú tài: không … lắm", t: "bú tài: không … lắm",
+      use: "Nói nhẹ nhàng là mình không thích lắm, không ngon lắm. Nghe lịch sự hơn bù.",
+      f: [[SL("Người"), OP("+"), W("bú tài", "không … lắm"), OP("+"), SL("xǐhuan / tính từ")]],
+      p: ["bú tài đặt ngay trước từ muốn nói giảm: wǒ bú tài xǐhuan … (tôi không thích … lắm).", "bù đứng trước tài (thanh 4) nên đọc bú.", "Thầy ngắt cụm: wǒ / bú tài xǐhuan / qù Táiwān."],
+      steps: [[["Không thích", C("我不喜欢喝咖啡", "wǒ bù xǐhuan hē kāfēi.", "Tôi không thích uống cà phê.")], ["Nói nhẹ hơn", C("我不太喜欢喝咖啡", "wǒ bú tài xǐhuan hē kāfēi.", "Tôi không thích uống cà phê lắm.")]]],
+      ex: [["我不太喜欢去台湾", "wǒ bú tài xǐhuan qù Táiwān.", "Tôi không thích đi Đài Loan lắm."], ["我不太喜欢吃辣", "wǒ bú tài xǐhuan chī là.", "Tôi không thích ăn cay lắm."], ["火锅不太好吃", "huǒguō bú tài hǎochī.", "Lẩu không ngon lắm."]] },
+    { pat: "quwan", day: 6, nav: "qù … wán: đi … chơi", t: "qù + nơi + wán: đi … chơi",
+      use: "Nói đi đâu chơi, hỏi bạn thích đi đâu chơi.",
+      f: [[W("qù", "đi"), OP("+"), SL("nơi: Měiguó, Yīngguó…"), OP("+"), W("wán", "chơi")], [W("nǐ", "bạn"), W("xǐhuan", "thích"), W("qù", "đi"), SL("nơi"), W("wán", "chơi"), W("ma", "không? (hỏi)")]],
+      p: ["Nơi chốn đứng giữa qù và wán, giống tiếng Việt “đi Mỹ chơi”.", "Thêm xǐhuan (thích), xiǎng (muốn) phía trước: wǒ xiǎng qù Zhōngguó wán (tôi muốn đi Trung Quốc chơi)."],
+      steps: [[["Hỏi", C("你喜欢去美国玩吗", "nǐ xǐhuan qù Měiguó wán ma?", "Bạn thích đi Mỹ chơi không?")], ["Trả lời", C("我喜欢去英国玩", "wǒ xǐhuan qù Yīngguó wán!", "Tôi thích đi Anh chơi!")]]],
+      ex: [["我想去中国玩", "wǒ xiǎng qù Zhōngguó wán.", "Tôi muốn đi Trung Quốc chơi."], ["我想去台湾玩", "wǒ xiǎng qù Táiwān wán.", "Tôi muốn đi Đài Loan chơi."], ["我们去北京玩", "wǒmen qù Běijīng wán.", "Chúng tôi đi Bắc Kinh chơi."]] },
+    { pat: "chao", day: 6, nav: "Chào: … hǎo!", t: "Chào ai đó: … hǎo!",
+      use: "Chào thầy cô, sếp, mọi người: gọi người đó rồi thêm hǎo.",
+      f: [[SL("Người"), OP("+"), W("hǎo", "khỏe, tốt (lời chào)")]],
+      p: ["nǐ hǎo (chào bạn), lǎoshī hǎo (chào thầy cô), lǎobǎn hǎo (chào sếp), dàjiā hǎo (chào mọi người).", "lǎobǎn hǎo có ba thanh 3 liền nhau: đọc láobán hǎo (2-2-3). nǐ hǎo đọc ní hǎo."],
+      ex: [["老师好", "lǎoshī hǎo!", "Chào thầy (cô)!"], ["老板好", "lǎobǎn hǎo!", "Chào sếp!"], ["大家好", "dàjiā hǎo!", "Chào mọi người!"]] },
+    { pat: "zw", day: 6, nav: "shuō, xué Zhōngwén", t: "Nói, học tiếng Trung: shuō / xué Zhōngwén",
+      use: "Nói mình học, nói được tiếng Trung tới đâu.",
+      f: [[W("shuō", "nói"), OP("/"), W("xué", "học"), OP("+"), W("Zhōngwén", "tiếng Trung")], [SL("Người"), OP("+"), W("kěyǐ", "được, có thể"), W("shuō", "nói"), SL("yìdiǎndiǎn …")]],
+      p: ["Zhōngwén và Hànyǔ đều là tiếng Trung. Nói chuyện hằng ngày người ta hay dùng Zhōngwén.", "Nói được một chút: kěyǐ shuō yìdiǎndiǎn Zhōngwén. yìdiǎndiǎn đứng trước Zhōngwén."],
+      ex: [["她可以说一点点中文", "tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "Cô ấy nói được một chút tiếng Trung."], ["我很喜欢学中文", "wǒ hěn xǐhuan xué Zhōngwén!", "Tôi rất thích học tiếng Trung!"], ["你可以说中文吗", "nǐ kěyǐ shuō Zhōngwén ma?", "Bạn nói được tiếng Trung không?"]] },
+    { pat: "mucdo", day: 6, md: true, nav: "Mở rộng: mức độ (hơi, khá, rất, quá)", t: "Mở rộng: nói mức độ khi khen, chê (hơi, khá, rất, quá…)",
+      use: "Thầy chưa dạy phần này, mình thêm để Thảo nói cảm nhận tự nhiên hơn: không … lắm, hơi, cũng được, khá, rất, quá." },
     { pat: "tone", nav: "Hai thanh 3 liền nhau", t: "Hai thanh 3 liền nhau",
       use: "Khi nói, chữ thanh 3 đứng trước một chữ thanh 3 khác đọc thành thanh 2.",
       f: [[SL("thanh 3"), OP("+"), SL("thanh 3"), OP("→ đọc"), SL("thanh 2"), OP("+"), SL("thanh 3")]],
@@ -616,6 +678,59 @@
     drawQ();
     return [cards, rule, h("div.gp-lab.top", "Thử nhanh"), qbox];
   }
+  /* ---------- Mức độ cảm xúc (mở rộng Ngày 6): thang từ ít đến nhiều, yǒudiǎnr hay yìdiǎnr, bài chọn nhanh ---------- */
+  const MD_V = [   // [pinyin mẫu, chữ Hán mẫu, nghĩa mẫu]; ~ = chỗ đặt từ
+    ["yìdiǎnr yě bù ~", "一点儿也不~", "không ~ chút nào"], ["bù ~", "不~", "không ~"], ["bú tài ~", "不太~", "không ~ lắm"], ["yǒudiǎnr ~", "有点儿~", "hơi ~"],
+    ["tǐng ~ de", "挺~的", "khá ~"], ["hěn ~", "很~", "rất ~"], ["fēicháng ~", "非常~", "vô cùng ~"], ["tài ~ le", "太~了", "~ quá!"]];
+  const MD_A = [
+    ["bù ~", "不~", "không ~"], ["bú tài ~", "不太~", "không ~ lắm"], ["mǎmǎhūhū", "马马虎虎", "tàm tạm (cũng cũng)"], ["hái kěyǐ", "还可以", "cũng được"],
+    ["tǐng ~ de", "挺~的", "khá ~"], ["hěn ~", "很~", "rất ~"], ["fēicháng ~", "非常~", "cực kì ~"], ["tài ~ le", "太~了", "~ quá!"]];
+  const mdFill = (t, py, hz, vi) => ({ py: t[0].replace("~", py), hz: t[1].replace("~", hz), vi: t[2].replace("~", vi) });
+  const MD_NOTE = { "yìdiǎnr yě bù": "yìdiǎnr yě bù + …: không … chút nào", "yǒudiǎnr": "yǒu và diǎn đều thanh 3: đọc yóudiǎnr", "tǐng": "tǐng … de: khá …, hay dùng khi nói chuyện", "mǎmǎhūhū": "cũng cũng, tàm tạm (hơi chê nhẹ)", "hái kěyǐ": "cũng được, tạm ổn (hơi khen nhẹ)", "tài": "tài … le: … quá! (cảm thán)" };
+  function mucdoBlock(l) {
+    const sayX = x => say(l, Object.assign({ id: "md_" + bareHz(x.hz) }, x));
+    const scale = (list, py, hz, vi) => h("div.md-scale", list.map((t, i) => { const x = mdFill(t, py, hz, vi); const key = Object.keys(MD_NOTE).find(k => t[0].startsWith(k));
+      return h("button.md-step", { style: "--md:" + i / (list.length - 1), onclick: () => sayX(x) }, h("span.md-n", i + 1), h("span.md-py", Z.tonePy(x.py)), h("span.md-vi", x.vi), key ? h("small", MD_NOTE[key]) : null, h("b.md-ico", "🔊")); }));
+    const tabs = h("div.md-tabs"), host = h("div");
+    const views = [["❤️ thích (động từ)", () => scale(MD_V, "xǐhuan", "喜欢", "thích")], ["😋 ngon (tính từ)", () => scale(MD_A, "hǎochī", "好吃", "ngon")]];
+    const show = k => { tabs.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === k)); host.innerHTML = ""; host.append(views[k][1]()); };
+    views.forEach(([t], k) => tabs.append(h("button.zg-chip", { onclick: () => show(k) }, t)));
+    show(0);
+    /* yǒudiǎnr hay yìdiǎnr */
+    const ex = (hz, py, vi) => exRow(l, C(hz, py, vi));
+    const cmp = h("div.gp-cmp",
+      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yǒudiǎnr"), h("span", "hơi …")), h("div.gp-lab", "Đứng TRƯỚC tính từ, động từ cảm xúc"),
+        h("ul.gp-uses", h("li", "Thường nói điều mình hơi không thích, hơi khó chịu"), h("li", "Đọc yóudiǎnr (hai thanh 3)")),
+        ex("火锅有点儿辣", "huǒguō yǒudiǎnr là.", "Lẩu hơi cay."), ex("我有点儿忙", "wǒ yǒudiǎnr máng.", "Tôi hơi bận."), ex("我也有点儿喜欢", "wǒ yě yǒudiǎnr xǐhuan.", "Tôi cũng hơi thích.")),
+      h("div.gp-side", h("div.gp-sideh", Z.tonePy("yìdiǎnr"), h("span", "một chút")), h("div.gp-lab", "Đứng SAU động từ, chỉ số lượng"),
+        h("ul.gp-uses", h("li", "yìdiǎndiǎn: một chút chút (Ngày 5), nhỏ hơn nữa"), h("li", "yìdiǎnr yě bù …: không … chút nào")),
+        ex("我可以吃一点点", "wǒ kěyǐ chī yìdiǎndiǎn.", "Tôi ăn được một chút chút."), ex("她可以说一点点中文", "tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "Cô ấy nói được một chút tiếng Trung."), ex("我一点儿也不喜欢吃辣", "wǒ yìdiǎnr yě bù xǐhuan chī là.", "Tôi không thích ăn cay chút nào.")));
+    /* chọn nhanh: câu tiếng Việt -> chọn câu đúng mức độ */
+    const qbox = h("div.gp-quiz"); let n = 0, ok = 0; const N = 6;
+    const mkQ = () => { const verb = Math.random() < .55, list = verb ? MD_V : MD_A, i = Math.floor(Math.random() * list.length);
+      const f = t => verb ? mdFill(t, "xǐhuan hē kāfēi", "喜欢喝咖啡", "thích uống cà phê") : mdFill(t, "hǎochī", "好吃", "ngon");
+      const pre = verb ? ["wǒ ", "我", "Tôi "] : ["huǒguō ", "火锅", "Lẩu "];
+      const full = t => { const x = f(t); return { py: pre[0] + x.py + ".", hz: pre[1] + x.hz + "。", vi: pre[2] + x.vi.replace(/!$/, "") + "." }; };
+      const others = shuffle(list.map((t, j) => j).filter(j => j !== i && Math.abs(j - i) <= 3)).slice(0, 2);
+      return { ans: full(list[i]), opts: shuffle([i].concat(others)).map(j => full(list[j])) }; };
+    function drawQ() {
+      qbox.innerHTML = "";
+      if (n >= N) { qbox.append(h("div.gp-qdone", "Đúng " + ok + "/" + N + (ok === N ? ". Giỏi quá!" : ". Làm lại để nhớ chắc hơn nhé."), h("button.b1-link", { onclick: () => { n = 0; ok = 0; drawQ(); } }, "↺ Làm lại"))); return; }
+      const q = mkQ(), res = h("div.gp-qres");
+      const btns = h("div.gp-qbtns.md-q", q.opts.map(o => h("button.b1-opt", { onclick: e => {
+        if (res.childNodes.length) return; const good = o.py === q.ans.py; if (good) ok++;
+        e.currentTarget.classList.add(good ? "ok" : "no"); [...btns.children].forEach((b, k) => { b.disabled = true; if (q.opts[k].py === q.ans.py) b.classList.add("ok"); });
+        res.append(h("div.b1-msg" + (good ? ".good" : ".bad"), good ? "✓ Đúng rồi!" : "Chưa đúng."), exRow(l, C(q.ans.hz, q.ans.py, q.ans.vi)), h("button.b1-submit", { onclick: () => { n++; drawQ(); } }, n + 1 < N ? "Câu tiếp ▶" : "Xem kết quả"));
+        sayX(q.ans);
+      } }, Z.tonePy(o.py))));
+      qbox.append(h("div.gp-qn", "Câu " + (n + 1) + "/" + N + ": câu nào đúng mức độ?"), h("div.gp-vi.big", q.ans.vi), btns, res);
+    }
+    drawQ();
+    return [h("div.gp-lab.top", "Thang mức độ: từ ít đến nhiều (bấm để nghe)"), tabs, host,
+      h("div.gp-why", h("p", "Câu khen, chê đơn giản nhất: chủ ngữ + từ chỉ mức độ + tính từ hoặc xǐhuan. Nói “cũng” thì thêm yě phía trước: wǒ yě hěn xǐhuan (tôi cũng rất thích).")),
+      h("div.gp-lab.top", "yǒudiǎnr hay yìdiǎnr?"), cmp,
+      h("div.gp-lab.top", "Thử nhanh"), qbox];
+  }
   /** một mẫu ngữ pháp thành một thẻ (dùng ở tab Ngữ pháp và ở trang học Ngày 4) */
   function gramCard(l, g, k, all, practise) {
     const exs = (g.ex || []).map(e => Array.isArray(e) ? (e.length >= 3 ? C(e[0], e[1], e[2], e[3]) : X(e[0], e[1])) : X(e)).filter(x => x.py);
@@ -623,7 +738,7 @@
     exs.forEach(x => all.push(x));
     return h("section.b1-card.gp", { id: "tr-g" + k },
       h("h3", g.t), h("p.gp-use", g.use),
-      g.cmp ? cmpBlock(l) : [
+      g.md ? mucdoBlock(l) : g.cmp ? cmpBlock(l) : [
         h("div.gp-box", h("div.gp-lab", "Công thức"), g.f.map(f => formula(f, l, (g.steps || []).flat().map(z => z[1]).concat(exs)))),
         h("div.gp-why", g.p.map(t => h("p", t))),
         stepsEl.length ? [h("div.gp-lab.top", "Từng bước"), stepsEl] : null,
@@ -796,12 +911,16 @@
           ex: [mk("我们喜欢吃火锅", "wǒmen xǐhuan chī huǒguō.", "Chúng tôi thích ăn lẩu."), mk("你们喝咖啡吗", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?")] },
         { t: "Đổi người trong câu", f: [SL("wǒ / nǐ / tā"), OP("+"), W("chīfàn", "ăn cơm"), W("le", "rồi"), W("ma", "không? (hỏi)")], p: "Cùng một câu, đổi người là hỏi về người khác. Ba chữ tā đọc giống nhau.",
           ex: [mk("他吃饭了吗", "tā chīfàn le ma?", "Anh ấy ăn cơm chưa?"), mk("她很漂亮", "tā hěn piàoliang!", "Cô ấy rất đẹp!")] }] },
-    { k: "banthan", ico: "🙋", t: "Giới thiệu bản thân", use: "Nói mình là người nước nào.",
-      keys: "越南人 越南 中国人 中国 人", vi: /^(người việt nam|việt nam|người|người trung quốc|trung quốc)$/,
-      added: [T("中国人", "Zhōngguórén", "người Trung Quốc")],
+    { k: "banthan", ico: "🙋", t: "Giới thiệu bản thân, đất nước", use: "Nói mình là ai, người nước nào, thích đi nước nào chơi.",
+      keys: "越南人 越南 中国人 中国 人 美国 英国 台湾 是 青草 老师 老板 中文 汉语", vi: /^(người việt nam|việt nam|người|người trung quốc|trung quốc|nước mỹ|nước anh|đài loan|là|tiếng trung|tiếng hán)$/,
+      added: [T("中国人", "Zhōngguórén", "người Trung Quốc"), T("美国人", "Měiguórén", "người Mỹ"), T("英国人", "Yīngguórén", "người Anh")],
       pats: () => [
         { t: "Nói mình là người nước nào", f: [W("wǒ", "tôi"), W("shì", "là"), OP("+"), SL("người nước …")], p: "Không phải thì nói bú shì (bù đứng trước shì thanh 4 đọc thành bú).",
-          ex: [mk("我是越南人", "wǒ shì Yuènánrén.", "Tôi là người Việt Nam."), mk("你是越南人吗", "nǐ shì Yuènánrén ma?", "Bạn là người Việt Nam không?"), mk("我不是中国人", "wǒ bú shì Zhōngguórén.", "Tôi không phải người Trung Quốc.")] }] }
+          ex: [mk("我是越南人", "wǒ shì Yuènánrén.", "Tôi là người Việt Nam."), mk("你是越南人吗", "nǐ shì Yuènánrén ma?", "Bạn là người Việt Nam không?"), mk("我不是中国人", "wǒ bú shì Zhōngguórén.", "Tôi không phải người Trung Quốc.")] },
+        { t: "Tên nước + rén = người nước đó", f: [SL("Zhōngguó / Měiguó / Yīngguó / Yuènán"), OP("+"), W("rén", "người")], p: "Viết liền: Zhōngguórén, Měiguórén, Yīngguórén, Yuènánrén.",
+          ex: [mk("他是美国人", "tā shì Měiguórén.", "Anh ấy là người Mỹ."), mk("她是英国人吗", "tā shì Yīngguórén ma?", "Cô ấy là người Anh phải không?")] },
+        { t: "Đi nước nào chơi", f: [W("qù", "đi"), OP("+"), SL("nước"), OP("+"), W("wán", "chơi")], p: "Nơi chốn đứng giữa qù và wán.",
+          ex: [mk("你喜欢去美国玩吗", "nǐ xǐhuan qù Měiguó wán ma?", "Bạn thích đi Mỹ chơi không?"), mk("我喜欢去英国玩", "wǒ xǐhuan qù Yīngguó wán!", "Tôi thích đi Anh chơi!")] }] }
   ];
   /* ---------- 🔢 Số đếm: đổi số sang chữ Hán + pinyin (đọc đúng biến điệu của yī) ---------- */
   const DH = "零一二三四五六七八九", DP = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
@@ -1004,5 +1123,5 @@
     paint();
   }
 
-  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, speakBox, speedPick, pandaRate, toksPy: toks });
+  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, glossOf, speakBox, speedPick, pandaRate, toksPy: toks });
 })(window.LSE);

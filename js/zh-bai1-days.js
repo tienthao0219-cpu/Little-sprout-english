@@ -450,6 +450,76 @@
     { hz: "她很漂亮！", py: "tā hěn piàoliang!", vi: "Cô ấy rất đẹp!", ck: "tā|hěn piàoliang" },
     { hz: "我们喜欢吃火锅。", py: "wǒmen xǐhuan chī huǒguō.", vi: "Chúng tôi thích ăn lẩu.", ck: "wǒmen xǐhuan|chī huǒguō" }
   ];
+  /* buổi học Ngày 6 (29/12): là ai, người nước nào (shì), trả lời đúng / sai (shì, duì / bú shì, bú duì), bú tài, qù … wán, chào, nói và học tiếng Trung.
+     Chưa có giọng thầy Ngày 6: từ nào đã có giọng thầy ở ngày trước (lǎoshī, Qīngcǎo, zhīdào, Yuènánrén…) thì dùng lại, còn lại dùng giọng đọc chuẩn. */
+  const W6 = [
+    { hz: "是", py: "shì", vi: "là; đúng, phải", note: "sh + i: i câm (câu thần chú 3), đọc gần “sư”" },
+    { hz: "中国", py: "Zhōngguó", vi: "Trung Quốc", note: "Tên nước viết hoa chữ đầu" },
+    { hz: "中国人", py: "Zhōngguórén", vi: "người Trung Quốc", note: "Tên nước + rén = người nước đó, viết liền" },
+    { hz: "台湾", py: "Táiwān", vi: "Đài Loan", note: "" },
+    { hz: "美国", py: "Měiguó", vi: "nước Mỹ", note: "" },
+    { hz: "英国", py: "Yīngguó", vi: "nước Anh", note: "" },
+    { hz: "说", py: "shuō", vi: "nói", note: "sh + uo = shuo" },
+    { hz: "去", py: "qù", vi: "đi (tới đâu đó)", note: "q + ü viết qu, vẫn đọc ü (câu thần chú 2)" },
+    { hz: "玩", py: "wán", vi: "chơi", note: "uan đứng một mình viết wan (câu thần chú 1)" },
+    { hz: "学", py: "xué", vi: "học", note: "x + üe viết xue, vẫn đọc ü (câu thần chú 2)" },
+    { hz: "中文", py: "Zhōngwén", vi: "tiếng Trung", note: "Nói chuyện hằng ngày người ta hay dùng từ này" },
+    { hz: "汉语", py: "Hànyǔ", vi: "tiếng Hán (tiếng Trung)", note: "Nghĩa như Zhōngwén, hay gặp trong sách, trường học" },
+    { hz: "不太", py: "bú tài", vi: "không … lắm", note: "bù đứng trước tài (thanh 4) đọc thành bú" },
+    { hz: "老板", py: "lǎobǎn", vi: "sếp, ông chủ", note: "Hai thanh 3: đọc láobǎn" },
+    { hz: "大家", py: "dàjiā", vi: "mọi người", note: "dà (lớn) + jiā (nhà)" },
+    { hz: "厉害", py: "lìhai", vi: "giỏi, đỉnh (lợi hại)", note: "hai đọc nhẹ" },
+    { hz: "对", py: "duì", vi: "đúng", note: "Trả lời khi thông tin đúng" },
+    { hz: "不对", py: "bú duì", vi: "không đúng", note: "bù trước duì (thanh 4) đọc bú" },
+    { hz: "不是", py: "bú shì", vi: "không phải", note: "bù trước shì (thanh 4) đọc bú" }
+  ];
+  /* từ đã học ở ngày trước, Ngày 6 dùng lại: hiện ở bảng “Ôn lại” của Ngày 6 và có trong Luyện tập Ngày 6 */
+  const REV6 = ["老师", "青草", "你好", "知道", "越南人", "一点点"];
+  const S6 = [
+    { hz: "我是青草。", py: "wǒ shì Qīngcǎo.", vi: "Tôi là Thanh Thảo.", ck: "wǒ shì|Qīngcǎo" },
+    { hz: "他是中国人。", py: "tā shì Zhōngguórén.", vi: "Anh ấy là người Trung Quốc.", ck: "tā shì|Zhōngguórén" },
+    { hz: "我不太喜欢去台湾。", py: "wǒ bú tài xǐhuan qù Táiwān.", vi: "Tôi không thích đi Đài Loan lắm.", ck: "wǒ|bú tài xǐhuan|qù Táiwān" },
+    { hz: "老师好！", py: "lǎoshī hǎo!", vi: "Chào thầy (cô)!" },
+    { hz: "老板好！", py: "lǎobǎn hǎo!", vi: "Chào sếp!" },
+    { hz: "大家好！", py: "dàjiā hǎo!", vi: "Chào mọi người!" },
+    { hz: "我知道她！", py: "wǒ zhīdào tā!", vi: "Tôi biết cô ấy!", ck: "wǒ zhīdào|tā" },
+    { hz: "我觉得她很厉害！", py: "wǒ juéde tā hěn lìhai!", vi: "Tôi thấy cô ấy rất giỏi!", ck: "wǒ juéde|tā hěn lìhai" },
+    { hz: "她是越南人吗？", py: "tā shì Yuènánrén ma?", vi: "Cô ấy là người Việt Nam phải không?", ck: "tā shì|Yuènánrén ma" },
+    { hz: "对！她是越南人！", py: "duì! tā shì Yuènánrén!", vi: "Đúng! Cô ấy là người Việt Nam!", ck: "duì|tā shì Yuènánrén" },
+    { hz: "是！她是越南人！", py: "shì! tā shì Yuènánrén!", vi: "Phải! Cô ấy là người Việt Nam!", ck: "shì|tā shì Yuènánrén" },
+    { hz: "不是，她是中国人。", py: "bú shì, tā shì Zhōngguórén.", vi: "Không phải, cô ấy là người Trung Quốc.", ck: "bú shì|tā shì Zhōngguórén" },
+    { hz: "她可以说一点点中文。", py: "tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", vi: "Cô ấy nói được một chút tiếng Trung.", ck: "tā kěyǐ shuō|yìdiǎndiǎn Zhōngwén" },
+    { hz: "我很喜欢学中文！", py: "wǒ hěn xǐhuan xué Zhōngwén!", vi: "Tôi rất thích học tiếng Trung!", ck: "wǒ hěn xǐhuan|xué Zhōngwén" },
+    { hz: "你喜欢去美国玩吗？", py: "nǐ xǐhuan qù Měiguó wán ma?", vi: "Bạn thích đi Mỹ chơi không?", ck: "nǐ xǐhuan|qù Měiguó wán ma" },
+    { hz: "我喜欢去英国玩！", py: "wǒ xǐhuan qù Yīngguó wán!", vi: "Tôi thích đi Anh chơi!", ck: "wǒ xǐhuan|qù Yīngguó wán" }
+  ];
+  /* 💬 Trả lời: đúng, sai hay đồng ý? Câu hỏi thông tin trả lời shì / duì (đúng) hoặc bú shì / bú duì (sai);
+     lời mời, đề nghị trả lời hǎo de / kěyǐ (Ngày 5). ctx: tình huống cho biết sự thật; ok: câu trả lời đúng; no: 2 câu sai; why: giải thích */
+  const A_ = (hz, py, vi) => ({ id: "ta_" + hz.replace(/[！!。.？?，,、\s]/g, ""), hz, py, vi });
+  const TRALOI = [
+    { ctx: "🇻🇳 Thảo là người Việt Nam.", q: A_("她是越南人吗？", "tā shì Yuènánrén ma?", "Cô ấy là người Việt Nam phải không?"),
+      ok: A_("对！她是越南人！", "duì! tā shì Yuènánrén!", "Đúng! Cô ấy là người Việt Nam!"), no: [A_("好的！", "hǎo de!", "Được! (đồng ý)"), A_("不是，她是中国人。", "bú shì, tā shì Zhōngguórén.", "Không phải, cô ấy là người Trung Quốc.")], why: "Thông tin đúng: trả lời duì hoặc shì." },
+    { ctx: "🇨🇳 Thầy là người Trung Quốc.", q: A_("他是越南人吗？", "tā shì Yuènánrén ma?", "Anh ấy là người Việt Nam phải không?"),
+      ok: A_("不是，他是中国人。", "bú shì, tā shì Zhōngguórén.", "Không phải, anh ấy là người Trung Quốc."), no: [A_("是！他是越南人！", "shì! tā shì Yuènánrén!", "Phải! Anh ấy là người Việt Nam!"), A_("可以！", "kěyǐ!", "Được! (đồng ý)")], why: "Thông tin sai: trả lời bú shì (hoặc bú duì) rồi nói thông tin đúng." },
+    { ctx: "🇨🇳 Thầy là người Trung Quốc.", q: A_("他是中国人吗？", "tā shì Zhōngguórén ma?", "Anh ấy là người Trung Quốc phải không?"),
+      ok: A_("是！他是中国人！", "shì! tā shì Zhōngguórén!", "Phải! Anh ấy là người Trung Quốc!"), no: [A_("不对！", "bú duì!", "Không đúng!"), A_("好的！", "hǎo de!", "Được! (đồng ý)")], why: "Thông tin đúng: trả lời shì hoặc duì." },
+    { ctx: "☕ Bạn bè mời cả nhóm uống cà phê. Bạn muốn đi.", q: A_("你们喝咖啡吗？", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?"),
+      ok: A_("好的！", "hǎo de!", "Được! (đồng ý)"), no: [A_("对！", "duì!", "Đúng!"), A_("是！", "shì!", "Phải!")], why: "Đây là lời mời, không phải hỏi thông tin: đồng ý thì nói hǎo de hoặc kěyǐ." },
+    { ctx: "🌶️ Bạn ăn cay được. Bạn bè hỏi.", q: A_("你可以吃辣吗？", "nǐ kěyǐ chī là ma?", "Bạn ăn cay được không?"),
+      ok: A_("可以！", "kěyǐ!", "Được! (đồng ý)"), no: [A_("对！", "duì!", "Đúng!"), A_("不是，她是中国人。", "bú shì, tā shì Zhōngguórén.", "Không phải, cô ấy là người Trung Quốc.")], why: "Hỏi bằng kěyǐ (được không) thì trả lời kěyǐ." },
+    { ctx: "🙋 Bạn tên là Thanh Thảo.", q: A_("你是青草吗？", "nǐ shì Qīngcǎo ma?", "Bạn là Thanh Thảo phải không?"),
+      ok: A_("是！我是青草！", "shì! wǒ shì Qīngcǎo!", "Phải! Tôi là Thanh Thảo!"), no: [A_("好的！", "hǎo de!", "Được! (đồng ý)"), A_("不是，我是越南人。", "bú shì, wǒ shì Yuènánrén.", "Không phải, tôi là người Việt Nam.")], why: "Thông tin đúng: shì (hoặc duì) rồi nhắc lại: wǒ shì Qīngcǎo." },
+    { ctx: "🇻🇳 Bạn là người Việt Nam.", q: A_("你是中国人吗？", "nǐ shì Zhōngguórén ma?", "Bạn là người Trung Quốc phải không?"),
+      ok: A_("不是，我是越南人。", "bú shì, wǒ shì Yuènánrén.", "Không phải, tôi là người Việt Nam."), no: [A_("对！", "duì!", "Đúng!"), A_("可以！", "kěyǐ!", "Được! (đồng ý)")], why: "Thông tin sai: bú shì rồi nói mình là người nước nào." },
+    { ctx: "👔 Cô ấy là sếp, không phải giáo viên.", q: A_("她是老师吗？", "tā shì lǎoshī ma?", "Cô ấy là cô giáo phải không?"),
+      ok: A_("不是，她是老板。", "bú shì, tā shì lǎobǎn.", "Không phải, cô ấy là sếp."), no: [A_("是！她是老师！", "shì! tā shì lǎoshī!", "Phải! Cô ấy là cô giáo!"), A_("好的！", "hǎo de!", "Được! (đồng ý)")], why: "Thông tin sai: bú shì, rồi nói đúng: tā shì lǎobǎn." },
+    { ctx: "☕ Bạn muốn uống cà phê. Bạn bè hỏi.", q: A_("你想喝咖啡吗？", "nǐ xiǎng hē kāfēi ma?", "Bạn muốn uống cà phê không?"),
+      ok: A_("好的！", "hǎo de!", "Được! (đồng ý)"), no: [A_("对！", "duì!", "Đúng!"), A_("不对！", "bú duì!", "Không đúng!")], why: "Lời mời, đề nghị: hǎo de hoặc kěyǐ. duì, bú duì chỉ dùng để nói thông tin đúng hay sai." },
+    { ctx: "🗣️ Cô ấy nói được một chút tiếng Trung.", q: A_("她可以说中文吗？", "tā kěyǐ shuō Zhōngwén ma?", "Cô ấy nói được tiếng Trung không?"),
+      ok: A_("她可以说一点点中文。", "tā kěyǐ shuō yìdiǎndiǎn Zhōngwén.", "Cô ấy nói được một chút tiếng Trung."), no: [A_("对！", "duì!", "Đúng!"), A_("不是，她是中国人。", "bú shì, tā shì Zhōngguórén.", "Không phải, cô ấy là người Trung Quốc.")], why: "Hỏi kěyǐ (được không) thì trả lời bằng kěyǐ: tā kěyǐ shuō yìdiǎndiǎn Zhōngwén." }
+  ];
+  /** một câu 💬 Trả lời: chọn tình huống, xáo 3 câu trả lời */
+  function traloiQ() { const it = shuffle(TRALOI.slice())[0]; return { k: "traloi", it, ans: it.ok.hz, opts: shuffle([it.ok].concat(it.no)) }; }
   /* 7 quy tắc viết phiên âm (slide của thầy, Ngày 5). m: thuộc câu thần chú số mấy. ex: [ghép từ, viết đúng]; q: [đề, đáp án, 3 cách viết sai] */
   const RULES = [
     { n: 1, m: 1, t: "i, in, ing đứng một mình: thêm y", p: "Vần i, in, ing không có phụ âm đầu thì viết thêm y phía trước.",
@@ -563,6 +633,43 @@
       setTimeout(play, 300);
     }
   }
+  /** vẽ một câu 💬 Trả lời: nghe câu hỏi trong tình huống, chọn câu trả lời đúng; done(ok) khi xong */
+  const TL_RULE = [
+    { k: "Thông tin ĐÚNG", w: ["shì", "duì"], d: "Phải! / Đúng!" },
+    { k: "Thông tin SAI", w: ["bú shì", "bú duì"], d: "Không phải / Không đúng" },
+    { k: "Lời MỜI, đề nghị", w: ["hǎo de", "kěyǐ"], d: "Được! (đồng ý)" }
+  ];
+  function traloiDraw(stage, q, l, foot, done) {
+    const it = q.it, say = x => (B.trSay ? B.trSay(l, x) : Z.tts(x.hz, 0.8));
+    let picked = false;
+    const wrap = h("div.b1-opts.tl", q.opts.map(o => h("button.b1-opt.tl-opt", { onclick: e => {
+      if (picked) return; picked = true; const ok = o === it.ok;
+      e.currentTarget.classList.add(ok ? "ok" : "no");
+      [...wrap.children].forEach((b, k) => { if (q.opts[k] === it.ok) b.classList.add("ok"); b.disabled = true; });
+      foot.append(h("div.b1-msg" + (ok ? ".good" : ".bad"), ok ? "✓ Đúng rồi! " : "Chưa đúng. ", it.why),
+        h("div.b1-reveal", h("div.tr-revrow", Z.tonePy(it.ok.py), h("button.b1-play", { onclick: () => say(it.ok) }, "🔊")), h("span", it.ok.vi)));
+      say(it.ok); done(ok);
+    } }, h("span.tl-py", Z.tonePy(o.py)), h("small", o.vi))));
+    stage.append(h("div.b1-qq", "Nghe câu hỏi rồi chọn câu trả lời đúng"),
+      h("div.tl-ctx", it.ctx),
+      h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(it.q) }, "🔊"), h("div.tl-q", Z.tonePy(it.q.py)), h("small", it.q.vi)),
+      wrap, foot);
+    setTimeout(() => say(it.q), 300);
+  }
+  /** thẻ so sánh 3 cách trả lời (trang Học Ngày 6) */
+  function traloiCard(l, onStart) {
+    const say = x => (B.trSay ? B.trSay(l, x) : Z.tts(x.hz, 0.8));
+    const ex = [
+      [A_("她是越南人吗？", "tā shì Yuènánrén ma?", "Cô ấy là người Việt Nam phải không?"), A_("对！她是越南人！", "duì! tā shì Yuènánrén!", "Đúng! Cô ấy là người Việt Nam!")],
+      [A_("她是越南人吗？", "tā shì Yuènánrén ma?", "Cô ấy là người Việt Nam phải không?"), A_("不是，她是中国人。", "bú shì, tā shì Zhōngguórén.", "Không phải, cô ấy là người Trung Quốc.")],
+      [A_("你们喝咖啡吗？", "nǐmen hē kāfēi ma?", "Các bạn uống cà phê không?"), A_("好的！", "hǎo de!", "Được! (đồng ý)")]
+    ];
+    return h("div.tl-cmp", TL_RULE.map((r, i) => h("div.tl-side",
+      h("div.tl-k", r.k), h("div.tl-w", r.w.map(w => h("span", Z.tonePy(w)))), h("small", r.d),
+      h("div.tl-ex", ex[i].map((x, j) => h("button.tl-exrow", { onclick: () => say(x) }, h("em", j ? "Đáp" : "Hỏi"), h("span", Z.tonePy(x.py), h("small", x.vi)), h("b", "🔊")))))));
+  }
+  /** từ cũ được ngày d dùng lại: đánh dấu also để có trong bảng ôn và bài Luyện tập của ngày d */
+  function markRev(words, list, d) { list.forEach(hz => { const w = words.find(x => !x.key && x.hz === hz); if (w && (w.day || 1) !== d) { w.also = (w.also || []).filter(x => x !== d).concat(d); } }); }
   /** bài đã lưu từ trước: thêm từ của Ngày 2, Ngày 3 (một lần, không trùng) */
   function addDays(l) {
     let changed = false;
@@ -572,6 +679,7 @@
     if (!l.meta.d3b) { add(W3B, l.words, 3, "w"); add(S3B, l.sentences, 3, "s"); l.meta.d3b = 1; changed = true; }
     if (!l.meta.d4) { add(W4, l.words, 4, "w"); add(S4, l.sentences, 4, "s"); l.meta.d4 = 1; changed = true; }
     if (!l.meta.d5) { add(W5, l.words, 5, "w"); add(S5, l.sentences, 5, "s"); l.meta.d5 = 1; changed = true; }
+    if (!l.meta.d6) { add(W6, l.words, 6, "w"); add(S6, l.sentences, 6, "s"); markRev(l.words, REV6, 6); l.meta.d6 = 1; changed = true; }
     if (l.title === "Bài 1 · Phiên âm và phát âm") { l.title = "Bài 1 · Ngữ âm"; changed = true; }   // tên mới (15/12)
     return changed;
   }
@@ -596,6 +704,12 @@
     Z.STARTER.words = Z.STARTER.words.concat(W5.map(w => Object.assign({ day: 5 }, w)));
     Z.STARTER.sentences = Z.STARTER.sentences.concat(S5.map(s => Object.assign({ day: 5 }, s)));
     Z.STARTER.meta.d5 = 1;
+  }
+  if (Z.STARTER && !Z.STARTER.meta.d6) {
+    Z.STARTER.words = Z.STARTER.words.concat(W6.map(w => Object.assign({ day: 6 }, w)));
+    Z.STARTER.sentences = Z.STARTER.sentences.concat(S6.map(s => Object.assign({ day: 6 }, s)));
+    markRev(Z.STARTER.words, REV6, 6);
+    Z.STARTER.meta.d6 = 1;
   }
   const dayOf = w => w.day || 1;
 
@@ -802,6 +916,38 @@
     box.append(dayFoot(l, 5));
   }
 
+  /* ===== Ngày 6 ===== */
+  /** từ của Ngày 6: từ mới (day 6) + từ cũ dùng lại (also có 6) */
+  const inDay6 = w => dayOf(w) === 6 || (w.also || []).includes(6);
+  function learnDay6(box, l) {
+    const ws = l.words.filter(w => !w.key && dayOf(w) === 6), rev = REV6.map(hz => l.words.find(w => !w.key && w.hz === hz)).filter(Boolean), ss = l.sentences.filter(s => dayOf(s) === 6);
+    const srow = w => B.practiceRow(l, { id: w.id, hz: w.hz, py: w.py, vi: w.vi, ref: () => B.refOf(l, w), play: () => B.sayItem(l, w) },
+      h("div.b1-item.word", h("div.b1-wtxt", Z.tonePy(w.py), h("span.b1-vi", w.vi)), B.hasTeacher(l, w) ? null : h("em.b1-src", { title: "Thầy chưa ghi âm câu này", "data-src": w.id }, w.ai ? "giọng Gemini" : "giọng máy")));
+    const noTeacher = !ws.concat(ss).some(w => B.hasTeacher(l, w));
+    /* 1. từ vựng */
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Từ vựng Ngày 6"), h("p.b1-sub", "Là (shì), tên các nước, đi, chơi, nói, học, tiếng Trung, đúng và không đúng." + (noTeacher ? " Thầy chưa gửi giọng Ngày 6, giờ dùng giọng đọc chuẩn. Có file là mình gắn giọng thầy vào." : "")))),
+      ws.length ? B.vocabGroup(l, "Từ mới", "Bấm 🔊 nghe, 🎙 thu âm cho Gemini chấm", ws) : null,
+      rev.length ? B.vocabGroup(l, "Ôn lại từ đã học", "Các từ này Ngày 6 dùng lại, có giọng thầy từ các ngày trước", rev) : null,
+      h("div.b1-hint", "💡 lǎoshī, shì, shuō: sau sh chữ i không đọc là “i” mà đọc gần “ư” (câu thần chú 3: i là cái ghế trống). qù, xué: sau q, x thì u là ü, môi tròn (câu thần chú 2).")));
+    /* 2. ngữ pháp */
+    const gram = B.gramSections ? B.gramSections(l, 6) : [];
+    let n = 2;
+    if (gram.length) box.append(h("section.b1-card", h("div.b1-step", h("span.b1-num", String(n++)), h("div", h("h3", "Ngữ pháp Ngày 6"), h("p.b1-sub", "Mỗi mẫu có công thức, giải thích ngắn, rồi ví dụ. Chữ nhỏ dưới mỗi từ là nghĩa tiếng Việt.")))), ...gram);
+    /* 3. trả lời đúng, sai hay đồng ý */
+    const startTl = () => { Z.stopAudio(); box.innerHTML = ""; window.scrollTo(0, 0); B.quiz(box, l, [], "traloi", () => { box.innerHTML = ""; learnDay6(box, l); }, { n: 6, title: ["💬", "Trả lời: đúng, sai hay đồng ý?"] }); };
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", String(n++)), h("div", h("h3", "Trả lời: đúng, sai hay đồng ý?"), h("p.b1-sub", "Tiếng Việt đều nói “được, đúng, phải”, nhưng tiếng Trung chia ba trường hợp. Bấm từng câu để nghe."))),
+      traloiCard(l),
+      h("div.b1-acts", h("button.b1-submit", { onclick: startTl }, "💬 Luyện trả lời (6 câu)"), h("span.b1-sub", "Nghe câu hỏi trong một tình huống, chọn câu trả lời đúng. Có lẫn câu mời của Ngày 5 để Thảo phân biệt."))));
+    /* 4. câu mẫu */
+    box.append(h("section.b1-card",
+      h("div.b1-step", h("span.b1-num", String(n++)), h("div", h("h3", "Câu mẫu của thầy"), h("p.b1-sub", "Đọc theo cụm: wǒ / bú tài xǐhuan / qù Táiwān. Câu chào: … hǎo! (nǐ hǎo, lǎoshī hǎo, dàjiā hǎo)."))),
+      ss.length ? B.practiceGroup("Câu", "Bấm 🔊 nghe, 🎙 thu âm cho Gemini chấm", ss.map(srow)) : null,
+      h("div.b1-hint", "💡 lǎobǎn hǎo có ba thanh 3 liền nhau: đọc láobán hǎo (2-2-3), như thầy đánh dấu. bú shì, bú duì, bú tài: bù đứng trước thanh 4 đều đọc thành bú.")));
+    box.append(dayFoot(l, 6));
+  }
+
   /* ===== Luyện tập: Đọc xáo trộn ===== */
   const PASS = 75, LASTKEY = "lse_zh_drill_last";
   const POOLS = [["ini", "Thanh mẫu", "Ngày 1"], ["fin", "Vận mẫu", "Ngày 2"], ["ton", "Thanh điệu", "Ngày 3"], ["word", "Từ vựng", "các ngày"]];
@@ -809,7 +955,7 @@
   const POOLDAY = { ini: 1, fin: 2, ton: 3 };
   const poolsFor = days => POOLS.filter(([k]) => !POOLDAY[k] || !days || days.includes(POOLDAY[k]));
   function drillPool(l, kinds, days) {
-    const out = [], inDay = w => !days || days.includes(w.day || 1);
+    const out = [], inDay = w => !days || days.includes(w.day || 1) || (w.also || []).some(d => days.includes(d));
     if (kinds.includes("ini")) B.SOUNDS.forEach(s => out.push({ k: "ini", id: "snd_" + s.i, big: s.i, small: "thanh mẫu", tip: "Thầy đọc là " + s.py, t: { hz: s.hz, py: s.py, vi: "thanh mẫu " + s.i }, ref: () => B.soundClip(l, s), play: () => B.playSound(l, s) }));
     if (kinds.includes("fin")) FINALS.forEach(x => out.push({ k: "fin", id: "fin_" + x.f, big: x.f, small: "vận mẫu", tip: "Đứng một mình đọc là " + x.solo, t: finT(x), ref: () => finalClip(l, x), play: () => playFinal(l, x) }));
     if (kinds.includes("ton")) TONE4.forEach(t => out.push({ k: "ton", id: "ton_" + t.n, big: t.m, small: t.name.toLowerCase(), t: tonT(t), ref: () => cut(l, t.clip), play: () => playTone(l, t) }));
@@ -1054,8 +1200,9 @@
     { d: 2, name: "Vận mẫu", what: "phần vần", demo: "a o e ai…" },
     { d: 3, name: "Thanh điệu", what: "dấu thanh", demo: "ā á ǎ à" },
     { d: 4, name: "Rất ngon, rất đẹp", what: "từ và câu", demo: "hěn hǎochī" },
-    { d: 5, name: "Quy tắc viết, xưng hô", what: "quy tắc pinyin, đại từ", demo: "wǒmen, kěyǐ" }
+    { d: 5, name: "Quy tắc viết, xưng hô", what: "quy tắc pinyin, đại từ", demo: "wǒmen, kěyǐ" },
+    { d: 6, name: "Là ai, đúng hay sai", what: "shì, duì, qù … wán", demo: "wǒ shì…" }
   ];
 
-  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, learnDay5, RULES, MANTRAS, ruleQ, ruleDraw, sayRuleSyl, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
+  Object.assign(B, { prepAudio, link3, sylls, spellBox, warm, FINALS, FBY, FGROUPS, cut, TONE4, DAYS, playFinal, finalClip, playTone, learnDay2, learnDay3, learnDay4, learnDay5, learnDay6, RULES, TRALOI, traloiQ, traloiDraw, inDay6, MANTRAS, ruleQ, ruleDraw, sayRuleSyl, ensureDay, addDays, dayOf, dayProgress, drillSetup, dayFoot, wordsBlock });
 })(window.LSE);
