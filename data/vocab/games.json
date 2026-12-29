@@ -408,6 +408,20 @@
    "v": "20261229a"
   },
   {
+   "id": "mystery-circus",
+   "title": "Mystery Circus – Rạp Xiếc Bí Ẩn",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Trả lời đúng câu hỏi từ vựng thì học sinh chạm sân khấu cho tiết mục xiếc diễn, hình bí ẩn hiện rõ dần; trả lời sai thì mất một lượt diễn. Đoán càng sớm càng nhiều sao, có vé vàng ×2. Có 18 tiết mục khác nhau (tung hứng, đu dây, vòng giấy, mũ ảo thuật, đại bác người, voi phun nước…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/mystery-circus.html",
+   "posterImg": "apps/vocab-games/img/mystery-circus.webp",
+   "icon": "🎪",
+   "color": "coral",
+   "tags": [
+    "🔤 VOCAB"
+   ],
+   "kind": "vocab",
+   "v": "20261229a"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",

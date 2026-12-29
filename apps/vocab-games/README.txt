@@ -106,3 +106,7 @@ GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 28/12/2026, "kind": "vocab", từ + h�
 GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 29/12/2026, "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
 - crystal-cave.html (Crystal Cave – Hang Động Pha Lê): trả lời đúng thì được một nhát cuốc đập pha lê, hình lộ dần, 16 kiểu vòng, 6 nhát mỗi vòng, đúng 3 câu liên tiếp có cuốc vàng.
   Bản gốc ở thư mục làm việc của Claude (hang-pha-le), vá bằng website-vocab/patch_vocab.py hang-pha-le. Sửa game thì sửa bản gốc rồi vá lại.
+
+GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 29/12/2026, "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
+- mystery-circus.html (Mystery Circus – Rạp Xiếc Bí Ẩn): trả lời đúng thì chạm sân khấu cho tiết mục xiếc diễn, hình lộ dần, 18 tiết mục, 5/8/10/12 lượt, có vé vàng x2.
+  Bản gốc ở thư mục làm việc của Claude (rap-xiec), vá bằng website-vocab/patch_vocab.py rap-xiec. Sửa game thì sửa bản gốc rồi vá lại.
