@@ -191,7 +191,7 @@
       try { await Promise.race([makeVoice(l, x), new Promise((_, rj) => setTimeout(() => rj(new Error("lâu")), 12000))]); } catch (e) { }
     }
     Z.rate = pandaRate();
-    try { return await say(l, x, st); } finally { Z.rate = 1; }
+    try { return await say(l, x, st); } finally { Z.rate = Z.baseRate ? Z.baseRate() : 1; }
   }
   function speedPick(replay) {
     const wrap = h("div.tr-speed");
@@ -779,7 +779,7 @@
       const notes = (g.p || []), shortN = notes.slice(0, 2), more = notes.slice(2);
       const exTable = ex.length ? h("table.ga-ex", h("thead", h("tr", h("th", "Câu"), h("th", "Nghĩa"), h("th", ""))),
         h("tbody", ex.map(x => { const st = h("small.tr-src"); return h("tr",
-          h("td.ga-py", h("button.ga-say", { onclick: () => say(l, x, st) }, Z.tonePy(x.py)), x.say ? h("small.ga-sandhi", "đọc: " + x.say) : null, st),
+          h("td.ga-py", h("button.ga-say", { onclick: () => say(l, x, st) }, Z.tonePy(x.py)), (x.say || sandhi(x.py)) ? h("small.ga-sandhi", "🔁 khi nói đọc: ", Z.tonePy(x.say || sandhi(x.py))) : null, st),
           h("td.ga-vi", x.vi), h("td.ga-act", h("button.b1-play", { "aria-label": "Nghe", onclick: () => say(l, x, st) }, "🔊"), starBtn(l, x))); }))) : null;
       /* luyện ngay */
       const prac = h("div.ga-prac"), host = h("div.ga-host");
@@ -919,13 +919,35 @@
   const PV = "aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ";
   const SYLRE = new RegExp("(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[" + PV + "]+(?:ng(?![" + PV + "])|n(?![" + PV + "])|r(?![" + PV + "]))?", "gi");
   const T32 = { "ǎ": "á", "ě": "é", "ǐ": "í", "ǒ": "ó", "ǔ": "ú", "ǚ": "ǘ" };
+  /** cách đọc thật khi nói (biến điệu): chuỗi thanh 3 liền nhau -> các chữ trước đọc thanh 2; bù trước thanh 4 -> bú; yī trước thanh 4 -> yí, trước thanh khác -> yì.
+      Trả về pinyin đọc thật, hoặc null nếu không đổi */
+  const TONEOF = c => /[āēīōūǖ]/.test(c) ? 1 : /[áéíóúǘ]/.test(c) ? 2 : /[ǎěǐǒǔǚ]/.test(c) ? 3 : /[àèìòùǜ]/.test(c) ? 4 : 0;
+  const NUMSYL = /^(líng|yī|èr|sān|sì|wǔ|liù|qī|bā|jiǔ|shí|bǎi|qiān)$/i;
   function sandhi(py) {
-    const s = String(py || "").normalize("NFC"), m = [...s.matchAll(SYLRE)], t3 = x => x && /[ǎěǐǒǔǚ]/.test(x[0]), ch = [];
-    for (let i = 0; i < m.length; i++) if (t3(m[i]) && t3(m[i + 1]) && !t3(m[i + 2]) && !t3(m[i - 1])) ch.push(m[i]);
-    if (!ch.length) return null;
-    let out = s; ch.reverse().forEach(x => { out = out.slice(0, x.index) + x[0].replace(/[ǎěǐǒǔǚ]/, c => T32[c]) + out.slice(x.index + x[0].length); });
+    const s = String(py || "").normalize("NFC"), m = [...s.matchAll(SYLRE)];
+    if (m.length < 2) return null;
+    const tone = m.map(x => TONEOF(x[0])), brk = m.map((x, i) => i > 0 && /[,.!?，。！？;:…]/.test(s.slice(m[i - 1].index + m[i - 1][0].length, x.index)));
+    const rep = new Map();
+    /* từ (cụm viết liền) của từng âm tiết: trong một từ thì chữ thanh 3 trước đổi thanh 2; giữa hai từ chỉ đổi khi từ sau là một chữ
+       (lǎobǎn hǎo → láobán hǎo, wǒ hěn hǎo → wó hén hǎo), từ sau nhiều chữ thì giữ (nǐ kěyǐ → nǐ kéyǐ, như thầy đánh dấu 3-2-3) */
+    const tokOf = [], tokLen = []; let t = -1, lastEnd = 0;
+    m.forEach((x, i) => { if (i === 0 || /[\s,.!?，。！？;:…]/.test(s.slice(lastEnd, x.index))) t++; tokOf.push(t); tokLen[t] = (tokLen[t] || 0) + 1; lastEnd = x.index + x[0].length; });
+    for (let i = 0; i + 1 < m.length; i++) {
+      if (tone[i] !== 3 || tone[i + 1] !== 3 || brk[i + 1]) continue;
+      if (m[i][0].toLowerCase() === m[i + 1][0].toLowerCase()) continue;   // chữ lặp (diǎndiǎn): cách đọc tùy người, không đoán
+      if (tokOf[i] === tokOf[i + 1] || tokLen[tokOf[i + 1]] === 1) rep.set(i, m[i][0].replace(/[ǎěǐǒǔǚ]/, c => T32[c]));
+    }
+    m.forEach((x, i) => {
+      const nx = i + 1 < m.length && !brk[i + 1] ? i + 1 : -1; if (nx < 0) return;
+      const w = x[0].toLowerCase();
+      if (w === "bù" && tone[nx] === 4) rep.set(i, x[0].replace("ù", "ú"));
+      if (w === "yī" && !NUMSYL.test(m[nx][0]) && !(i > 0 && NUMSYL.test(m[i - 1][0]))) rep.set(i, x[0].replace("ī", tone[nx] === 4 ? "í" : tone[nx] ? "ì" : "ī"));
+    });
+    if (![...rep.entries()].some(([i, v]) => v !== m[i][0])) return null;
+    let out = s; [...rep.keys()].sort((a, b) => b - a).forEach(i => { const x = m[i]; out = out.slice(0, x.index) + rep.get(i) + out.slice(x.index + x[0].length); });
     return out;
   }
+
   const one = (list, i) => list[Math.min(i || 0, list.length - 1)];
   const TOPICS = [
     { k: "giadinh", ico: "👪", t: "Gia đình", use: "Nói về người thân và giới thiệu gia đình mình.",
@@ -1206,5 +1228,5 @@
     paint();
   }
 
-  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, grammarApp, grammarFor: (l, pats, scope) => grammarApp(l, G.filter(g => pats.includes(g.pat)), scope), dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, glossOf, speakBox, speedPick, pandaRate, toksPy: toks });
+  Object.assign(B, { multiPick, loadSet, saveSet, CD_SHOWKEY: SHOWKEY, gramSections, grammarApp, grammarFor: (l, pats, scope) => grammarApp(l, G.filter(g => pats.includes(g.pat)), scope), dichView, nguphapView, tudienView, chudeView, topicItems, topicSets, starBtn, toggleSave, isSaved, TR_BANK: BANK, TR_QS: QS, trFits: fits, formulaCard, numWords, numItem, digitsToHz, trSay: say, trReady: ready, trRef: refOf, glossOf, sandhi, speakBox, speedPick, pandaRate, toksPy: toks });
 })(window.LSE);

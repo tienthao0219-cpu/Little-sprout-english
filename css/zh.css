@@ -1162,3 +1162,41 @@ table.ga-ex { width: 100%; border-collapse: separate; border-spacing: 0; border:
 .cd-one .cd-head h3 { margin: 0 0 4px; }
 .cd-sub { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
 @media (max-width: 560px) { .ga-ex .ga-py { width: auto; } .ap-tab { padding: 8px 11px; font-size: 14px; } }
+
+/* ===== Màu pastel nhẹ cho các tab (29/12) ===== */
+.b1 { --p1: #FDE4EA; --p1t: #B8465C; --p2: #DDF3E8; --p2t: #2E7D5B; --p3: #ECE7FB; --p3t: #6550A8; --p4: #FFEBDC; --p4t: #A85B26; --p5: #DFEFFA; --p5t: #2C6E98; --p6: #FFF4CF; --p6t: #8A6A00; }
+.b1-tabs { gap: 6px; border-bottom: 0; padding: 4px 0 2px; }
+.b1-tabs a { border: 0; margin: 0; border-radius: 12px; padding: 9px 14px; color: #5E6680; background: #F6F7FA; }
+.b1-tabs a:nth-child(6n+1) { --pc: var(--p1); --pt: var(--p1t); } .b1-tabs a:nth-child(6n+2) { --pc: var(--p2); --pt: var(--p2t); } .b1-tabs a:nth-child(6n+3) { --pc: var(--p3); --pt: var(--p3t); }
+.b1-tabs a:nth-child(6n+4) { --pc: var(--p4); --pt: var(--p4t); } .b1-tabs a:nth-child(6n+5) { --pc: var(--p5); --pt: var(--p5t); } .b1-tabs a:nth-child(6n+6) { --pc: var(--p6); --pt: var(--p6t); }
+.b1-tabs a:hover { background: var(--pc); color: var(--pt); }
+.b1-tabs a.on { background: var(--pc); color: var(--pt); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pt) 35%, transparent); }
+.b1-daytabs a { border-radius: 12px; }
+.ap-tabs { background: rgba(255,255,255,.96); }
+.ap-tab:nth-child(6n+1) { --pc: var(--p1); --pt: var(--p1t); } .ap-tab:nth-child(6n+2) { --pc: var(--p2); --pt: var(--p2t); } .ap-tab:nth-child(6n+3) { --pc: var(--p3); --pt: var(--p3t); }
+.ap-tab:nth-child(6n+4) { --pc: var(--p4); --pt: var(--p4t); } .ap-tab:nth-child(6n+5) { --pc: var(--p5); --pt: var(--p5t); } .ap-tab:nth-child(6n+6) { --pc: var(--p6); --pt: var(--p6t); }
+.ap-tab { background: color-mix(in srgb, var(--pc) 45%, #fff); color: color-mix(in srgb, var(--pt) 75%, #6B7489); }
+.ap-tab:not(.on):hover { background: var(--pc); }
+.ap-tab.on { background: var(--pc); color: var(--pt); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pt) 40%, transparent); }
+.ga-chip:nth-child(6n+1) { --pc: var(--p1); --pt: var(--p1t); } .ga-chip:nth-child(6n+2) { --pc: var(--p2); --pt: var(--p2t); } .ga-chip:nth-child(6n+3) { --pc: var(--p3); --pt: var(--p3t); }
+.ga-chip:nth-child(6n+4) { --pc: var(--p4); --pt: var(--p4t); } .ga-chip:nth-child(6n+5) { --pc: var(--p5); --pt: var(--p5t); } .ga-chip:nth-child(6n+6) { --pc: var(--p6); --pt: var(--p6t); }
+.ga-chip { border-color: color-mix(in srgb, var(--pt) 22%, #fff); background: color-mix(in srgb, var(--pc) 40%, #fff); }
+.ga-chip .ga-n { background: #fff; color: var(--pt); }
+.ga-chip.on { border-color: color-mix(in srgb, var(--pt) 45%, #fff); background: var(--pc); color: var(--pt); }
+.ga-chip.on .ga-n { background: var(--pt); color: #fff; }
+.ga-prac { background: linear-gradient(180deg, #F3F8FF, #fff); border-color: #CFE3F5; }
+.ga-filter .zg-chip.on, .cd-sub .zg-chip.on, .md-tabs .zg-chip.on { background: var(--p3); color: var(--p3t); border-color: color-mix(in srgb, var(--p3t) 35%, #fff); }
+/* tốc độ đọc chung */
+.zh-speedpill { position: fixed; left: 12px; bottom: 12px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; background: rgba(255,255,255,.96); border: 1px solid #E7E9F0; border-radius: 999px; box-shadow: 0 6px 20px rgba(30,40,70,.12); font-size: 13px; }
+.zh-speedpill[hidden] { display: none; }
+.zh-sp-lab { padding: 0 6px 0 8px; color: #6B7489; font-weight: 700; }
+.zh-speedpill button { border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; font: inherit; font-weight: 700; color: #6B7489; cursor: pointer; }
+.zh-speedpill button.on { background: #DDF3E8; color: #2E7D5B; }
+@media (max-width: 560px) { .zh-sp-lab { display: none; } }
+.zh-sandhi { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: #A85B26; }
+.zh-sandhi .zh-py, .zh-sandhi * { font-size: inherit; }
+.dv-mode { display: inline-flex; margin: 0 auto 10px; padding: 4px; gap: 4px; background: #F3F4F8; border-radius: 999px; }
+.b1-quiz .dv-mode { display: flex; width: max-content; }
+.dv-mode button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font: inherit; font-weight: 700; color: #6B7489; cursor: pointer; }
+.dv-mode button.on { background: #fff; color: #2C6E98; box-shadow: 0 1px 4px rgba(30,40,70,.12); }
+.dv-ans { margin-top: 4px; }

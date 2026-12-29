@@ -240,12 +240,13 @@
   const KINDS = [
     ["hz2vi", "🀄", "Trung → Việt", "words"], ["vi2hz", "🇻🇳", "Việt → Trung", "words"], ["listen", "🎧", "Nghe chọn từ", "words"],
     ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["typel", "✍️", "Nghe, gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
-    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"], ["dichvi", "🇻🇳", "Dịch Việt → pinyin", "words"],
+    ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"], ["dichvi", "🇻🇳", "Dịch Việt → Trung", "words"],
     ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Quy tắc viết pinyin", "b1"], ["traloi", "💬", "Trả lời đúng, sai, đồng ý", "b1"]
   ];
   const MIXKEY = "lse_zh_mix_cfg";
   const isOld = x => / \(bản cũ\)\s*$/.test(x.title || "");
   Z.mixView = async function (body) {
+    try { if (B.speedPill) B.speedPill(); } catch (e) { }
     body.classList.add("b1");
     body.append(h("div.b1-head", h("a.b1-back", { href: "#/teacher/zh" }, "← Các bài"),
       h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Ôn nhiều bài cùng lúc"), h("h2", "🔀 Luyện tổng hợp"), h("div.b1-sub", "Chọn các bài và dạng bài muốn ôn, web trộn tất cả thành một lượt.")))));
@@ -294,14 +295,40 @@
       const items = [];
       const inDay = (l, w) => !(l.meta && l.meta.starter) || days.has(w.day || 1) || (w.also || []).some(d => days.has(d));
       ls.forEach(l => l.words.filter(w => !w.key && w.hz && w.vi && inDay(l, w)).concat(l.sentences.filter(s => s.hz && s.vi && inDay(l, s))).forEach(w => { LOF.set(w, l); items.push(w); }));
+      /* chia đều câu hỏi: mỗi ngày của Bài 1 một nhóm, mỗi bài khác một nhóm, thêm nhóm "câu ghép nhiều ngày" */
+      const groups = [];
+      if (b1) [...days].sort((a, b) => a - b).forEach(d => groups.push(items.filter(w => LOF.get(w) === b1 && ((w.day || 1) === d || (w.also || []).includes(d)))));
+      ls.filter(l => l !== b1).forEach(l => groups.push(items.filter(w => LOF.get(w) === l)));
+      const mixed = b1 && days.size >= 2 ? crossDay(b1, days) : [];
+      mixed.forEach(x => { LOF.set(x, b1); items.push(x); });
+      if (mixed.length) groups.push(mixed);
       const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || b1 && kindOk(k)).filter(k => KINDS.find(x => x[0] === k)[3] === "b1" || items.length >= 4);
       box.innerHTML = "";
       if (!kk.length || !ls.length) { box.append(h("div.err", "Các bài đã chọn chưa đủ từ cho dạng bài này. Thử chọn thêm bài hoặc dạng khác nhé."), h("button.b1-btn", { onclick: setup }, "← Chọn lại")); return; }
-      B.quiz(box, b1 || ls[0], items, "mix", setup, { n, kinds: kk, title: ["🔀", "Luyện tổng hợp · " + ls.length + " bài" + (b1 && days.size < AD.length ? " · Ngày " + [...days].sort().join(", ") : "")] });
+      B.quiz(box, b1 || ls[0], items, "mix", setup, { n, kinds: kk, groups: groups.filter(g => g.length).length > 1 ? groups : null, say: (w, lw) => w._bank && B.trSay ? B.trSay(lw, w) : B.sayItem(lw, w), title: ["🔀", "Luyện tổng hợp · " + ls.length + " bài" + (b1 && days.size < AD.length ? " · Ngày " + [...days].sort().join(", ") : "")] });
     }
     setup();
   };
 
-  Object.assign(B, { SYL, CELL, split, markT, charOf, hasTone, sylClip, playSyl, ghepView, sylQ, sylDraw, prefetch });
+  /** câu ghép từ nhiều ngày (kho câu của tab Nói & dịch): chỉ lấy câu mà mọi từ đều đã học trong các ngày đã chọn, và dùng từ của ít nhất 2 ngày */
+  function crossDay(l, days, minDays) {
+    minDays = minDays || 2;
+    const bank = B.TR_BANK || [], byHz = new Map();
+    l.words.filter(w => !w.key && w.hz).forEach(w => { const k = String(w.hz).replace(/[！!。.？?，,、\s]/g, ""); const ds = [w.day || 1].concat(w.also || []); byHz.set(k, (byHz.get(k) || []).concat(ds)); });
+    const keys = [...byHz.keys()].sort((a, b) => b.length - a.length);
+    const out = [];
+    bank.forEach(x => {
+      let t = String(x.hz).replace(/[！!。.？?，,、\s]/g, ""), used = new Set(), ok = true;
+      while (t.length) {
+        const k = keys.find(k => t.startsWith(k));
+        if (!k) { if (/^[的吗了呢吧也]/.test(t)) { t = t.slice(1); continue; } ok = false; break; }
+        const ds = byHz.get(k).filter(d => days.has(d)); if (!ds.length) { ok = false; break; }
+        used.add(Math.min(...ds)); t = t.slice(k.length);
+      }
+      if (ok && used.size >= minDays) out.push(Object.assign({ _bank: 1, day: Math.max(...used), _days: [...used] }, x));
+    });
+    return out;
+  }
+  Object.assign(B, { SYL, CELL, crossDay, split, markT, charOf, hasTone, sylClip, playSyl, ghepView, sylQ, sylDraw, prefetch });
   Z.LOF = LOF;
 })(window.LSE);

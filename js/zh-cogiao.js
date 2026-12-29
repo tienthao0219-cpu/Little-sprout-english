@@ -64,6 +64,7 @@
 
   /* ---------- trang chính ---------- */
   Z.cogiaoView = async function (body) {
+    try { if (Z.B1 && Z.B1.speedPill) Z.B1.speedPill(); } catch (e) { }
     body.classList.add("b1");
     body.append(h("div.b1-head", h("a.b1-back", { href: "#/teacher/zh" }, "← Các bài"),
       h("div.b1-head-in", h("div.grow", h("div.b1-kicker", "Luyện nói phản xạ"), h("h2", "👩‍🏫 Cô giáo Gemini"), h("div.b1-sub", "Cô hỏi thăm bạn bằng một câu chuyện ngắn, chỉ dùng từ trong các bài bạn chọn. Bạn nghe rồi trả lời bằng lời nói.")))));
@@ -247,7 +248,7 @@
     let i = 0, firstOk = 0, done = 0, cur = null, gen = 0;
     const how = () => (cfg.how === "fast" && SR() && !srBroken) ? "fast" : "gemini";
     const lessonOf = x => x._l || l0;
-    const sayLine = (x, st2) => { Z.rate = B.pandaRate ? B.pandaRate() : 0.85; const p = B.trSay(lessonOf(x), x, st2, { noMake: true }); Promise.resolve(p).finally(() => { Z.rate = 1; }); return p; };
+    const sayLine = (x, st2) => { Z.rate = B.pandaRate ? B.pandaRate() : 0.85; const p = B.trSay(lessonOf(x), x, st2, { noMake: true }); Promise.resolve(p).finally(() => { Z.rate = Z.baseRate ? Z.baseRate() : 1; }); return p; };
     const log = h("div.cg-log"), stage = h("div.cg-now");
     const pyChip = h("button.zg-chip" + (vis.py ? ".on" : ""), { onclick: () => { vis.py = !vis.py; pyChip.classList.toggle("on", vis.py); saveShow(); draw(true); } }, "Luôn hiện pinyin");
     const viChip = h("button.zg-chip" + (vis.vi ? ".on" : ""), { onclick: () => { vis.vi = !vis.vi; viChip.classList.toggle("on", vis.vi); saveShow(); draw(true); } }, "Luôn hiện nghĩa");
