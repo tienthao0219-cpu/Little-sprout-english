@@ -504,3 +504,7 @@ Không có dòng `AUDIO:` thì máy tự đọc câu bằng giọng của trình
 - Ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa và câu hỏi phụ tự lấy từ bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
 - Trả lời đúng thì học sinh kéo (hoặc chạm) cần gạt đỏ. Muốn máy tự chạy: ⚙️ **Options** → **The lever** → **By itself**.
 - Có **📖 Question type** (Picture only / Definition / Mix), chơi theo đội 2–6 đội, không tự đọc từ sau khi trả lời (bấm **Listen** để nghe).
+
+## Cập nhật: thêm Crystal Cave – Hang Động Pha Lê vào GAME VOCAB (29/12)
+- Ghi chú thể loại **VOCAB** (nhãn 🔤 VOCAB). Từ + hình + định nghĩa và câu hỏi phụ tự lấy từ bài đang chơi, không hỏi trúng từ đang giấu. Muốn dùng câu hỏi của cô: ⚙️ **Options** → **📚 Words in the questions** → **✍️ My own list**.
+- Có **📖 Question type** (Picture only / Definition / Mix), chơi theo đội 2–6 đội, không tự đọc từ sau khi trả lời (bấm **Listen** để nghe).

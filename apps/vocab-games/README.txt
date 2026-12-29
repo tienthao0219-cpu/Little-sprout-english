@@ -102,3 +102,7 @@ GAME TỪ VỰNG CẢ LỚP TRÊN TIVI THƯỜNG (26/12/2026), "kind": "vocab", 
 GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 28/12/2026, "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
 - candy-factory.html (Candy Factory – Nhà Máy Kẹo): trả lời đúng thì kéo cần gạt cho máy kẹo chạy, hình lộ dần, 16 cỗ máy, 5/8/10/12 bước, có kẹo vàng x2.
   Bản gốc ở thư mục làm việc của Claude (nha-may-keo), vá bằng website-vocab/patch_vocab.py nha-may-keo. Sửa game thì sửa bản gốc rồi vá lại.
+
+GAME TỪ VỰNG ĐOÁN HÌNH thêm ngày 29/12/2026, "kind": "vocab", từ + hình + định nghĩa lấy từ kho qua ?set=custom:
+- crystal-cave.html (Crystal Cave – Hang Động Pha Lê): trả lời đúng thì được một nhát cuốc đập pha lê, hình lộ dần, 16 kiểu vòng, 6 nhát mỗi vòng, đúng 3 câu liên tiếp có cuốc vàng.
+  Bản gốc ở thư mục làm việc của Claude (hang-pha-le), vá bằng website-vocab/patch_vocab.py hang-pha-le. Sửa game thì sửa bản gốc rồi vá lại.

@@ -394,6 +394,20 @@
    "v": "20261228c"
   },
   {
+   "id": "crystal-cave",
+   "title": "Crystal Cave – Hang Động Pha Lê",
+   "desc": "VOCAB GAME – GAME TỪ VỰNG: Trả lời đúng câu hỏi từ vựng thì được một nhát cuốc đập pha lê, hình bí mật lộ dần ra. Dùng càng ít nhát mà đoán được càng nhiều sao, đúng 3 câu liên tiếp thì có cuốc vàng. Có 16 kiểu vòng khác nhau (mưa đá quý, quái vật ngủ, hồ gương, laser pha lê, sâu đá quý…) nên không vòng nào trùng. Có câu hỏi bằng định nghĩa. Chơi theo đội.",
+   "file": "apps/vocab-games/crystal-cave.html",
+   "posterImg": "apps/vocab-games/img/crystal-cave.webp",
+   "icon": "💎",
+   "color": "gold",
+   "tags": [
+    "🔤 VOCAB"
+   ],
+   "kind": "vocab",
+   "v": "20261229a"
+  },
+  {
    "id": "tia-chop-doi-dau",
    "title": "Tia Chớp Đối Đầu – Lightning Duel",
    "desc": "Hai đội đỏ và xanh thi bấm nhanh trên cùng một bàn phím (A S D F và J K L ;) hoặc bấm vào ô. Ai chọn đúng trước phóng tia chớp làm đội kia mất máu; bấm sớm hay bấm sai bị đóng băng. Câu hỏi bằng hình, định nghĩa, nghĩa Việt, nghe và ngữ pháp. Hợp lớp đông, chỉ cần máy chiếu.",
