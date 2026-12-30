@@ -521,7 +521,7 @@
         h("a.btn.rose", { href: base + "hoc" + last }, "Học tiếp Ngày " + last + " →")),
       h("div.zh-b1card-days", days.map(d => h("a.zh-b1day" + (d.d === last ? ".on" : ""), { href: base + "hoc" + d.d },
         h("span", d.d), h("div", h("small", "Ngày " + d.d), h("b", d.name), h("i", d.demo))))),
-      h("div.zh-b1card-more", h("a", { href: base + "ghep" }, "🧩 Bảng ghép âm"), h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: "#/teacher/zh/cogiao" }, "👩‍🏫 Cô giáo Gemini"), h("a", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
+      h("div.zh-b1card-more", h("a", { href: base + "ghep" }, "🧩 Bảng ghép âm"), h("a", { href: base + "flash" }, "📇 Flashcard"), h("a", { href: base + "luyen" }, "🎯 Luyện tập"), h("a", { href: "#/teacher/zh/cogiao" }, "👩‍🏫 Cô giáo Gemini"), h("a", { href: "#/teacher/zh/tonghop" }, "🔀 Luyện tổng hợp"), h("a", { href: base + "hoi" }, "💬 Hỏi gia sư")));
   }
   async function mergeIntoStarter(stId, ids) {
     const st = await store.get(stId); st.prog = st.prog || {};

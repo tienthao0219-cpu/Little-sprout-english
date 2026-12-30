@@ -418,6 +418,8 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 5. **🔈 Tạo giọng đọc chuẩn** cho từ, câu chưa có giọng thầy. Thứ tự ưu tiên khi nghe: 🔊 giọng thầy → 🔈 giọng chuẩn Gemini → 🤖 máy đọc của trình duyệt.
 6. Bấm **💾 Lưu bài**.
 
+**📇 Flashcard (trong Bài 1):** chọn **Từng ngày** hoặc **Trộn nhiều ngày**, rồi chọn **Trung → Việt** hoặc **Việt → Trung**. Bấm thẻ để lật, cuối lượt ôn lại riêng các từ chưa nhớ.
+
 ### C. Nói thật về giới hạn
 - Gemini chấm phát âm khá tốt phần âm đầu và vần; chấm thanh điệu chỉ ở mức tham khảo. Cô xem thêm đường thanh điệu (so hình dáng lên xuống với giọng thầy) và tin tai thầy hơn.
 - Mỗi lần đọc bài, chấm, soạn bài tập, tạo giọng là một lượt gọi Gemini (dùng chung hạn mức với Chấm Speaking).

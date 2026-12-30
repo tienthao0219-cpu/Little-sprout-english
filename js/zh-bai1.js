@@ -369,8 +369,8 @@
     return changed;
   }
   /* ---------- trang bài ---------- */
-  const TABS = [["hoc", "📘 Học bài"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["chude", "👪 Theo chủ đề"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
-  const NEWTABS = { dich: "dichView", nguphap: "nguphapView", chude: "chudeView", tudien: "tudienView" };
+  const TABS = [["hoc", "📘 Học bài"], ["flash", "📇 Flashcard"], ["luyen", "🎯 Luyện tập"], ["dich", "🗣 Nói & dịch"], ["nguphap", "📖 Ngữ pháp"], ["chude", "👪 Theo chủ đề"], ["tudien", "⭐ Từ điển"], ["hoi", "💬 Hỏi gia sư"]];
+  const NEWTABS = { flash: "flashView", dich: "dichView", nguphap: "nguphapView", chude: "chudeView", tudien: "tudienView" };
   const DAYKEY = "lse_zh_b1day";
   Z.bai1View = async function (body, l, sub) {
     try { speedPill(); } catch (e) { }
