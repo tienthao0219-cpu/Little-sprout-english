@@ -195,7 +195,11 @@
   function sylQ(l) {
     const ready = ALLS.flatMap(s => [1, 2, 3, 4].filter(t => hasTone(s, t) && known(l, s, t)).map(t => [s, t]));
     let s, t;
-    if (ready.length && Math.random() < 0.5) [s, t] = shuffle(ready)[0];
+    /* ưu tiên âm thầy đã đọc và âm có trong từ đã học: giọng đọc chắc chắn đúng thanh hơn chữ lạ */
+    const heard = [...new Set((l.words || []).filter(w => !w.key && w.py).flatMap(w => Z.spacedPy(w.py).split(/[^a-zA-ZüÜ\u00c0-\u024f]+/)).filter(Boolean).map(x => { const p = Z.parseSyl(x); return p.base + "|" + p.tone; }))].map(k => k.split("|")).map(([b, n]) => [b, +n]).filter(([b, n]) => n && SYL[b] && hasTone(b, n) && charOf(b, n));
+    const teacher = ready.filter(([a, b]) => teach()[a + b]);
+    if (teacher.length && Math.random() < 0.35) [s, t] = shuffle(teacher)[0];
+    else if (heard.length) [s, t] = shuffle(heard)[0];
     else { do { s = shuffle(ALLS)[0]; } while (!SYL[s].some(c => c !== "_" && c !== "?")); t = shuffle([1, 2, 3, 4].filter(n => charOf(s, n)))[0]; }
     const [i, f] = split(s);
     const iniAll = INI.concat(["y", "w", "-"]), finAll = B.FINALS.map(x => x.f);
@@ -241,7 +245,8 @@
     ["hz2vi", "🀄", "Trung → Việt", "words"], ["vi2hz", "🇻🇳", "Việt → Trung", "words"], ["listen", "🎧", "Nghe chọn từ", "words"],
     ["py", "🎵", "Chọn đúng thanh", "words"], ["type", "⌨️", "Gõ pinyin", "words"], ["typel", "✍️", "Nghe, gõ pinyin", "words"], ["match", "🧩", "Ghép cặp", "words"],
     ["speak", "🗣", "Nói, Gemini chấm", "words"], ["xep", "🧱", "Xếp câu", "words"], ["typec", "🧩", "Gõ câu theo cụm", "words"], ["dichvi", "🇻🇳", "Dịch Việt → Trung", "words"],
-    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Quy tắc viết pinyin", "b1"], ["traloi", "💬", "Trả lời đúng, sai, đồng ý", "b1"]
+    ["ini", "👂", "Nghe đoán thanh mẫu", "b1"], ["fin", "🎵", "Nghe đoán vận mẫu", "b1"], ["syl", "🔤", "Nghe ghép âm tiết", "b1"], ["rule", "📏", "Quy tắc viết pinyin", "b1"], ["traloi", "💬", "Trả lời đúng, sai, đồng ý", "b1"],
+    ["dien", "🕳️", "Điền từ vào câu", "b1"], ["nghecau", "🎬", "Nghe cả câu, chọn nghĩa", "b1"], ["dapcau", "🙋", "Nghe hỏi, chọn câu trả lời", "b1"], ["timsai", "🔍", "Tìm từ khác với câu nghe", "b1"], ["phudinh", "🚫", "Nói “không” cho đúng", "b1"]
   ];
   const MIXKEY = "lse_zh_mix_cfg";
   const isOld = x => / \(bản cũ\)\s*$/.test(x.title || "");
@@ -257,7 +262,7 @@
     let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(MIXKEY) || "{}") || {}; } catch (e) { }
     const sel = new Set((cfg.ids || list.map(x => x.id)).filter(id => list.some(x => x.id === id)));
     if (!sel.size) list.forEach(x => sel.add(x.id));
-    const kinds = new Set(cfg.kinds || ["hz2vi", "vi2hz", "listen", "py", "syl"]);
+    const kinds = new Set((cfg.kinds || ["hz2vi", "vi2hz", "listen", "py", "syl"]).concat(cfg.v2 ? [] : ["dien", "nghecau", "dapcau", "timsai", "phudinh", "xep"]));   // các dạng câu mới: bật sẵn một lần
     let n = cfg.n || 20;
     /* ngày học của Bài 1 (lấy từ B.DAYS: thêm ngày mới là tự có) */
     const AD = (B.DAYS || [{ d: 1 }, { d: 2 }, { d: 3 }]).map(x => x.d), SDAY = { ini: 1, fin: 2, syl: 3, rule: 5, traloi: 6 };
@@ -279,14 +284,14 @@
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "1"), h("div", h("h3", "Chọn bài"), h("p.b1-sub", "Bài 1 · Ngữ âm thêm được các dạng nghe âm (thanh mẫu, vận mẫu, ghép âm tiết)."))),
           h("div.mx-grid", list.map(x => tick(sel.has(x.id), (x.meta && x.meta.emoji ? x.meta.emoji + " " : "") + (x.title || "Bài chưa đặt tên"), ((x.meta && x.meta.words) || 0) + " từ", on => { on ? sel.add(x.id) : sel.delete(x.id); }))), dayBox),
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "2"), h("div", h("h3", "Chọn dạng bài"), h("p.b1-sub", "Chọn càng nhiều dạng, lượt ôn càng đa dạng. Chỉ dùng phiên âm, không cần đọc chữ Hán."))),
-          h("div.mx-grid", KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need === "b1" ? "cần Bài 1, Ngày " + SDAY[k] : "", on => { on ? kinds.add(k) : kinds.delete(k); }, need === "b1" ? { "data-b1": k } : null)))),
+          h("div.mx-grid", KINDS.map(([k, ico, t, need]) => tick(kinds.has(k), ico + " " + t, need === "b1" ? "cần Bài 1" + (SDAY[k] ? ", Ngày " + SDAY[k] : "") : "", on => { on ? kinds.add(k) : kinds.delete(k); }, need === "b1" ? { "data-b1": k } : null)))),
         h("section.b1-card", h("div.b1-step", h("span.b1-num", "3"), h("div", h("h3", "Số câu mỗi lượt"))),
           h("div.zg-chips", [10, 20, 30].map(v => h("button.zg-chip" + (v === n ? ".on" : ""), { onclick: e => { n = v; e.currentTarget.parentNode.querySelectorAll(".zg-chip").forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, v + " câu"))),
           h("div.b1-acts", start)));
       refresh();
     }
     async function run() {
-      try { localStorage.setItem(MIXKEY, JSON.stringify({ ids: [...sel], kinds: [...kinds], n, days: [...days].sort() })); } catch (e) { }
+      try { localStorage.setItem(MIXKEY, JSON.stringify({ v2: 1, ids: [...sel], kinds: [...kinds], n, days: [...days].sort() })); } catch (e) { }
       box.innerHTML = ""; box.append(h("div.empty", h("span.spinner"), " Đang mở các bài…"));
       const ls = [];
       for (const x of list.filter(x => sel.has(x.id))) { try { const l = await Z.loadLesson(x.id); if (l.meta && l.meta.starter && B.addDays && B.addDays(l)) Z.store.save(l).catch(() => { }); ls.push(l); } catch (e) { toast("Chưa mở được “" + x.title + "”: " + e.message, 4000); } }
@@ -300,6 +305,8 @@
       if (b1) [...days].sort((a, b) => a - b).forEach(d => groups.push(items.filter(w => LOF.get(w) === b1 && ((w.day || 1) === d || (w.also || []).includes(d)))));
       ls.filter(l => l !== b1).forEach(l => groups.push(items.filter(w => LOF.get(w) === l)));
       const mixed = b1 && days.size >= 2 ? crossDay(b1, days) : [];
+      B.cauNow = null; B.ttDays = [...days];
+      if (b1 && B.cauBank) mixed.push(...B.cauPick(B.cauBank(b1, days), 160));   // câu mới ghép từ vốn từ các ngày đã chọn
       mixed.forEach(x => { LOF.set(x, b1); items.push(x); });
       if (mixed.length) groups.push(mixed);
       const kk = [...kinds].filter(k => KINDS.find(x => x[0] === k)[3] !== "b1" || b1 && kindOk(k)).filter(k => KINDS.find(x => x[0] === k)[3] === "b1" || items.length >= 4);

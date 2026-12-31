@@ -1408,3 +1408,13 @@ table.ga-ex { border-radius: 18px; }
   .b1-daytabs { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .b1-day, .zh-b1day, .b1-mode { transition: none; } .b1-day:hover, .zh-b1day:hover, .b1-mode:hover { transform: none; } }
+
+/* câu mới từ vốn từ đã học (zh-cau.js): điền từ, tìm từ khác */
+.b1-typerow .b1-type{min-width:0;flex:1 1 180px}
+.b1-typerow{flex-wrap:wrap}
+.ca-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;font-size:22px;line-height:1.5;margin:6px 0 16px}
+.ca-gap{display:inline-block;min-width:64px;padding:2px 12px;text-align:center;border:2px dashed #f3a6bf;border-radius:14px;background:#fff5f8;color:#c2557b}
+.ca-gap.on{border-style:solid;background:#fff}
+.ca-w{font:inherit;min-height:46px;padding:6px 14px;border:2px solid #f3d9e3;border-radius:16px;background:#fff;color:inherit;cursor:pointer}
+.ca-w.ok{border-color:#7cc9a0;background:#effaf3}
+.ca-w.no{border-color:#ee9a9a;background:#fff1f1}

@@ -215,7 +215,7 @@
       return (r.own ? B.sayItem(l, r.w) : Z.sayWord(r.w)).catch(e => toast("Chưa phát được: " + e.message, 3500));
     }
     const p = Z.tts(x.hz, 0.8);
-    if (opt && opt.noMake) { set("🤖 Máy đọc · bấm để nghe lại"); return p; }
+    if ((opt && opt.noMake) || x._gen) { set("🤖 Máy đọc · bấm để nghe lại"); return p; }
     set("🤖 Máy đọc tạm · đang nhờ Gemini đọc câu này…");
     makeVoice(l, x).then(() => set("🔈 Đã có giọng Gemini · bấm 🔊 để nghe"))
       .catch(e => set(/hết lượt|429|quota/i.test(e && e.message || "") ? "🤖 Máy đọc · Gemini hết lượt đọc hôm nay" : "🤖 Máy đọc · bấm 🔊 để nghe lại"));
@@ -226,7 +226,7 @@
   const pandaRate = () => { try { const v = +localStorage.getItem(SPKEY); return SPEEDS.some(x => x[1] === v) ? v : 0.85; } catch (e) { return 0.85; } };
   async function sayP(l, x, st) {
     // chưa có giọng thầy / Gemini thì chờ Gemini đọc xong (vài giây) rồi mới phát, để không lẫn giọng máy khác hẳn
-    if (!ready(l, x) && !L.api.isDemo()) {
+    if (!ready(l, x) && !L.api.isDemo() && !x._gen) {
       if (st) st.textContent = "⏳ Đang chuẩn bị giọng đọc…";
       try { await Promise.race([makeVoice(l, x), new Promise((_, rj) => setTimeout(() => rj(new Error("lâu")), 12000))]); } catch (e) { }
     }
@@ -242,7 +242,7 @@
   async function prefetch(l, list) {
     for (const x of list.slice(0, 2)) {
       try {
-        if (!ready(l, x)) await makeVoice(l, x);
+        if (!ready(l, x)) { if (x._gen) continue; await makeVoice(l, x); }   // câu máy ghép: rất nhiều, để máy đọc, không tốn lượt Gemini
         const r = ready(l, x), w = r && r.w, f = w && (w.clip ? w.clip.f : w.ai);
         if (f && !Z.bufCache.has(f)) await Z.fileBuf(f);
       } catch (e) { if (/hết lượt|429|quota/i.test(e && e.message || "")) return; }
@@ -359,14 +359,18 @@
   function run(box, l, mode, pat, back, title) {
     box.innerHTML = "";
     const pool = Array.isArray(pat) ? pat : pat ? BANK.filter(x => x.pat === pat || (pat === "mei" && /méi/.test(x.py)) || (pat === "bu" && /\bbù\b/.test(x.py)) || (pat === "bumei" && /\bbù\b|méi/.test(x.py))) : BANK;
-    const weight = x => { const p = l.prog && l.prog[x.id]; return (p ? p.b : -1) + Math.random() * 2.5; };   // câu chưa làm / hay sai ra trước
-    const pickItems = n => pool.slice().sort((a, b) => weight(a) - weight(b)).slice(0, n);
+    /* thêm câu ghép mới từ vốn từ đã học, mỗi lượt một nhóm khác */
+    const learned = () => [...new Set(l.words.filter(w => !w.key).map(w => w.day || 1))];
+    const genNow = () => !pat && B.cauBank ? B.cauPick(B.cauBank(l, learned()), 60) : [];
+    const askNow = n => !pat && B.cauQA ? shuffle(QS.slice()).slice(0, Math.floor(n / 3)).concat(B.cauPick(B.cauQA(l, learned()).filter(q => /[你我这那]/.test(q.q.hz) || Math.random() < .15), n - Math.floor(n / 3), x => x.fr)) : shuffle(QS.slice()).slice(0, n);
+    const weight = x => { if (x._gen) return Math.random() * 2.5 - (B.cauSeen(x) ? 0 : 1); const p = l.prog && l.prog[x.id]; return (p ? p.b : -1) + Math.random() * 2.5; };   // câu chưa làm / hay sai ra trước
+    const pickItems = n => pool.concat(genNow()).map(x => [weight(x), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
     const kinds = ["phanxa", "xep", "noi", "nghe"];
     const qsOf = () => {
       const list = [];
-      if (mode === "phanxa") shuffle(QS.slice()).slice(0, 10).forEach(q => list.push({ k: "phanxa", q }));
+      if (mode === "phanxa") askNow(10).forEach(q => list.push({ k: "phanxa", q }));
       else pickItems(10).forEach((x, i) => list.push({ k: mode === "tron" ? (i % 4 === 0 ? "phanxa" : kinds[i % 4]) : mode, x }));
-      list.forEach(q => { if (q.k === "phanxa" && !q.q) q.q = shuffle(QS.filter(z => !pat || z.ans.some(a => a.pat === pat)).concat([]))[0] || shuffle(QS)[0]; });
+      const aq = askNow(4); list.forEach(q => { if (q.k === "phanxa" && !q.q) q.q = (!pat && aq.pop()) || shuffle(QS.filter(z => !pat || z.ans.some(a => a.pat === pat)).concat([]))[0] || shuffle(QS)[0]; });
       return shuffle(list);
     };
     let qs = qsOf(), i = 0, right = 0, tries = 0;
@@ -387,6 +391,7 @@
       }
       const q = qs[i], foot = h("div.b1-qfoot");
       hist.push(i);
+      if (B.cauSaw) B.cauSaw(q.k === "phanxa" ? q.q.q : q.x);
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * i / qs.length) + "%" })),
         h("div.tr-nav", h("button.b1-link", { disabled: hist.length < 2, onclick: () => { hist.pop(); i = hist.pop(); draw(); } }, "◀ Câu trước"), h("span.b1-qcount", (i + 1) + " / " + qs.length), h("button.b1-link", { onclick: () => { i++; draw(); } }, "Bỏ qua ▶")));
       const nextB = () => h("button.b1-submit", { onclick: () => { i++; draw(); } }, i + 1 < qs.length ? "Câu tiếp →" : "Xem kết quả");
@@ -455,7 +460,7 @@
         stage.append(h("div.b1-qq", "Nói câu này bằng tiếng Trung"), h("div.b1-qbig", h("div.b1-qvi", x.vi)),
           h("div.tr-hidden", h("button.b1-link", { onclick: () => { showModel(); done(false, q, x); } }, "🤔 Chưa nghĩ ra? Xem đáp án")), cur, foot);
       } else if (q.k === "nghe") {
-        const near = BANK.filter(y => y !== x && y.vi !== x.vi && (y.pat === x.pat || sim(y.py, x.py) >= 0.5));
+        const near = (x._gen ? B.cauBank(l, learned()).filter(y => y.fr === x.fr) : BANK).filter(y => y !== x && y.vi !== x.vi && normTok(y.py) !== normTok(x.py) && (y.pat === x.pat || sim(y.py, x.py) >= 0.5));
         const opts = shuffle([x].concat(shuffle(near).slice(0, 3)).concat(shuffle(BANK.filter(y => y !== x && !near.includes(y))).slice(0, Math.max(0, 3 - near.length))));
         let picked = false;
         const wrap = h("div.b1-opts", opts.map(o => h("button.b1-opt", { onclick: e => {
@@ -834,7 +839,7 @@
     return out;
   }
   /** câu luyện của một điểm: ví dụ + câu trong kho cùng mẫu */
-  const gaPool = (g, ex) => { const seen = new Set(ex.map(x => bareHz(x.hz))); return ex.concat(BANK.filter(x => x.pat === g.pat && !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)))); };
+  const gaPool = (g, ex) => { const seen = new Set(ex.map(x => bareHz(x.hz))); const a = ex.concat(BANK.filter(x => x.pat === g.pat && !seen.has(bareHz(x.hz)) && seen.add(bareHz(x.hz)))); return g.pat && B.cauBank ? a.concat(B.cauPick(B.cauBank(null, B.DAYS.map(x => x.d).filter(d => d <= (g.day || 3))).filter(x => x.pat === g.pat && !seen.has(bareHz(x.hz))), 24)) : a; };
   function grammarApp(l, list, scope) {
     const wrap = h("section.b1-card.ga");
     if (!list.length) { wrap.append(h("p.b1-sub", "Chưa có điểm ngữ pháp nào.")); return wrap; }
@@ -851,7 +856,7 @@
     function markDone(g) { if (!done.has(g.pat)) { done.add(g.pat); gaSet(GA_DONE, [...done]); chips(); } }
     function show(k) {
       Z.stopAudio(); i = k; gaSet(key, i); chips(); body.innerHTML = "";
-      const g = list[i], ex = gaItems(g), pool = gaPool(g, ex);
+      const g = list[i], ex = gaItems(g); let pool = gaPool(g, ex);
       const notes = (g.p || []), shortN = notes.slice(0, 2), more = notes.slice(2);
       const exTable = ex.length ? h("table.ga-ex", h("thead", h("tr", h("th", "Câu"), h("th", "Nghĩa"), h("th", ""))),
         h("tbody", ex.map(x => { const st = h("small.tr-src"); return h("tr",
@@ -870,7 +875,7 @@
         host.append(h("div.ga-drills", DR.filter(d => pool.filter(x => toks(x.py).length >= d[4]).length).map(([m, ico, t, dd]) => h("button.ga-drill", { onclick: () => start(m) }, h("span.ga-dico", ico), h("b", t), h("small", dd)))));
       }
       function start(m) {
-        host.innerHTML = ""; markDone(g);
+        host.innerHTML = ""; markDone(g); pool = gaPool(g, ex);   // mỗi lần luyện lấy nhóm câu ghép khác
         const title = ["📖", g.nav];
         if (m === "dich" && B.quiz) B.quiz(host, l, pool.map(x => Object.assign({}, x)), "dichvi", back, { n: Math.min(6, Math.max(3, pool.length)), title: ["✍️", "Dịch theo mẫu: " + g.nav], say: x => say(l, x) });
         else run(host, l, m, pool.filter(x => m !== "xep" || toks(x.py).length >= 3), back, title[0] + " " + g.nav);

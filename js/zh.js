@@ -123,6 +123,17 @@
     const v = base[i]; return base.slice(0, i) + (MARKS[v] ? MARKS[v][tone - 1] : v) + base.slice(i + 1);
   }
   const sylls = py => String(py || "").normalize("NFC").replace(/[，。！？、,.!?;；：:“”"()（）]/g, " ").split(/[\s'’-]+/).filter(Boolean);
+  const SYLX = /(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|üan|ai|ao|an|ei|en|er|ia|ie|in|iu|ou|ua|uo|ui|un|üe|ue|ün|a|o|e|i|u|ü)(?![aeiouü])/g;
+  /** một từ viết liền -> các âm tiết, giữ dấu (xǐhuan -> xǐ, huan; huār, yǒudiǎnr: r dính vào âm cuối) */
+  function cutSyl(word) {
+    const cs = Array.from(word), b = cs.map(c => parseSyl(c).base).join(""), er = b.length > 2 && /[^e]r$/.test(b) ? 1 : 0, core = er ? b.slice(0, -1) : b, m = core.match(SYLX);
+    if (!m || m.join("") !== core) return [word];
+    const out = []; let k = 0; m.forEach(s => { out.push(cs.slice(k, k + s.length).join("")); k += s.length; });
+    if (er) out[out.length - 1] += cs[cs.length - 1];
+    return out;
+  }
+  /** viết rời từng âm cho dễ nhìn dấu và tô màu từng âm: zhīdào -> zhī dào */
+  const spacedPy = py => String(py || "").normalize("NFC").replace(/[a-zA-ZüÜ\u00c0-\u024f]+/g, w => cutSyl(w).join(" "));
   const isHan = ch => /[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
   /** chữ Hán tô màu theo thanh (khi số chữ khớp số âm tiết) */
   function toneHz(hz, py, cls) {
@@ -136,15 +147,22 @@
   function tonePy(py) { const w = h("span.zh-py"); sylls(py).forEach((s, i) => { if (i) w.append(" "); w.append(h("span.zt" + parseSyl(s).tone, s)); }); return w; }
   /** các cách viết pinyin sai thanh (để làm câu hỏi chọn thanh đúng) */
   function toneVariants(py, n) {
-    const ss = sylls(py).map(parseSyl); if (!ss.length) return [];
-    const right = ss.map(s => markSyl(s.base, s.tone)).join(" "), out = new Set([right]);
-    for (let tries = 0; out.size < n + 1 && tries < 40; tries++) {
-      const c = ss.map(s => ({ ...s })), k = Math.floor(Math.random() * c.length);
-      let t; do { t = 1 + Math.floor(Math.random() * 4); } while (t === c[k].tone);
-      c[k].tone = t; if (c.length > 1 && Math.random() < .3) { const j = (k + 1) % c.length; c[j].tone = 1 + Math.floor(Math.random() * 4); }
-      out.add(c.map(s => markSyl(s.base, s.tone)).join(" "));
+    /* tách từng âm THẬT của câu (zhīdào = zhī + dào), chỉ đổi dấu ở âm có dấu; đáp án đúng luôn là đúng nguyên chữ trong bài */
+    const right = String(py || "").normalize("NFC").replace(/[!?.,，。！？]+\s*$/, ""), ss = [];
+    const LET = /[a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈŌÓǑÒ]+/g, plain = c => { const b = parseSyl(c).base; return c === c.toLowerCase() ? b : b.toUpperCase(); };
+    for (const m of right.matchAll(LET)) { let k = m.index; cutSyl(m[0]).forEach(x => { ss.push({ at: k, len: x.length, base: Array.from(x).map(plain).join(""), tone: parseSyl(x).tone }); k += x.length; }); }
+    const can = ss.map((s, i) => i).filter(i => ss[i].tone); if (!can.length) return [];
+    const put = (s, t) => { const lo = s.base.toLowerCase(), mk = Array.from(markSyl(lo, t)), a = Array.from(s.base), i = mk.findIndex((c, k) => c !== lo[k]); if (i >= 0) a[i] = a[i] === a[i].toLowerCase() ? mk[i] : mk[i].toUpperCase(); return a.join(""); };
+    const make = ts => { let o = right; for (let i = ss.length - 1; i >= 0; i--) if (ts[i] !== ss[i].tone) o = o.slice(0, ss[i].at) + put(ss[i], ts[i]) + o.slice(ss[i].at + ss[i].len); return o; };
+    const flat = s => s.toLowerCase().replace(/[^a-zü\u00c0-\u024f]/g, ""), B1 = L.zh && L.zh.B1, spoken = B1 && B1.sandhi && B1.sandhi(right);
+    const out = new Set(), ban = new Set([flat(right), spoken ? flat(spoken) : ""]);   // cách đọc thật khi nói (nǐ hǎo đọc ní hǎo) cũng là đúng: không đưa ra làm đáp án sai
+    for (let tries = 0; out.size < n && tries < 80; tries++) {
+      const ts = ss.map(s => s.tone), chg = [can[Math.floor(Math.random() * can.length)]];
+      if (can.length > 1 && Math.random() < .4) chg.push(can[Math.floor(Math.random() * can.length)]);
+      chg.forEach(i => { let t; do { t = 1 + Math.floor(Math.random() * 4); } while (t === ss[i].tone); ts[i] = t; });
+      const v = make(ts); if (!ban.has(flat(v))) out.add(v);
     }
-    out.delete(right); return [right, ...Array.from(out).slice(0, n)];
+    return [right, ...out];
   }
 
   /* ============================================================
@@ -419,6 +437,7 @@
   const DAY = 86400000, GAPS = [0, 1, 2, 4, 7, 15, 30];
   const prog = (l, w) => { l.prog = l.prog || {}; return l.prog[w.id] || (l.prog[w.id] = { b: 0, d: 0, ok: 0, bad: 0 }); };
   function mark(l, w, good) {
+    if (w && w._gen) return;   // câu máy ghép: rất nhiều, không lưu tiến độ từng câu vào bài
     const p = prog(l, w);
     if (good) { p.ok++; p.b = Math.min(6, p.b + 1); p.d = Date.now() + GAPS[p.b] * DAY - 3600000; }
     else { p.bad++; p.b = 0; p.d = Date.now() + 60000; }
@@ -553,7 +572,7 @@
     return homeView(body);
   };
   /* phần còn lại (sửa bài, học, bài tập) nằm ở js/zh-study.js */
-  L.zh = { AC, store, ai, waitOn, waitOff, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
+  L.zh = { AC, store, ai, waitOn, waitOff, go, sayWord, voiceKind, VOICE_ICON, VOICE_TITLE, bufCache, playClip, playBuf, fileBuf, stopAudio, tts, toneHz, tonePy, parseSyl, markSyl, sylls, cutSyl, spacedPy, toneVariants, isHan, toMono16k, wavB64, trimSilence, peak, pitchTrack, drawPitch, recStart, recStop, recording, decodeBlob, mark, prog, dirty, flush, knownCount, busy, banner, btnPlay, noKeyHint, clipRange, EMOJI, DAY };
   function editView(b, id) { return L.zh.editView(b, id); }
   function lessonView(b, id, sub) { return L.zh.lessonView(b, id, sub); }
 })(window.LSE);

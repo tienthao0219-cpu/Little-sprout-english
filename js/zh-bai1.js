@@ -556,6 +556,11 @@
     ["ini", "👂", "Nghe đoán thanh mẫu", "Nghe thầy, chọn âm đầu"],
     ["fin", "🎵", "Nghe đoán vận mẫu", "Nghe thầy, chọn phần vần"],
     ["syl", "🔤", "Nghe ghép âm tiết", "Nghe một tiếng, chọn thanh mẫu, vận mẫu và thanh"],
+    ["dien", "🕳️", "Điền từ vào câu", "Câu mới ghép từ từ đã học, chọn từ còn thiếu"],
+    ["nghecau", "🎬", "Nghe cả câu, chọn nghĩa", "Các đáp án chỉ khác nhau một chút, nghe thật kỹ"],
+    ["dapcau", "🙋", "Nghe hỏi, chọn câu trả lời", "Như đang nói chuyện thật, câu hỏi luôn đổi"],
+    ["timsai", "🔍", "Tìm từ khác với câu nghe", "Nghe câu, bấm từ viết sai"],
+    ["phudinh", "🚫", "Nói “không” cho đúng", "bù, méi hay méiyǒu"],
     ["match", "🧩", "Ghép cặp", "Nối chữ với nghĩa"]
   ];
   /* các ngày học của bài (lấy từ B.DAYS: thêm ngày mới là tự có) và từ, câu của từng ngày */
@@ -566,7 +571,8 @@
   const allItems = l => dayItems(l, allDays());
   /** dạng nghe âm chỉ có khi đã chọn ngày học phần đó: thanh mẫu (Ngày 1), vận mẫu (Ngày 2), ghép âm tiết (Ngày 3) */
   const SOUNDDAY = { ini: 1, fin: 2, syl: 3, rule: 5, traloi: 6 };
-  const modesFor = (days, items) => MODES.filter(([k]) => SOUNDDAY[k] ? days.includes(SOUNDDAY[k]) : items.length >= 2);
+  const cauOk = (k, days) => Z.B1.cauBank && (k === "dapcau" ? Z.B1.cauQA(null, days).length >= 8 : Z.B1.cauBank(null, days).length >= 20);   // Ngày 1, 2 còn ít từ, chưa đủ ghép câu
+  const modesFor = (days, items) => MODES.filter(([k]) => (Z.B1.CAU_KINDS || []).includes(k) ? cauOk(k, days) : SOUNDDAY[k] ? days.includes(SOUNDDAY[k]) : items.length >= 2);
   const mixKinds = (days, items) => modesFor(days, items).map(m => m[0]).filter(k => k !== "mix" && k !== "typel").concat(items.length >= 4 ? ["match"] : []);
   const loadDays = () => { const ad = allDays(); let v = null; try { v = JSON.parse(localStorage.getItem(PTDAYS) || "null"); } catch (e) { } const ds = Array.isArray(v) ? v.filter(d => ad.includes(d)) : []; return ds.length ? ds : ad; };
   const dayName = d => { const x = (Z.B1.DAYS || []).find(y => y.d === d); return x ? x.name : ""; };
@@ -603,7 +609,10 @@
       const go = h("button.b1-submit", { onclick: () => {
         const seen = new Set(), its = [], chosen = sets.filter(st => sel.has(st.k));
         chosen.forEach(st => st.items.forEach(x => { const id = String(x.hz).replace(/[！!。.？?，,、\s]/g, ""); if (!seen.has(id)) { seen.add(id); its.push(x); } }));
-        box.innerHTML = ""; quiz(box, l, its, "mix", back, { kinds: ["hz2vi", "vi2hz", "listen", "type"], title: chosen.length === 1 ? [chosen[0].ico, chosen[0].t] : ["🧩", "Luyện chủ đề: " + chosen.map(st => st.t).join(", ")] });
+        /* thêm câu ghép có từ của chủ đề đang luyện */
+        const th = new Set(its.map(x => String(x.hz).replace(/[！!。.？?，,、\s]/g, "")).filter(k => !/^(我|你|好|的|了)$/.test(k))), tb = Z.B1.cauBank ? Z.B1.cauBank(l, ad).filter(x => x.t.some(z => th.has(z))) : [];
+        Z.B1.cauNow = tb; Z.B1.ttDays = ad; its.push(...Z.B1.cauPick(tb, 40));
+        box.innerHTML = ""; quiz(box, l, its, "mix", back, { kinds: ["hz2vi", "vi2hz", "listen", "py", "type"].concat(tb.length >= 8 ? ["dien", "nghecau", "timsai", "xep"] : []), title: chosen.length === 1 ? [chosen[0].ico, chosen[0].t] : ["🧩", "Luyện chủ đề: " + chosen.map(st => st.t).join(", ")] });
       } }, "🧩 Luyện chủ đề đã chọn");
       const refresh = () => { go.disabled = !sets.some(st => sel.has(st.k)); };
       box.append(h("section.b1-card",
@@ -616,17 +625,21 @@
     function run(mode) {
       box.innerHTML = "";
       const tt = MODES.find(m => m[0] === mode), lab = d ? " · Ngày " + d : days.length < ad.length ? " · Ngày " + days.join(", ") : "";
+      Z.B1.cauNow = null; Z.B1.ttDays = days;
+      /* câu máy ghép từ vốn từ của các ngày đang chọn: mỗi lượt lấy một nhóm câu khác */
+      const gen = Z.B1.cauBank ? Z.B1.cauPick(Z.B1.cauBank(l, days), 160) : [];
       if (mode === "dichvi") {
         /* bài dịch: câu của các ngày đã chọn + câu ghép từ mọi từ đã học tới ngày đó (kho câu), 10 câu mỗi lượt */
         const upTo = new Set(ad.filter(x => x <= Math.max(...days))), bank = Z.B1.crossDay ? Z.B1.crossDay(l, d ? upTo : new Set(days), 1).filter(x => !d || x._days.includes(d)) : [];
-        const its = items.concat(bank);
+        const its = items.concat(bank, gen);
         quiz(box, l, its, "dichvi", back, { n: 10, pool, title: [tt[1], tt[2] + lab], say: (w, lw) => w._bank && Z.B1.trSay ? Z.B1.trSay(lw, w) : sayItem(lw, w) });
         return;
       }
       Z.B1.ttDays = days;   // bài "Chọn câu đúng người" chỉ lấy tình huống của các ngày đang chọn
-      const groups = days.length > 1 ? days.map(dd => dayItems(l, [dd])) : null;
       const mixed = days.length > 1 && Z.B1.crossDay && !["ini", "fin", "syl", "rule", "traloi", "thucte"].includes(mode) ? Z.B1.crossDay(l, new Set(days)) : [];
-      if (mixed.length) groups.push(mixed);
+      mixed.push(...gen);
+      const groups = days.length > 1 || mixed.length ? days.map(dd => dayItems(l, [dd])) : null;
+      if (mixed.length) { groups.push(mixed); if (["xep", "typec", "speak"].includes(mode) || days.length === 1) groups.push(mixed); }
       const its = mixed.length ? items.concat(mixed) : items;
       quiz(box, l, its, mode, back, Object.assign({ pool, groups, say: (w, lw) => w._bank && Z.B1.trSay ? Z.B1.trSay(lw, w) : sayItem(lw, w), title: [tt[1], tt[2] + lab] }, mode === "mix" ? { kinds: mixKinds(days, its) } : mode === "rule" ? { n: 5 } : mode === "traloi" ? { n: 6 } : mode === "thucte" ? { n: 8 } : {}));
     }
@@ -676,13 +689,15 @@
   function makeQ(l, items, mode, focus, pool) {
     const src = focus && focus.length ? focus : items, one = shuffle(src)[0];
     /* đáp án nhiễu: ưu tiên từ cùng phần đang luyện, thiếu thì lấy thêm từ cả bài */
-    const pick = (w, k, f) => { const ok = x => x !== w && f(x) && f(x) !== f(w), a = shuffle(items.filter(ok)).slice(0, k); if (a.length < k && pool) shuffle(pool.filter(x => ok(x) && !items.includes(x) && !a.some(y => f(y) === f(x)))).slice(0, k - a.length).forEach(x => a.push(x)); return a; };
+    /* từ đọc giống hệt (tā / tā, hǎo / hǎo!) hoặc nghĩa giống hệt thì không làm đáp án nhiễu: nghe không phân biệt được */
+    const nk = s => String(s || "").normalize("NFC").toLowerCase().replace(/[!?.,，。！？;:\s'’]/g, ""), near = (x, w) => nk(x.py) === nk(w.py) || nk(x.vi) === nk(w.vi);
+    const pick = (w, k, f) => { const ok = x => x !== w && f(x) && !near(x, w), a = []; shuffle(items.filter(ok)).sort((x, y) => (x._gen ? 1 : 0) - (y._gen ? 1 : 0) ? ((w._gen ? -1 : 1) * ((x._gen ? 1 : 0) - (y._gen ? 1 : 0))) : 0).some(x => { if (!a.some(y => near(x, y))) a.push(x); return a.length >= k; }); if (a.length < k && pool) shuffle(pool.filter(x => ok(x) && !items.includes(x) && !a.some(y => near(x, y)))).slice(0, k - a.length).forEach(x => a.push(x)); return a; };
     switch (mode) {
       case "hz2vi": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.vi)]), show: o => o.vi };
       case "vi2hz": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.py)]) };
       case "listen": return { k: mode, w: one, opts: shuffle([one, ...pick(one, 3, x => x.py)]) };
-      case "py": { const w = shuffle(src.filter(x => Z.sylls(x.py).length <= 4))[0] || one, v = Z.toneVariants(w.py, 3); return { k: mode, w, opts: shuffle(v.map(p => ({ py: p, ok: p === v[0] }))), show: o => o.py }; }
-      case "type": case "typel": { const w = shuffle(src.filter(x => Z.sylls(x.py).length <= 3))[0] || one; return { k: mode, w }; }
+      case "py": { const ok = x => sylOf(x.py).length <= 4 && sylOf(x.py).some(s => s.tone), w = shuffle(src.filter(ok))[0] || shuffle(items.filter(ok))[0]; if (!w) return makeQ(l, items, "listen", focus, pool); const v = Z.toneVariants(w.py, 3); return { k: mode, w, opts: shuffle(v.map(p => ({ py: p, ok: p === v[0] }))), show: o => o.py }; }
+      case "type": case "typel": { const w = shuffle(src.filter(x => sylOf(x.py).length <= 4))[0] || one; return { k: mode, w }; }
       case "speak": return { k: mode, w: one };
       case "numl": case "nums": return { k: mode, w: Z.B1.numItem() };
       case "numt": { const w = Z.B1.numItem(["n", "n", "age", "price"][Math.floor(Math.random() * 4)]); return { k: "type", w, numt: true }; }
@@ -695,19 +710,27 @@
       case "traloi": return Z.B1.traloiQ ? Z.B1.traloiQ() : makeQ(l, items, "vi2hz", focus, pool);
       case "dichvi": { const c3 = src.filter(x => pyToks(x.py).length >= 3), c2 = src.filter(x => pyToks(x.py).length >= 2), c = c3.length >= 3 ? c3 : c2.length ? c2 : src, fresh = c.filter(x => !dvRecent.includes(x)), w = shuffle((fresh.length ? fresh : c).slice())[0]; dvRecent.push(w); if (dvRecent.length > Math.min(8, c.length - 1)) dvRecent.shift(); return { k: mode, w }; }
       case "typec": { const w = shuffle(src.filter(x => pyToks(x.py).length >= 3))[0]; return w ? { k: mode, w, ck: chunksOf(w) } : makeQ(l, items, "type", focus, pool); }
+      case "dien": case "nghecau": case "dapcau": case "timsai": case "phudinh": { let q = null; for (let t = 0; t < 6 && !q && Z.B1.cauQ; t++) q = Z.B1.cauQ(mode, l); return q || makeQ(l, items, "vi2hz", focus, pool); }
       case "match": { const seen = new Set(); return { k: mode, ws: shuffle(items.filter(x => x.hz.length <= 4)).filter(x => !seen.has(x.py) && seen.add(x.py)).slice(0, 4) }; }
     }
   }
   /** opt: { n, kinds, title } — Luyện tổng hợp truyền nhiều bài (Z.LOF: từ -> bài của nó) */
   function quiz(box, l, items, mode, back, opt) {
     opt = opt || {};
-    const N = opt.n || 10, kinds = (opt.kinds || ["hz2vi", "vi2hz", "listen", "py", "type", "ini", "fin", "syl"]).filter(k => k !== "match" || !opt.kinds);
+    /* xáo thứ tự dạng bài mỗi lượt, xen kẽ dạng luyện câu và dạng luyện từ, âm: lượt nào cũng khác */
+    const SENT = ["dien", "nghecau", "dapcau", "timsai", "phudinh", "xep", "dichvi", "typec", "thucte", "traloi"];
+    const N = opt.n || 10, kinds0 = shuffle((opt.kinds || ["hz2vi", "vi2hz", "listen", "py", "type", "ini", "fin", "syl"]).filter(k => k !== "match" || !opt.kinds));
+    const kA = kinds0.filter(k => SENT.includes(k)), kB = kinds0.filter(k => !SENT.includes(k)), kinds = [];
+    if (kA.length && kB.length) for (let i = 0; i < Math.max(N, kinds0.length); i++) kinds.push(i % 2 ? kB[(i >> 1) % kB.length] : kA[(i >> 1) % kA.length]); else kinds.push(...kinds0);
+    const used = new Set(), qkey = q => q && (q.w ? (q.w.hz || q.w.id) : q.k === "syl" ? q.s + q.t : q.s ? q.k + (q.s.i || q.s.f) : null);
+    /** câu không trùng với câu đã có trong lượt này, và ưu tiên câu chưa gặp ở các lượt gần đây */
+    const freshQ = mk => { let best = null; for (let t = 0; t < 14; t++) { const q = mk(), k = qkey(q); if (!k) return q; if (used.has(k)) { best = best || q; continue; } if (t < 7 && !opt.focus && q.w && Z.B1.cauSeen && Z.B1.cauSeen(q.w)) { best = q; continue; } used.add(k); return q; } used.add(qkey(best)); return best; };
     /* opt.groups: chia đều câu hỏi cho từng nhóm (mỗi ngày học một nhóm), lượt nào cũng đủ các ngày đã chọn */
     const groups = !opt.focus && Array.isArray(opt.groups) ? opt.groups.filter(g => g && g.length) : [];
     const gseq = []; while (groups.length > 1 && gseq.length < N) shuffle(groups.map((g, k) => k)).forEach(k => gseq.push(k));
     const qs = [];
     if (mode === "dichvi") (opt.focus && opt.focus.length ? shuffle(opt.focus.slice()) : dvPick(items, N)).slice(0, N).forEach(w => qs.push({ k: "dichvi", w }));
-    else for (let i = 0; i < N; i++) { const its = gseq.length ? groups[gseq[i]] : items; qs.push(makeQ(l, its, mode === "mix" ? kinds[i % kinds.length] : mode, opt.focus, gseq.length ? items : opt.pool)); }
+    else for (let i = 0; i < N; i++) { const its = gseq.length ? groups[gseq[i]] : items; qs.push(freshQ(() => makeQ(l, its, mode === "mix" ? kinds[i % kinds.length] : mode, opt.focus, gseq.length ? items : opt.pool))); }
     if (mode === "mix") { qs.sort(() => Math.random() - .5); if (!opt.kinds || opt.kinds.includes("match")) qs.push(makeQ(l, items, "match", null, opt.pool)); }
     if (mode === "match") qs.splice(5);
     if (Z.B1.prefetch) Z.B1.prefetch(l, qs);
@@ -744,6 +767,7 @@
         return;
       }
       const q = qs[i], foot = h("div.b1-qfoot");
+      if (q.w && Z.B1.cauSaw && q.k !== "numl" && q.k !== "nums") Z.B1.cauSaw(q.w);
       if (hist[hist.length - 1] !== i) hist.push(i);
       stage.append(h("div.b1-qbar", h("i", { style: "width:" + Math.round(100 * i / qs.length) + "%" })),
         h("div.tr-nav", h("button.b1-link", { disabled: hist.length < 2, onclick: () => { hist.pop(); i = hist[hist.length - 1]; draw(); } }, "◀ Câu trước"), h("span.b1-qcount", (i + 1) + " / " + qs.length), h("button.b1-link", { onclick: () => { i++; draw(); } }, "Bỏ qua ▶")));
@@ -767,8 +791,8 @@
           choose(q.opts, o => q.k === "hz2vi" ? o.vi : Z.tonePy(o.py), o => o === q.w, ok => { Z.mark(lo(q.w), q.w, ok); if (q.k !== "listen") say(q.w); foot.append(reveal(q.w), next()); }, q.k === "hz2vi" ? "" : "py"), foot);
         if (q.k === "listen") setTimeout(() => say(q.w), 300);
       } else if (q.k === "py") {
-        stage.append(h("div.b1-qq", "Nghe rồi chọn phiên âm đúng thanh điệu"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(q.w) }, "🔊"), h("small", q.w.vi)),
-          choose(q.opts, o => o.py, o => o.ok, ok => { Z.mark(lo(q.w), q.w, ok); foot.append(reveal(q.w), next()); }, "py"), foot);
+        stage.append(h("div.b1-qq", "Nghe rồi chọn phiên âm đúng thanh điệu"), h("div.b1-qbig", h("button.b1-play.big", { onclick: () => say(q.w) }, "🔊"), h("small", q.w.vi), h("button.b1-link", { title: "Nghe cùng từ này bằng giọng máy để so", onclick: () => Z.tts(q.w.hz || q.w.py, 0.7) }, "🤖 Nghe thêm giọng máy")),
+          choose(q.opts, o => Z.tonePy(Z.spacedPy(o.py)), o => o.ok, ok => { Z.mark(lo(q.w), q.w, ok); foot.append(reveal(q.w), next()); }, "py"), foot);
         setTimeout(() => say(q.w), 300);
       } else if (q.k === "type" || q.k === "typel") {
         const listenQ = q.k === "typel", w = q.w;
@@ -893,6 +917,8 @@
           h("div.b1-qbig", h("div.b1-qvi", w.vi), h("button.b1-play", { onclick: () => say(w) }, "🔊 nghe câu")),
           slots, h("div.b1-typerow", inp, chk), keys, prev, msg, h("div.b1-sub", "Gõ số thanh sau mỗi âm (wo3 xi3huan), hoặc gõ chữ rồi bấm nút dấu. Gõ xong một cụm bấm Enter."), noTone, foot);
         setTimeout(() => say(w), 300); setTimeout(() => inp.focus(), 50);
+      } else if (Z.B1.CAU_KINDS && Z.B1.CAU_KINDS.includes(q.k)) {
+        Z.B1.cauDraw(stage, q, lo(q.w), foot, ok => { result(q, ok); foot.append(next()); });
       } else if (q.k === "thucte") {
         Z.B1.thucteDraw(stage, q, l, foot, ok => { result(q, ok); foot.append(next()); });
       } else if (q.k === "traloi") {

@@ -142,33 +142,52 @@
   function unlockSpeech() { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "zh-CN"; speechSynthesis.speak(u); } catch (e) { } }
 
   /* ---------- Gemini soạn câu chuyện (1 lần gọi) ---------- */
-  function topicsHint(items) {
-    const has = re => items.some(x => re.test(x.py));
-    const t = ["chào hỏi (nǐ hǎo, lǎoshī hǎo)"];
-    if (has(/máng/)) t.push("hỏi có bận không (máng)");
-    if (has(/chīfàn|chī/)) t.push("hỏi ăn cơm chưa, thích ăn gì");
-    if (has(/xǐhuan/)) t.push("hỏi thích gì (xǐhuan)");
-    if (has(/yǒu/)) t.push("hỏi có ... không (yǒu / méiyǒu)");
-    if (has(/māma|bàba|gēge|yéye|nǎinai|lǎogōng|jiějie|dìdi|mèimei/)) t.push("hỏi về gia đình");
-    if (has(/gǒu|māo|yú|niǎo/)) t.push("hỏi về con vật");
-    if (has(/dǒng|zhīdào/)) t.push("hỏi có hiểu, có biết không");
-    if (has(/Yuènán/)) t.push("hỏi là người nước nào");
-    if (has(/suì|duō dà/)) t.push("hỏi tuổi (nǐ duō dà?), trả lời wǒ + số + suì");
-    if (has(/kuài|duōshao/)) t.push("đếm, hỏi có mấy cái (liǎng gè…), hoặc giá tiền (duōshao qián? … kuài)");
-    return [t[0]].concat(shuffle(t.slice(1)).slice(0, 6), ["cảm ơn hoặc chào cuối buổi"]);
+  /* mỗi buổi một cảnh khác nhau (chỉ chọn cảnh mà vốn từ đủ để nói). k: nhóm câu hỏi dự phòng trong zh-cau.js */
+  const SCENES = [
+    { k: "an", t: "Đi ăn quán lẩu", need: /huǒguō|kǎoyā|kǎoyú/, en: "You two are at a hotpot restaurant: choose dishes, is it spicy, what she wants to eat, does she like it, invite her to try something." },
+    { k: "cafe", t: "Hẹn ở quán cà phê", need: /kāfēi/, en: "You two meet at a café: offer a coffee, ask what she likes to drink, whether she is busy, what she is doing now." },
+    { k: "mua", t: "Đi mua sắm", need: /mǎi/, en: "You two are shopping: what does she want to buy, this one or that one, does she find it pretty, whose phone is this." },
+    { k: "quen", t: "Làm quen bạn mới", need: /jiào|shì/, en: "You play a new Chinese friend meeting her for the first time: name, nationality, is she a teacher, does she speak Chinese, is she busy." },
+    { k: "nha", t: "Chuyện nhà và thú cưng", need: /māma|bàba|gǒu|māo/, en: "Chat about her family and pets: does she have a dog or a cat, what does mum like to eat, does she miss her family." },
+    { k: "di", t: "Lên kế hoạch đi chơi", need: /qù/, en: "You two plan a trip: where does she want to go, what will she eat or buy there, if she has money what will she do, invite her along." },
+    { k: "hoc", t: "Nói chuyện học tiếng Trung", need: /xué|kànshū|dǒng/, en: "Chat about studying: what is she learning, does she like it, what book is she reading, does she understand, can she speak a little Chinese." },
+    { k: "dt", t: "Gọi điện hỏi thăm", need: /wéi/, en: "You phone her (start with 喂 wéi): what is she doing now, has she eaten, is she busy, invite her out to eat or drink." },
+    { k: "sn", t: "Tiệc sinh nhật", need: /shēngrì/, en: "It is a birthday party: congratulate, offer food, ask what she likes, ask about the people there (who is good looking, famous, a teacher)." }
+  ];
+  const ASKED = "lse_zh_cg_asked", SCKEY = "lse_zh_cg_scene";
+  const lsGet = k => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const lsPush = (k, xs, n) => { try { localStorage.setItem(k, JSON.stringify(lsGet(k).filter(x => !xs.includes(x)).concat(xs).slice(-n))); } catch (e) { } };
+  /** chọn cảnh hợp vốn từ, tránh 4 cảnh vừa nói */
+  function pickScene(items) {
+    const ok = SCENES.filter(s => items.some(x => s.need.test(x.py))), last = lsGet(SCKEY), fresh = ok.filter(s => !last.includes(s.k));
+    const s = shuffle(fresh.length ? fresh : ok.length ? ok : [SCENES[7]])[0]; lsPush(SCKEY, [s.k], Math.min(4, Math.max(0, ok.length - 1)) || 1); return s;
   }
-  function prompt(items, n, allowed) {
-    const name = items.some(x => /Qīngcǎo/.test(x.py)) ? "Her Chinese name in the lesson is 庄青草 Zhuāng Qīngcǎo; you may call her Qīngcǎo. " : "";
+  /** Bài soạn dài nên đi trong phần "theory" (câu hỏi chỉ nhận 2000 chữ, dài hơn là bị cắt mất phần dặn cuối) */
+  function prompt(items, n, allowed, scene) {
+    const name = items.some(x => /Qīngcǎo/.test(x.py)) ? "Her Chinese name in the lesson is 青草 Qīngcǎo; you may call her that. " : "";
+    const sentences = items.filter(x => bareHz(x.hz).length > 4).length, words = items.filter(x => bareHz(x.hz).length <= 4 || items.length - sentences < 20);
+    const has = p => allowed.includes(p), kinds = ["yes/no with 吗 ma (AT MOST " + Math.ceil(n / 3) + " turns)"];
+    if (has("shenme")||has("shen")) kinds.push("open question with 什么 shénme (what do you eat / buy / like / read), at least 2 turns");
+    if (has("juede") || has("jue")) kinds.push("opinion: 你觉得 … 吗 (nǐ juéde …)");
+    if (has("zai")) kinds.push("what she is doing right now: 在 zài + verb");
+    if (has("ruguo") || has("ru")) kinds.push("one “if” question: 如果 rúguǒ …, 你会 …");
+    if (has("keyi") || has("ke")) kinds.push("a request, offer or invitation she accepts or refuses politely");
+    kinds.push("a follow-up that reacts to what she probably just said");
+    const old = lsGet(ASKED);
     return [
-      "SPECIAL TASK FOR THIS REQUEST (it replaces the usual answer style and the 150-word limit): you are her kind Mandarin teacher (a woman, she calls you cô giáo). Write ONE short, natural chat between you and her, like a little story, so she practises answering out loud by reflex.",
-      "It must have exactly " + n + " teacher turns. Each turn the teacher says ONE short thing and usually asks her a question about herself. Keep every line very short (2 to 7 syllables).",
-      "STRICT VOCABULARY: every Chinese line (questions, answers, reactions, the last line) may use ONLY the words in VOCABULARY above and these grammar words: 吗 ma, 不 bù, 没 méi / 没有 méiyǒu, 了 le, 的 de, 好 hǎo, 我 wǒ, 你 nǐ. Allowed pinyin syllables (tones ignored): " + allowed.join(" ") + ". Do NOT use any other word (no 也, 很, 呢, 什么, 再见, 是 unless listed). " + name,
-      "Suggested order of topics (use the ones that fit the vocabulary, do not repeat a question): " + topicsHint(items).join("; ") + ". Make the story a little different every time (seed " + Math.floor(Math.random() * 1e6) + ").",
-      "If you ask her age or another number about her, she will answer with her own real number: give one example answer, the app accepts any number.",
-      "For each turn give 1 to 3 answers she could naturally say (both yes and no answers for a yes/no question), only from the allowed words. For each answer you may add a very short teacher reaction \"r\" (for example 好！ hǎo!) said before the next turn; omit r if it would need other words.",
-      "\"g\" is a short hint in Vietnamese (at most 12 words) on how to answer. Pinyin with tone marks, one space between syllables (write words like chīfàn, xǐhuan, māma together as in VOCABULARY). Vietnamese meanings natural and short.",
-      "OUTPUT: the \"answer\" field must contain ONLY minified JSON, no markdown, no other text: {\"title\":\"short Vietnamese title\",\"turns\":[{\"q\":{\"h\":\"汉字\",\"p\":\"pinyin\",\"v\":\"nghĩa\"},\"a\":[{\"h\":\"\",\"p\":\"\",\"v\":\"\",\"r\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}],\"g\":\"\"}],\"end\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}"
-    ].join("\n");
+      "SPECIAL TASK (it replaces the usual answer style and the 150-word limit): you are her kind Mandarin teacher (a woman). Write ONE short natural role-play chat between you and her so she practises answering out loud by reflex.",
+      "SCENE for today: " + scene.en + " Stay in this scene and let the turns follow each other like a real conversation, not like a questionnaire.",
+      "Exactly " + n + " teacher turns. Each turn is ONE short line (2 to 10 syllables), and it must need an answer from her.",
+      "VARY THE SENTENCES. Combine her words in NEW ways: do not copy the sentences of the lesson. Never use the same verb pattern in two turns in a row. Mix these kinds of turns: " + kinds.join("; ") + ".",
+      old.length ? "She has already practised these questions recently, do NOT use them again: " + old.slice(-30).join(" / ") : "",
+      "STRICT VOCABULARY: every Chinese line may use ONLY the words listed here and these grammar words: 吗 ma, 不 bù, 没 méi, 没有 méiyǒu, 了 le, 的 de, 好 hǎo, 我 wǒ, 你 nǐ. Allowed pinyin syllables (tones ignored): " + allowed.join(" ") + ". No other word at all (呢, 再见, 吧, 哪, 谁, 怎么 are not allowed unless listed). " + name,
+      "ALL HER WORDS: " + words.map(x => bareHz(x.hz) + " " + x.py.replace(/[.!?]/g, "") + " = " + String(x.vi).split(/[;(]/)[0].trim()).join("; "),
+      "If you ask her age or another number about her, give one example answer, the app accepts any number.",
+      "For each turn give 2 or 3 DIFFERENT answers she could naturally say (positive, negative, or two different choices), full sentences of 3 to 9 syllables, only from the allowed words. For each answer add a short teacher reaction \"r\" that fits that answer (vary it, for example 我也喜欢！ or 好的！); omit r if it would need other words.",
+      "\"g\" is a short hint in Vietnamese (at most 12 words) on how to answer. Pinyin with tone marks, words written together as in the list (chīfàn, xǐhuan, māma). Vietnamese meanings natural and short.",
+      "OUTPUT: the \"answer\" field must contain ONLY minified JSON, no markdown, no other text: {\"title\":\"short Vietnamese title\",\"scene\":\"one short Vietnamese sentence that sets the scene\",\"turns\":[{\"q\":{\"h\":\"汉字\",\"p\":\"pinyin\",\"v\":\"nghĩa\"},\"a\":[{\"h\":\"\",\"p\":\"\",\"v\":\"\",\"r\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}],\"g\":\"\"}],\"end\":{\"h\":\"\",\"p\":\"\",\"v\":\"\"}}",
+      "Variation seed: " + Math.floor(Math.random() * 1e6)
+    ].filter(Boolean).join("\n");
   }
   function parseStory(raw) {
     let a = raw && raw.answer != null ? raw.answer : raw;
@@ -188,19 +207,33 @@
       return { q, ans, g: String(t.g || "").slice(0, 90) };
     }).filter(Boolean);
     const end = L3(st && st.end);
-    return { title: String(st && st.title || "Trò chuyện với cô").slice(0, 60), turns, end: okLine(end) ? end : null };
+    return { title: String(st && st.title || "Trò chuyện với cô").slice(0, 60), scene: String(st && st.scene || "").slice(0, 120), turns, end: okLine(end) ? end : null };
   }
   /** câu chuyện dựng sẵn từ các câu hỏi đã học (khi Gemini bận / hết lượt) */
-  function localStory(allowedSet, n) {
-    const okLine = x => x && bases(x.py).every(b => allowedSet.has(b));
-    const qs = (B.TR_QS || []).filter(q => okLine(q.q) && q.ans.some(okLine));
-    const hello = qs.filter(q => /^(nǐ hǎo|lǎoshī hǎo|wéi)/.test(q.q.py)), rest = shuffle(qs.filter(q => !hello.includes(q)));
-    if (allowedSet.has("sui") && allowedSet.has("duo") && allowedSet.has("da")) rest.splice(1, 0, { q: { hz: "你多大？", py: "nǐ duō dà?", vi: "Bạn bao nhiêu tuổi?" }, ans: [{ hz: "我三十岁。", py: "wǒ sān shí suì.", vi: "Tôi 30 tuổi. (nói tuổi của bạn)" }] });
-    const pick = (hello.length ? [hello[0]] : []).concat(rest).slice(0, n);
-    const hao = { hz: "好！", py: "hǎo!", vi: "Tốt quá!" };
-    const turns = pick.map((q, k) => ({ q: q.q, ans: q.ans.filter(okLine).map(a => Object.assign({}, a, { r: k && okLine(hao) && Math.random() < 0.5 ? hao : null })), g: hintOf(q) }));
+  function localStory(allowedSet, n, scene, days) {
+    const okLine = x => x && bases(x.py).every(b => allowedSet.has(b)), key = q => bareHz(q.q.hz), old = new Set(lsGet(ASKED));
+    const can = list => list.filter(q => okLine(q.q) && q.ans.some(okLine));
+    const book = can(B.TR_QS || []), gen = can(B.cauQA && days && days.length ? B.cauQA(null, days) : []);
+    const hello = book.filter(q => scene && scene.k === "dt" ? /^wéi/.test(q.q.py) : /^(nǐ hǎo|lǎoshī hǎo)/.test(q.q.py));
+    /* câu hỏi đúng cảnh trước, mỗi khung một câu, câu mới hỏi gần đây để sau cùng; chỉ khoảng 1/4 lấy câu trong bài */
+    const mine = q => !/你们/.test(q.q.hz) && (/^我/.test(q.q.hz) || /你/.test(q.q.hz) || /^(这个|那个)/.test(q.q.hz)), SC = { dt: ["an", "cafe"], sn: ["an", "mua"] };
+    const open = q => /什么/.test(q.q.hz) || /^(我们|我可以|如果)/.test(q.q.hz);   // không chỉ hỏi có / không
+    const g1 = gen.filter(mine), inSc = scene ? g1.filter(q => (SC[scene.k] || [scene.k]).includes(q.sc)) : [];
+    const kindsOf = list => new Set(list.map(q => q.fr)).size;
+    const pick = (list, m) => B.cauPick ? B.cauPick(list.filter(q => !old.has(key(q))).length >= m ? list.filter(q => !old.has(key(q))) : list, m, q => q.fr) : shuffle(list.slice()).slice(0, m);
+    const rest = [], add = q => { if (q && !rest.some(z => key(z) === key(q)) && !hello.includes(q)) rest.push(q); };
+    const so = inSc.filter(open), sy = inSc.filter(q => !open(q)), half = Math.ceil(n / 2);
+    pick(so, Math.min(half, kindsOf(so))).forEach(add); pick(sy, Math.min(n - rest.length, kindsOf(sy))).forEach(add);
+    pick(g1.filter(q => !rest.some(z => z.fr === q.fr)), n).forEach(add); shuffle(book).forEach(add);
+    /* không để hai câu cùng nhóm đứng liền nhau */
+    const body = rest.slice(0, n - (hello.length ? 1 : 0)), order = []; let left = shuffle(body);
+    while (left.length) { const last = order[order.length - 1], q = left.find(x => !last || (x.grp || x.q.py.split(" ")[1]) !== (last.grp || last.q.py.split(" ")[1])) || left[0]; order.push(q); left = left.filter(x => x !== q); }
+    const all = (hello.length ? [hello[0]] : []).concat(order).slice(0, n);
+    const R = [{ hz: "好！", py: "hǎo!", vi: "Tốt quá!" }, { hz: "好的！", py: "hǎo de!", vi: "Được rồi!" }, { hz: "我知道了！", py: "wǒ zhīdào le!", vi: "Cô biết rồi!" }].filter(okLine), too = { hz: "我也喜欢！", py: "wǒ yě xǐhuan!", vi: "Cô cũng thích!" };
+    const react = a => /^我(很)?喜欢/.test(a.hz) && okLine(too) && Math.random() < 0.6 ? too : R.length && Math.random() < 0.5 ? shuffle(R)[0] : null;
+    const turns = all.map((q, k) => ({ q: q.q, ans: q.ans.filter(okLine).slice(0, 3).map(a => Object.assign({}, a, { r: k ? react(a) : null })), g: q.g || hintOf(q) }));
     const end = okLine({ py: "xièxie!" }) ? { hz: "谢谢！", py: "xièxie!", vi: "Cảm ơn bạn!" } : null;
-    return { title: "Trò chuyện với cô (câu đã học)", turns, end, local: true };
+    return { title: scene ? scene.t : "Trò chuyện với cô", scene: "", turns, end, local: true };
   }
   function hintOf(q) {
     const p = q.q.py;
@@ -219,22 +252,25 @@
     const allowedSet = new Set(allowed);
     const map = charMap(items.concat(B.TR_BANK || []));
     if (again) return talk(box, ls, cfg, l0, items, map, again);
+    const scene = pickScene(items), days = [...new Set(ls.filter(l => cfg.ls[l.id].on && l.meta && l.meta.starter).flatMap(l => cfg.ls[l.id].days))];
+    const start = st => { lsPush(ASKED, st.turns.map(t => bareHz(t.q.hz)), 60); talk(box, ls, cfg, l0, items, map, st); };
     const t0 = performance.now(), sec = h("span", "0"), tick = setInterval(() => { sec.textContent = Math.round((performance.now() - t0) / 1000); }, 500);
     let gave = false;
-    const useLocal = why => { if (gave) return; gave = true; clearInterval(tick); const st = localStory(allowedSet, cfg.turns); if (why) toast(why, 4000); talk(box, ls, cfg, l0, items, map, st); };
+    const useLocal = why => { if (gave) return; gave = true; clearInterval(tick); const st = localStory(allowedSet, cfg.turns, scene, days); if (why) toast(why, 4000); start(st); };
     box.append(h("section.b1-card.cg-wait", h("div.cg-ava.big", "👩‍🏫"), h("div.b1-msg", h("span.spinner"), " Cô đang soạn câu chuyện cho bạn… ", sec, " giây"),
+      h("p.b1-sub", "Hôm nay: " + scene.t),
       h("p.b1-sub", "Cô chỉ dùng từ trong các bài bạn chọn."),
       h("div.b1-acts.center", h("button.b1-link", { onclick: () => { unlockSpeech(); useLocal(); } }, "⏭ Không chờ, nói chuyện bằng câu đã học"), h("button.b1-link.mut", { onclick: () => { gave = true; clearInterval(tick); setup(box, ls); } }, "← Chọn lại bài"))));
     if (L.api.isDemo()) return useLocal("Chưa nối Gemini, cô dùng câu đã học.");
     try {
-      const words = items.slice(0, 120).map(x => ({ hz: x.hz, py: x.py, vi: x.vi }));
-      const raw = await Promise.race([Z.ai("ask", { question: prompt(items, cfg.turns, allowed), words, theory: "", history: [] }), new Promise((_, rj) => setTimeout(() => rj(new Error("Gemini trả lời lâu quá")), 60000))]);
+      const words = items.slice(0, 20).map(x => ({ hz: x.hz, py: x.py, vi: x.vi }));   // đủ từ đã nằm trong prompt
+      const raw = await Promise.race([Z.ai("ask", { question: "Do the SPECIAL TASK written in THEORY. Put only the minified JSON in the answer field.", words, theory: prompt(items, cfg.turns, allowed, scene), history: [] }), new Promise((_, rj) => setTimeout(() => rj(new Error("Gemini trả lời lâu quá")), 60000))]);
       if (gave) return;
       const st = cleanStory(parseStory(raw), allowedSet);
       if (st.turns.length < 3) return useLocal("Câu chuyện Gemini soạn có từ ngoài bài, cô dùng câu đã học nhé.");
-      if (st.turns.length < cfg.turns) { const more = localStory(allowedSet, cfg.turns).turns.filter(t => !st.turns.some(s => bareHz(s.q.hz) === bareHz(t.q.hz))); st.turns.splice(st.turns.length, 0, ...more.slice(0, cfg.turns - st.turns.length)); }
+      if (st.turns.length < cfg.turns) { const more = localStory(allowedSet, cfg.turns, scene, days).turns.filter(t => !st.turns.some(s => bareHz(s.q.hz) === bareHz(t.q.hz))); st.turns.splice(st.turns.length, 0, ...more.slice(0, cfg.turns - st.turns.length)); }
       gave = true; clearInterval(tick);
-      talk(box, ls, cfg, l0, items, map, st);
+      start(st);
     } catch (e) {
       useLocal((/503|bận|overload|UNAVAILABLE/i.test(e.message) ? "Gemini đang bận" : /hết lượt|429|quota/i.test(e.message) ? "Gemini hết lượt hôm nay" : "Gemini chưa trả lời được") + ", cô dùng câu đã học để nói chuyện nhé.");
     }
@@ -257,7 +293,7 @@
     box.append(h("div.b1-qtop", h("button.b1-link", { onclick: () => { leave(); setup(box, ls); } }, "← Chọn bài khác"), h("b", "👩‍🏫 " + st.title)),
       h("section.b1-card.cg-card",
         h("div.cg-tools", h("div.zg-chips", pyChip, viChip), B.speedPick ? B.speedPick(() => turns[i] && sayLine(turns[i].q)) : null),
-        h("div.b1-qbar", h("i")), log, stage,
+        st.scene ? h("p.b1-sub", "🎬 " + st.scene) : null, h("div.b1-qbar", h("i")), log, stage,
         h("div.tr-nav", h("button.b1-link.cg-prev", { onclick: () => { if (hist.length > 1) { hist.pop(); i = hist[hist.length - 1]; draw(); } } }, "◀ Lượt trước"), count, h("button.b1-link", { onclick: () => skip() }, "Bỏ qua ▶"))),
       st.local ? h("p.b1-sub.center", "Đang dùng câu chuyện dựng sẵn từ các câu đã học.") : null);
     function leave() { gen++; Z.stopAudio(); if (cur && cur._leave) cur._leave(); if (cur && cur.abort) cur.abort(); cur = null; }

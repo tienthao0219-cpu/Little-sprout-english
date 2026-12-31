@@ -422,6 +422,8 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 
 **🤝 Thực tế (trong Bài 1):** câu trong bài nói ngoài đời ra sao, chia theo **Bạn bè**, **Người lớn, lịch sự** và **Ai cũng được**. Lọc theo ngày, nghe, thu âm, rồi bấm **Luyện chọn câu đúng người**.
 
+**Câu mới từ vốn từ đã học** (`js/zh-cau.js`): web tự ghép câu từ các từ đã học (theo ngày) cho Luyện tập, Luyện tổng hợp, Nói & dịch, Ngữ pháp và Cô giáo Gemini. Khi thêm ngày học mới: thêm từ vào bảng `LEX` (kèm số ngày) và vào các danh sách `VP`, `CO`, `NGON`… là câu tự có thêm.
+
 ### C. Nói thật về giới hạn
 - Gemini chấm phát âm khá tốt phần âm đầu và vần; chấm thanh điệu chỉ ở mức tham khảo. Cô xem thêm đường thanh điệu (so hình dáng lên xuống với giọng thầy) và tin tai thầy hơn.
 - Mỗi lần đọc bài, chấm, soạn bài tập, tạo giọng là một lượt gọi Gemini (dùng chung hạn mức với Chấm Speaking).
