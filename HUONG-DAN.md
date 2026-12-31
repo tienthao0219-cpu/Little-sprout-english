@@ -420,6 +420,8 @@ Gói `cap-nhat-cuoi.zip` gồm toàn bộ file website đã đổi từ đợt 4
 
 **📇 Flashcard (trong Bài 1):** chọn **Từng ngày** hoặc **Trộn nhiều ngày**, rồi chọn **Trung → Việt** hoặc **Việt → Trung**. Bấm thẻ để lật, cuối lượt ôn lại riêng các từ chưa nhớ.
 
+**🤝 Thực tế (trong Bài 1):** câu trong bài nói ngoài đời ra sao, chia theo **Bạn bè**, **Người lớn, lịch sự** và **Ai cũng được**. Lọc theo ngày, nghe, thu âm, rồi bấm **Luyện chọn câu đúng người**.
+
 ### C. Nói thật về giới hạn
 - Gemini chấm phát âm khá tốt phần âm đầu và vần; chấm thanh điệu chỉ ở mức tham khảo. Cô xem thêm đường thanh điệu (so hình dáng lên xuống với giọng thầy) và tin tai thầy hơn.
 - Mỗi lần đọc bài, chấm, soạn bài tập, tạo giọng là một lượt gọi Gemini (dùng chung hạn mức với Chấm Speaking).
